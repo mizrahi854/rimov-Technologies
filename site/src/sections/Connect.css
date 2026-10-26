@@ -144,6 +144,42 @@
 
 .cx__tilt {
   transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+}
+
+/* the demo lives inside a laptop */
+.cx__laptop {
+  padding: 1.6%;
+  border-radius: 22px 22px 8px 8px;
+  background: linear-gradient(180deg, #2a2b2e, #151617);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08), var(--shadow-3);
+}
+
+.cx__laptop .cx__face {
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.cx__deck {
+  position: relative;
+  width: 114%;
+  height: 22px;
+  margin: -2px -7% 0;
+  border-radius: 0 0 26px 26px / 0 0 18px 18px;
+  background: linear-gradient(180deg, #e9e9e6 0%, #b8b8b4 55%, #8d8d89 100%);
+  box-shadow: 0 30px 60px -24px rgb(17 17 17 / 0.55);
+}
+
+.cx__deck::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 16%;
+  height: 8px;
+  translate: -50% 0;
+  border-radius: 0 0 10px 10px;
+  background: #a3a39f;
 }
 
 .cx__card-wrap {

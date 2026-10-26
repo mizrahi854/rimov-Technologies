@@ -19,8 +19,9 @@
 .hero__object {
   position: relative;
   aspect-ratio: 1 / 1;
-  width: 112%;
-  margin-inline-start: -2%;
+  width: 124%;
+  margin-inline-start: -9%;
+  margin-block: -6%;
   will-change: transform;
 }
 

@@ -1,6 +1,7 @@
 import { Hero } from "../sections/Hero";
-import { Work } from "../sections/Work";
+import { GlassWork } from "../sections/GlassWork";
 import { Services } from "../sections/Services";
+import { Marquee } from "../sections/Marquee";
 import { Connect } from "../sections/Connect";
 import { Process } from "../sections/Process";
 import { About } from "../sections/About";
@@ -12,7 +13,8 @@ export function Home() {
   return (
     <>
       <Hero />
-      <Work />
+      <GlassWork />
+      <Marquee />
       <Services />
       <Connect />
       <Process />

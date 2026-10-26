@@ -92,13 +92,16 @@ export function Connect() {
         // the stage tilts up from the page as it arrives
         gsap.fromTo(
           ".cx__tilt",
-          { rotateX: 24, y: 80, scale: 0.94 },
+          // the laptop flies up out of the page, turning from lying flat to facing you
+          { rotateX: 62, rotateZ: -12, rotateY: 10, yPercent: 40, scale: 0.72 },
           {
             rotateX: 0,
-            y: 0,
+            rotateZ: 0,
+            rotateY: 0,
+            yPercent: 0,
             scale: 1,
-            ease: "none",
-            scrollTrigger: { trigger: ".cx__stage", start: "top bottom", end: "top 35%", scrub: 0.6 },
+            ease: "power2.out",
+            scrollTrigger: { trigger: ".cx__stage", start: "top bottom", end: "top 25%", scrub: 0.8 },
           },
         );
       });
@@ -159,6 +162,7 @@ export function Connect() {
           </p>
 
           <div className="cx__tilt">
+          <div className="cx__laptop">
           <div className="cx__card-wrap" data-flip={flipped}>
             <div className={`cx__card ${flipped ? "is-flipped" : ""}`}>
               {/* front: a business website with a contact form */}
@@ -303,6 +307,8 @@ export function Connect() {
             </div>
           </div>
 
+          </div>
+          <div className="cx__deck" aria-hidden="true" />
           </div>
 
           <div className="cx__nav">

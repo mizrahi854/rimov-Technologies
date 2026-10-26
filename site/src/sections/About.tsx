@@ -1,5 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { gsap, MQ } from "../lib/motion";
+import { FoldObject } from "../components/FoldObject";
+import { WORDMARK_PATH, WORDMARK_VIEWBOX } from "../brand/wordmark";
 import "./About.css";
 
 const STATEMENT =
@@ -18,6 +20,17 @@ export function About() {
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {
+        // giant outline wordmark drifts sideways against the scroll
+        gsap.fromTo(
+          ".about__ghost",
+          { xPercent: 18 },
+          { xPercent: -22, ease: "none", scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom top", scrub: true } },
+        );
+        gsap.fromTo(
+          ".about__liquid",
+          { yPercent: 18, rotate: -14 },
+          { yPercent: -12, rotate: 6, ease: "none", scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom top", scrub: true } },
+        );
         // the statement is "read" into place word by word as you scroll
         gsap.fromTo(
           ".about__statement .w",
@@ -57,8 +70,14 @@ export function About() {
   }, []);
 
   return (
-    <section className="about" id="about" ref={root} aria-labelledby="about-title">
-      <div className="wrap">
+    <section className="about on-dark" id="about" ref={root} data-nav-dark aria-labelledby="about-title">
+      <div className="about__liquid" aria-hidden="true">
+        <FoldObject />
+      </div>
+      <svg className="about__ghost" viewBox={WORDMARK_VIEWBOX} aria-hidden="true">
+        <path d={WORDMARK_PATH} fill="none" stroke="currentColor" strokeWidth="9" fillRule="evenodd" />
+      </svg>
+      <div className="about__inner wrap">
         <p className="eyebrow">
           <span className="num">06</span> היכרות
         </p>

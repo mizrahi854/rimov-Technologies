@@ -1,13 +1,50 @@
 .about {
-  background: var(--paper);
+  position: relative;
+  background: var(--dark);
+  color: var(--white);
   padding-block: var(--s-8) var(--s-7);
+  overflow: clip;
+}
+
+/* the liquid form spills in from the left edge, as in the reference */
+.about__liquid {
+  position: absolute;
+  left: -14vw;
+  top: 4%;
+  width: min(62vw, 980px);
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+.about__ghost {
+  position: absolute;
+  top: clamp(3rem, 8vw, 7rem);
+  right: -4vw;
+  width: min(120vw, 1900px);
+  height: auto;
+  color: rgb(255 255 255 / 0.16);
+  pointer-events: none;
+}
+
+.about__inner {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  padding-inline-start: max(var(--gutter), 0px);
+}
+
+.about__inner > * {
+  max-width: min(760px, 58vw);
+}
+
+.about .eyebrow {
+  margin-top: clamp(6rem, 14vw, 13rem);
 }
 
 .about__statement {
   margin-top: var(--s-4);
-  max-width: 22ch;
   font-family: var(--f-display);
-  font-size: clamp(2rem, 1rem + 3.6vw, 4.6rem);
+  font-size: clamp(2rem, 1rem + 3vw, 4rem);
   font-weight: 500;
   line-height: 1.12;
   letter-spacing: -0.025em;
@@ -19,10 +56,12 @@
 
 .about__statement .latin-w {
   font-weight: 700;
+  color: var(--lime);
 }
 
 .about__list {
-  margin: var(--s-7) 0 0;
+  width: 100%;
+  margin: var(--s-6) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -30,10 +69,12 @@
 .about__row {
   position: relative;
   display: grid;
-  grid-template-columns: 80px minmax(0, 1fr) minmax(0, 1.1fr);
-  align-items: baseline;
-  gap: var(--s-3);
-  padding-block: var(--s-4);
+  grid-template-columns: 56px minmax(0, 1fr);
+  grid-template-areas:
+    "n h"
+    ". p";
+  gap: 0.4rem 1rem;
+  padding-block: var(--s-3);
 }
 
 .about__rule {
@@ -41,23 +82,28 @@
   inset-inline: 0;
   top: 0;
   height: 1px;
-  background: var(--ink);
+  background: rgb(255 255 255 / 0.25);
   transform-origin: right;
 }
 
 .about__n {
+  grid-area: n;
   font-size: 0.75rem;
+  color: var(--lime);
+  padding-top: 0.5rem;
 }
 
 .about__h {
+  grid-area: h;
   font-size: var(--t-xl);
   font-weight: 700;
   letter-spacing: -0.02em;
 }
 
 .about__p {
-  color: var(--mute);
-  max-width: 48ch;
+  grid-area: p;
+  color: #bdbdb8;
+  max-width: 52ch;
 }
 
 @media (max-width: 899px) {
@@ -65,12 +111,23 @@
     padding-block: var(--s-7) var(--s-6);
   }
 
-  .about__row {
-    grid-template-columns: 40px 1fr;
-    gap: 0.5rem 1rem;
+  .about__liquid {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 110vw;
+    margin: -8vw 0 -14vw -30vw;
   }
 
-  .about__p {
-    grid-column: 2;
+  .about__ghost {
+    top: 2rem;
+  }
+
+  .about__inner > * {
+    max-width: none;
+  }
+
+  .about .eyebrow {
+    margin-top: var(--s-3);
   }
 }
