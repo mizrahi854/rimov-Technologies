@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { projects } from "../data/content";
 import { DeviceCluster } from "../components/Mockups";
-import { ArrowUpLeft } from "../components/Icons";
+import { ArrowUpRight } from "../components/Icons";
 import { gsap, MQ, snapToLabelsDirectional, type ScrollTrigger } from "../lib/motion";
 import "./Work.css";
 
@@ -187,7 +187,7 @@ export function Work() {
           <Link className="btn work__go" to={`/work/${current.slug}`} viewTransition>
             <span className="btn__label">לפרויקט: {current.title}</span>
             <span className="btn__icon">
-              <ArrowUpLeft />
+              <ArrowUpRight />
             </span>
           </Link>
         </div>

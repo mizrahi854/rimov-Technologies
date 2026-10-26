@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import { Link, useParams } from "react-router-dom";
 import { services } from "../data/content";
 import { CrmDemo, SiteDemo, StoreDemo } from "../components/ServiceDemos";
-import { ArrowRight, ArrowUpLeft } from "../components/Icons";
+import { ArrowRight, ArrowUpLeft, ArrowUpRight } from "../components/Icons";
 import { gsap, MQ } from "../lib/motion";
 import { NotFound } from "./NotFound";
 import "./Inner.css";
@@ -73,7 +73,7 @@ export function ServicePage() {
           <Link className="btn" to={{ pathname: "/", hash: "#contact" }}>
             <span className="btn__label">בואו נדבר</span>
             <span className="btn__icon">
-              <ArrowUpLeft />
+              <ArrowUpRight />
             </span>
           </Link>
         </div>

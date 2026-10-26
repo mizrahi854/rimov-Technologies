@@ -30,6 +30,9 @@ export function snapToLabelsDirectional(tl: gsap.core.Timeline) {
       .sort((a, b) => a - b);
     const dir = self?.direction ?? 1;
     const eps = 0.004;
+    // already resting on a step (e.g. restored scroll position): stay there
+    const here = points.find((p) => Math.abs(p - value) < eps);
+    if (here !== undefined) return here;
     if (dir > 0) return points.find((p) => p > value + eps) ?? 1;
     return [...points].reverse().find((p) => p < value + eps) ?? 0;
   };

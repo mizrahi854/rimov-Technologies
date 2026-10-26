@@ -1,31 +1,27 @@
-import { useEffect } from "react";
-import { Outlet, useLocation } from "react-router-dom";
+import { useEffect, useLayoutEffect } from "react";
+import { Outlet, ScrollRestoration, useLocation } from "react-router-dom";
 import { Nav } from "../components/Nav";
 import { Footer } from "../components/Footer";
 import { ScrollTrigger } from "../lib/motion";
 
 export function Layout() {
-  const { pathname, hash } = useLocation();
+  const { pathname } = useLocation();
 
-  // route changes: jump to the hash target, or to the top of the new page
+  // pinned sections add spacer height; measure them before the router restores scroll
+  useLayoutEffect(() => {
+    ScrollTrigger.refresh();
+  }, [pathname]);
+
+  // a direct load of /#section: the browser tried before the page existed, so try again
   useEffect(() => {
-    const go = () => {
-      if (hash) {
-        const el = document.getElementById(hash.slice(1));
-        if (el) {
-          el.scrollIntoView({ block: "start" });
-          return;
-        }
-      }
-      window.scrollTo(0, 0);
-    };
-    // wait one frame so pinned sections have measured their spacers
-    const id = requestAnimationFrame(() => {
+    const id = window.location.hash.slice(1);
+    if (!id) return;
+    const t = window.setTimeout(() => {
       ScrollTrigger.refresh();
-      go();
-    });
-    return () => cancelAnimationFrame(id);
-  }, [pathname, hash]);
+      document.getElementById(decodeURIComponent(id))?.scrollIntoView({ block: "start" });
+    }, 120);
+    return () => window.clearTimeout(t);
+  }, []);
 
   return (
     <>
@@ -37,6 +33,8 @@ export function Layout() {
         <Outlet />
       </main>
       <Footer />
+      {/* back from a project lands where you left the page; new pages and #anchors start in the right place */}
+      <ScrollRestoration />
     </>
   );
 }

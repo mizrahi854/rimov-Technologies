@@ -255,3 +255,10 @@
     gap: var(--s-5) var(--s-3);
   }
 }
+
+@media (min-width: 900px) {
+  .work__list {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-6) var(--s-4);
+  }
+}

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { FoldObject } from "../components/FoldObject";
-import { ArrowUpLeft, Check } from "../components/Icons";
+import { ArrowUpRight, Check } from "../components/Icons";
 import { projectTypes } from "../data/content";
 import "./Contact.css";
 
@@ -142,7 +142,7 @@ export function Contact() {
                 <button className="btn" type="submit" disabled={status === "sending"} aria-busy={status === "sending"}>
                   <span className="btn__label">{status === "sending" ? "שולחים…" : "שליחה"}</span>
                   <span className={`btn__icon ${status === "sending" ? "is-spinning" : ""}`}>
-                    <ArrowUpLeft />
+                    <ArrowUpRight />
                   </span>
                 </button>
                 <div className="contact__msg" role="alert" aria-live="assertive">

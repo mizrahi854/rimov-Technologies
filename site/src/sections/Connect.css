@@ -138,6 +138,14 @@
   box-shadow: 0 0 0 3px rgb(213 255 63 / 0.35);
 }
 
+.cx__viewer {
+  perspective: 1600px;
+}
+
+.cx__tilt {
+  transform-origin: 50% 100%;
+}
+
 .cx__card-wrap {
   perspective: 2200px;
 }
@@ -197,6 +205,12 @@
 .cx__card.is-flipped .cx__front::after,
 .cx__card:not(.is-flipped) .cx__back::after {
   opacity: 1;
+}
+
+/* only the face that is showing takes pointer input */
+.cx__card.is-flipped .cx__front,
+.cx__card:not(.is-flipped) .cx__back {
+  pointer-events: none;
 }
 
 .cx__front {

@@ -1,6 +1,5 @@
 import {
   ACESFilmicToneMapping,
-  Clock,
   Color,
   DoubleSide,
   Float32BufferAttribute,
@@ -70,7 +69,7 @@ export class FoldScene {
   private camera = new PerspectiveCamera(30, 1, 0.1, 50);
   private mesh: Mesh;
   private material: MeshPhysicalMaterial;
-  private clock = new Clock(false);
+  private last = 0;
   private uniforms = {
     uTime: { value: 8 },
     uAmp: { value: 1 },
@@ -203,18 +202,19 @@ export class FoldScene {
     const shouldRun = this.inView && !document.hidden && !this.opts.reducedMotion;
     if (shouldRun && !this.running) {
       this.running = true;
-      this.clock.start();
+      this.last = performance.now();
       this.raf = requestAnimationFrame(this.tick);
     } else if (!shouldRun && this.running) {
       this.running = false;
-      this.clock.stop();
       cancelAnimationFrame(this.raf);
     }
   }
 
   private tick = () => {
     if (!this.running) return;
-    const dt = Math.min(this.clock.getDelta(), 0.05);
+    const now = performance.now();
+    const dt = Math.min((now - this.last) / 1000, 0.05);
+    this.last = now;
     this.speed += (this.speedTarget - this.speed) * Math.min(1, dt * 2.5);
     this.elapsed += dt * this.speed;
     this.uniforms.uTime.value = this.elapsed;

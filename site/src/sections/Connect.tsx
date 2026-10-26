@@ -91,7 +91,7 @@ export function Connect() {
         });
         // the stage tilts up from the page as it arrives
         gsap.fromTo(
-          ".cx__card",
+          ".cx__tilt",
           { rotateX: 24, y: 80, scale: 0.94 },
           {
             rotateX: 0,
@@ -107,12 +107,10 @@ export function Connect() {
   }, []);
 
   // visible characters per field
-  let budget = typed;
-  const shown = FIELDS.map((f) => {
+  const shown = FIELDS.map((f, i) => {
+    const before = FIELDS.slice(0, i).reduce((n, g) => n + LEAD[g.key].length, 0);
     const v = LEAD[f.key];
-    const n = Math.max(0, Math.min(v.length, budget));
-    budget -= v.length;
-    return v.slice(0, n);
+    return v.slice(0, Math.max(0, Math.min(v.length, typed - before)));
   });
   const filled = typed >= TOTAL_CHARS;
   const flipped = step >= 2;
@@ -160,6 +158,7 @@ export function Connect() {
             <span className="dot" /> הדגמה · כל הנתונים בדויים ולא נשלחים לשום מקום
           </p>
 
+          <div className="cx__tilt">
           <div className="cx__card-wrap" data-flip={flipped}>
             <div className={`cx__card ${flipped ? "is-flipped" : ""}`}>
               {/* front: a business website with a contact form */}
@@ -302,6 +301,8 @@ export function Connect() {
                 </div>
               </div>
             </div>
+          </div>
+
           </div>
 
           <div className="cx__nav">
