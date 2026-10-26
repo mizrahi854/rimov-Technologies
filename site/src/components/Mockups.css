@@ -1,0 +1,483 @@
+/* ---------- device frames ---------- */
+.devices {
+  --frame: #1b1c1e;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10.4;
+  transform-style: preserve-3d;
+}
+
+.devices__laptop {
+  position: absolute;
+  inset: 0 0 0 9%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.devices__screen {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  padding: 1.1%;
+  border-radius: clamp(8px, 1.4cqw, 18px) clamp(8px, 1.4cqw, 18px) 4px 4px;
+  background: var(--frame);
+  box-shadow: var(--shadow-3);
+  container-type: inline-size;
+  overflow: hidden;
+}
+
+.devices__base {
+  width: 112%;
+  height: clamp(8px, 1.6%, 14px);
+  margin-top: -1px;
+  border-radius: 0 0 14px 14px / 0 0 10px 10px;
+  background: linear-gradient(#d9d9d6, #a9a9a6);
+  box-shadow: 0 18px 30px -16px rgb(17 17 17 / 0.4);
+}
+
+.devices__phone {
+  position: absolute;
+  inset-inline-end: auto;
+  left: 0;
+  bottom: -4%;
+  width: 21%;
+  aspect-ratio: 9 / 19;
+  padding: 1%;
+  border-radius: 14% / 7%;
+  background: var(--frame);
+  box-shadow: var(--shadow-3);
+  transform: translateZ(60px);
+}
+
+.devices__phone-screen {
+  width: 100%;
+  height: 100%;
+  border-radius: 12% / 6%;
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+/* ---------- shared mock UI ---------- */
+.mk {
+  --mk-bg: var(--paper);
+  --mk-ink: var(--ink);
+  --mk-soft: #e7e7e3;
+  --mk-acc: var(--lime);
+  width: 100%;
+  height: 100%;
+  background: var(--mk-bg);
+  color: var(--mk-ink);
+  font-family: var(--f-display);
+  font-size: 2.2cqw;
+  line-height: 1.2;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 3.4cqw 4cqw;
+  gap: 3cqw;
+}
+
+.mk__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 1.9cqw;
+  font-weight: 500;
+}
+
+.mk__links {
+  display: flex;
+  gap: 1.6cqw;
+}
+
+.mk__links i {
+  width: 5cqw;
+  height: 0.7cqw;
+  border-radius: 1cqw;
+  background: currentColor;
+  opacity: 0.25;
+}
+
+.mk__cart {
+  padding: 0.6cqw 1.6cqw;
+  border-radius: 99px;
+  background: var(--mk-ink);
+  color: var(--mk-bg);
+  font-size: 1.6cqw;
+}
+
+/* studio */
+.mk--studio {
+  --mk-bg: #efeee9;
+}
+
+.mk-studio__hero {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 3cqw;
+  align-items: end;
+}
+
+.mk-studio__title {
+  display: grid;
+  font-size: 6.2cqw;
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+
+.mk-studio__build {
+  position: relative;
+  height: 100%;
+  min-height: 20cqw;
+  border-radius: 1.2cqw;
+  background: linear-gradient(180deg, #dfe0da 0%, #cfd0c8 100%);
+  overflow: hidden;
+}
+
+.mk-studio__build span {
+  position: absolute;
+  bottom: 0;
+  background: #2a2b2e;
+}
+
+.mk-studio__build .b1 {
+  left: 12%;
+  width: 34%;
+  height: 58%;
+}
+
+.mk-studio__build .b2 {
+  left: 40%;
+  width: 26%;
+  height: 78%;
+  background: #f7f7f4;
+  box-shadow: inset 0 0 0 0.4cqw #2a2b2e;
+}
+
+.mk-studio__build .b3 {
+  left: 62%;
+  width: 28%;
+  height: 44%;
+  background: #6c6d68;
+}
+
+.mk-studio__build .sun {
+  top: 14%;
+  bottom: auto;
+  right: 12%;
+  width: 7cqw;
+  height: 7cqw;
+  border-radius: 50%;
+  background: var(--mk-acc);
+}
+
+.mk-studio__row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.6cqw;
+}
+
+.mk-studio__row span {
+  height: 8cqw;
+  border-radius: 0.8cqw;
+  background: #dcdcd6;
+}
+
+.mk-studio__row span:nth-child(2) {
+  background: #2a2b2e;
+}
+
+/* store */
+.mk--store {
+  --mk-bg: #fbfbf8;
+}
+
+.mk-store__grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2cqw;
+}
+
+.mk-store__item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6cqw;
+  padding: 2cqw;
+  border-radius: 1.4cqw;
+  background: #f0f0ec;
+  font-size: 2cqw;
+}
+
+.mk-store__item .bag {
+  flex: 1;
+  min-height: 12cqw;
+  margin: 0 12% 1cqw;
+  border-radius: 1cqw 1cqw 2cqw 2cqw;
+  background: linear-gradient(160deg, #2a2b2e, #111);
+  clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%);
+}
+
+.mk-store__item:nth-child(1) .bag {
+  background: linear-gradient(160deg, #c9c9c2, #9c9c94);
+}
+
+.mk-store__item:nth-child(3) .bag {
+  background: linear-gradient(160deg, #e9e9e2, #c7c7bf);
+}
+
+.mk-store__item i {
+  font-style: normal;
+  opacity: 0.55;
+  font-size: 1.5cqw;
+}
+
+.mk-store__item em {
+  margin-top: 1cqw;
+  padding: 0.7cqw;
+  border-radius: 99px;
+  font-style: normal;
+  text-align: center;
+  font-size: 1.5cqw;
+  background: var(--mk-ink);
+  color: var(--mk-bg);
+}
+
+.mk-store__item.is-picked {
+  background: var(--mk-acc);
+}
+
+/* clinic */
+.mk--clinic {
+  --mk-bg: #ffffff;
+}
+
+.mk-clinic__body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 0.8fr;
+  grid-template-rows: auto 1fr;
+  gap: 1.6cqw 3cqw;
+}
+
+.mk-clinic__days,
+.mk-clinic__slots {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1cqw;
+}
+
+.mk-clinic__days span {
+  font-size: 1.6cqw;
+  text-align: center;
+  opacity: 0.6;
+}
+
+.mk-clinic__slots {
+  grid-row: 2;
+}
+
+.mk-clinic__slots span {
+  border-radius: 0.8cqw;
+  background: #f1f1ee;
+}
+
+.mk-clinic__slots span.is-free {
+  background: #e3e3de;
+}
+
+.mk-clinic__slots span.is-picked {
+  background: var(--mk-ink);
+  box-shadow: inset 0 0 0 0.4cqw var(--mk-acc);
+}
+
+.mk-clinic__confirm {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 1.4cqw;
+  padding: 2.4cqw;
+  border-radius: 1.4cqw;
+  background: #f4f4f1;
+}
+
+.mk-clinic__confirm b {
+  font-size: 3.4cqw;
+}
+
+.mk-clinic__confirm i {
+  font-style: normal;
+  padding: 1cqw;
+  border-radius: 99px;
+  background: var(--mk-acc);
+  text-align: center;
+  font-size: 1.7cqw;
+}
+
+/* crm */
+.mk--crm {
+  --mk-bg: #161616;
+  --mk-ink: #f2f2ef;
+}
+
+.mk-crm__board {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.6cqw;
+}
+
+.mk-crm__col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2cqw;
+  padding: 1.6cqw;
+  border-radius: 1.2cqw;
+  background: #202122;
+}
+
+.mk-crm__col b {
+  font-size: 1.7cqw;
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+.mk-crm__col span {
+  display: grid;
+  gap: 0.8cqw;
+  padding: 1.6cqw;
+  border-radius: 1cqw;
+  background: #2b2c2e;
+}
+
+.mk-crm__col span i {
+  height: 0.8cqw;
+  border-radius: 1cqw;
+  background: #5a5b5e;
+}
+
+.mk-crm__col span i:last-child {
+  width: 60%;
+}
+
+.mk-crm__col span.is-new {
+  background: var(--lime);
+}
+
+.mk-crm__col span.is-new i {
+  background: #111;
+  opacity: 0.5;
+}
+
+/* phone: the same screens recomposed for a narrow width */
+.devices__phone .mk {
+  font-size: 7cqw;
+  padding: 14cqw 7cqw 8cqw;
+  gap: 7cqw;
+}
+
+.devices__phone .mk__top {
+  font-size: 6.5cqw;
+}
+
+.devices__phone .mk__links,
+.devices__phone .mk__cart {
+  display: none;
+}
+
+.devices__phone .mk-studio__hero,
+.devices__phone .mk-clinic__body {
+  grid-template-columns: 1fr;
+}
+
+.devices__phone .mk-studio__title {
+  font-size: 15cqw;
+}
+
+.devices__phone .mk-studio__build {
+  min-height: 60cqw;
+}
+
+.devices__phone .mk-studio__row span {
+  height: 20cqw;
+}
+
+.devices__phone .mk-store__grid {
+  grid-template-columns: 1fr;
+}
+
+.devices__phone .mk-store__item:not(.is-picked) {
+  display: none;
+}
+
+.devices__phone .mk-store__item {
+  font-size: 7cqw;
+  padding: 7cqw;
+  gap: 2cqw;
+}
+
+.devices__phone .mk-store__item i,
+.devices__phone .mk-store__item em {
+  font-size: 5.5cqw;
+}
+
+.devices__phone .mk-store__item .bag {
+  min-height: 70cqw;
+}
+
+.devices__phone .mk-clinic__days span {
+  font-size: 5cqw;
+}
+
+.devices__phone .mk-clinic__slots {
+  gap: 2.4cqw;
+  min-height: 70cqw;
+}
+
+.devices__phone .mk-clinic__confirm {
+  grid-column: 1;
+  grid-row: 3;
+  padding: 6cqw;
+  gap: 4cqw;
+}
+
+.devices__phone .mk-clinic__confirm b {
+  font-size: 9cqw;
+}
+
+.devices__phone .mk-clinic__confirm i {
+  font-size: 5.5cqw;
+  padding: 3cqw;
+}
+
+.devices__phone .mk-crm__board {
+  grid-template-columns: 1fr;
+}
+
+.devices__phone .mk-crm__col:not(:first-child) {
+  display: none;
+}
+
+.devices__phone .mk-crm__col {
+  padding: 5cqw;
+  gap: 4cqw;
+}
+
+.devices__phone .mk-crm__col b {
+  font-size: 6cqw;
+}
+
+.devices__phone .mk-crm__col span {
+  padding: 6cqw;
+  gap: 3cqw;
+}
+
+.devices__phone .mk-crm__col span i {
+  height: 2.5cqw;
+}

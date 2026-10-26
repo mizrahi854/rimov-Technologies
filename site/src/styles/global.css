@@ -1,0 +1,395 @@
+@import "@fontsource/rubik/hebrew-300.css";
+@import "@fontsource/rubik/hebrew-500.css";
+@import "@fontsource/rubik/hebrew-700.css";
+@import "@fontsource/rubik/latin-300.css";
+@import "@fontsource/rubik/latin-500.css";
+@import "@fontsource/rubik/latin-700.css";
+@import "@fontsource/heebo/hebrew-400.css";
+@import "@fontsource/heebo/hebrew-500.css";
+@import "@fontsource/heebo/latin-400.css";
+@import "@fontsource/heebo/latin-500.css";
+@import "@fontsource/michroma/latin-400.css";
+
+/* ------------------------------------------------------------------ tokens */
+:root {
+  --white: #ffffff;
+  --paper: #f7f7f4;
+  --paper-2: #efefeb;
+  --ink: #111111;
+  --ink-2: #2a2b2e;
+  --mute: #646464;
+  --line: #dedede;
+  --lime: #d5ff3f;
+  --lime-deep: #b9e21c;
+  --dark: #0b0b0b;
+  --dark-2: #161616;
+  --dark-line: #2b2b2b;
+  --dark-mute: #9a9a96;
+
+  --f-display: "Rubik", "Heebo", system-ui, sans-serif;
+  --f-body: "Heebo", "Rubik", system-ui, sans-serif;
+  --f-latin: "Michroma", "Rubik", sans-serif;
+
+  /* type scale, ~1.333 with fluid display steps */
+  --t-xs: 0.8125rem;
+  --t-sm: 0.9375rem;
+  --t-md: 1.0625rem;
+  --t-lg: clamp(1.25rem, 1.05rem + 0.6vw, 1.5rem);
+  --t-xl: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem);
+  --t-2xl: clamp(2.1rem, 1.4rem + 2.6vw, 3.6rem);
+  --t-3xl: clamp(2.6rem, 1.4rem + 4.6vw, 5.8rem);
+
+  /* spacing scale (8pt) */
+  --s-1: 0.5rem;
+  --s-2: 1rem;
+  --s-3: 1.5rem;
+  --s-4: 2rem;
+  --s-5: 3rem;
+  --s-6: 4.5rem;
+  --s-7: 7rem;
+  --s-8: 10rem;
+
+  --gutter: clamp(1rem, 0.4rem + 3vw, 4.5rem);
+  --maxw: 1440px;
+  --radius-s: 10px;
+  --radius-m: 18px;
+  --radius-l: 28px;
+
+  /* one light source, upper-left */
+  --shadow-1: 0 1px 1px rgb(17 17 17 / 0.04), 0 2px 6px rgb(17 17 17 / 0.05);
+  --shadow-2: 0 1px 2px rgb(17 17 17 / 0.05), 0 8px 24px -6px rgb(17 17 17 / 0.12), 0 24px 60px -20px rgb(17 17 17 / 0.18);
+  --shadow-3: 0 2px 4px rgb(17 17 17 / 0.06), 0 18px 40px -10px rgb(17 17 17 / 0.2), 0 50px 100px -30px rgb(17 17 17 / 0.28);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0, 0.75, 0.2);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+
+  color-scheme: light;
+}
+
+/* ------------------------------------------------------------------ base */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: var(--t-md);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--f-display);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.on-dark :focus-visible {
+  outline-color: var(--lime);
+}
+
+::selection {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.latin {
+  font-family: var(--f-latin);
+  letter-spacing: 0.04em;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  inset-inline-start: 1rem;
+  top: -4rem;
+  z-index: 100;
+  background: var(--ink);
+  color: var(--white);
+  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
+  text-decoration: none;
+  transition: top 200ms var(--ease-out);
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* section head: number + eyebrow, shared across the page */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: var(--t-xs);
+  color: var(--mute);
+  letter-spacing: 0.02em;
+}
+
+.eyebrow .num {
+  font-family: var(--f-latin);
+  font-size: 0.6875rem;
+  color: var(--ink);
+  direction: ltr;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+.on-dark .eyebrow {
+  color: var(--dark-mute);
+}
+
+.on-dark .eyebrow .num {
+  color: var(--lime);
+}
+
+/* masked line reveal — text enters out of a cut */
+.cut {
+  display: block;
+  overflow: hidden;
+  padding-block: 0.08em;
+  margin-block: -0.08em;
+}
+
+.cut > span {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* ------------------------------------------------------------------ buttons */
+.btn {
+  --h: 56px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  min-height: var(--h);
+  border: 0;
+  padding: 0;
+  background: none;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: var(--t-md);
+  isolation: isolate;
+  /* icon sits on the right of the label, as in the approved hero */
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+}
+
+.btn__label {
+  display: inline-flex;
+  align-items: center;
+  height: var(--h);
+  padding-inline: 2.1rem 2.4rem;
+  background: var(--ink);
+  color: var(--white);
+  border-radius: 999px;
+  transition: transform 240ms var(--ease-out), background-color 240ms var(--ease-out);
+}
+
+.btn__icon {
+  display: grid;
+  place-items: center;
+  width: var(--h);
+  height: var(--h);
+  margin-inline-end: -12px;
+  position: relative;
+  z-index: 1;
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--ink);
+  border: 3px solid var(--paper);
+  transition: transform 260ms var(--ease-out);
+}
+
+.btn__icon svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 2.25;
+  transition: transform 260ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .btn:hover .btn__label {
+    transform: translateX(-4px);
+  }
+
+  .btn:hover .btn__icon {
+    transform: translateX(4px) rotate(8deg);
+  }
+
+  .btn:hover .btn__icon svg {
+    transform: translate(2px, -2px);
+  }
+}
+
+.btn:active .btn__label,
+.btn:active .btn__icon {
+  transform: scale(0.97);
+  transition-duration: 120ms;
+}
+
+.link-u {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.5rem;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.link-u::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 8px;
+  height: 1px;
+  background: currentColor;
+  transform-origin: right;
+  transition: transform 280ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .link-u:hover::after {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding-inline: 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: var(--t-xs);
+  color: var(--mute);
+  white-space: nowrap;
+}
+
+.tag--concept {
+  border-color: var(--ink);
+  color: var(--ink);
+  background: var(--lime);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* view transitions for project card → project page */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 600ms;
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-group(project-visual) {
+  animation-duration: 700ms;
+  animation-timing-function: var(--ease-io);
+}
+
+.wordmark {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 0;
+}
+
+.wordmark__svg {
+  height: auto;
+}
