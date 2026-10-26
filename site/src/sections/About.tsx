@@ -66,11 +66,19 @@ export function About() {
           מי אנחנו
         </h2>
         <p className="about__statement">
-          {STATEMENT.split(" ").map((w, i) => (
-            <span className={`w ${w.startsWith("RIMOV") || w === "Technologies." ? "ltr latin-w" : ""}`} key={i}>
-              {w}{" "}
-            </span>
-          ))}
+          {STATEMENT.replace("RIMOV Technologies.", "RIMOV_Technologies.")
+            .split(" ")
+            .map((w, i) =>
+              w.startsWith("RIMOV_") ? (
+                <span className="w" key={i}>
+                  <span className="ltr latin-w">RIMOV Technologies</span>.{" "}
+                </span>
+              ) : (
+                <span className="w" key={i}>
+                  {w}{" "}
+                </span>
+              ),
+            )}
         </p>
         <ol className="about__list">
           {PRINCIPLES.map((x, i) => (

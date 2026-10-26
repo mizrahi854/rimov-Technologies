@@ -9,12 +9,14 @@ import {
   PerspectiveCamera,
   PlaneGeometry,
   PMREMGenerator,
+  BackSide,
   Scene,
+  ShaderMaterial,
+  SphereGeometry,
   SRGBColorSpace,
   Vector2,
   WebGLRenderer,
 } from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 /**
@@ -36,15 +38,16 @@ vec3 sheet(vec2 q, float L) {
   float t = uTime;
   float a = q.x;
   float b = q.y;
-  float taper = (1.0 - 0.38 * pow(abs(a), 2.2));
+  float taper = 1.0 - 0.92 * pow(abs(a), 2.4);
   float R = (0.78 + 0.18 * cos(a * 1.8 + 0.6 * sin(t * 0.21)) + 0.04 * sin(b * 1.6 + t * 0.27)) * taper;
   R -= L * 0.085 * taper;
-  // folds run along the length of the form, so the twist turns them into long flowing ridges; phase drifts with time and pointer
-  float ph = b * 4.4 + a * 0.7 + sin(a * 1.7 + t * 0.33 + uPointer.x * 0.6) * 1.1 + t * 0.24;
+  float th = b * (1.95 - L * 0.08) + 0.25 * sin(a * 1.3 + t * 0.18);
+  // folds run along the length of the form, so the twist turns them into long flowing ridges.
+  // phase follows the angle (not b) so nested layers stay parallel and never cut through each other
+  float ph = th * 3.0 + a * 0.7 + sin(a * 1.7 + t * 0.33 + uPointer.x * 0.6) * 1.1 + t * 0.24;
   float wave = sin(ph);
   float fold = sign(wave) * (1.0 - pow(1.0 - abs(wave), 1.7));
-  R += (0.17 - L * 0.02) * fold * uAmp * taper;
-  float th = b * (1.95 - L * 0.08) + 0.25 * sin(a * 1.3 + t * 0.18);
+  R += (0.13 - L * 0.02) * fold * uAmp * taper;
   float x = a * 1.22;
   float y = R * sin(th);
   float z = R * cos(th);
@@ -73,7 +76,7 @@ export class FoldScene {
     uAmp: { value: 1 },
     uPointer: { value: new Vector2() },
     uLime: { value: new Color("#d5ff3f") },
-    uRim: { value: 0.8 },
+    uRim: { value: 1.0 },
   };
   private pointerTarget = new Vector2();
   private speed = 1;
@@ -101,15 +104,20 @@ export class FoldScene {
     host.appendChild(this.renderer.domElement);
 
     const pmrem = new PMREMGenerator(this.renderer);
-    const env = new RoomEnvironment();
-    this.scene.environment = pmrem.fromScene(env, 0.035).texture;
-    env.dispose();
+    const env = studioEnvironment();
+    this.scene.environment = pmrem.fromScene(env, 0.02).texture;
+    env.traverse((o) => {
+      if (o instanceof Mesh) {
+        o.geometry.dispose();
+        (o.material as ShaderMaterial).dispose();
+      }
+    });
     pmrem.dispose();
 
     this.material = new MeshPhysicalMaterial({
       color: new Color("#ffffff"),
       metalness: 1,
-      roughness: 0.12,
+      roughness: 0.1,
       clearcoat: 1,
       clearcoatRoughness: 0.08,
       envMapIntensity: 1.1,
@@ -136,7 +144,7 @@ export class FoldScene {
           "#include <opaque_fragment>",
           /* glsl */ `
           float fres = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition)));
-          float rim = smoothstep(0.42, 1.0, fres);
+          float rim = smoothstep(0.38, 0.95, fres);
           outgoingLight = mix(outgoingLight, uLime * 1.05, rim * uRim);
           #include <opaque_fragment>
           `,
@@ -246,4 +254,44 @@ export function webglAvailable() {
   } catch {
     return false;
   }
+}
+
+/**
+ * A soft white studio: bright sky, a graphite band low on the horizon and a cool
+ * floor. Reflected in the chrome it gives long smooth bands instead of hard box lights.
+ */
+function studioEnvironment() {
+  const scene = new Scene();
+  const mat = new ShaderMaterial({
+    side: BackSide,
+    depthWrite: false,
+    vertexShader: /* glsl */ `
+      varying vec3 vDir;
+      void main() {
+        vDir = normalize(position);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: /* glsl */ `
+      varying vec3 vDir;
+      void main() {
+        float y = vDir.y;
+        vec3 sky = vec3(1.0);
+        vec3 band = vec3(0.07, 0.075, 0.08);
+        vec3 floorc = vec3(0.46, 0.47, 0.48);
+        vec3 c = mix(floorc, sky, smoothstep(-0.35, 0.55, y));
+        // dark graphite band just below the horizon, broken up by azimuth
+        float az = atan(vDir.z, vDir.x);
+        float bandMask = exp(-pow((y + 0.02) / 0.2, 2.0)) * (0.75 + 0.25 * sin(az * 2.0));
+        c = mix(c, band, bandMask);
+        // a second, thinner dark streak higher up for crisp fold lines
+        c = mix(c, band, 0.85 * exp(-pow((y - 0.42) / 0.05, 2.0)) * smoothstep(-0.2, 0.4, sin(az + 0.6)));
+        c = mix(c, band * 2.0, 0.7 * exp(-pow((y - 0.75) / 0.04, 2.0)) * smoothstep(-0.3, 0.3, sin(az * 3.0)));
+        // big soft key light, upper left
+        float key = pow(max(dot(vDir, normalize(vec3(-0.6, 0.7, 0.4))), 0.0), 18.0);
+        c += vec3(2.2) * key;
+        gl_FragColor = vec4(c, 1.0);
+      }`,
+  });
+  scene.add(new Mesh(new SphereGeometry(10, 64, 32), mat));
+  return scene;
 }

@@ -50,7 +50,7 @@
 
 .proc__steps {
   display: grid;
-  gap: clamp(5rem, 12vw, 11rem);
+  gap: clamp(4rem, 9vw, 8rem);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -200,8 +200,8 @@
   width: 100%;
   height: auto;
   /* soften the crop edges into the panel */
-  mask-image: radial-gradient(120% 120% at 50% 50%, #000 62%, transparent 82%);
-  -webkit-mask-image: radial-gradient(120% 120% at 50% 50%, #000 62%, transparent 82%);
+  mask-image: radial-gradient(closest-side, #000 70%, transparent 100%);
+  -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent 100%);
   animation: proc-float 6s var(--ease-io) infinite;
 }
 

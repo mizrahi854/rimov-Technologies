@@ -193,7 +193,7 @@
     overflow: hidden;
   }
   .svc .svc__head {
-    padding-top: 130px;
+    padding-top: 118px;
     padding-bottom: var(--s-3);
   }
   .svc .svc__deck {
@@ -205,7 +205,7 @@
     position: absolute;
     inset-inline: var(--gutter);
     top: 40px;
-    height: min(62vh, 600px);
+    height: min(58vh, 560px);
     transform-origin: 50% 100%;
   }
 }

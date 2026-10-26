@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { projects } from "../data/content";
 import { DeviceCluster } from "../components/Mockups";
 import { ArrowUpLeft } from "../components/Icons";
-import { gsap, MQ } from "../lib/motion";
+import { gsap, MQ, snapToLabelsDirectional, type ScrollTrigger } from "../lib/motion";
 import "./Work.css";
 
 const TONES: Record<string, string> = {
@@ -33,6 +33,7 @@ export function Work() {
         gsap.set([...titles.slice(1), ...nums.slice(1)], { yPercent: 105 });
         gsap.set(metas.slice(1), { autoAlpha: 0, y: 10 });
 
+        let snapFn: (v: number, self?: ScrollTrigger) => number = (v) => v;
         const tl = gsap.timeline({
           defaults: { ease: "power2.inOut", duration: 1 },
           scrollTrigger: {
@@ -41,7 +42,7 @@ export function Work() {
             end: () => `+=${window.innerHeight * (n + 0.6)}`,
             pin: true,
             scrub: 0.7,
-            snap: { snapTo: "labels", duration: { min: 0.25, max: 0.7 }, ease: "power2.inOut", delay: 0.08 },
+            snap: { snapTo: (v: number, self?: ScrollTrigger) => snapFn(v, self), inertia: false, duration: { min: 0.25, max: 0.7 }, ease: "power2.inOut", delay: 0.08 },
             onUpdate: (self) => {
               const idx = Math.min(n - 1, Math.round(self.progress * (n - 1 + 0.75) - 0.05));
               setActive((a) => (a === Math.max(0, idx) ? a : Math.max(0, idx)));
@@ -53,12 +54,13 @@ export function Work() {
         for (let i = 0; i < n - 1; i++) {
           const at = i * 1.6 + 0.6;
           // the current piece sinks into depth while the next arrives from in front
-          tl.to(slides[i], { z: -520, rotateY: -16, rotateX: 6, xPercent: 12, autoAlpha: 0 }, at)
+          tl.to(slides[i], { z: -520, rotateY: -16, rotateX: 6, xPercent: 12, ease: "power2.in", duration: 0.7 }, at)
+            .to(slides[i], { autoAlpha: 0, duration: 0.35, ease: "none" }, at + 0.3)
             .fromTo(
               slides[i + 1],
               { z: 420, rotateY: 14, xPercent: -14, autoAlpha: 0 },
-              { z: 0, rotateY: 0, xPercent: 0, autoAlpha: 1 },
-              at,
+              { z: 0, rotateY: 0, xPercent: 0, autoAlpha: 1, duration: 0.8, ease: "power3.out" },
+              at + 0.4,
             )
             .to(titles[i], { yPercent: -105 }, at)
             .to(titles[i + 1], { yPercent: 0 }, at + 0.12)
@@ -90,6 +92,7 @@ export function Work() {
           .to(".work__copy", { autoAlpha: 0, y: -24, duration: 0.6 }, endAt)
           .fromTo(".work__handoff", { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.6 }, endAt + 0.4)
           .addLabel("stack");
+        snapFn = snapToLabelsDirectional(tl);
 
         // the floating cluster leans toward the pointer
         const scene = root.current!.querySelector<HTMLElement>(".work__scene")!;

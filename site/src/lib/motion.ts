@@ -18,3 +18,19 @@ export const MQ = {
 export { gsap, ScrollTrigger };
 
 if (import.meta.env.DEV) (window as unknown as { gsap: typeof gsap }).gsap = gsap;
+
+/**
+ * Snap a pinned timeline to its labels in the direction of travel, so a short
+ * scroll always moves to the next step and never springs back.
+ */
+export function snapToLabelsDirectional(tl: gsap.core.Timeline) {
+  return (value: number, self?: ScrollTrigger) => {
+    const points = Object.values(tl.labels)
+      .map((t) => t / tl.duration())
+      .sort((a, b) => a - b);
+    const dir = self?.direction ?? 1;
+    const eps = 0.004;
+    if (dir > 0) return points.find((p) => p > value + eps) ?? 1;
+    return [...points].reverse().find((p) => p < value + eps) ?? 0;
+  };
+}

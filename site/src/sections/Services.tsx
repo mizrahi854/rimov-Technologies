@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { services } from "../data/content";
 import { CrmDemo, SiteDemo, StoreDemo } from "../components/ServiceDemos";
 import { ArrowUpLeft } from "../components/Icons";
-import { gsap, MQ } from "../lib/motion";
+import { gsap, MQ, snapToLabelsDirectional, type ScrollTrigger } from "../lib/motion";
 import "./Services.css";
 
 const DEMOS = { site: SiteDemo, store: StoreDemo, crm: CrmDemo };
@@ -32,6 +32,7 @@ export function Services() {
         });
         cards.forEach((c, i) => gsap.set(c, rest(i)));
 
+        let snapFn: (v: number, self?: ScrollTrigger) => number = (v) => v;
         const tl = gsap.timeline({
           defaults: { ease: "power2.inOut", duration: 1 },
           scrollTrigger: {
@@ -40,7 +41,7 @@ export function Services() {
             end: () => `+=${window.innerHeight * (n - 0.2)}`,
             pin: true,
             scrub: 0.7,
-            snap: { snapTo: "labels", duration: { min: 0.25, max: 0.7 }, delay: 0.08, ease: "power2.inOut" },
+            snap: { snapTo: (v: number, self?: ScrollTrigger) => snapFn(v, self), inertia: false, duration: { min: 0.25, max: 0.7 }, delay: 0.08, ease: "power2.inOut" },
             onUpdate: (self) => {
               const idx = Math.min(n - 1, Math.round(self.progress * (n - 1)));
               setActive((a) => (a === idx ? a : idx));
@@ -64,6 +65,7 @@ export function Services() {
           tl.addLabel(`c${i + 1}`, at + 1.15);
         }
         tl.to({}, { duration: 0.3 });
+        snapFn = snapToLabelsDirectional(tl);
         return () => setPinned(false);
       });
 

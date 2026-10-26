@@ -240,8 +240,7 @@
 
 .contact__object {
   aspect-ratio: 1;
-  width: 120%;
-  margin-inline-end: -20%;
+  width: 100%;
 }
 
 @media (max-width: 899px) {
