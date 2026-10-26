@@ -209,3 +209,50 @@
     transform-origin: 50% 100%;
   }
 }
+
+/* ---------- page-flip deck ---------- */
+.svc__card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgb(17 17 17 / 0.0), rgb(17 17 17 / 0.55));
+  opacity: var(--shade, 0);
+}
+
+.svc__count {
+  display: none;
+}
+
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .svc .svc__deck {
+    perspective: 2200px;
+    perspective-origin: 70% 40%;
+  }
+
+  .svc .svc__card {
+    overflow: hidden;
+    inset-inline: var(--gutter) 24%;
+    transform-origin: 100% 50%;
+    backface-visibility: hidden;
+  }
+
+  /* giant outline numeral counting the pages */
+  .svc__count {
+    position: absolute;
+    left: var(--gutter);
+    top: 38vh;
+    display: grid;
+    font-size: clamp(5rem, 9vw, 9rem);
+    line-height: 0.9;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--ink);
+    direction: ltr;
+    pointer-events: none;
+  }
+
+  .svc__count > .cut {
+    grid-area: 1 / 1;
+  }
+}

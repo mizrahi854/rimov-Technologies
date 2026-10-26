@@ -260,3 +260,63 @@
     max-width: none;
   }
 }
+
+.proc__head-dot {
+  position: absolute;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: var(--lime);
+  box-shadow: 0 0 0 6px rgb(213 255 63 / 0.18), 0 0 30px 6px rgb(213 255 63 / 0.45);
+}
+
+/* huge outline numeral drifting behind each artwork */
+.proc__ghost {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  font-size: clamp(9rem, 22vw, 22rem);
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(255 255 255 / 0.13);
+  pointer-events: none;
+  z-index: 0;
+  direction: ltr;
+}
+
+.proc__step:nth-child(odd) .proc__ghost {
+  left: 2%;
+}
+
+.proc__step:nth-child(even) .proc__ghost {
+  right: 2%;
+}
+
+.proc__art,
+.proc__text {
+  position: relative;
+  z-index: 1;
+}
+
+.proc__art {
+  transition: filter 400ms var(--ease-out);
+}
+
+.proc__step:not(.is-on) .proc__art {
+  filter: grayscale(0.6) brightness(0.7);
+}
+
+@media (max-width: 899px) {
+  .proc__ghost {
+    font-size: 38vw;
+    top: auto;
+    bottom: -4%;
+    translate: none;
+  }
+
+  .proc__head-dot {
+    left: 50%;
+  }
+}

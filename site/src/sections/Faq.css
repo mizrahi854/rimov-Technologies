@@ -146,3 +146,94 @@
     padding-inline: calc(32px + 0.75rem) 0;
   }
 }
+
+/* ---------- ink wipe: rows fill with ink from the right, open rows stay inked ---------- */
+.faq__item {
+  position: relative;
+  isolation: isolate;
+  border-radius: 0;
+  transition: border-radius 400ms var(--ease-out);
+}
+
+.faq__item::before {
+  content: "";
+  position: absolute;
+  inset: 0 -1rem;
+  z-index: -1;
+  border-radius: 18px;
+  background: var(--ink);
+  clip-path: inset(0 0 0 100% round 18px);
+  transition: clip-path 520ms var(--ease-out);
+}
+
+.faq__q,
+.faq__n,
+.faq__a p {
+  transition: color 320ms var(--ease-out);
+}
+
+.faq__item.is-open::before {
+  clip-path: inset(0 0 0 0 round 18px);
+}
+
+.faq__item.is-open .faq__q,
+.faq__item.is-open .faq__a p {
+  color: var(--white);
+}
+
+.faq__item.is-open .faq__a p {
+  color: #cfcfca;
+}
+
+.faq__item.is-open .faq__n {
+  color: var(--lime);
+}
+
+.faq__item.is-open .faq__icon {
+  border-color: var(--lime);
+  color: var(--ink);
+}
+
+.faq__item.is-open + .faq__item {
+  border-top-color: transparent;
+}
+
+@media (hover: hover) {
+  .faq__item:not(.is-open):hover::before {
+    clip-path: inset(0 0 0 0 round 18px);
+    background: var(--paper-2);
+  }
+
+  .faq__item:not(.is-open):hover .faq__qt {
+    transform: translateX(-10px);
+  }
+}
+
+.faq__qt {
+  display: inline-block;
+  transition: transform 420ms var(--ease-out);
+}
+
+/* the answer rises out of a cut */
+.faq__a p {
+  clip-path: inset(0 0 100% 0);
+  transform: translateY(12px);
+  transition: clip-path 520ms var(--ease-out), transform 520ms var(--ease-out), opacity 300ms, color 320ms;
+}
+
+.faq__item.is-open .faq__a p {
+  clip-path: inset(0 0 0 0);
+  transform: none;
+}
+
+.faq__count {
+  display: block;
+  margin-top: var(--s-4);
+  font-family: var(--f-latin);
+  font-size: clamp(5rem, 9vw, 8rem);
+  line-height: 0.9;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--ink);
+  direction: ltr;
+  text-align: right;
+}

@@ -20,17 +20,10 @@ export function Services() {
       mm.add(MQ.desktop, () => {
         setPinned(true);
         const cards = gsap.utils.toArray<HTMLElement>(".svc__card");
-        // resting deck: each card behind the previous, a little higher and smaller
-        const rest = (depth: number) => ({
-          y: depth * -26,
-          scale: 1 - depth * 0.05,
-          rotateX: 0,
-          rotateZ: depth * -1.2,
-          xPercent: 0,
-          zIndex: n - depth,
-          filter: `brightness(${1 - depth * 0.06})`,
-        });
-        cards.forEach((c, i) => gsap.set(c, rest(i)));
+        const digits = gsap.utils.toArray<HTMLElement>(".svc__count .cut > span");
+        // a pile of pages: the top one is page 01, the rest wait underneath
+        cards.forEach((c, i) => gsap.set(c, { zIndex: n - i, scale: 1 - i * 0.035, y: i * 14, "--shade": i ? 0.35 : 0 }));
+        gsap.set(digits.slice(1), { yPercent: 105 });
 
         let snapFn: (v: number, self?: ScrollTrigger) => number = (v) => v;
         const tl = gsap.timeline({
@@ -40,8 +33,8 @@ export function Services() {
             start: "top top",
             end: () => `+=${window.innerHeight * (n - 0.2)}`,
             pin: true,
-            scrub: 0.7,
-            snap: { snapTo: (v: number, self?: ScrollTrigger) => snapFn(v, self), inertia: false, duration: { min: 0.25, max: 0.7 }, delay: 0.08, ease: "power2.inOut" },
+            scrub: 0.8,
+            snap: { snapTo: (v: number, self?: ScrollTrigger) => snapFn(v, self), inertia: false, duration: { min: 0.3, max: 0.8 }, delay: 0.08, ease: "power2.inOut" },
             onUpdate: (self) => {
               const idx = Math.min(n - 1, Math.round(self.progress * (n - 1)));
               setActive((a) => (a === idx ? a : idx));
@@ -51,17 +44,13 @@ export function Services() {
         tl.addLabel("c0");
         for (let i = 0; i < n - 1; i++) {
           const at = i * 1.4 + 0.3;
-          const front = cards[i];
-          // the front card is pulled down and flipped back, then tucked under the deck
-          tl.to(front, { yPercent: 62, rotateX: -48, rotateZ: 7, scale: 0.9, duration: 0.55, ease: "power2.in" }, at)
-            .set(front, { zIndex: 0 }, at + 0.55)
-            .to(front, { yPercent: 0, y: (n - 1) * -26, rotateX: 0, rotateZ: (n - 1) * -1.2, scale: 1 - (n - 1) * 0.05, filter: `brightness(${1 - (n - 1) * 0.06})`, duration: 0.6, ease: "power3.out" }, at + 0.55);
-          // the rest of the deck steps forward one place
-          for (let k = i + 1; k < n; k++) {
-            const depth = k - i - 1;
-            tl.to(cards[k], { y: depth * -26, scale: 1 - depth * 0.05, rotateZ: depth * -1.2, filter: `brightness(${1 - depth * 0.06})`, duration: 0.8, ease: "power3.inOut" }, at + 0.2)
-              .set(cards[k], { zIndex: n - depth }, at + 0.3);
-          }
+          // the page turns over its spine (the right edge, as in a Hebrew book) and lifts toward you
+          tl.to(cards[i], { rotateY: -92, skewY: -3, z: 160, "--shade": 0.55, duration: 0.55, ease: "power2.in" }, at)
+            .to(cards[i], { rotateY: -178, skewY: 0, z: 0, x: 40, "--shade": 0.9, autoAlpha: 0, duration: 0.55, ease: "power2.out" }, at + 0.55)
+            .to(cards[i + 1], { scale: 1, y: 0, "--shade": 0, duration: 0.9, ease: "power3.out" }, at + 0.25)
+            .to(digits[i], { yPercent: -105, duration: 0.6 }, at + 0.2)
+            .to(digits[i + 1], { yPercent: 0, duration: 0.6 }, at + 0.35);
+          for (let k = i + 2; k < n; k++) tl.to(cards[k], { scale: 1 - (k - i - 1) * 0.035, y: (k - i - 1) * 14, duration: 0.9 }, at + 0.25);
           tl.addLabel(`c${i + 1}`, at + 1.15);
         }
         tl.to({}, { duration: 0.3 });
@@ -107,6 +96,15 @@ export function Services() {
           )}
         </header>
 
+        {pinned && (
+          <div className="svc__count latin" aria-hidden="true">
+            {services.map((s) => (
+              <span className="cut" key={s.slug}>
+                <span>{s.num}</span>
+              </span>
+            ))}
+          </div>
+        )}
         <div className="svc__deck wrap">
           {services.map((s, i) => {
             const Demo = DEMOS[s.demo];

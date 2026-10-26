@@ -59,9 +59,10 @@ export function Contact() {
   });
 
   return (
-    <section className="contact" id="contact" aria-labelledby="contact-title">
+    <section className="contact on-dark" id="contact" data-nav-dark aria-labelledby="contact-title">
+      <div className="contact__glow" aria-hidden="true" />
       <div className="contact__grid wrap">
-        <div className="contact__form-col">
+        <div className="contact__form-col glass-panel">
           <p className="eyebrow">
             <span className="num">08</span> יצירת קשר
           </p>

@@ -17,6 +17,9 @@ export function Faq() {
           <h2 id="faq-title" className="faq__h2">
             מה <em>שואלים</em> לפני שמתחילים.
           </h2>
+          <span className="faq__count" aria-hidden="true">
+            {String(faqs.length).padStart(2, "0")}
+          </span>
           <p className="faq__aside">
             לא מצאתם תשובה? <a href="#contact">כתבו לנו</a> ונחזור אליכם.
           </p>

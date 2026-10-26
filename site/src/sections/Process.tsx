@@ -39,8 +39,56 @@ export function Process() {
           },
         );
 
+        const offs: (() => void)[] = [];
+        // a lime head rides the end of the spine fill
+        gsap.fromTo(
+          ".proc__head-dot",
+          { top: "0%" },
+          {
+            top: "100%",
+            ease: "none",
+            scrollTrigger: { trigger: ".proc__track", start: "top 55%", end: "bottom 55%", scrub: true },
+          },
+        );
+
         gsap.utils.toArray<HTMLElement>(".proc__step").forEach((step) => {
           ScrollTriggerToggle(step);
+          // giant numeral and artwork sit at different depths and slide past each other
+          gsap.fromTo(
+            step.querySelector(".proc__ghost"),
+            { yPercent: 40 },
+            { yPercent: -40, ease: "none", scrollTrigger: { trigger: step, start: "top bottom", end: "bottom top", scrub: true } },
+          );
+          gsap.fromTo(
+            step.querySelector(".proc__art img"),
+            { y: 50 },
+            { y: -50, ease: "none", scrollTrigger: { trigger: step, start: "top bottom", end: "bottom top", scrub: true } },
+          );
+          gsap.from(step.querySelector(".proc__title .cut > span"), {
+            yPercent: 110,
+            duration: 1,
+            ease: "expo.out",
+            scrollTrigger: { trigger: step, start: "top 70%", toggleActions: "play none none reverse" },
+          });
+          // the artwork tilts toward the pointer while hovered
+          const fig = step.querySelector<HTMLElement>(".proc__art")!;
+          const rx = gsap.quickTo(fig, "rotationX", { duration: 0.6, ease: "power3.out" });
+          const ry = gsap.quickTo(fig, "rotationY", { duration: 0.6, ease: "power3.out" });
+          const move = (e: PointerEvent) => {
+            const r = fig.getBoundingClientRect();
+            ry(((e.clientX - r.left) / r.width - 0.5) * 16);
+            rx(-((e.clientY - r.top) / r.height - 0.5) * 12);
+          };
+          const leave = () => {
+            rx(0);
+            ry(0);
+          };
+          fig.addEventListener("pointermove", move);
+          fig.addEventListener("pointerleave", leave);
+          offs.push(() => {
+            fig.removeEventListener("pointermove", move);
+            fig.removeEventListener("pointerleave", leave);
+          });
           const art = step.querySelector(".proc__art");
           gsap.fromTo(
             art,
@@ -63,6 +111,7 @@ export function Process() {
             scrollTrigger: { trigger: step, start: "top 60%", toggleActions: "play none none reverse" },
           });
         });
+        return () => offs.forEach((off) => off());
       });
       mm.add(MQ.reduced, () => {
         gsap.utils.toArray<HTMLElement>(".proc__step").forEach((s) => s.classList.add("is-on"));
@@ -94,6 +143,7 @@ export function Process() {
         <div className="proc__track wrap">
           <span className="proc__spine" aria-hidden="true">
             <span className="proc__fill" />
+            <span className="proc__head-dot" />
           </span>
           <ol className="proc__steps">
           {processSteps.map((s) => (
@@ -103,10 +153,17 @@ export function Process() {
                   <span className="proc__node" />
                 </span>
                 <p className="proc__num latin">{s.num}</p>
-                <h3 className="proc__title">{s.title}</h3>
+                <h3 className="proc__title">
+                  <span className="cut">
+                    <span>{s.title}</span>
+                  </span>
+                </h3>
                 <span className="proc__tag ltr">{s.tag}</span>
                 <p className="proc__body">{s.body}</p>
               </div>
+              <span className="proc__ghost latin" aria-hidden="true">
+                {s.num}
+              </span>
               <figure className="proc__art">
                 <img src={s.img} alt={s.alt} width={s.w} height={s.h} loading="lazy" decoding="async" />
               </figure>
