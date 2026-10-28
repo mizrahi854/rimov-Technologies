@@ -1,62 +1,31 @@
-// Small stroke icon set drawn to match the 1.75px line of the interface.
-type P = { className?: string };
-const base = { fill: "none", stroke: "currentColor", strokeWidth: 1.75, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+type P = { className?: string }
+const base = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true }
 
-export const ArrowUpLeft = ({ className }: P) => (
-  <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...base}>
-    <path d="M17 17 7 7M7 15V7h8" />
-  </svg>
-);
-export const ArrowUpRight = ({ className }: P) => (
-  <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...base}>
-    <path d="M7 17 17 7M9 7h8v8" />
-  </svg>
-);
-export const ArrowDown = ({ className }: P) => (
-  <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...base}>
-    <path d="M12 5v14M6 13l6 6 6-6" />
-  </svg>
-);
-export const ArrowLeft = ({ className }: P) => (
-  <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...base}>
-    <path d="M19 12H5M11 6l-6 6 6 6" />
-  </svg>
-);
-export const ArrowRight = ({ className }: P) => (
-  <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...base}>
-    <path d="M5 12h14M13 6l6 6-6 6" />
-  </svg>
-);
-export const Plus = ({ className }: P) => (
-  <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...base}>
-    <path d="M12 5v14M5 12h14" />
-  </svg>
-);
-export const Check = ({ className }: P) => (
-  <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...base}>
-    <path d="m5 12.5 4.5 4.5L19 7.5" />
-  </svg>
-);
-export const Calendar = ({ className }: P) => (
-  <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...base}>
-    <rect x="4" y="5" width="16" height="15" rx="2.5" />
-    <path d="M4 10h16M9 3v4M15 3v4" />
-  </svg>
-);
-export const Cart = ({ className }: P) => (
-  <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...base}>
-    <path d="M3 4h2.5l2.2 11h10.6L20.5 8H7" />
-    <circle cx="9.5" cy="19.5" r="1.2" />
-    <circle cx="17" cy="19.5" r="1.2" />
-  </svg>
-);
-export const Menu = ({ className }: P) => (
-  <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...base}>
-    <path d="M4 8h16M4 16h16" />
-  </svg>
-);
-export const Close = ({ className }: P) => (
-  <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...base}>
-    <path d="M6 6l12 12M18 6 6 18" />
-  </svg>
-);
+/** Arrow pointing up-left: "forward" in an RTL reading direction. */
+export const ArrowUpLeft = ({ className }: P) => (<svg viewBox="0 0 24 24" className={className} {...base} strokeWidth={2.2}><path d="M17 17 7 7M7 15V7h8" /></svg>)
+export const ArrowUpRight = ({ className }: P) => (<svg viewBox="0 0 24 24" className={className} {...base} strokeWidth={2.2}><path d="M7 17 17 7M9 7h8v8" /></svg>)
+export const ArrowLeft = ({ className }: P) => (<svg viewBox="0 0 24 24" className={className} {...base}><path d="M19 12H5M11 6l-6 6 6 6" /></svg>)
+export const ArrowRight = ({ className }: P) => (<svg viewBox="0 0 24 24" className={className} {...base}><path d="M5 12h14M13 6l6 6-6 6" /></svg>)
+export const ArrowDown = ({ className }: P) => (<svg viewBox="0 0 24 24" className={className} {...base} strokeWidth={2}><path d="M12 5v14M6 13l6 6 6-6" /></svg>)
+export const Plus = ({ className }: P) => (<svg viewBox="0 0 24 24" className={className} {...base}><path d="M12 5v14M5 12h14" /></svg>)
+export const Close = ({ className }: P) => (<svg viewBox="0 0 24 24" className={className} {...base}><path d="M6 6l12 12M18 6 6 18" /></svg>)
+export const Menu = ({ className }: P) => (<svg viewBox="0 0 24 24" className={className} {...base}><path d="M4 8h16M4 16h16" /></svg>)
+export const Check = ({ className }: P) => (<svg viewBox="0 0 24 24" className={className} {...base} strokeWidth={2.2}><path d="m5 12 4.5 4.5L19 7" /></svg>)
+export const External = ({ className }: P) => (<svg viewBox="0 0 24 24" className={className} {...base}><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>)
+export const Search = ({ className }: P) => (<svg viewBox="0 0 24 24" className={className} {...base}><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4-4" /></svg>)
+export const Bell = ({ className }: P) => (<svg viewBox="0 0 24 24" className={className} {...base}><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0" /></svg>)
+export const Calendar = ({ className }: P) => (<svg viewBox="0 0 24 24" className={className} {...base}><rect x="4" y="5" width="16" height="15" rx="3" /><path d="M4 10h16M9 3v4M15 3v4" /></svg>)
+export const Phone = ({ className }: P) => (<svg viewBox="0 0 24 24" className={className} {...base}><path d="M6.5 4h3l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16 16 0 0 1 4.5 6a2 2 0 0 1 2-2z" /></svg>)
+export const Mail = ({ className }: P) => (<svg viewBox="0 0 24 24" className={className} {...base}><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" /><path d="m4 7 8 6 8-6" /></svg>)
+export const Form = ({ className }: P) => (<svg viewBox="0 0 24 24" className={className} {...base}><rect x="4" y="3.5" width="16" height="17" rx="2.5" /><path d="M8 8h8M8 12h8M8 16h4" /></svg>)
+export const Chat = ({ className }: P) => (<svg viewBox="0 0 24 24" className={className} {...base}><path d="M4 18.5 5.3 15A7.5 7.5 0 1 1 9 18.6z" /><path d="M9 11h.01M12 11h.01M15 11h.01" strokeWidth={2.6} /></svg>)
+export const Camera = ({ className }: P) => (<svg viewBox="0 0 24 24" className={className} {...base}><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17 7h.01" strokeWidth={2.6} /></svg>)
+export const Globe = ({ className }: P) => (<svg viewBox="0 0 24 24" className={className} {...base}><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.5 2.6 3.5 5.5 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.5-3.5-8.5s1-5.9 3.5-8.5z" /></svg>)
+export const Thumb = ({ className }: P) => (<svg viewBox="0 0 24 24" className={className} {...base}><rect x="3.5" y="3.5" width="17" height="17" rx="4" /><path d="M13.5 20.5v-7h2.5l.5-2.5h-3V9.5c0-.8.4-1.5 1.5-1.5h1.5V5.8c-.5-.1-1.2-.2-2-.2-2 0-3.4 1.2-3.4 3.5V11H9v2.5h2.1v7" /></svg>)
+export const Cart = ({ className }: P) => (<svg viewBox="0 0 24 24" className={className} {...base}><path d="M3 4h2.5l2.2 11h10.6L20.5 7H6.6" /><circle cx="9" cy="19.5" r="1.3" /><circle cx="17" cy="19.5" r="1.3" /></svg>)
+export const Spark = ({ className }: P) => (<svg viewBox="0 0 24 24" className={className} {...base}><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6" /></svg>)
+export const Layers = ({ className }: P) => (<svg viewBox="0 0 24 24" className={className} {...base}><path d="m12 3.5 8.5 4.5L12 12.5 3.5 8z" /><path d="m3.5 12 8.5 4.5 8.5-4.5M3.5 16l8.5 4.5 8.5-4.5" /></svg>)
+export const Bolt = ({ className }: P) => (<svg viewBox="0 0 24 24" className={className} {...base}><path d="M13 3 5 13.5h6L10 21l8.5-10.5h-6z" /></svg>)
+export const Users = ({ className }: P) => (<svg viewBox="0 0 24 24" className={className} {...base}><circle cx="9" cy="8.5" r="3.5" /><path d="M2.8 19.5a6.3 6.3 0 0 1 12.4 0M15.5 5.3a3.5 3.5 0 0 1 0 6.4M17.8 14.3a6.3 6.3 0 0 1 3.4 5.2" /></svg>)
+export const Chart = ({ className }: P) => (<svg viewBox="0 0 24 24" className={className} {...base}><path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6" /></svg>)
+export const Device = ({ className }: P) => (<svg viewBox="0 0 24 24" className={className} {...base}><rect x="2.5" y="4.5" width="14" height="10" rx="1.5" /><path d="M6 18.5h7" /><rect x="16.5" y="9" width="5" height="10.5" rx="1.3" /></svg>)

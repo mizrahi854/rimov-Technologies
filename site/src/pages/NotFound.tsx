@@ -1,15 +1,16 @@
-import { Link } from "react-router-dom";
+import { usePageMeta } from '../lib/meta'
+import { PrimaryCta } from '../components/PageBits'
 
-export function NotFound() {
+export default function NotFound() {
+  usePageMeta('העמוד לא נמצא | RIMOV Technologies', 'העמוד שחיפשתם לא קיים.')
   return (
-    <section className="wrap" style={{ paddingBlock: "200px 120px", minHeight: "70vh" }}>
-      <p className="eyebrow">
-        <span className="num">404</span> העמוד לא נמצא
-      </p>
-      <h1 style={{ fontSize: "var(--t-3xl)", fontWeight: 500, marginTop: "1.5rem" }}>הדף שחיפשתם לא קיים.</h1>
-      <Link className="link-u" to="/" style={{ marginTop: "2rem" }}>
-        חזרה לעמוד הבית
-      </Link>
+    <section className="nf">
+      <div className="wrap">
+        <p className="nf__code en" aria-hidden="true">404</p>
+        <h1 className="h-1">העמוד הזה לא קיים.</h1>
+        <p className="lead" style={{ margin: '16px 0 32px' }}>אולי הקישור השתנה. אפשר לחזור לעמוד הבית ולהמשיך משם.</p>
+        <PrimaryCta to="/">לעמוד הבית</PrimaryCta>
+      </div>
     </section>
-  );
+  )
 }

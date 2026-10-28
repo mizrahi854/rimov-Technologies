@@ -1,19 +1,19 @@
-import { WORDMARK_PATH, WORDMARK_VIEWBOX } from "../brand/wordmark";
+import { WORDMARK_PATH, WORDMARK_VIEWBOX } from '../assets/wordmark'
 
-type Props = { className?: string; withTech?: boolean; title?: string };
+type Props = { className?: string; title?: string | null }
 
-/** RIMOV wordmark traced from the supplied logo. "Technologies" sits under the right of the word. */
-export function Wordmark({ className = "", withTech = false, title = "RIMOV Technologies" }: Props) {
+/** Official RIMOV wordmark (vector trace of the supplied logo). Inherits currentColor. */
+export function Wordmark({ className, title = 'RIMOV' }: Props) {
   return (
-    <span className={`wordmark ${className}`} dir="ltr">
-      <svg viewBox={WORDMARK_VIEWBOX} role="img" aria-label={title} className="wordmark__svg">
-        <path d={WORDMARK_PATH} fill="currentColor" fillRule="evenodd" />
-      </svg>
-      {withTech && (
-        <span className="wordmark__tech" aria-hidden="true">
-          Technologies
-        </span>
-      )}
-    </span>
-  );
+    <svg
+      className={className}
+      viewBox={WORDMARK_VIEWBOX}
+      role={title ? 'img' : undefined}
+      aria-label={title ?? undefined}
+      aria-hidden={title ? undefined : true}
+      focusable="false"
+    >
+      <path fill="currentColor" fillRule="evenodd" d={WORDMARK_PATH} />
+    </svg>
+  )
 }

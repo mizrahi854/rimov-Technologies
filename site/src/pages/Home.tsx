@@ -1,26 +1,30 @@
-import { Hero } from "../sections/Hero";
-import { GlassWork } from "../sections/GlassWork";
-import { Services } from "../sections/Services";
-import { Marquee } from "../sections/Marquee";
-import { Connect } from "../sections/Connect";
-import { Process } from "../sections/Process";
-import { About } from "../sections/About";
-import { Faq } from "../sections/Faq";
-import { Contact } from "../sections/Contact";
+import { usePageMeta } from '../lib/meta'
+import { HeroStage } from '../sections/home/HeroStage'
+import { SaraWork } from '../sections/sara/SaraWork'
+import { FoccusFeatures } from '../sections/foccus/FoccusFeatures'
+import { CrmShowcase, Connected, Offer } from '../sections/crm/Ottorize'
+import { Process } from '../sections/home/Process'
+import { About } from '../sections/home/About'
+import { Reasons } from '../sections/home/Reasons'
+import { Faq } from '../components/Faq'
 
-// Testimonials are intentionally absent: none were supplied, and none will be invented.
 export function Home() {
+  usePageMeta(
+    'RIMOV Technologies | אתרים, חנויות ומערכות CRM בהתאמה אישית',
+    'רימוב טכנולוגיות – עיצוב ופיתוח אתרי תדמית, דפי נחיתה, חנויות אונליין ומערכות CRM מותאמות לעסקים.',
+  )
   return (
     <>
-      <Hero />
-      <GlassWork />
-      <Marquee />
-      <Services />
-      <Connect />
+      <HeroStage />
+      <SaraWork />
+      <FoccusFeatures />
+      <CrmShowcase />
+      <Connected />
+      <Offer />
       <Process />
       <About />
+      <Reasons />
       <Faq />
-      <Contact />
     </>
-  );
+  )
 }

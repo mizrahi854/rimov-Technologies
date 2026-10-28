@@ -1,32 +1,49 @@
-# React + TypeScript + Vite
+# RIMOV Technologies — website
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19 + TypeScript + Vite, React Router, GSAP/ScrollTrigger. Hebrew-first, RTL.
 
-Currently, two official plugins are available:
+## Run
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # typecheck + production build → dist/
+npm run preview    # serve dist/
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+SPA fallback for hosting is included (`public/_redirects` for Netlify, `vercel.json` for Vercel).
+
+## Routes
+
+| Route | Content |
+|---|---|
+| `/` | Hero → cinematic transition → Selected work → Services → CRM demo → Connected channels → Capabilities → Process → About → Reasons → FAQ → Contact → Footer |
+| `/systems` | CRM hero, interactive demo (local only), features, automations, website→CRM journey, reports, tailoring process, FAQ, contact |
+| `/websites` | Website & landing-page service page with the two real projects |
+| `/ecommerce` | Online-store service page (illustrative previews, marked as such) |
+| `/work` | Both real projects: home view, alternate view, mobile view |
+
+## Things to configure (nothing here is invented)
+
+- **Contact form backend** — `src/config/site.ts` → `contactEndpoint`, or env `VITE_CONTACT_ENDPOINT`.
+  The form POSTs JSON `{ name, phone, email, message }` and only shows success on a 2xx response.
+  While empty, submitting shows an honest "not connected" notice.
+- **Phone / email / WhatsApp / social URLs** — `src/config/site.ts`. Empty values are hidden from the UI.
+- **Open Graph** — `index.html` has empty `og:image` and `og:url` placeholders.
+- **Portfolio slots** — `src/data/projects.ts`. Slots 3–4 are alternate views of projects 1–2;
+  repoint a slot to a new project/screenshot without touching components.
+
+## Assets
+
+- `public/media/brand/sculpture.*` — silver sculpture extracted from the approved hero mockup (696×716, the full resolution available in that mockup). A higher-resolution master would sharpen it on retina screens.
+- `src/assets/wordmark.ts` — vector trace of the supplied RIMOV logo PNG. Replace with the original vector file when available.
+- `public/media/work/*` — screenshots captured from the live sites (1440×900 desktop, 390×844 mobile) on 2026-10-27, AVIF + WebP.
+- Process illustrations are rebuilt in HTML/CSS from the supplied flat process screenshot (no separate source files were provided).
+- Service visuals (browser, phone, score card) are original HTML/CSS substitutes; the reference video's source images were not available.
+
+## Motion
+
+- Desktop (≥1024px, motion allowed): pinned hero→work scene, pinned services deck, pinned horizontal process.
+- Tablet/mobile: no pinning, short scroll-linked tilts and entrance reveals; swipe carousel for work.
+- `prefers-reduced-motion`: fully static layout, everything visible, no pins.
+- All triggers are scoped with `gsap.context` and reverted on route change (`src/lib/useGsap.ts`).

@@ -1,0 +1,97 @@
+import { lazy, Suspense, useLayoutEffect, useRef } from 'react'
+import { Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
+import { ScrollTrigger } from './lib/gsap'
+import { initReveals, queueRefresh } from './lib/reveal'
+import { Header } from './components/Header'
+import { Intro } from './components/Intro'
+import { Cursor } from './components/Cursor'
+import { initFlow } from './lib/flow'
+import { SaraFooter } from './sections/sara/SaraFooter'
+import { TransitionProvider, scrollToHash } from './components/Transition'
+import { Home } from './pages/Home'
+
+const Systems = lazy(() => import('./pages/Systems'))
+const Websites = lazy(() => import('./pages/Websites'))
+const Ecommerce = lazy(() => import('./pages/Ecommerce'))
+const Work = lazy(() => import('./pages/Work'))
+const NotFound = lazy(() => import('./pages/NotFound'))
+const DemoApp = lazy(() => import('./demo/DemoApp'))
+
+function RouteEffects({ main }: { main: React.RefObject<HTMLElement | null> }) {
+  const { pathname, hash } = useLocation()
+  const navType = useNavigationType()
+
+  useLayoutEffect(() => {
+    document.documentElement.classList.add('rv-ready')
+    window.scrollTo(0, 0)
+    let tries = 0
+    // wait a frame so lazy routes and pinned scenes can measure, then honor the hash
+    const tick = () => {
+      if (!main.current) return
+      initReveals(main.current)
+      ScrollTrigger.refresh()
+      if (hash) {
+        if (!scrollToHash(hash, false) && tries++ < 20) return void setTimeout(tick, 60)
+      }
+    }
+    const id = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(id)
+  }, [pathname]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // page-wide scroll dynamics (FORME fog/blur, ELEMENT blinds), rebuilt per route once content is in
+  useLayoutEffect(() => {
+    let undo = () => {}
+    const t = window.setTimeout(() => { if (main.current) undo = initFlow(main.current) }, 450)
+    return () => { clearTimeout(t); undo() }
+  }, [pathname]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // re-scan for new reveal targets when lazy content mounts
+  useLayoutEffect(() => {
+    if (!main.current) return
+    // only react when new reveal targets appear; never refresh in response to our own DOM work
+    const mo = new MutationObserver(() => {
+      if (main.current && initReveals(main.current) > 0) queueRefresh()
+    })
+    mo.observe(main.current, { childList: true, subtree: true })
+    return () => mo.disconnect()
+  }, [main])
+
+  void navType
+  return null
+}
+
+export function App() {
+  const main = useRef<HTMLElement>(null)
+  const { pathname } = useLocation()
+  // the demo is its own full-screen app: no site chrome, intro, cursor or scroll effects
+  if (pathname === '/demo' || pathname.startsWith('/demo/')) {
+    return (
+      <Suspense fallback={<div style={{ minHeight: '100vh', background: '#e6ecee' }} />}>
+        <Routes><Route path="/demo/*" element={<DemoApp />} /></Routes>
+      </Suspense>
+    )
+  }
+  return (
+    <TransitionProvider>
+      <a href="#main" className="skip-link">דילוג לתוכן</a>
+      <Intro />
+      <Cursor />
+      <Header />
+      <main id="main" ref={main} tabIndex={-1}>
+        <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/systems" element={<Systems />} />
+            <Route path="/websites" element={<Websites />} />
+            <Route path="/ecommerce" element={<Ecommerce />} />
+            <Route path="/work" element={<Work />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      </main>
+      {/* after <main> so its ref is attached when these layout effects run */}
+      <RouteEffects main={main} />
+      <SaraFooter key={pathname} />
+    </TransitionProvider>
+  )
+}
