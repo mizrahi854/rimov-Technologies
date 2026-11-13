@@ -9,6 +9,7 @@ npm install
 npm run dev        # http://localhost:5173
 npm run build      # typecheck + production build → dist/
 npm run preview    # serve dist/
+npm test           # catalog rules (node --test)
 ```
 
 SPA fallback for hosting is included (`public/_redirects` for Netlify, `vercel.json` for Vercel).
@@ -18,7 +19,7 @@ SPA fallback for hosting is included (`public/_redirects` for Netlify, `vercel.j
 | Route | Content |
 |---|---|
 | `/` | Hero → cinematic transition → Selected work → Services → CRM demo → Connected channels → Capabilities → Process → About → Reasons → FAQ → Contact → Footer |
-| `/systems` | CRM hero, interactive demo (local only), features, automations, website→CRM journey, reports, tailoring process, FAQ, contact |
+| `/systems` | Built on enigma.jetdomains.co.il's home-page composition: hero with layered UI cards → four pain points → before/after slider → dark systems map with 5 tabbed demo systems → catalog of built systems → pinned process ring → usage scenarios → FAQ → CTA → footer contact |
 | `/websites` | Website & landing-page service page with the two real projects |
 | `/ecommerce` | Online-store service page (illustrative previews, marked as such) |
 | `/work` | Both real projects: home view, alternate view, mobile view |
@@ -32,6 +33,11 @@ SPA fallback for hosting is included (`public/_redirects` for Netlify, `vercel.j
 - **Open Graph** — `index.html` has empty `og:image` and `og:url` placeholders.
 - **Portfolio slots** — `src/data/projects.ts`. Slots 3–4 are alternate views of projects 1–2;
   repoint a slot to a new project/screenshot without touching components.
+
+- **Systems catalog (/systems, "מערכות שכבר בנינו")** — `src/data/systems-catalog.ts`. There is no CMS, so this file is the
+  single source: add an object to `SYSTEMS_CATALOG` (copy `EXAMPLE_ENTRY`), put the cover in `public/media/systems/`,
+  set `status: 'published'`. `draft` items, unapproved links (`linkApproved`) and non-public URLs never render.
+  An empty category shows a labelled sample illustration. `npm test` checks the catalog rules.
 
 ## Assets
 
