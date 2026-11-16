@@ -4,5 +4,18 @@
   "installCommand": "npm ci --prefix site",
   "buildCommand": "npm run build --prefix site",
   "outputDirectory": "site/dist",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/app",
+      "destination": "https://rimov-app.vercel.app/app"
+    },
+    {
+      "source": "/app/:path*",
+      "destination": "https://rimov-app.vercel.app/app/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
 }
