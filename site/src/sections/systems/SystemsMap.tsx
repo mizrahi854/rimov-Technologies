@@ -1,38 +1,51 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { gsap, prefersReducedMotion } from '../../lib/gsap'
 import { Arcs, DemoTag, SxBtn } from './bits'
-import { CalendarDemo, CrmDemo, OpsDemo, QuotesDemo, SiteDemo } from './Demos'
+import { BillingDemo, CalendarDemo, CrmDemo, OpsDemo, SiteDemo } from './Demos'
+import { DataDemo } from './DataDemo'
 
 const TABS = [
   {
     key: 'crm', label: 'CRM ולידים', title: 'כל פנייה, עם תיק ופעולה הבאה',
-    points: ['פניות מהאתר ומערוצים נוספים', 'תיק לקוח עם היסטוריה', 'סטטוסים שמתאימים לתהליך שלכם', 'תזכורות ופעולה הבאה'],
-    hint: 'נסו: העבירו את דנה לוי מ״חדש״ ל״בטיפול״ וראו איך הסיכום מתעדכן.',
+    problem: 'פניות שנשכחות בוואטסאפ ובפתקים, ואף אחד לא יודע מי חוזר למי.',
+    points: ['פניות מהאתר ומערוצים נוספים', 'תיק לקוח עם היסטוריה', 'הצעת מחיר מתוך התיק'],
+    hint: 'נסו: העבירו את דנה לוי ל״בטיפול״ ושלחו לה הצעה.',
     cta: { to: '/demo', label: 'לפתוח את דמו ה-CRM המלא' }, Demo: CrmDemo,
   },
   {
-    key: 'site', label: 'ניהול אתרים', title: 'האתר מתעדכן ממסך ניהול',
-    points: ['פרויקטים, נכסים ושירותים', 'גלריות ותמונות', 'תוכן לפי סוג האתר', 'טיוטה ופרסום בלחיצה'],
-    hint: 'נסו: שנו את כותרת הפרויקט וראו את התצוגה המקדימה משתנה.',
-    cta: { to: '#catalog', label: 'למערכות ניהול לאתרים' }, Demo: SiteDemo,
-  },
-  {
-    key: 'cal', label: 'תורים ויומן', title: 'יומן שכל הצוות רואה',
-    points: ['קביעת תורים וזמינות', 'שיוך לאיש צוות', 'חלונות זמן פנויים', 'תזכורות ללקוחות'],
-    hint: 'נסו: בחרו תור ביומן כדי לראות את הפרטים שלו.',
+    key: 'cal', label: 'תורים ויומן', title: 'הלקוח קובע, היומן מתעדכן',
+    problem: 'טלפונים והודעות רק כדי למצוא שעה, ותורים כפולים.',
+    points: ['בחירת שירות ושעה מהטלפון', 'אישור מיידי ללקוח', 'יומן שבועי שכל הצוות רואה'],
+    hint: 'נסו: בחרו שירות ושעה, אשרו, וראו את התור נכנס ליומן.',
     cta: { to: '#contact', label: 'לדבר על מערכת תורים' }, Demo: CalendarDemo,
   },
   {
-    key: 'ops', label: 'תפעול וצוות', title: 'קריאות שירות מהפתיחה עד הסגירה',
-    points: ['פתיחת קריאות שירות', 'שיבוץ לטכנאי או לעובד', 'סטטוסים לאורך הטיפול', 'דיווח מהשטח'],
-    hint: 'נסו: בחרו קריאה והעבירו אותה לסטטוס הבא.',
+    key: 'ops', label: 'תפעול וצוות', title: 'משימה מהפתיחה עד הסיום',
+    problem: 'לא ברור מי בדרך, מי הגיע ומה כבר נסגר.',
+    points: ['פתיחת משימה', 'שיבוץ לאיש צוות', 'יציאה, הגעה וסיום מהשטח'],
+    hint: 'נסו: פתחו משימה, שבצו אותה וקדמו את הסטטוס.',
     cta: { to: '#contact', label: 'לדבר על מערכת תפעול' }, Demo: OpsDemo,
   },
   {
-    key: 'bill', label: 'הצעות וגבייה', title: 'רואים מה נחתם ומה עוד פתוח',
-    points: ['הצעות מחיר פתוחות', 'סטטוס חתימה', 'מקדמה ויתרה לתשלום', 'סינון לפי סטטוס'],
-    hint: 'נסו: סננו לפי סטטוס ובחרו הצעה כדי לראות כמה שולם.',
-    cta: { to: '#contact', label: 'לדבר על מערכת הצעות וגבייה' }, Demo: QuotesDemo,
+    key: 'bill', label: 'גבייה', title: 'רואים מי שילם ומה עוד פתוח',
+    problem: 'כסף שמחכה בחוץ כי אף אחד לא עוקב אחרי מה שלא שולם.',
+    points: ['יתרה פתוחה בזמן אמת', 'רישום תשלום', 'הפרדה בין ממתין לשולם'],
+    hint: 'נסו: רשמו תשלום וראו את היתרה והגרף משתנים יחד.',
+    cta: { to: '#contact', label: 'לדבר על מערכת גבייה' }, Demo: BillingDemo,
+  },
+  {
+    key: 'site', label: 'ניהול אתר ותוכן', title: 'האתר מתעדכן ממסך ניהול',
+    problem: 'כל תיקון קטן באתר מחכה למישהו שיעשה אותו.',
+    points: ['בחירת אזור בעמוד', 'עריכת טקסט ותמונה', 'תצוגה מקדימה לפני פרסום'],
+    hint: 'נסו: שנו כותרת או תמונה וראו את התצוגה המקדימה.',
+    cta: { to: '#catalog', label: 'למערכות ניהול לאתרים' }, Demo: SiteDemo,
+  },
+  {
+    key: 'data', label: 'דשבורד נתונים', title: 'המספרים של העסק במסך אחד',
+    problem: 'נתונים שמפוזרים בגיליונות ולא עוזרים להחליט.',
+    points: ['מגמה לאורך זמן', 'השוואה בין מקורות', 'חלוקה לפי סטטוס'],
+    hint: 'נסו: החליפו טווח תאריכים וראו את הכול מתעדכן.',
+    cta: { to: '#contact', label: 'לדבר על דשבורד לעסק' }, Demo: DataDemo,
   },
 ] as const
 
@@ -111,6 +124,7 @@ export function SystemsMap() {
               >
                 <div className="sxm__copy sxm-anim">
                   <h3 className="sxm__title"><span className="sx-mark">{t.title}</span></h3>
+                  <p className="sxm__problem">{t.problem}</p>
                   <ul className="sxm__points">{t.points.map((p) => <li key={p}>{p}</li>)}</ul>
                   <p className="sxm__hint">{t.hint}</p>
                   <SxBtn to={t.cta.to} size="sm">{t.cta.label}</SxBtn>

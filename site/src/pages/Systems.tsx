@@ -1,8 +1,10 @@
 import '@fontsource-variable/rubik/wght.css'
 import '../styles/systems.css'
+import '../styles/systems-demos.css'
 import { usePageMeta } from '../lib/meta'
 import { Faq, type QA } from '../components/Faq'
 import { SysHero } from '../sections/systems/Hero'
+import { CrmBoard } from '../sections/systems/CrmBoard'
 import { Pains } from '../sections/systems/Pains'
 import { Compare } from '../sections/systems/Compare'
 import { SystemsMap } from '../sections/systems/SystemsMap'
@@ -31,6 +33,7 @@ export default function Systems() {
   return (
     <div className="sx">
       <SysHero />
+      <CrmBoard />
       <Pains />
       <Compare />
       <SystemsMap />
