@@ -66,8 +66,8 @@ export function ProcessRing() {
           <svg viewBox="0 0 600 600">
             <defs>
               <linearGradient id="sxr-g" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#4d6b00" />
-                <stop offset="1" stopColor="#9fd10f" />
+                <stop offset="0" stopColor="#9a2e00" />
+                <stop offset="1" stopColor="#c4450e" />
               </linearGradient>
             </defs>
             <circle className="sxr-track" cx="300" cy="300" r={R} />

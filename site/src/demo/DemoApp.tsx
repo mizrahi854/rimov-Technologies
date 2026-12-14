@@ -25,8 +25,8 @@ const OFF = [{ t: 'חיובים', i: 'card' }, { t: 'צוות', i: 'team' }]
 function OfficeMark() {
   return (
     <svg className="dm-brand__mark" viewBox="0 0 44 32" aria-hidden="true">
-      <path d="M4 26C9 11 21 4 40 4c-3 15-14 24-30 24" fill="#c6ef2f" />
-      <path d="M4 26C13 22 21 15 27 9" fill="none" stroke="#5c8a00" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M4 26C9 11 21 4 40 4c-3 15-14 24-30 24" fill="#df4f11" />
+      <path d="M4 26C13 22 21 15 27 9" fill="none" stroke="#a93300" strokeWidth="2.6" strokeLinecap="round" />
     </svg>
   )
 }

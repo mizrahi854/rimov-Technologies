@@ -41,9 +41,9 @@ export function Arcs({ variant = 'hero' }: { variant?: 'hero' | 'band' | 'cta' }
     <svg className={`sx-arcs sx-arcs--${variant}`} viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id={`${id}a`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#D5FF3F" />
-          <stop offset=".55" stopColor="#B8E81A" />
-          <stop offset="1" stopColor="#D5FF3F" stopOpacity="0" />
+          <stop offset="0" stopColor="#ff5500" />
+          <stop offset=".55" stopColor="#CE4D15" />
+          <stop offset="1" stopColor="#ff5500" stopOpacity="0" />
         </linearGradient>
         <linearGradient id={`${id}b`} x1="1" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#C9CBCC" />
@@ -61,7 +61,7 @@ export function Arcs({ variant = 'hero' }: { variant?: 'hero' | 'band' | 'cta' }
       {variant === 'band' && (
         <>
           <circle cx="1490" cy="120" r="230" fill="none" stroke={`url(#${id}a)`} strokeWidth="60" />
-          <circle cx="-40" cy="760" r="180" fill="none" stroke="#D5FF3F" strokeOpacity=".16" strokeWidth="40" />
+          <circle cx="-40" cy="760" r="180" fill="none" stroke="#ff5500" strokeOpacity=".16" strokeWidth="40" />
         </>
       )}
       {variant === 'cta' && (

@@ -1,10 +1,10 @@
 /* ═══════════════ CRM SEQUENCE — 1:1 with Ottorize ═══════════════ */
 :root {
-  --ott-green: #12b76a;
-  --ott-green-2: #35ad77;
+  --ott-green: #ff5500;
+  --ott-green-2: #e64500;
   --ott-orange: #ff9500;
   --ott-orange-2: #ffb246;
-  --ott-mint: #8cd1b2;
+  --ott-mint: #ffb08a;
   --ott-panel: #f2f4f7;
   --ott-grey: #8f8f8f;
 }
@@ -15,12 +15,12 @@
   position: relative; overflow: hidden; isolation: isolate; border-radius: 0 0 40px 40px;
   max-width: 1440px; margin-inline: auto; padding: 150px 0 56px;
   background:
-    radial-gradient(60% 34% at 50% 104%, rgba(140, 209, 178, .95), rgba(140, 209, 178, 0) 100%),
-    linear-gradient(180deg, #ffffff 0%, #ffffff 26%, #f6fbf9 40%, #e9f5ef 62%, #cdeadb 100%);
+    radial-gradient(60% 34% at 50% 104%, rgba(255, 176, 138, .95), rgba(255, 176, 138, 0) 100%),
+    linear-gradient(180deg, #ffffff 0%, #ffffff 26%, #fffaf7 40%, #fff0e8 62%, #ffd6c2 100%);
 }
 .ott__panel::after { /* mint band hugging the bottom edge, as in the shot */
   content: ''; position: absolute; inset: auto 0 0; height: 150px; z-index: -1;
-  background: linear-gradient(180deg, rgba(140, 209, 178, 0), rgba(129, 204, 169, .9));
+  background: linear-gradient(180deg, rgba(255, 176, 138, 0), rgba(255, 160, 115, .9));
 }
 .ott__arcs { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
 .ott__arcs path, .ott__arcs circle { fill: none; stroke: rgba(255, 255, 255, .85); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
@@ -46,7 +46,7 @@
   position: relative; border-radius: 20px; padding: 9px; height: calc(var(--z, 1) * 800px); overflow: hidden;
   background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,.35));
   border: 1.5px solid rgba(255, 255, 255, .95);
-  box-shadow: 0 30px 60px -30px rgba(40, 110, 80, .35);
+  box-shadow: 0 30px 60px -30px rgba(128, 71, 47, .35);
 }
 .ott__fine { max-width: 1440px; margin: 14px auto 0; text-align: center; font-size: 12.5px; color: var(--faint); }
 
@@ -175,7 +175,7 @@
 .otb__who { display: flex; align-items: center; gap: 12px; }
 .otb__who i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #fff; flex: none; }
 .otb__who i[data-k='0'] { background: linear-gradient(135deg, #f6b24b, #4a7db8); }
-.otb__who i[data-k='1'] { background: linear-gradient(135deg, #8ac16d, #f0c27a); }
+.otb__who i[data-k='1'] { background: linear-gradient(135deg, #ae684a, #f0c27a); }
 .otb__who i[data-k='2'] { background: linear-gradient(135deg, #c98b6b, #5c4b3b); }
 .otb__who i svg { width: 17px; height: 17px; }
 .otb__who b { display: block; font-size: 14px; font-weight: 500; }

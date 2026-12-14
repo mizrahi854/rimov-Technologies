@@ -12,7 +12,7 @@ const FILTERS: { k: F; t: string; dot?: string }[] = [
 const ORDER: Record<DocStatus, number> = { missing: 0, review: 1, received: 2 }
 
 function FileIcon({ f }: { f: Doc['file'] }) {
-  const c = f === 'pdf' ? '#e5484d' : f === 'xls' ? '#2f9e44' : '#6b5bd6'
+  const c = f === 'pdf' ? '#e5484d' : f === 'xls' ? '#9b4f2e' : '#6b5bd6'
   return (
     <svg className="dm-fileico" width="22" height="26" viewBox="0 0 22 26" aria-hidden="true">
       <path d="M3 1h11l6 6v16a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2z" fill="#fff" stroke={c} strokeWidth="1.4" />
