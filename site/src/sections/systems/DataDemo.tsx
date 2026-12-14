@@ -15,10 +15,7 @@ const LEADS = Array.from({ length: 90 }, (_, day) => {
 }).flat()
 const RANGES = [{ d: 7, t: '7 ימים', step: 1 }, { d: 30, t: '30 יום', step: 5 }, { d: 90, t: '90 יום', step: 15 }]
 
-export function DataDemo({ reset }: { reset: number }) {
-  return <DataInner key={reset} />
-}
-function DataInner() {
+export function DataDemo() {
   const [r, setR] = useState(1)
   const [hover, setHover] = useState<number | null>(null)
   const { d, step } = RANGES[r]

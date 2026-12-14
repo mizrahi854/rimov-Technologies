@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Form } from '../../components/Icons'
 
-/** The one card that travels: identical markup in the hero and in the CRM board, sized in em. */
+/** Glass event card, sized in em. Styles live in styles/robot.css. */
 export function EventCard({ icon, title, meta, when, tone = 'plain', className = '', children }: { icon: ReactNode; title: string; meta: ReactNode; when?: string; tone?: 'plain' | 'accent' | 'ink'; className?: string; children?: ReactNode }) {
   return (
     <span className={`hx-card ${className}`}>

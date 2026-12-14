@@ -1,0 +1,67 @@
+/* ═══════════ shared: robot chapter (home + /systems) and the event card ═══════════ */
+
+/* Liquid glass: blur + saturation, bright inner rim, soft drop. Text stays near-black on ≥ .66 white. */
+.hx-card {
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .85em;
+  width: 17.4em; font-size: 13px; padding: .95em 1em; border-radius: 1.55em; text-align: start;
+  background: linear-gradient(155deg, rgba(255,255,255,.86), rgba(255,255,255,.66) 55%, rgba(255,255,255,.76));
+  -webkit-backdrop-filter: blur(16px) saturate(1.7); backdrop-filter: blur(16px) saturate(1.7);
+  border: 1px solid rgba(16,16,16,.07);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 0 0 1px rgba(255,255,255,.55), 0 1px 2px rgba(16,16,16,.06), 0 18px 34px -16px rgba(16,16,16,.32);
+}
+.hx-card__i { width: 2.9em; height: 2.9em; border-radius: 1em; display: grid; place-items: center; background: #fff; color: var(--sx-ink); box-shadow: 0 1px 2px rgba(16,16,16,.1); }
+.hx-card__i svg { width: 1.5em; height: 1.5em; }
+.hx-card__i--accent { background: var(--lime); }
+.hx-card__i--ink { background: var(--sx-ink); color: var(--lime); }
+.hx-card__t { display: grid; min-width: 0; }
+.hx-card__t b { font-size: 1.14em; color: var(--sx-ink); line-height: 1.3; }
+.hx-card__t small { font-size: .95em; color: #3f3f3c; line-height: 1.4; }
+.hx-card em { align-self: start; font-style: normal; font-size: .85em; color: #55554f; }
+
+
+.rs { --sx-ink: #101010; --sx-text: #2b2b29; position: relative; z-index: 1; padding-block: clamp(80px, 9vw, 130px) clamp(48px, 6vw, 88px); --rs-top: 96px; }
+.rs__head { max-width: 900px; margin: 0 auto clamp(20px, 2.6vw, 36px); padding-inline: var(--gutter); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.rs__stage { position: relative; max-width: 1220px; margin-inline: auto; }
+.rs__robot { display: block; position: relative; z-index: 2; width: auto; max-width: 100%; margin-inline: auto;
+  -webkit-mask-image: linear-gradient(#000 78%, transparent 99%); mask-image: linear-gradient(#000 78%, transparent 99%); }
+.rs__link { display: block; border-radius: 22px; color: inherit; }
+.rs__link:focus-visible { outline: 3px solid var(--sx-ink); outline-offset: 3px; }
+.rs__link .hx-card { width: 100%; transition: border-color .2s, transform .2s var(--ease-out); }
+.rs__link:hover .hx-card { border-color: var(--lime); transform: translateY(-3px); }
+
+/* desktop: cards sit beside the silhouette, under the robot layer so they can come out from behind it */
+@media (min-width: 1024px) {
+  .rs__stage { height: min(740px, calc(100svh - var(--rs-top) - 12px)); min-height: 540px; }
+  .rs__robot { position: absolute; bottom: 0; left: 50%; height: 100%; max-width: none; translate: -50% 0; }
+  .rs__item { position: absolute; z-index: 1; width: clamp(190px, 16vw, 220px); }
+  /* right column then left, staggered; source order = reading order */
+  .rs__item--crm  { right: 11%; top: 17%; }
+  .rs__item--cal  { left: 11%; top: 22%; }
+  .rs__item--ops  { right: 7%; top: 44%; }
+  .rs__item--bill { left: 7%;  top: 49%; }
+  .rs__item--site { right: 12%; top: 71%; }
+  .rs__item--data { left: 12%; top: 76%; }
+}
+@media (min-width: 1024px) and (max-width: 1180px) {
+  .rs__item--crm, .rs__item--site { right: 2%; } .rs__item--ops { right: 0; }
+  .rs__item--cal, .rs__item--data { left: 2%; } .rs__item--bill { left: 0; }
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .rs__track { height: calc(min(740px, 100svh - var(--rs-top) - 12px) + 150vh); }
+  .rs--short .rs__track { height: calc(min(740px, 100svh - var(--rs-top) - 12px) + 115vh); }
+  .rs__stage { position: sticky; top: var(--rs-top); }
+}
+@media (max-width: 1023px) {
+  .rs__stage { padding-inline: var(--gutter); }
+  .rs__robot { height: clamp(330px, 92vw, 480px); margin-bottom: -34px; }
+  .rs__cards { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; max-width: 680px; margin-inline: auto; }
+  .rs__link, .rs__link .hx-card { height: 100%; }
+}
+@media (max-width: 560px) {
+  .rs__cards { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}
+
+/* the door to /systems, under the homepage version */
+.rs-bridge { max-width: 640px; margin: clamp(40px, 5vw, 64px) auto 0; padding-inline: var(--gutter); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.rs-bridge h3 { font-family: var(--f-head, var(--f-he)); font-size: clamp(26px, 2.9vw, 40px); font-weight: 800; line-height: 1.14; letter-spacing: -.015em; text-wrap: balance; }
+.rs-bridge p { font-size: clamp(17px, 1.3vw, 19px); line-height: 1.6; color: var(--tx-2, #5f5f5b); text-wrap: balance; }

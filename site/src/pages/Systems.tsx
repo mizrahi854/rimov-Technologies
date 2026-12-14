@@ -3,14 +3,14 @@ import '../styles/systems.css'
 import '../styles/systems-demos.css'
 import { usePageMeta } from '../lib/meta'
 import { Faq, type QA } from '../components/Faq'
-import { SysHero } from '../sections/systems/Hero'
-import { CrmBoard } from '../sections/systems/CrmBoard'
-import { Pains } from '../sections/systems/Pains'
+import { SxTitle } from '../sections/systems/bits'
+import { DashboardHero } from '../sections/systems/DashboardHero'
+import { RobotSystems } from '../sections/shared/RobotSystems'
 import { Compare } from '../sections/systems/Compare'
-import { SystemsMap } from '../sections/systems/SystemsMap'
+import { Chapters } from '../sections/systems/Chapters'
 import { Catalog } from '../sections/systems/Catalog'
 import { ProcessRing } from '../sections/systems/ProcessRing'
-import { Examples, FinalCta } from '../sections/systems/Closing'
+import { FinalCta } from '../sections/systems/Closing'
 
 /*
   /systems — composition, type scale, light/dark rhythm and motion follow enigma.jetdomains.co.il (home page).
@@ -32,14 +32,12 @@ export default function Systems() {
   )
   return (
     <div className="sx">
-      <SysHero />
-      <CrmBoard />
-      <Pains />
-      <Compare />
-      <SystemsMap />
+      <DashboardHero />
+      <RobotSystems heading={<SxTitle id="rs-title" className="sx-t--c" light="מערכת אחת," bold="כל מה שהעסק מנהל" />} />
+      <Chapters />
       <Catalog />
+      <Compare />
       <ProcessRing />
-      <Examples />
       <Faq items={SYS_FAQ} title="שאלות על מערכות" id="sys-faq" />
       <FinalCta />
     </div>
