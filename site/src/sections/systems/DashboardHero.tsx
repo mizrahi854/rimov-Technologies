@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useRef, type CSSProperties } from 'react'
 import { gsap, MQ_DESKTOP } from '../../lib/gsap'
 import { useGsap } from '../../lib/useGsap'
 import { SxBtn } from './bits'
@@ -22,23 +22,24 @@ export function DashboardHero() {
       gsap.fromTo('.dh__main', { y: 22, scale: 0.97 }, { y: 0, scale: 1, ease: 'none', scrollTrigger: st })
       gsap.fromTo('.dh-win--feed', { y: 190 }, { y: 0, ease: 'none', scrollTrigger: st })
       gsap.fromTo('.dh-win--next', { y: 260 }, { y: 0, ease: 'none', scrollTrigger: st })
-      gsap.fromTo('.dh__lines', { opacity: 0.35 }, { opacity: 1, ease: 'none', scrollTrigger: st })
+      gsap.to('.dh__beams', { yPercent: -10, opacity: 0.55, ease: 'none', scrollTrigger: { trigger: '.dh', start: 'top top', end: 'bottom top', scrub: 0.5 } })
     })
   })
 
   return (
-    <section className="dh" ref={root} aria-labelledby="dh-title">
+    <section className="dh on-dark" ref={root} aria-labelledby="dh-title">
+      {/* live light behind everything: slow orange beams on black, after Raycast */}
+      <div className="dh__beams" aria-hidden="true"><div className="dh__fan"><i style={{ '--l': '31%', '--w': '2px', '--t': '20%', '--h': '70%', '--o': 0.25 } as CSSProperties} /><i style={{ '--l': '35%', '--w': '3px', '--t': '26%', '--h': '60%', '--o': 0.3 } as CSSProperties} /><i style={{ '--l': '39%', '--w': '6px', '--t': '24%', '--h': '60%', '--o': 0.4 } as CSSProperties} /><i style={{ '--l': '42.5%', '--w': '46px', '--t': '36%', '--h': '38%', '--o': 0.75 } as CSSProperties} /><i style={{ '--l': '45.6%', '--w': '110px', '--t': '30%', '--h': '44%', '--o': 0.95 } as CSSProperties} /><i style={{ '--l': '49.4%', '--w': '170px', '--t': '26%', '--h': '50%', '--o': 1 } as CSSProperties} /><i style={{ '--l': '54%', '--w': '120px', '--t': '32%', '--h': '44%', '--o': 0.95 } as CSSProperties} /><i style={{ '--l': '57.6%', '--w': '52px', '--t': '30%', '--h': '42%', '--o': 0.8 } as CSSProperties} /><i style={{ '--l': '60.6%', '--w': '10px', '--t': '24%', '--h': '54%', '--o': 0.4 } as CSSProperties} /><i style={{ '--l': '64%', '--w': '3px', '--t': '18%', '--h': '64%', '--o': 0.3 } as CSSProperties} /><i style={{ '--l': '68%', '--w': '2px', '--t': '14%', '--h': '70%', '--o': 0.22 } as CSSProperties} /></div></div>
       <div className="dh__head sx-wrap">
         <h1 className="dh__title" id="dh-title">כל העסק. <span className="sx-mark">מערכת אחת.</span></h1>
         <p className="dh__sub">לידים, תורים, משימות וגבייה במערכת שבנויה לפי הדרך שבה אתם עובדים.</p>
         <div className="dh__btns">
-          <SxBtn to="#contact">לקביעת שיחת אפיון</SxBtn>
+          <SxBtn to="#contact" tone="lime">לקביעת שיחת אפיון</SxBtn>
           <SxBtn to="#map" tone="light">לראות את המערכות בפעולה</SxBtn>
         </div>
       </div>
 
       <div className="dh__stage" id="crm">
-        <div className="dh__lines" aria-hidden="true" />
         <aside className="dh-win dh-win--feed" aria-label="פניות אחרונות, נתוני דוגמה">
           <p className="dh-win__h"><b>פניות אחרונות</b><span className="en">3</span></p>
           <ul>
