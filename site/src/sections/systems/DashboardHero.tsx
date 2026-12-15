@@ -1,60 +1,82 @@
-import { useRef, type CSSProperties } from 'react'
+import { useRef, useState } from 'react'
 import { gsap, MQ_DESKTOP } from '../../lib/gsap'
 import { useGsap } from '../../lib/useGsap'
+import { Calendar, Chart, Check, Form, Globe, Users } from '../../components/Icons'
 import { SxBtn } from './bits'
 import { CrmApp } from './CrmApp'
 import { DemoStage } from './Walkthrough'
 
+/* What a business can choose to run on its system: the principle "built around you", made tangible. */
+const MODULES = [
+  { key: 'leads', label: 'לידים ומכירות', icon: <Form /> },
+  { key: 'cal', label: 'תורים ויומן', icon: <Calendar /> },
+  { key: 'team', label: 'צוות ומשימות', icon: <Users /> },
+  { key: 'bill', label: 'גבייה ותשלומים', icon: <Check /> },
+  { key: 'site', label: 'אתר ותוכן', icon: <Globe /> },
+  { key: 'data', label: 'דוחות ונתונים', icon: <Chart /> },
+]
+
 /*
-  Product-first opening (pacing after Raycast, staging after Attio): one headline, one line, the buttons,
-  and the CRM window already rising into the bottom of the first screen. Scroll moves the same windows into
-  place at slightly different speeds; nothing is pinned, so the page simply continues afterwards.
+  One message, one question, one product. A big two-line headline, a short line, then "what does your business
+  need to run?" as selectable tiles; the answer is echoed back and leads to the call. The CRM window rises below.
 */
 export function DashboardHero() {
   const root = useRef<HTMLElement>(null)
+  const [picked, setPicked] = useState<string[]>(['leads', 'cal'])
+  const toggle = (k: string) => setPicked((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]))
+  const names = MODULES.filter((m) => picked.includes(m.key)).map((m) => m.label)
+
   useGsap(root, () => {
     const mm = gsap.matchMedia()
     mm.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.from('.dh__head > *', { y: 12, opacity: 0, duration: 0.42, stagger: 0.06, ease: 'power2.out', clearProps: 'transform,opacity' })
+      gsap.from('.dh__head > *', { y: 14, opacity: 0, duration: 0.45, stagger: 0.06, ease: 'power2.out', clearProps: 'transform,opacity' })
+      gsap.from('.dh-chip', { scale: 0.6, opacity: 0, duration: 0.5, stagger: 0.12, delay: 0.5, ease: 'back.out(1.6)', clearProps: 'transform,opacity' })
     })
     mm.add(MQ_DESKTOP, () => {
-      const st = { trigger: '.dh__stage', start: 'top bottom', end: 'top 12%', scrub: 0.5 }
-      gsap.fromTo('.dh__main', { y: 22, scale: 0.97 }, { y: 0, scale: 1, ease: 'none', scrollTrigger: st })
-      gsap.fromTo('.dh-win--feed', { y: 190 }, { y: 0, ease: 'none', scrollTrigger: st })
-      gsap.fromTo('.dh-win--next', { y: 260 }, { y: 0, ease: 'none', scrollTrigger: st })
-      gsap.to('.dh__beams', { yPercent: -10, opacity: 0.55, ease: 'none', scrollTrigger: { trigger: '.dh', start: 'top top', end: 'bottom top', scrub: 0.5 } })
+      gsap.fromTo('.dh__main', { y: 40, scale: 0.97 }, { y: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: '.dh__stage', start: 'top bottom', end: 'top 15%', scrub: 0.5 } })
     })
   })
 
   return (
-    <section className="dh on-dark" ref={root} aria-labelledby="dh-title">
-      {/* live light behind everything: slow orange beams on black, after Raycast */}
-      <div className="dh__beams" aria-hidden="true"><div className="dh__fan"><i style={{ '--l': '31%', '--w': '2px', '--t': '20%', '--h': '70%', '--o': 0.25 } as CSSProperties} /><i style={{ '--l': '35%', '--w': '3px', '--t': '26%', '--h': '60%', '--o': 0.3 } as CSSProperties} /><i style={{ '--l': '39%', '--w': '6px', '--t': '24%', '--h': '60%', '--o': 0.4 } as CSSProperties} /><i style={{ '--l': '42.5%', '--w': '46px', '--t': '36%', '--h': '38%', '--o': 0.75 } as CSSProperties} /><i style={{ '--l': '45.6%', '--w': '110px', '--t': '30%', '--h': '44%', '--o': 0.95 } as CSSProperties} /><i style={{ '--l': '49.4%', '--w': '170px', '--t': '26%', '--h': '50%', '--o': 1 } as CSSProperties} /><i style={{ '--l': '54%', '--w': '120px', '--t': '32%', '--h': '44%', '--o': 0.95 } as CSSProperties} /><i style={{ '--l': '57.6%', '--w': '52px', '--t': '30%', '--h': '42%', '--o': 0.8 } as CSSProperties} /><i style={{ '--l': '60.6%', '--w': '10px', '--t': '24%', '--h': '54%', '--o': 0.4 } as CSSProperties} /><i style={{ '--l': '64%', '--w': '3px', '--t': '18%', '--h': '64%', '--o': 0.3 } as CSSProperties} /><i style={{ '--l': '68%', '--w': '2px', '--t': '14%', '--h': '70%', '--o': 0.22 } as CSSProperties} /></div></div>
+    <section className="dh" ref={root} aria-labelledby="dh-title">
+      {/* small live moments around the headline, like cursors in a shared workspace */}
+      <div className="dh__chips" aria-hidden="true">
+        <span className="dh-chip dh-chip--a"><i />ליד חדש · דנה לוי</span>
+        <span className="dh-chip dh-chip--b"><i />תור אושר · <span className="en">11:00</span></span>
+        <span className="dh-chip dh-chip--c"><i /><span className="en">₪3,480</span> התקבלו</span>
+      </div>
+
       <div className="dh__head sx-wrap">
-        <h1 className="dh__title" id="dh-title">כל העסק. <span className="sx-mark">מערכת אחת.</span></h1>
-        <p className="dh__sub">לידים, תורים, משימות וגבייה במערכת שבנויה לפי הדרך שבה אתם עובדים.</p>
-        <div className="dh__btns">
-          <SxBtn to="#contact" tone="lime">לקביעת שיחת אפיון</SxBtn>
-          <SxBtn to="#map" tone="light">לראות את המערכות בפעולה</SxBtn>
+        <p className="dh__tag">מערכות CRM בהתאמה אישית</p>
+        <h1 className="dh__title" id="dh-title">
+          <span className="dh__l1">מערכת אחת</span>
+          <span className="dh__l2">לכל מה שהעסק מנהל</span>
+        </h1>
+        <p className="dh__sub">אנחנו בונים לכם מערכת לפי הדרך שבה אתם עובדים, ולא להפך. הכול במקום אחד, ברור ומעודכן.</p>
+
+        <fieldset className="dh__pick">
+          <legend>מה העסק שלכם צריך לנהל?</legend>
+          <div className="dh__tiles">
+            {MODULES.map((m) => (
+              <label key={m.key} className="dh-tile">
+                <input type="checkbox" checked={picked.includes(m.key)} onChange={() => toggle(m.key)} />
+                <span className="dh-tile__box" aria-hidden="true"><Check /></span>
+                <span className="dh-tile__i" aria-hidden="true">{m.icon}</span>
+                <span className="dh-tile__t">{m.label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <div className="dh__go">
+          <SxBtn to="#contact" tone="lime">לבנות לי מערכת</SxBtn>
+          <p className="dh__echo" aria-live="polite">
+            {names.length ? <>נבנה לכם מערכת עם <b>{names.join(', ')}</b></> : 'בחרו מה לנהל, ונבנה סביב זה'}
+          </p>
         </div>
       </div>
 
       <div className="dh__stage" id="crm">
-        <aside className="dh-win dh-win--feed" aria-label="פניות אחרונות, נתוני דוגמה">
-          <p className="dh-win__h"><b>פניות אחרונות</b><span className="en">3</span></p>
-          <ul>
-            <li><i>ד</i><span><b>דנה לוי</b><small>טופס באתר · עיצוב סלון</small></span><em className="en">09:12</em></li>
-            <li><i>א</i><span><b>אורי בן דוד</b><small>הפניה · שיפוץ מטבח</small></span><em>אתמול</em></li>
-            <li><i>ר</i><span><b>רון אלון</b><small>שיחה נכנסת · ייעוץ</small></span><em>יום א׳</em></li>
-          </ul>
-        </aside>
-        <aside className="dh-win dh-win--next" aria-label="מעקבים קרובים, נתוני דוגמה">
-          <p className="dh-win__h"><b>מעקבים קרובים</b></p>
-          <ul>
-            <li><span><b>רון אלון</b><small>שיחת המשך</small></span><em className="en">10:00</em></li>
-            <li><span><b>מיכל שגיא</b><small>הצגת הצעה</small></span><em className="en">15:00</em></li>
-          </ul>
-        </aside>
         <div className="dh__main">
           <DemoStage name="crm" title="RIMOV CRM · לידים ומכירות"><CrmApp /></DemoStage>
         </div>

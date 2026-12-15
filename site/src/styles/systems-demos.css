@@ -1,48 +1,51 @@
 /* ═══════════ /systems: product hero, walkthrough windows and the category demos ═══════════ */
 
-/* ───── hero: Raycast pacing, Attio staging ───── */
-.dh { position: relative; overflow: clip; isolation: isolate; background: #0b0a09; }
-/* Raycast-like ribbons in RIMOV orange: parallel bands of different widths, fuzzy edges, grain, slow drift */
-.dh__beams { position: absolute; inset: 0 0 auto; height: 112svh; z-index: -1; pointer-events: none; overflow: hidden; background: #0b0a09;
-  -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
-.dh__beams::after { content: ''; position: absolute; inset: 0; opacity: .22; mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-.dh__fan { position: absolute; left: 50%; top: 48%; width: 200vmax; height: 200vmax; translate: -50% -50%; rotate: -42deg; }
-.dh__fan i { position: absolute; left: var(--l); top: var(--t); width: var(--w); height: var(--h); opacity: var(--o);
-  background: linear-gradient(90deg, rgba(255,85,0,0), #ff5a0a 22%, #ff3c00 50%, #ff5a0a 78%, rgba(255,85,0,0));
-  -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 68%, transparent); mask-image: linear-gradient(transparent, #000 22%, #000 68%, transparent);
-  filter: blur(calc(var(--w) / 40 + .4px)); }
-@media (prefers-reduced-motion: no-preference) {
-  .dh__fan i { animation: dh-ribbon 9s ease-in-out infinite alternate; }
-  .dh__fan i:nth-child(2n) { animation-duration: 11s; animation-delay: -3s; }
-  .dh__fan i:nth-child(3n) { animation-duration: 13s; animation-delay: -6s; }
-}
-@keyframes dh-ribbon { from { translate: -10px -3%; } to { translate: 12px 4%; } }
-/* headline in the middle of the first screen; the CRM's top edge (~110px desktop, ~90px mobile) closes it */
-.dh__head { --peek: 118px; position: relative; min-height: calc(100svh - var(--peek)); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 22px; padding-top: 140px; padding-bottom: 56px; }
-.dh__title { font-family: var(--f-disp); font-size: clamp(40px, 5.9vw, 86px); font-weight: 700; line-height: 1.02; letter-spacing: -.028em; color: #fff; text-wrap: balance; text-shadow: 0 2px 30px rgba(11,10,9,.55); }
-.dh__sub { font-size: clamp(17px, 1.4vw, 21px); line-height: 1.55; max-width: 44ch; color: #f1ede7; text-shadow: 0 1px 16px rgba(11,10,9,.7); text-wrap: balance; }
-.dh__btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 4px; }
+/* ───── hero: one message (monday CRM scale), clean field with a touch of light (Attio, Raycast), one product ───── */
+.dh { position: relative; overflow: clip; isolation: isolate; background: var(--sx-bg); }
+.dh::before { content: ''; position: absolute; z-index: -1; left: 50%; top: -38vh; width: 120vw; height: 90vh; translate: -50% 0; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255,85,0,.16), rgba(255,85,0,.05) 55%, transparent); pointer-events: none; }
+.dh__head { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 20px; padding-top: clamp(118px, 12vw, 150px); padding-bottom: clamp(36px, 4vw, 52px); }
+.dh__tag { font-size: 14px; font-weight: 600; color: var(--sx-ink); background: rgba(16,16,16,.06); border-radius: 99px; padding: 6px 14px; }
+.dh__title { font-family: var(--f-disp); font-weight: 700; line-height: 1.02; letter-spacing: -.03em; font-size: clamp(42px, 6.6vw, 98px); display: flex; flex-direction: column; text-wrap: balance; }
+.dh__l1 { background: linear-gradient(90deg, #ff7a1f, #ff5500 45%, #e23d00); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .04em; }
+.dh__l2 { color: var(--sx-ink); }
+.dh__sub { font-size: clamp(17px, 1.35vw, 20px); line-height: 1.55; max-width: 46ch; color: var(--sx-text); text-wrap: balance; }
+.dh__pick { border: 0; margin: 10px 0 0; padding: 0; min-width: 0; width: 100%; max-width: 920px; }
+.dh__pick legend { width: 100%; text-align: center; font-weight: 700; font-size: 15px; color: var(--sx-ink); margin-bottom: 14px; padding: 0; }
+.dh__tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.dh-tile { position: relative; display: grid; justify-items: center; align-content: center; gap: 8px; min-height: 104px; padding: 16px 8px 14px; border-radius: 16px; cursor: pointer;
+  background: #fff; border: 1.5px solid var(--sx-line); transition: border-color .2s, background-color .2s, transform .15s var(--ease-out), box-shadow .2s; }
+.dh-tile:hover { border-color: #cfcdc6; box-shadow: 0 10px 24px -16px rgba(16,16,16,.3); }
+.dh-tile:active { transform: scale(.97); }
+.dh-tile input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.dh-tile:has(input:focus-visible) { outline: 2px solid var(--sx-ink); outline-offset: 2px; }
+.dh-tile__box { position: absolute; top: 9px; right: 9px; width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid #cfcdc6; display: grid; place-items: center; color: transparent; transition: background-color .15s, border-color .15s; }
+.dh-tile__box svg { width: 12px; height: 12px; }
+.dh-tile__i { color: var(--sx-ink); } .dh-tile__i svg { width: 24px; height: 24px; }
+.dh-tile__t { font-size: 13.5px; font-weight: 600; color: var(--sx-ink); line-height: 1.3; }
+.dh-tile:has(input:checked) { border-color: #ff5500; background: #fff6f1; }
+.dh-tile:has(input:checked) .dh-tile__box { background: #ff5500; border-color: #ff5500; color: #fff; }
+.dh-tile:has(input:checked) .dh-tile__i { color: #e64500; }
+.dh__go { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 8px; }
+.dh__echo { font-size: 14.5px; color: var(--sx-muted); min-height: 1.5em; text-wrap: balance; } .dh__echo b { color: var(--sx-ink); font-weight: 600; }
 
-.dh__stage { position: relative; max-width: calc(1240px + var(--sx-g) * 2); margin-inline: auto; padding: 0 var(--sx-g) clamp(64px, 8vw, 120px); }
-.dh__main { position: relative; z-index: 2; width: min(80%, 1160px); margin-inline: auto; transform-origin: 50% 0; }
-.dh-win { position: absolute; z-index: 1; width: clamp(220px, 21vw, 290px); border-radius: 20px; padding: 14px; font-size: 13px; }
-.dh-win ul { display: grid; gap: 6px; }
-.dh-win li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px; border-radius: 12px; }
-.dh-win li span { display: grid; min-width: 0; } .dh-win li b { font-size: 13.5px; } .dh-win li small { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dh-win em { font-style: normal; font-size: 12px; }
-.dh-win__h { display: flex; justify-content: space-between; align-items: center; margin: 2px 4px 10px; }
-/* enquiries: stone and turquoise */
-.dh-win--feed { right: var(--sx-g); top: 64px; background: #ebe7e0; border: 1px solid #dcd6cc; color: #2c2a26; box-shadow: 0 1px 2px rgba(40,30,20,.06), 0 24px 50px -24px rgba(40,30,20,.3); }
-.dh-win--feed li { background: #f6f3ee; }
-.dh-win--feed li i { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-style: normal; font-weight: 700; background: #1f8c86; color: #fff; }
-.dh-win--feed small, .dh-win--feed em { color: #6b655b; }
-.dh-win--feed .dh-win__h span { background: #1f8c86; color: #fff; border-radius: 99px; padding: 0 8px; font-size: 12px; }
-/* directory / follow-ups: smoked glass and lime */
-.dh-win--next { left: var(--sx-g); top: 150px; grid-template-columns: 1fr; background: rgba(28,30,28,.78); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); border: 1px solid rgba(255,255,255,.12); color: #f2f2ee; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 24px 50px -22px rgba(0,0,0,.45); }
-.dh-win--next li { grid-template-columns: minmax(0, 1fr) auto; background: rgba(255,255,255,.06); }
-.dh-win--next small { color: #b9bbb4; }
-.dh-win--next em { background: #c7f24b; color: #151613; font-weight: 700; border-radius: 99px; padding: 2px 9px; }
+/* live moments around the headline */
+.dh__chips { position: absolute; inset: 0; z-index: 1; pointer-events: none; max-width: 1320px; margin-inline: auto; }
+.dh-chip { position: absolute; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 12px; border-radius: 99px; font-size: 13.5px; font-weight: 600; color: var(--sx-ink);
+  background: #fff; box-shadow: 0 1px 2px rgba(16,16,16,.06), 0 14px 30px -14px rgba(16,16,16,.3); white-space: nowrap; }
+.dh-chip i { width: 9px; height: 9px; border-radius: 50%; background: #ff5500; box-shadow: 0 0 0 4px rgba(255,85,0,.16); }
+.dh-chip--a { right: 6%; top: 210px; } .dh-chip--b { left: 7%; top: 300px; } .dh-chip--c { right: 10%; top: 420px; }
+.dh-chip--b i { background: #0f8b7d; box-shadow: 0 0 0 4px rgba(15,139,125,.16); }
+.dh-chip--c i { background: #5f8566; box-shadow: 0 0 0 4px rgba(95,133,102,.18); }
+@media (prefers-reduced-motion: no-preference) {
+  .dh-chip { animation: dh-float 6s ease-in-out infinite alternate; }
+  .dh-chip--b { animation-duration: 7.5s; animation-delay: -2s; } .dh-chip--c { animation-duration: 5.5s; animation-delay: -4s; }
+}
+@keyframes dh-float { from { translate: 0 -5px; } to { translate: 0 6px; } }
+@media (max-width: 1180px) { .dh__chips { display: none; } }
+
+.dh__stage { position: relative; max-width: calc(1160px + var(--sx-g) * 2); margin-inline: auto; padding: 0 var(--sx-g) clamp(64px, 8vw, 120px); }
+.dh__main { position: relative; z-index: 2; transform-origin: 50% 0; }
 
 /* ───── one product window: recording and live demo share the frame ───── */
 .ws { --a: var(--lime); --a-soft: #ffe6d9; --a-ink: var(--lime-ink); --tint: linear-gradient(160deg, #f4f3ef, #ecebe6);
@@ -339,12 +342,7 @@
 
 /* ───── responsive ───── */
 /* the page around the windows follows the viewport */
-@media (max-width: 1280px) { .dh-win--next { left: 0; } .dh-win--feed { right: 0; } }
 @media (max-width: 1023px) {
-  .dh__head { --peek: 92px; padding-top: 104px; padding-bottom: 32px; }
-  .dh__stage { display: flex; flex-direction: column; }
-  .dh__main { order: -1; width: 100%; }
-  .dh-win { position: relative; inset: auto; width: auto; margin-top: 12px; }
   .ch__head { grid-template-columns: 1fr; align-items: start; }
 }
 @media (max-width: 760px) {
@@ -355,11 +353,12 @@
   .ws__ctrl { margin: 8px; gap: 8px; } .ws__time { min-width: 0; font-size: 11.5px; } .ws__replay { padding-inline: 8px; font-size: 12px; }
   .ws__cue { bottom: 76px; font-size: 13px; padding: 5px 12px; }
 }
+@media (max-width: 760px) { .dh__tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .dh-tile { min-height: 92px; } }
 @media (max-width: 640px) {
-  .dh__title { font-size: clamp(40px, 13.4vw, 56px); }
-  .dh__sub { font-size: 18px; }
-  .dh__btns { width: 100%; }
-  .dh__btns .sx-btn { flex: 1 1 100%; justify-content: space-between; }
+  .dh__title { font-size: clamp(38px, 12vw, 54px); }
+  .dh__sub { font-size: 17px; }
+  .dh-tile__t { font-size: 12.5px; }
+  .dh__go, .dh__go .sx-btn { width: 100%; } .dh__go .sx-btn { justify-content: space-between; }
 }
 /* everything inside a window follows the window, so a recording at the window's size matches the live demo */
 .ws__live { container: ws / inline-size; }
