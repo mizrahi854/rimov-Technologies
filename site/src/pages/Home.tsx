@@ -1,44 +1,40 @@
 import { usePageMeta } from '../lib/meta'
 import { Hero } from '../sections/landing/Hero'
-import { Build } from '../sections/landing/Build'
-import { Work } from '../sections/landing/Work'
-import { Services } from '../sections/landing/Services'
-import { Compare } from '../sections/landing/Compare'
-import { Crm } from '../sections/landing/Crm'
-import { Story } from '../sections/landing/Story'
-import { RobotSystems } from '../sections/shared/RobotSystems'
-import { TLink } from '../components/Transition'
-import { ArrowUpLeft } from '../components/Icons'
-import { Faq } from '../components/Faq'
+import { SelectedWork } from '../sections/home/SelectedWork'
+import { ServicesFolder } from '../sections/home/ServicesFolder'
+import { RobotConnected } from '../sections/home/RobotConnected'
+import { CustomSystems } from '../sections/home/CustomSystems'
+import { ProcessTimeline } from '../sections/home/ProcessTimeline'
+import { AboutDesk } from '../sections/home/AboutDesk'
+import { ClientStories } from '../sections/home/ClientStories'
+import { Care } from '../sections/home/Care'
+import { FaqGlass } from '../sections/home/FaqGlass'
 import '@fontsource-variable/rubik'
 import '../styles/home.css'
+import '../styles/glass.css'
+import '../styles/home-v2.css'
 
+/*
+  Home, v2 ("Liquid Glass"): the approved hero stays; then work → services → connected systems → custom systems →
+  process → about → client stories → RIMOV Care → FAQ. Contact and footer are the site-wide SaraFooter (App.tsx).
+*/
 export function Home() {
   usePageMeta(
-    'RIMOV Technologies | אתרים, חנויות ומערכות CRM בהתאמה אישית',
-    'רימוב טכנולוגיות – עיצוב ופיתוח אתרי תדמית, דפי נחיתה, חנויות אונליין ומערכות CRM מותאמות לעסקים.',
+    'RIMOV Technologies | סטודיו דיגיטלי לאתרים ומערכות בהתאמה אישית',
+    'RIMOV Technologies – סטודיו דיגיטלי ובית תוכנה: עיצוב ופיתוח אתרים, חנויות אונליין, מערכות CRM ואוטומציות בהתאמה אישית לעסק.',
   )
   return (
-    <div className="home">
+    <div className="home home2">
       <Hero />
-      <Build />
-      <Work />
-      <Services />
-      <RobotSystems
-        short
-        linkBase="/systems"
-        heading={<h2 className="duo" id="rs-title"><span>ומאחורי הקלעים,</span><strong>מערכת שמנהלת את העסק.</strong></h2>}
-      >
-        <div className="rs-bridge">
-          <h3>מה קורה כשהלידים, התורים והתשלומים מתחברים?</h3>
-          <p>אנחנו בונים מערכות לפי הדרך שבה העסק שלכם עובד. תראו איך פנייה חדשה הופכת להצעת מחיר, איך היומן מתעדכן ואיך הגבייה נכנסת לתמונה.</p>
-          <TLink to="/systems" className="pill pill--orange">לראות את המערכות בפעולה<span className="pill__dot"><ArrowUpLeft /></span></TLink>
-        </div>
-      </RobotSystems>
-      <Compare />
-      <Crm />
-      <Story />
-      <Faq />
+      <SelectedWork />
+      <ServicesFolder />
+      <RobotConnected />
+      <CustomSystems />
+      <ProcessTimeline />
+      <AboutDesk />
+      <ClientStories />
+      <Care />
+      <FaqGlass />
     </div>
   )
 }

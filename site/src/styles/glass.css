@@ -1,0 +1,147 @@
+/*
+  RIMOV Liquid Glass · shared material system (home v2).
+
+  Not "blur + radius". Every glass surface is built from the same five parts:
+    1. a backdrop sample   — backdrop-filter blur + saturate, so colour behind it bleeds through
+    2. a body gradient     — silver at the top turning to milk-white at the bottom (light), or smoke to near-black (dark)
+    3. a reflection        — a soft radial of the content's own colour (--tint), as if the screenshots behind it glow through
+    4. a specular edge     — a hairline highlight along the silhouette plus a moving sheen
+    5. a contact shadow    — on the floor under the object, never on the glass itself (one light source, top-front)
+  Variants: light (work, about, care, systems), dark (navbar, services, robot), accent (a whisper of orange, selected states only).
+*/
+.home2 {
+  --g-light-body: linear-gradient(180deg, rgba(226, 227, 228, .5) 0%, rgba(241, 241, 241, .7) 42%, rgba(255, 255, 255, .9) 100%);
+  --g-light-edge: rgba(255, 255, 255, .95);
+  --g-dark-body: linear-gradient(180deg, rgba(74, 74, 74, .5) 0%, rgba(26, 26, 26, .74) 52%, rgba(8, 8, 8, .9) 100%);
+  --g-dark-edge: rgba(255, 255, 255, .26);
+  --g-blur: blur(22px) saturate(1.6);
+  --g-ease: cubic-bezier(.2, .9, .25, 1.04);
+}
+
+/* ───────── Panel utilities ───────── */
+.glass {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .72), rgba(255, 255, 255, .5));
+  -webkit-backdrop-filter: var(--g-blur); backdrop-filter: var(--g-blur);
+  border: 1px solid rgba(255, 255, 255, .85);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(17, 17, 17, .05), 0 18px 40px -20px rgba(17, 17, 17, .28);
+}
+.glass--dark {
+  background: linear-gradient(160deg, rgba(48, 48, 48, .72), rgba(14, 14, 14, .82));
+  -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+  border: 1px solid rgba(255, 255, 255, .11);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 30px 60px -30px rgba(0, 0, 0, .7);
+}
+
+/* ───────── Light folder (Selected Work) ───────── */
+.gf {
+  position: relative; aspect-ratio: 5 / 4; border-radius: 28px; isolation: isolate;
+  background: radial-gradient(120% 80% at 50% 0%, #f8f8f8 0%, #efefef 60%, #e9e9e9 100%);
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 17, .04);
+  perspective: 1400px; overflow: hidden;
+}
+.gf-back {
+  position: absolute; left: 14%; right: 14%; top: 31%; bottom: 13%; z-index: 0;
+  background: linear-gradient(180deg, #d9d9d9 0%, #cbcbcb 100%);
+}
+.gf-shadow {
+  position: absolute; left: 15%; right: 15%; bottom: 7%; height: 26%; z-index: 0; border-radius: 40px;
+  box-shadow: 0 34px 48px -26px rgba(22, 22, 22, .42), 0 10px 18px -12px rgba(22, 22, 22, .25);
+}
+.gf-sheets { position: absolute; inset: 0; z-index: 1; }
+.gf-sheet {
+  position: absolute; left: 50%; top: 17%; width: 30%; aspect-ratio: 4 / 5; margin-left: -15%;
+  padding: 5px; border-radius: 15px; background: #fff;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .8) inset, 0 14px 28px -14px rgba(22, 22, 22, .5);
+  transform-origin: 50% 100%;
+  transition: transform .7s var(--g-ease);
+}
+.gf-sheet img, .gf-sheet > span { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; border-radius: 10px; }
+.gf-sheet--l { transform: translate(-62%, 6%) rotate(-12deg); transition-delay: .06s; }
+.gf-sheet--r { transform: translate(62%, 6%) rotate(12deg); transition-delay: .12s; }
+.gf-sheet--c { transform: translateY(-6%); z-index: 1; }
+.gf-front {
+  position: absolute; left: 11%; right: 11%; top: 41%; bottom: 7%; z-index: 2;
+  transform-origin: 50% 100%; transition: transform .8s var(--g-ease);
+}
+.gf-glass, .gf-light { position: absolute; inset: 0; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+.gf-glass {
+  -webkit-backdrop-filter: blur(24px) saturate(1.5) brightness(1.03); backdrop-filter: blur(24px) saturate(1.5) brightness(1.03);
+  background:
+    radial-gradient(70% 60% at var(--mx, 24%) var(--my, 8%), rgba(255, 255, 255, .5), transparent 62%),
+    radial-gradient(60% 70% at 88% 22%, var(--tint, transparent), transparent 70%),
+    var(--g-light-body);
+}
+.gf-light {
+  /* no mix-blend-mode here: a blended sibling makes Chrome drop the backdrop blur of .gf-glass */
+  background: linear-gradient(104deg, transparent 32%, rgba(255, 255, 255, .34) 46%, rgba(255, 255, 255, 0) 58%) 120% 0 / 260% 100% no-repeat;
+  transition: background-position 1.1s var(--g-ease);
+}
+.gf-outline { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.gf-outline path { fill: none; stroke: var(--g-light-edge); stroke-width: 1.4; }
+.gf-body {
+  position: relative; height: 100%; display: flex; flex-direction: column; justify-content: space-between;
+  padding: clamp(24px, 3.6vw, 44px) clamp(18px, 2.4vw, 30px) clamp(16px, 2vw, 24px);
+}
+
+/* hover / touch-open: the folder breathes open */
+.sw2__link:hover .gf-sheet--c, .sw2__link:focus-visible .gf-sheet--c, .is-open .gf-sheet--c { transform: translateY(-27%) scale(1.03); }
+.sw2__link:hover .gf-sheet--l, .sw2__link:focus-visible .gf-sheet--l, .is-open .gf-sheet--l { transform: translate(-86%, -10%) rotate(-15deg); }
+.sw2__link:hover .gf-sheet--r, .sw2__link:focus-visible .gf-sheet--r, .is-open .gf-sheet--r { transform: translate(86%, -10%) rotate(15deg); }
+.sw2__link:hover .gf-front, .sw2__link:focus-visible .gf-front, .is-open .gf-front { transform: rotateX(-9deg) translateY(2%); }
+.sw2__link:hover .gf-light, .sw2__link:focus-visible .gf-light, .is-open .gf-light { background-position: -40% 0; }
+
+/* ───────── Dark folder (Services) ───────── */
+.dfo { position: relative; width: 100%; aspect-ratio: 720 / 560; perspective: 1300px; }
+.dfo-glow {
+  position: absolute; inset: -30% -40%; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(38% 34% at 50% 48%, rgba(255, 255, 255, .10), transparent 70%),
+    radial-gradient(16% 14% at 50% 62%, rgba(255, 104, 0, .10), transparent 70%);
+}
+.dfo-shadow {
+  position: absolute; left: 6%; right: 6%; bottom: -5%; height: 14%; border-radius: 50%; z-index: 0;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .8), transparent);
+  filter: blur(6px);
+}
+.dfo-back {
+  position: absolute; inset: 0 0 0 0; z-index: 0;
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, 0) 12%),
+    linear-gradient(160deg, #2e2e2e 0%, #161616 55%, #0b0b0b 100%);
+}
+.dfo-sheet {
+  position: absolute; left: 9%; right: 9%; top: 13%; height: 58%; z-index: 1; border-radius: 16px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .05));
+  border: 1px solid rgba(255, 255, 255, .14);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.dfo-sheet--2 { left: 13%; right: 13%; top: 17%; }
+.dfo-sheet--3 {
+  left: 17%; right: 17%; top: 21%; display: grid; place-items: center;
+  background: linear-gradient(180deg, #f4f4f2, #dededb); border-color: rgba(255, 255, 255, .6);
+}
+.dfo-sheet--3 svg { width: 24%; color: #121212; }
+.dfo-front { position: absolute; left: 0; right: 0; top: 30%; bottom: 0; z-index: 2; transform-origin: 50% 100%; transform-style: preserve-3d; }
+.dfo-glass, .dfo-sheen { position: absolute; inset: 0; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+.dfo-glass {
+  -webkit-backdrop-filter: blur(18px) saturate(1.25); backdrop-filter: blur(18px) saturate(1.25);
+  background:
+    radial-gradient(60% 70% at 18% 12%, rgba(255, 255, 255, .2), transparent 60%),
+    radial-gradient(50% 60% at 92% 100%, rgba(255, 104, 0, .07), transparent 70%),
+    var(--g-dark-body);
+}
+.dfo-sheen {
+  background: linear-gradient(100deg, transparent 36%, rgba(255, 255, 255, .1) 47%, rgba(255, 255, 255, 0) 58%) 120% 0 / 300% 100% no-repeat;
+}
+.dfo-outline { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.dfo-outline path { fill: none; stroke: var(--g-dark-edge); stroke-width: 1.2; }
+.dfo-label {
+  position: absolute; inset-inline-start: 7%; bottom: 10%; font-size: 11px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase;
+  color: rgba(255, 255, 255, .55); direction: ltr;
+}
+.dfo-count { position: absolute; inset-inline-end: 7%; bottom: 7%; font-size: clamp(44px, 4.6vw, 72px); font-weight: 300; letter-spacing: -.04em; color: rgba(255, 255, 255, .9); line-height: 1; direction: ltr; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gf-sheet, .gf-front, .gf-light { transition: none; }
+}

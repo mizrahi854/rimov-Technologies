@@ -41,6 +41,7 @@ export function initFlow(main: HTMLElement) {
     // ELEMENT blinds into each dark section that follows a light one
     secs.forEach((s, k) => {
       const prev = secs[k - 1]
+      if (s.el.hasAttribute('data-noflow')) return // sections with their own choreography (home v2) opt out
       if (!s.dark || !prev || prev.dark || s.el.classList.contains('site-footer')) return
       const host = document.createElement('div')
       host.className = 'blinds'
@@ -57,6 +58,8 @@ export function initFlow(main: HTMLElement) {
 
     // FORME blur cross-fade: content dissolves leaving the top, condenses entering
     secs.forEach((s) => {
+      // data-noflow: a filter on the section would cut every backdrop-filter (Liquid Glass) inside it
+      if (s.el.hasAttribute('data-noflow')) return
       if (s.el.closest('.fc') || s.el.classList.contains('site-footer') || s.el.classList.contains('projects') || s.el.classList.contains('hero') || s.el.offsetHeight > innerHeight * 2.4) return
       const inner = s.el.querySelector<HTMLElement>(':scope > .wrap, :scope > div:not(.blinds), :scope > .ott__panel')
       if (!inner) return

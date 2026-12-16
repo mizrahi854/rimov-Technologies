@@ -10,8 +10,8 @@ import { site } from '../../config/site'
 */
 
 const FOOTER_PILLS: { label?: string; kind?: 'solid' | 'chip' | 'sticker'; icon?: 'plus' | 'star'; dark?: boolean; href?: string }[] = [
-  { label: 'סדר', kind: 'solid' }, { label: 'היררכיה' }, { label: 'ניהול עצמאי' }, { kind: 'chip', icon: 'plus' }, { label: 'קוד נקי' },
-  { label: 'עיצוב' }, { kind: 'chip', icon: 'star', dark: true }, { label: 'פיתוח' }, { label: 'אתר שגדל איתכם' }, { kind: 'sticker', label: "LET'S MAKE ORDER", href: '#contact' },
+  { label: 'אתרים', kind: 'solid' }, { label: 'מערכות' }, { label: 'אסטרטגיה' }, { kind: 'chip', icon: 'plus' }, { label: 'קוד נקי' },
+  { label: 'עיצוב' }, { kind: 'chip', icon: 'star', dark: true }, { label: 'פיתוח' }, { label: 'טכנולוגיה שגדלה איתכם' }, { kind: 'sticker', label: "LET'S TALK · RIMOV", href: '#contact' },
 ]
 const ICONS = {
   plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>',
@@ -341,17 +341,17 @@ export function SaraFooter() {
       <footer className="site-footer" id="contact" ref={root}>
         <div className="f-cta" data-hdr="#141414">
           <div className="f-cta-main">
-            <h2 lang="en" aria-label="Let’s make order."><span><i>Let’s make</i></span><span><i>order.</i></span></h2>
+            <h2 className="f-cta-he" aria-label="הפרויקט הבא שלכם מתחיל כאן."><span><i>הפרויקט הבא שלכם</i></span><span><i>מתחיל כאן.</i></span></h2>
           </div>
           <div className="f-cta-note">
-            <b>יש לכם הרבה מידע להנגיש?</b>
-            <p>ספרו לי מה יש לכם, ונהפוך את זה לאתר מסודר שקל לנהל לבד.</p>
+            <b>יש לכם רעיון או אתגר?</b>
+            <p>ספרו לנו על העסק, הרעיון או האתגר שאתם רוצים לפתור. נבין יחד איך אפשר להפוך אותו לפתרון דיגיטלי שמתאים לכם.</p>
             <form className="f-form" noValidate ref={form} onSubmit={send}>
               <label><span className="sw-sr">שם</span><input name="name" autoComplete="name" placeholder="שם" required /></label>
               <label><span className="sw-sr">טלפון</span><input name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="טלפון" required /></label>
-              <label className="wide"><span className="sw-sr">מה יש לכם (לא חובה)</span><input name="what" placeholder="מה יש לכם? (לא חובה)" /></label>
+              <label className="wide"><span className="sw-sr">על מה תרצו לדבר (לא חובה)</span><input name="what" placeholder="על מה תרצו לדבר? (לא חובה)" /></label>
               <p className="f-msg" aria-live="polite">{msg}</p>
-              <p className="f-note">{wa ? 'הפרטים נשמרים אצלי ונשלחים בוואטסאפ, רק כדי לחזור אליכם. מסירתם מרצון.' : 'הפרטים משמשים רק כדי לחזור אליכם. מסירתם מרצון.'}</p>
+              <p className="f-note">{wa ? 'הפרטים נשלחים אלינו בוואטסאפ, רק כדי לחזור אליכם. מסירתם מרצון.' : 'הפרטים משמשים רק כדי לחזור אליכם. מסירתם מרצון.'}</p>
               <button type="submit" hidden />
             </form>
           </div>
@@ -364,7 +364,7 @@ export function SaraFooter() {
 
         <div className="f-panel">
           <div className="f-cols">
-            <div className="f-tagcol"><p className="f-tag"><span>אתרים מסודרים,</span> שקל לנהל לבד.</p></div>
+            <div className="f-tagcol"><p className="f-tag"><span>טכנולוגיה שנבנית</span> סביב העסק שלכם.</p></div>
             <nav className="f-col" aria-label="ניווט תחתון">
               <h3>ניווט</h3>
               <ul>
@@ -381,7 +381,7 @@ export function SaraFooter() {
               <ul>{direct.length ? direct : <li><a href="#contact">טופס יצירת קשר</a></li>}</ul>
             </div>
             <div className="f-links">
-              <a href="#contact"><span className="row"><span>דברו איתי</span> <i aria-hidden="true">{ARR}</i></span><small>מתחילים משיחה קצרה</small></a>
+              <a href="#contact"><span className="row"><span>דברו איתנו</span> <i aria-hidden="true">{ARR}</i></span><small>מתחילים משיחה קצרה</small></a>
               <TLink to="/work"><span className="row">לכל הפרויקטים <i aria-hidden="true">{ARR}</i></span><small>אתרי תדמית, חנויות ומערכות</small></TLink>
             </div>
           </div>

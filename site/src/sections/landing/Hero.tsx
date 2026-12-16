@@ -31,7 +31,8 @@ export function Hero() {
     const mm = gsap.matchMedia()
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const tl = gsap.timeline({ paused: true, defaults: { ease: 'power4.out', duration: 1 } })
-      tl.from('.lh__line > span', { yPercent: 108, stagger: 0.12 })
+      tl.from('.lh__eyebrow', { y: 14, opacity: 0, duration: 0.7 })
+        .from('.lh__line > span', { yPercent: 108, stagger: 0.12 }, '-=0.55')
         .from('.lh__sub, .lh__actions', { y: 22, opacity: 0, stagger: 0.08, duration: 0.8 }, '-=0.7')
         .from('.lh__orbit', { opacity: 0, y: 30, duration: 0.9 }, '-=0.6')
       if (!introPlayed) tl.from('.lh__art', { opacity: 0, scale: 0.86, rotate: -8, duration: 1.5, ease: 'expo.out' }, 0.15)
@@ -48,14 +49,15 @@ export function Hero() {
     <section className="lh" id="top" ref={root} aria-labelledby="hero-title">
       <div className="lh__rings" aria-hidden="true"><i /><i /><i /></div>
       <div className="lh__copy">
+        <p className="lh__eyebrow en">RIMOV Technologies <i aria-hidden="true">/</i> Digital studio</p>
         <h1 id="hero-title" className="lh__title">
-          <span className="lh__line"><span>אתרים שחושבים קדימה.</span></span>
-          <span className="lh__line lh__line--heavy"><span>מערכות שעובדות בשבילכם.</span></span>
+          <span className="lh__line"><span>טכנולוגיה שנבנית</span></span>
+          <span className="lh__line lh__line--heavy"><span>סביב העסק שלכם.</span></span>
         </h1>
-        <p className="lh__sub">עיצוב ופיתוח אתרים, חנויות ומערכות בהתאמה לעסק שלכם.</p>
+        <p className="lh__sub">אתרי אינטרנט, מערכות ניהול ופתרונות דיגיטליים בהתאמה אישית. משלב הרעיון ועד לפרטים הקטנים ביותר.</p>
         <div className="lh__actions">
-          <TLink to="/#contact" className="pill pill--orange">בואו נדבר<span className="pill__dot"><ArrowUpLeft /></span></TLink>
-          <TLink to="/#process" className="pill pill--line">איך זה נבנה<ArrowDown /></TLink>
+          <TLink to="/#contact" className="pill pill--orange">בואו נבנה משהו גדול<span className="pill__dot"><ArrowUpLeft /></span></TLink>
+          <TLink to="/#work" className="pill pill--line">לפרויקטים שלנו<ArrowDown /></TLink>
         </div>
       </div>
 

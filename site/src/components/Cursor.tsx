@@ -21,5 +21,7 @@ export function Cursor() {
     document.addEventListener('pointerleave', leave)
     return () => { removeEventListener('pointermove', move); removeEventListener('pointerover', over); document.removeEventListener('pointerleave', leave); document.documentElement.classList.remove('has-cursor') }
   }, [])
-  return <div ref={dot} className="cursor" aria-hidden="true"><i /></div>
+  // the layer clips the dot to the viewport: at the screen edge (and at 0,0 before the first move) half of it would
+  // otherwise hang outside and give the RTL page a sideways scroll
+  return <div className="cursor-layer" aria-hidden="true"><div ref={dot} className="cursor"><i /></div></div>
 }

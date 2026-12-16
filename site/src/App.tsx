@@ -2,7 +2,7 @@ import { lazy, Suspense, useLayoutEffect, useRef } from 'react'
 import { Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { ScrollTrigger } from './lib/gsap'
 import { initReveals, queueRefresh } from './lib/reveal'
-import { Header } from './components/Header'
+import { NavBar } from './components/NavBar'
 import { Intro } from './components/Intro'
 import { Cursor } from './components/Cursor'
 import { initFlow } from './lib/flow'
@@ -76,7 +76,7 @@ export function App() {
       <a href="#main" className="skip-link">דילוג לתוכן</a>
       <Intro />
       <Cursor />
-      <Header />
+      <NavBar />
       <main id="main" ref={main} tabIndex={-1}>
         <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
           <Routes>

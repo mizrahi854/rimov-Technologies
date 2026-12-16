@@ -6,7 +6,7 @@ export const site = {
   name: 'RIMOV Technologies',
   /** Form backend. POST JSON {name, phone, email, message}. Empty = form shows an honest "not connected" notice. */
   contactEndpoint: import.meta.env.VITE_CONTACT_ENDPOINT ?? '',
-  phone: '',
+  phone: '050-512-0820',
   email: '',
   whatsapp: '',
   social: {
