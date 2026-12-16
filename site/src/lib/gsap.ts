@@ -7,8 +7,11 @@ ScrollTrigger.config({ ignoreMobileResize: true })
 
 export { gsap, ScrollTrigger }
 
-export const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+export const prefersReducedMotion = () => {
+  if (typeof window === 'undefined') return false
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true
+  try { return !!JSON.parse(localStorage.getItem('rimov_a11y') || '{}').calm } catch { return false } // floating accessibility panel
+}
 
 /** Desktop = wide enough + fine pointer: the only place we pin and use deep perspective. */
 export const MQ_DESKTOP = '(min-width: 1024px) and (prefers-reduced-motion: no-preference)'

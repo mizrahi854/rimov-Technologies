@@ -83,7 +83,7 @@
   position: relative; flex: none; width: var(--ico); aspect-ratio: 1;
   filter: drop-shadow(0 16px 18px rgba(0, 0, 0, .55));
   opacity: .32; transform: scale(.8);
-  transition: opacity .5s var(--ease-out), transform .7s cubic-bezier(.34, 1.56, .64, 1);
+  transition: opacity .5s var(--ease-out), transform .7s cubic-bezier(.22, 1, .36, 1);
 }
 .pp-ico .go { width: 100%; height: 100%; overflow: visible; }
 .pp-txt { opacity: .38; transform: translateY(10px); transition: opacity .6s var(--ease-out), transform .6s var(--ease-out); }
@@ -99,7 +99,7 @@
 .go-floor { transition: opacity .5s; }
 .pp-step.is-on .go-mag { animation: go-scan 3.6s ease-in-out infinite; transform-origin: 50% 50%; }
 @keyframes go-scan { 0%, 100% { transform: translate(0, 0) rotate(0); } 35% { transform: translate(-4px, -3px) rotate(-6deg); } 70% { transform: translate(3px, 1px) rotate(4deg); } }
-.go-layer { transition: transform .8s cubic-bezier(.34, 1.56, .64, 1); }
+.go-layer { transition: transform .8s cubic-bezier(.22, 1, .36, 1); }
 .pp-step:not(.is-on) .go-layer--0 { transform: translateY(28px); }
 .pp-step:not(.is-on) .go-layer--1 { transform: translateX(14px); }
 .pp-step:not(.is-on) .go-layer--2 { transform: translateX(-14px); }
@@ -107,7 +107,7 @@
 @keyframes go-hover { 50% { transform: translateY(-4px); } }
 .pp-step.is-on .go-nib { animation: go-draw 2.8s ease-in-out infinite; transform-origin: 50% 85%; }
 @keyframes go-draw { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg) translateY(-3px); } }
-.go-br { transition: transform .7s cubic-bezier(.34, 1.56, .64, 1); }
+.go-br { transition: transform .7s cubic-bezier(.22, 1, .36, 1); }
 .pp-step:not(.is-on) .go-br--l { transform: translateX(12px); }
 .pp-step:not(.is-on) .go-br--r { transform: translateX(-12px); }
 .go-check { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .7s var(--ease-out) .25s; }

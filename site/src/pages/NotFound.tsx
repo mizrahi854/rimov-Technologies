@@ -1,8 +1,13 @@
+import { useEffect } from 'react'
 import { usePageMeta } from '../lib/meta'
 import { PrimaryCta } from '../components/PageBits'
 
 export default function NotFound() {
   usePageMeta('העמוד לא נמצא | RIMOV Technologies', 'העמוד שחיפשתם לא קיים.')
+  useEffect(() => {
+    const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex'; document.head.appendChild(m)
+    return () => m.remove()
+  }, [])
   return (
     <section className="nf">
       <div className="wrap">

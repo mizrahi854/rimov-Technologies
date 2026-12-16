@@ -8,6 +8,7 @@ import { initFlow } from './lib/flow'
 import { SaraFooter } from './sections/sara/SaraFooter'
 import { TransitionProvider, scrollToHash } from './components/Transition'
 import { Home } from './pages/Home'
+import { A11yFab } from './components/A11yFab'
 
 const Systems = lazy(() => import('./pages/Systems'))
 const Websites = lazy(() => import('./pages/Websites'))
@@ -94,6 +95,7 @@ export function App() {
       {/* after <main> so its ref is attached when these layout effects run */}
       <RouteEffects main={main} />
       <SaraFooter key={pathname} />
+      <A11yFab />
     </TransitionProvider>
   )
 }

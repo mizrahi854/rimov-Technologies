@@ -40,6 +40,7 @@ export function ContactForm({ idPrefix = 'c', children }: { idPrefix?: string; c
       document.getElementById(`${idPrefix}-${first}`)?.focus()
       return
     }
+    if (sending) return
     if (!site.contactEndpoint) {
       setStatus({
         tone: 'warn',
@@ -53,14 +54,15 @@ export function ContactForm({ idPrefix = 'c', children }: { idPrefix?: string; c
       const res = await fetch(site.contactEndpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(values),
+        body: JSON.stringify({ ...values, website: (document.getElementById(`${idPrefix}-website`) as HTMLInputElement | null)?.value ?? '', source: 'טופס יצירת קשר' }),
       })
-      if (!res.ok) throw new Error(String(res.status))
+      const j = await res.json().catch(() => ({ ok: false }))
+      if (!res.ok || !j.ok) throw new Error(String(res.status))
       setStatus({ tone: 'ok', text: 'הפנייה התקבלה. נחזור אליכם בהקדם.' })
       setValues({ name: '', phone: '', email: '', message: '' })
       setTouched({})
     } catch {
-      setStatus({ tone: 'err', text: 'השליחה נכשלה. אפשר לנסות שוב בעוד רגע.' })
+      setStatus({ tone: 'err', text: 'השליחה נכשלה, והפרטים נשארו בטופס. אפשר לנסות שוב בעוד רגע.' })
     } finally {
       setSending(false)
     }
@@ -103,10 +105,11 @@ export function ContactForm({ idPrefix = 'c', children }: { idPrefix?: string; c
             <input {...f('message')} placeholder="מה יש לכם? (לא חובה)" />
           </div>
         </div>
+        <input id={`${idPrefix}-website`} name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', insetInlineStart: '-9999px', width: 1, height: 1, opacity: 0 }} />
         <div aria-live="polite">
           {status && <p className="form__status" data-tone={status.tone} role={status.tone === 'err' ? 'alert' : 'status'}>{status.text}</p>}
         </div>
-        <p className="form__note">הפרטים משמשים רק כדי לחזור אליכם לגבי הפנייה. מסירתם מרצון.</p>
+        <p className="form__note">הפרטים נשמרים במערכת שלנו ומשמשים רק כדי לחזור אליכם לגבי הפנייה. מסירתם מרצון. <a href="/privacy">מדיניות פרטיות</a></p>
       </div>
       <button type="submit" className="form__submit" disabled={sending} aria-label={sending ? 'שולחים…' : 'שליחת הפרטים'}>
         <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M50 50 14 14M14 42V14h28" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /></svg>

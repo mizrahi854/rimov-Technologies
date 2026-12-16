@@ -287,6 +287,7 @@ export function SaraFooter() {
   const root = useRef<HTMLElement>(null)
   useFoot(root)
   const [msg, setMsg] = useState('')
+  const sending = useRef(false)
   const form = useRef<HTMLFormElement>(null)
   const wa = site.whatsapp
 
@@ -315,12 +316,18 @@ export function SaraFooter() {
       return
     }
     if (site.contactEndpoint) {
+      if (sending.current) return
+      sending.current = true
+      setMsg('שולחים…')
       try {
-        const res = await fetch(site.contactEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name.value.trim(), phone: phone.value.trim(), message: what || null }) })
-        if (!res.ok) throw new Error()
+        const website = (f.elements.namedItem('website') as HTMLInputElement).value
+        const res = await fetch(site.contactEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name.value.trim(), phone: phone.value.trim(), message: what, website, source: 'טופס תחתון' }) })
+        const j = await res.json().catch(() => ({ ok: false }))
+        if (!res.ok || !j.ok) throw new Error(String(res.status))
         setMsg('הפנייה התקבלה. נחזור אליכם בהקדם.')
         f.reset()
-      } catch { setMsg('השליחה נכשלה. אפשר לנסות שוב בעוד רגע.') }
+      } catch { setMsg('השליחה נכשלה, והפרטים נשארו בטופס. אפשר לנסות שוב בעוד רגע.') }
+      finally { sending.current = false }
       return
     }
     if (wa) {
@@ -350,8 +357,9 @@ export function SaraFooter() {
               <label><span className="sw-sr">שם</span><input name="name" autoComplete="name" placeholder="שם" required /></label>
               <label><span className="sw-sr">טלפון</span><input name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="טלפון" required /></label>
               <label className="wide"><span className="sw-sr">על מה תרצו לדבר (לא חובה)</span><input name="what" placeholder="על מה תרצו לדבר? (לא חובה)" /></label>
+              <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', insetInlineStart: '-9999px', width: 1, height: 1, opacity: 0 }} />
               <p className="f-msg" aria-live="polite">{msg}</p>
-              <p className="f-note">{wa ? 'הפרטים נשלחים אלינו בוואטסאפ, רק כדי לחזור אליכם. מסירתם מרצון.' : 'הפרטים משמשים רק כדי לחזור אליכם. מסירתם מרצון.'}</p>
+              <p className="f-note">{wa ? 'הפרטים נשלחים אלינו בוואטסאפ, רק כדי לחזור אליכם. מסירתם מרצון.' : 'הפרטים נשמרים במערכת שלנו ומשמשים רק כדי לחזור אליכם. מסירתם מרצון. '}<TLink to="/privacy">מדיניות פרטיות</TLink></p>
               <button type="submit" hidden />
             </form>
           </div>
@@ -392,8 +400,9 @@ export function SaraFooter() {
 
         <div className="f-bar">
           <div className="f-right"><ul><li>© {new Date().getFullYear()} RIMOV Technologies</li></ul></div>
-          <div className="f-left"><ul><li><TLink to="/privacy">מדיניות פרטיות</TLink></li><li><TLink to="/accessibility">הצהרת נגישות</TLink></li></ul></div>
+          <div className="f-left"><ul><li><TLink to="/privacy">מדיניות פרטיות</TLink></li><li><TLink to="/accessibility">הצהרת נגישות</TLink></li><li><button type="button" className="f-cookie" data-cookie-open>העדפות עוגיות</button></li></ul></div>
         </div>
+        <p className="foot__made"><span>עיצוב ופיתוח על ידי</span><a href="https://rimov-technologies.vercel.app/" target="_blank" rel="noopener" aria-label="לאתר של מעצבי ומפתחי האתר, RIMOV Technologies"><img src="/assets/brand/rimov-credit-white.webp" width="640" height="204" alt="" loading="lazy" /></a></p>
       </footer>
     </div>
   )
