@@ -1,6 +1,6 @@
 # פרטי הפרויקט — RIMOV Technologies (אושר על ידי הבעלים ב-2026-12-16)
 
-- עסק ודומיין: RIMOV Technologies, https://www.rimov-technologies.com
+- עסק ודומיין: RIMOV Technologies, https://rimov-technologies.com
 - סטטוס עסקי: הבעלים אינו רשום כעוסק או כחברה כרגע. **אין מספר עוסק/ח.פ. ואין כתובת פיזית — לא מפורסמים באתר.**
 - קרדיט בנייה: מותקן בפוטר (קישור ל-https://rimov-technologies.vercel.app/)
 - כתבות: אין תוכן מאושר. אזור הכתבות לא קיים בתפריט ולא ב-sitemap.

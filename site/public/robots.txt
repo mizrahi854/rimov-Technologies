@@ -4,4 +4,4 @@ Disallow: /app
 Disallow: /demo
 Disallow: /api/
 
-Sitemap: https://www.rimov-technologies.com/sitemap.xml
+Sitemap: https://rimov-technologies.com/sitemap.xml

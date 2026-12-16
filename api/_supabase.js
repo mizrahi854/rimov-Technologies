@@ -2,7 +2,7 @@
 // SECURITY DEFINER RPCs (site_public_lead, site_track) that validate input. No secret key lives here.
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://txbzonrjsdmcpenzxddk.supabase.co'
 const ANON = process.env.SUPABASE_ANON_KEY || 'sb_publishable_sL-hW_Q4UQb37ZcPlTNEWQ_pcqvySyQ'
-const ORIGINS = ['https://www.rimov-technologies.com', 'https://rimov-technologies.com', 'https://rimov-technologies.vercel.app']
+const ORIGINS = ['https://rimov-technologies.com', 'https://www.rimov-technologies.com', 'https://rimov-technologies.vercel.app']
 
 function originOk(req) {
   const o = req.headers.origin || ''

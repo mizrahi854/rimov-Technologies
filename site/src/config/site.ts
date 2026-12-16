@@ -5,7 +5,7 @@
  */
 export const site = {
   name: 'RIMOV Technologies',
-  url: 'https://www.rimov-technologies.com',
+  url: 'https://rimov-technologies.com',
   /** Lead form → /api/lead (Vercel function) → Supabase RPC site_public_lead → CRM "leads" screen. */
   contactEndpoint: import.meta.env.VITE_CONTACT_ENDPOINT ?? '/api/lead',
   phone: '050-512-0820',
