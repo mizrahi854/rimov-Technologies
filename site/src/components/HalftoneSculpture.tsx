@@ -1,56 +1,61 @@
 import { useEffect, useRef, useState } from 'react'
+import { introDone } from './Intro'
 
 /*
-  The hero sculpture, in the same shape, redrawn as a black-and-white halftone (after the reference recording):
-  a fine diagonal grid of graphite dots whose size follows the sculpture's own light and dark, with soft bands of
-  light drifting across it and a faint red/green/blue fringe on each dot, like a screen seen up close.
-  One WebGL fragment shader; the canvas is transparent between the dots with premultiplied alpha, so the dots read as ink on the light hero.
-  It paints only while the hero is on screen, at most at 2x DPR. Reduced motion: a single still frame.
-  No WebGL: the original image stays (it is the fallback underneath).
+  The hero sculpture in the same shape, redrawn like the reference recording (an image-generation loader):
+  a dark graphite body made of a fine diagonal dot screen, with wide soft bands of light sweeping across it,
+  so the dots brighten and fade in waves, each dot split very slightly into red, green and blue.
+
+  Built to stay light:
+  - the image is first shrunk on a 2D canvas to about two texels per dot, so the shader reads a tiny texture;
+  - the canvas renders at most at 1.5× DPR and at ~30 fps, and only while the hero is on screen and the tab is visible;
+  - nothing starts until the intro has finished and the browser is idle, so the first seconds of the site are untouched.
+  If WebGL is missing or anything fails, the original image stays (it is underneath as the fallback).
+  Reduced motion: one still frame.
 */
 const VERT = `attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}`
-const FRAG = `precision highp float;
+const FRAG = `precision mediump float;
 varying vec2 v;
 uniform sampler2D tex;
 uniform vec2 res;
 uniform float t;
 uniform float cell;
 uniform vec2 ptr;
-const float A = .5236; // 30deg lattice, like the reference
+const float A = .5236;
 mat2 R(float a){ return mat2(cos(a), -sin(a), sin(a), cos(a)); }
-float light(vec2 uv, float ph){
-  float s = t * .22 + ph;
-  float b1 = sin(dot(uv, vec2(2.6, 1.7)) * 1.9 - s * 2.4);
-  float b2 = sin(dot(uv, vec2(-1.3, 2.9)) * 1.5 + s * 1.7 + 1.3);
-  float b3 = sin(length(uv - vec2(.5 + .25 * sin(s), .5 + .2 * cos(s * .8))) * 6. - s * 3.);
-  float l = .5 + .22 * b1 + .16 * b2 + .12 * b3;
-  l += .35 * exp(-7. * dot(uv - ptr, uv - ptr));
-  return clamp(l, 0., 1.);
+float band(vec2 uv, vec2 dir, float k, float s){
+  float w = .5 + .5 * sin(dot(uv, dir) * k - s);
+  return w * w * w;
 }
-float dotCov(vec2 px, vec2 off, float ph){
-  vec2 q = R(A) * px / cell;
-  vec2 id = floor(q) + .5;
-  vec2 c = R(-A) * (id * cell) + off * cell;
-  vec2 uv = c / res;
-  if (uv.x < 0. || uv.y < 0. || uv.x > 1. || uv.y > 1.) return 0.;
-  vec4 s = texture2D(tex, vec2(uv.x, 1. - uv.y));
-  float lum = dot(s.rgb / max(s.a, .001), vec3(.299, .587, .114));
-  float ink = s.a * (.14 + .86 * pow(1. - lum, 1.25));
-  ink *= 1.25 - .95 * light(uv, ph);
-  ink = clamp(ink, 0., 1.);
-  float r = .5 * cell * sqrt(ink) * 1.02;
-  float d = length(px - c);
-  return 1. - smoothstep(r - .9, r + .5, d);
+float light(vec2 uv){
+  float s = t * .55;
+  float l = .1;
+  l += .75 * band(uv, vec2(.8, .6), 4.2, s);
+  l += .45 * band(uv, vec2(-.5, .9), 3.1, s * .7 + 2.);
+  l += .5 * exp(-6. * dot(uv - ptr, uv - ptr));
+  return clamp(l, 0., 1.2);
+}
+float dotAt(vec2 px, vec2 c, float r){
+  return 1. - smoothstep(r - .8, r + .6, length(px - c));
 }
 void main(){
   vec2 px = v * res;
-  float cr = dotCov(px, vec2(.035, .02), .05);
-  float cg = dotCov(px, vec2(0.), 0.);
-  float cb = dotCov(px, vec2(-.035, -.02), -.05);
-  // premultiplied: graphite dots over the light page, each channel's dot a hair apart (the faint colour fringe)
-  vec3 cov = vec3(cr, cg, cb) * .93;
-  float a = max(cov.r, max(cov.g, cov.b));
-  gl_FragColor = vec4(a - cov, a);
+  vec4 here = texture2D(tex, vec2(v.x, 1. - v.y));
+  float a = here.a;
+  if (a < .003) { gl_FragColor = vec4(0.); return; }
+  vec2 q = R(A) * px / cell;
+  vec2 c = R(-A) * ((floor(q) + .5) * cell);
+  vec2 uv = c / res;
+  vec4 s = texture2D(tex, vec2(uv.x, 1. - uv.y));
+  float lum = dot(s.rgb / max(s.a, .001), vec3(.299, .587, .114));
+  float b = light(uv) * (.12 + 1.25 * pow(lum, 1.6)) * smoothstep(.25, .9, s.a);
+  float r = cell * .34;
+  float off = cell * .07;
+  vec3 dots = vec3(dotAt(px, c + vec2(off, 0.), r), dotAt(px, c, r), dotAt(px, c - vec2(off, 0.), r)) * b;
+  vec3 base = vec3(.055, .058, .065);
+  vec3 col = base + dots * vec3(.93, .95, 1.);
+  float ea = smoothstep(.0, .75, a);
+  gl_FragColor = vec4(min(col, vec3(1.)) * ea, ea);
 }`
 
 export function HalftoneSculpture({ src, live = true }: { src: string; live?: boolean }) {
@@ -58,96 +63,132 @@ export function HalftoneSculpture({ src, live = true }: { src: string; live?: bo
   const [ok, setOk] = useState(false)
   const liveRef = useRef(live)
   liveRef.current = live
+  const kickRef = useRef<() => void>(() => {})
 
   useEffect(() => {
     const canvas = cv.current!
-    const gl = canvas.getContext('webgl', { premultipliedAlpha: true, antialias: false, alpha: true })
-    if (!gl) return
-    const sh = (type: number, s: string) => { const o = gl.createShader(type)!; gl.shaderSource(o, s); gl.compileShader(o); return o }
-    const prog = gl.createProgram()!
-    gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT))
-    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG))
-    gl.linkProgram(prog)
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return
-    gl.useProgram(prog)
-    const buf = gl.createBuffer()
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf)
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
-    const loc = gl.getAttribLocation(prog, 'p')
-    gl.enableVertexAttribArray(loc)
-    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
-    const u = (n: string) => gl.getUniformLocation(prog, n)
-    const uRes = u('res'), uT = u('t'), uCell = u('cell'), uPtr = u('ptr')
+    let disposed = false
+    let cleanup = () => {}
 
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-    let raf = 0, ready = false, t0 = performance.now()
-    const ptr = { x: .5, y: .5, tx: .5, ty: .5 }
-
-    const size = () => {
-      const dpr = Math.min(2, devicePixelRatio || 1)
-      const w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr)
-      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h }
-      gl.viewport(0, 0, w, h)
-      gl.uniform2f(uRes, w, h)
-      // ~4.4 CSS px pitch on large screens, a little coarser on phones so the dots stay visible
-      gl.uniform1f(uCell, (canvas.clientWidth < 380 ? 4.2 : 4.6) * dpr)
-    }
-    const draw = (now: number) => {
-      ptr.x += (ptr.tx - ptr.x) * .06; ptr.y += (ptr.ty - ptr.y) * .06
-      gl.uniform1f(uT, reduced ? 4 : (now - t0) / 1000)
-      gl.uniform2f(uPtr, ptr.x, ptr.y)
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
-    }
-    const loop = (now: number) => {
-      raf = 0
-      if (!ready) return
-      draw(now)
-      if (!reduced && liveRef.current && !document.hidden) raf = requestAnimationFrame(loop)
-    }
-    const kick = () => { if (!raf && ready) raf = requestAnimationFrame(loop) }
-
-    const img = new Image()
-    img.decoding = 'async'
-    img.src = src
-    img.onload = () => {
+    const start = () => {
+      if (disposed) return
+      const gl = canvas.getContext('webgl', { premultipliedAlpha: true, antialias: false, alpha: true, powerPreference: 'low-power' })
+      if (!gl) return
+      const sh = (type: number, s: string) => { const o = gl.createShader(type)!; gl.shaderSource(o, s); gl.compileShader(o); return o }
+      const prog = gl.createProgram()!
+      gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT))
+      gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG))
+      gl.linkProgram(prog)
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return
+      gl.useProgram(prog)
+      const buf = gl.createBuffer()
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf)
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
+      const loc = gl.getAttribLocation(prog, 'p')
+      gl.enableVertexAttribArray(loc)
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
+      const u = (n: string) => gl.getUniformLocation(prog, n)
+      const uRes = u('res'), uT = u('t'), uCell = u('cell'), uPtr = u('ptr')
       const tex = gl.createTexture()
-      gl.bindTexture(gl.TEXTURE_2D, tex)
-      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-      ready = true
-      size()
-      setOk(true)
-      kick()
+
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+      let raf = 0, ready = false, lastDraw = 0
+      const t0 = performance.now()
+      const ptr = { x: .5, y: .5, tx: .5, ty: .5 }
+      const img = new Image()
+      img.decoding = 'async'
+
+      // the image, shrunk to about two texels per dot: small to upload, cheap to sample, works on every GPU
+      const upload = (cssW: number, cssH: number, cellCss: number) => {
+        const tw = Math.max(32, Math.round(cssW / cellCss * 2)), th = Math.max(32, Math.round(cssH / cellCss * 2))
+        const c2 = document.createElement('canvas')
+        c2.width = tw; c2.height = th
+        c2.getContext('2d')!.drawImage(img, 0, 0, tw, th)
+        gl.bindTexture(gl.TEXTURE_2D, tex)
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c2)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+      }
+      const size = () => {
+        const cssW = canvas.clientWidth, cssH = canvas.clientHeight
+        if (!cssW || !cssH) return false
+        const dpr = Math.min(1.5, devicePixelRatio || 1)
+        const w = Math.round(cssW * dpr), h = Math.round(cssH * dpr)
+        const cellCss = cssW < 380 ? 4.6 : 5.2
+        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h }
+        gl.viewport(0, 0, w, h)
+        gl.uniform2f(uRes, w, h)
+        gl.uniform1f(uCell, cellCss * dpr)
+        upload(cssW, cssH, cellCss)
+        return true
+      }
+      const draw = (now: number) => {
+        ptr.x += (ptr.tx - ptr.x) * .08; ptr.y += (ptr.ty - ptr.y) * .08
+        gl.uniform1f(uT, reduced ? 3 : (now - t0) / 1000)
+        gl.uniform2f(uPtr, ptr.x, ptr.y)
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+      }
+      const loop = (now: number) => {
+        raf = 0
+        if (!ready) return
+        if (now - lastDraw >= 32) { draw(now); lastDraw = now }
+        if (!reduced && liveRef.current && !document.hidden) raf = requestAnimationFrame(loop)
+      }
+      const kick = () => { if (!raf && ready) raf = requestAnimationFrame(loop) }
+      kickRef.current = kick
+
+      img.onload = () => {
+        if (disposed || !size()) return
+        ready = true
+        draw(performance.now())
+        setOk(true)
+        kick()
+      }
+      img.src = src
+
+      const ro = new ResizeObserver(() => {
+        if (!ready && img.complete && img.naturalWidth && size()) { ready = true; setOk(true) }
+        if (ready) { size(); draw(performance.now()) }
+        kick()
+      })
+      ro.observe(canvas)
+      const onMove = (e: PointerEvent) => {
+        if (e.pointerType !== 'mouse') return
+        const r = canvas.getBoundingClientRect()
+        ptr.tx = (e.clientX - r.left) / r.width; ptr.ty = (e.clientY - r.top) / r.height
+      }
+      const onVis = () => kick()
+      addEventListener('pointermove', onMove, { passive: true })
+      document.addEventListener('visibilitychange', onVis)
+      cleanup = () => {
+        cancelAnimationFrame(raf); ready = false
+        ro.disconnect()
+        removeEventListener('pointermove', onMove)
+        document.removeEventListener('visibilitychange', onVis)
+        // no loseContext(): React may mount this again on the same canvas (StrictMode), and a lost context stays lost
+        gl.deleteTexture(tex); gl.deleteProgram(prog); gl.deleteBuffer(buf)
+      }
     }
 
-    const ro = new ResizeObserver(() => { size(); kick() })
-    ro.observe(canvas)
-    const onMove = (e: PointerEvent) => {
-      const r = canvas.getBoundingClientRect()
-      ptr.tx = (e.clientX - r.left) / r.width; ptr.ty = (e.clientY - r.top) / r.height
-    }
-    const onVis = () => kick()
-    addEventListener('pointermove', onMove, { passive: true })
-    document.addEventListener('visibilitychange', onVis)
-    ;(canvas as HTMLCanvasElement & { __kick?: () => void }).__kick = kick
+    // wait for the intro, then for an idle moment, so the opening seconds stay smooth
+    let idle = 0
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void }
+    introDone.then(() => {
+      if (disposed) return
+      idle = w.requestIdleCallback ? w.requestIdleCallback(start, { timeout: 900 }) : window.setTimeout(start, 300)
+    })
     return () => {
-      cancelAnimationFrame(raf); ready = false
-      ro.disconnect()
-      removeEventListener('pointermove', onMove)
-      document.removeEventListener('visibilitychange', onVis)
-      // no loseContext(): React may mount this effect again on the same canvas (StrictMode), and a lost context stays lost
-      gl.deleteProgram(prog); gl.deleteBuffer(buf)
+      disposed = true
+      if (w.cancelIdleCallback) w.cancelIdleCallback(idle)
+      clearTimeout(idle)
+      cleanup()
     }
   }, [src])
 
-  // resume when the hero comes back on screen
-  useEffect(() => {
-    if (live) (cv.current as (HTMLCanvasElement & { __kick?: () => void }) | null)?.__kick?.()
-  }, [live])
+  useEffect(() => { if (live) kickRef.current() }, [live])
 
   return <canvas ref={cv} className={`ht-art${ok ? ' is-ready' : ''}`} aria-hidden="true" />
 }

@@ -14,6 +14,7 @@ import '../styles/home.css'
 import '../styles/glass.css'
 import '../styles/home-v2.css'
 import '../styles/process-about.css'
+import '../styles/home-shots.css'
 
 /*
   Home, v2 ("Liquid Glass"): the approved hero stays; then work → services → connected systems → custom systems →

@@ -1,0 +1,105 @@
+/* Services and the robot: the real interface illustrations, as objects in space (no frames around them).
+   The images carry their own rounded corners and dark panels; all that is added is a soft contact shadow. */
+
+/* ───────── Services ───────── */
+.svc2__layout { perspective: 1400px; padding-top: 84px; padding-bottom: 34px; row-gap: clamp(14px, 2.4vh, 26px); }
+.svc2__center { align-self: center; }
+.svc2__shot {
+  /* undo the old glass card */
+  --iw: min(25vw, calc((100vh - 200px) / 3 * 1.58), 440px);
+  display: block !important; width: var(--iw);
+  height: auto !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important;
+  transform-style: preserve-3d;
+}
+.svc2__pick { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 14px; }
+.svc2__pick:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 6px; }
+.svc2__shot img {
+  display: block; width: 100%; aspect-ratio: 1.6; height: auto; object-fit: contain;
+  filter: drop-shadow(0 26px 34px rgba(0, 0, 0, .55)) drop-shadow(0 2px 3px rgba(0, 0, 0, .4));
+  transition: transform .45s var(--ease-out);
+  -webkit-user-select: none; user-select: none;
+}
+.svc2__hint {
+  position: absolute; bottom: 10px; inset-inline-start: 50%; translate: 50% 6px; padding: 6px 12px; border-radius: 99px; white-space: nowrap;
+  font-size: 12.5px; font-weight: 600; color: #140800; background: var(--brand-accent); opacity: 0;
+  transition: opacity .25s, translate .35s var(--ease-out);
+}
+.svc2__pick:hover img, .svc2__pick:focus-visible img { transform: translateY(-4px) scale(1.02); }
+.svc2__pick:hover .svc2__hint, .svc2__pick:focus-visible .svc2__hint { opacity: 1; translate: 50% 0; }
+.svc2__card--1, .svc2__card--2, .svc2__card--3 { justify-self: end; }
+.svc2__card--4, .svc2__card--5, .svc2__card--6 { justify-self: start; }
+.svc2__card--2 { margin-inline-end: clamp(10px, 2vw, 36px); }
+.svc2__card--5 { margin-inline-start: clamp(10px, 2vw, 36px); }
+.svc2__note { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font-size: 12.5px; color: rgba(255, 255, 255, .4); }
+
+@media (max-width: 1023px) {
+  .svc2__layout { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 20px; }
+  .svc2__shot { width: auto; margin: 0 !important; }
+  .svc2__hint { position: static; display: inline-block; translate: none; opacity: 1; margin-top: 10px; background: none; color: rgba(255, 255, 255, .82); padding: 0; border-bottom: 1px solid rgba(255, 255, 255, .25); border-radius: 0; }
+  .svc2__card--1, .svc2__card--2, .svc2__card--3, .svc2__card--4, .svc2__card--5, .svc2__card--6 { justify-self: stretch; }
+  .svc2__note { position: static; padding: 22px var(--gutter) 0; }
+}
+@media (max-width: 760px) {
+  .svc2__layout { grid-template-columns: 1fr; gap: 30px; }
+}
+
+/* ───────── Robot ───────── */
+.rb2__fig { height: 80%; }
+.rb2__wire { stroke: rgba(255, 255, 255, .32); stroke-width: 1.4; }
+.rb2__spark { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; background: #fff; box-shadow: 0 0 0 2px rgba(255, 255, 255, .14), 0 0 10px 2px rgba(255, 190, 140, .5); }
+.rb3__shots { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.rb3__spine { display: none; }
+.rb3__col {
+  --sw: min(24vw, calc((100vh - 170px) / 4 * 1.58), 400px);
+  list-style: none; margin: 0; padding: 0; position: absolute; top: 92px; bottom: 18px; width: calc(var(--sw) + 36px);
+  display: flex; flex-direction: column; justify-content: center; gap: clamp(10px, 1.6vh, 18px);
+}
+.rb3__col--r { right: clamp(20px, 2.4vw, 44px); align-items: flex-start; }
+.rb3__col--l { left: clamp(20px, 2.4vw, 44px); align-items: flex-end; }
+/* a soft bracket shape around the robot: the middle two sit out, top and bottom tuck in */
+.rb3__col--r .rb3__shot:nth-child(1), .rb3__col--r .rb3__shot:nth-child(4) { align-self: flex-end; }
+.rb3__col--l .rb3__shot:nth-child(1), .rb3__col--l .rb3__shot:nth-child(4) { align-self: flex-start; }
+.rb3__shot { width: var(--sw); pointer-events: auto; transform-style: preserve-3d; }
+.rb3__shot img {
+  display: block; width: 100%; height: calc(var(--sw) / 1.6); object-fit: contain;
+  filter: drop-shadow(0 22px 30px rgba(0, 0, 0, .7)) drop-shadow(0 2px 3px rgba(0, 0, 0, .5));
+  transition: transform .45s var(--ease-out);
+  -webkit-user-select: none; user-select: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rb3__col--r .rb3__shot img { transform-origin: 100% 50%; }
+  .rb3__col--l .rb3__shot img { transform-origin: 0 50%; }
+  .rb3__shot:hover { position: relative; z-index: 2; }
+  .rb3__shot:hover img { transform: scale(1.4); }
+}
+
+@media (max-width: 1023px) {
+  .rb3__shots { position: relative; inset: auto; display: grid; gap: 22px; margin-top: -30px; padding-inline-end: 22px; }
+  .rb3__col { position: static; width: auto; display: grid; gap: 22px; }
+  .rb3__col .rb3__shot { align-self: auto !important; width: 100%; }
+  .rb3__shot img { height: auto; }
+  .rb3__shot { position: relative; }
+  /* every image hangs off a thin line that runs down the side */
+  .rb3__shot::before {
+    content: ''; position: absolute; top: 50%; inset-inline-end: -22px; width: 18px; height: 1.4px;
+    background: rgba(255, 255, 255, .32); border-radius: 2px;
+  }
+  .rb3__spine {
+    display: block; position: absolute; top: 0; bottom: 0; inset-inline-end: 4px; width: 1.4px; border-radius: 2px;
+    background: rgba(255, 255, 255, .28); transform-origin: top;
+  }
+  .rb3__spine i {
+    position: absolute; left: 50%; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: #fff;
+    box-shadow: 0 0 10px 2px rgba(255, 190, 140, .5); animation: rb3-fall 4.5s cubic-bezier(.45, 0, .55, 1) infinite;
+  }
+  @keyframes rb3-fall { from { top: 0; } to { top: 100%; } }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .rb3__shots { grid-template-columns: 1fr 1fr; }
+  .rb3__shots .rb3__col { grid-column: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rb3__spine i { animation: none; display: none; }
+  .rb3__shot img { transition: none; }
+}

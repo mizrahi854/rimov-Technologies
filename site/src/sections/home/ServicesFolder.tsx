@@ -5,7 +5,6 @@ import { scrollToHash } from '../../components/Transition'
 import { RMark } from '../../components/RMark'
 import { FRONT_MASK, BACK_MASK, FolderOutline } from '../../components/glass/GlassFolder'
 import { SectionHead } from './SectionHead'
-import { ServiceVisual } from './ServiceVisuals'
 import { SERVICES } from '../../data/home'
 
 /** Card button: pre-fills the contact form with the service and scrolls there. */
@@ -33,6 +32,16 @@ function DarkFolder() {
       </div>
     </div>
   )
+}
+
+/* the interface illustrations that come out of the folder (shown as illustrations: the numbers inside them are examples) */
+const SHOTS: Record<string, { src: string; w: number; h: number; alt: string }> = {
+  site: { src: '/media/home/services/websites.webp', w: 998, h: 666, alt: 'המחשת ממשק: עיצוב ופיתוח אתרים, פלטפורמות מותאמות ורספונסיביות' },
+  landing: { src: '/media/home/services/landing-pages.webp', w: 1080, h: 664, alt: 'המחשת ממשק: דף נחיתה עם טופס ובדיקות A/B' },
+  store: { src: '/media/home/services/ecommerce.webp', w: 998, h: 618, alt: 'המחשת ממשק: חנות אונליין עם עגלת קניות ותשלום' },
+  crm: { src: '/media/home/services/crm-saas.webp', w: 1080, h: 664, alt: 'המחשת ממשק: מערכת CRM ו־SaaS מותאמת' },
+  app: { src: '/media/home/services/apps-automations.webp', w: 1080, h: 664, alt: 'המחשת ממשק: אפליקציה לנייד ותהליך אוטומציה' },
+  care: { src: '/media/home/services/maintenance.webp', w: 998, h: 556, alt: 'המחשת ממשק: לוח תחזוקה ופיתוח שוטף' },
 }
 
 /*
@@ -69,10 +78,13 @@ export function ServicesFolder() {
         .to(q('.dfo-front'), { rotateX: -52, duration: 1.5, ease: 'power2.inOut' }, 1.6)
         .to(q('.dfo-sheet'), { y: (i: number) => -26 - i * 14, duration: 1.4, ease: 'power2.out', stagger: 0.12 }, 1.8)
       cards.forEach((el, i) => {
+        const side = i < 3 ? 1 : -1
         tl.fromTo(el,
-          { x: () => delta(el).x, y: () => delta(el).y, scale: 0.3, rotateX: 18, autoAlpha: 0 },
-          { x: 0, y: 0, scale: 1, rotateX: 0, autoAlpha: 1, duration: 1.5, ease: 'power3.out', immediateRender: true },
-          3 + i * 0.62)
+          { x: () => delta(el).x, y: () => delta(el).y + 30, z: -420, scale: 0.22, rotateY: side * -28, rotateX: 14, autoAlpha: 0 },
+          { x: 0, y: 0, z: 0, scale: 1, rotateY: 0, rotateX: 0, autoAlpha: 1, duration: 1.7, ease: 'power3.out', immediateRender: true },
+          3 + [0, 3, 1, 4, 2, 5].indexOf(i) * 0.55)
+        // a slow drift at rest, different per image, so the six read as separate objects in space
+        tl.to(el, { y: (i % 2 ? -1 : 1) * 10, rotateY: side * 3, duration: 2.4, ease: 'sine.inOut' }, 6.6)
       })
       // the folder steps back once everything is out, so the services own the frame
       tl.to(folder, { scale: 0.88, autoAlpha: 0.55, duration: 1.2 }, 7.4)
@@ -85,8 +97,10 @@ export function ServicesFolder() {
         .fromTo(folder, { scale: 0.86, autoAlpha: 0.3 }, { scale: 1, autoAlpha: 1, duration: 1 }, 0)
         .to(q('.dfo-front'), { rotateX: -48, duration: 1 }, 0.8)
         .to(q('.dfo-sheet'), { y: (i: number) => -22 - i * 12, duration: 0.9 }, 0.9)
-      cards.forEach((el) => {
-        gsap.fromTo(el, { y: 40, autoAlpha: 0, scale: 0.96 }, { y: 0, autoAlpha: 1, scale: 1, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } })
+      cards.forEach((el, i) => {
+        gsap.fromTo(el,
+          { y: 70, scale: 0.86, rotateX: 16, rotateY: (i % 2 ? 1 : -1) * 10, autoAlpha: 0 },
+          { y: 0, scale: 1, rotateX: 0, rotateY: 0, autoAlpha: 1, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 92%', once: true } })
       })
     })
   })
@@ -107,17 +121,19 @@ export function ServicesFolder() {
           <div className="svc2__layout wrap">
             <div className="svc2__center"><DarkFolder /></div>
             {SERVICES.map((s, i) => (
-              <article key={s.key} className={`svc2__card svc2__card--${i + 1}`} aria-labelledby={`svc-${s.key}`}>
-                <ServiceVisual k={s.key} />
-                <div className="svc2__txt">
-                  <p className="svc2__n en">{s.n}</p>
+              <article key={s.key} className={`svc2__card svc2__shot svc2__card--${i + 1}`} aria-labelledby={`svc-${s.key}`}>
+                <div className="sr-only">
                   <h3 id={`svc-${s.key}`}>{s.title}</h3>
                   <p>{s.text}</p>
-                  <button type="button" className="svc2__ask" onClick={() => ask(s.ask)}>לדבר על {s.ask}<span aria-hidden="true">←</span></button>
                 </div>
+                <button type="button" className="svc2__pick" onClick={() => ask(s.ask)} aria-label={`לדבר איתנו על ${s.ask}`}>
+                  <img src={SHOTS[s.key].src} width={SHOTS[s.key].w} height={SHOTS[s.key].h} alt={SHOTS[s.key].alt} loading="lazy" decoding="async" draggable={false} />
+                  <span className="svc2__hint" aria-hidden="true">לדבר על {s.ask} ←</span>
+                </button>
               </article>
             ))}
           </div>
+          <p className="svc2__note">המחשות של ממשקים. השמות והנתונים בהן לדוגמה בלבד.</p>
         </div>
       </div>
     </section>

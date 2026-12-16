@@ -87,10 +87,11 @@ export function ProcessTimeline() {
       <GlassDefs />
       <div className="pp-bg" aria-hidden="true"><i /><i /><i /></div>
       <svg ref={svg} className="pp-svg" aria-hidden="true" focusable="false" preserveAspectRatio="none">
+        <defs><radialGradient id="line-halo"><stop offset="0" stopColor="#ff6800" stopOpacity=".35" /><stop offset="1" stopColor="#ff6800" stopOpacity="0" /></radialGradient></defs>
         <path className="pp-line" d={d} />
         <path className="pp-stroke pp-stroke--glow" d={d} />
         <path className="pp-stroke pp-stroke--core" d={d} />
-        <g className="pp-head"><circle r="11" className="pp-head__halo" /><circle r="5.5" /></g>
+        <g className="pp-head"><circle r="15.4" className="pp-head__halo" /><circle r="7" /></g>
       </svg>
 
       <div className="wrap pp-wrap">

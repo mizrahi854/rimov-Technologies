@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { RMark } from '../../components/RMark'
+import { Wordmark } from '../../components/Wordmark'
 import { TLink, scrollToHash } from '../../components/Transition'
 import { ArrowLeft, Globe, Phone } from '../../components/Icons'
 import { LOGOS, type LogoKey } from '../../data/logos'
@@ -14,19 +15,20 @@ import { prefersReducedMotion } from '../../lib/gsap'
   typed name line, one CTA, a row of contact icons, and a strip of the tools we really build with.
 */
 
-const PHRASES = ['RIMOV Technologies', 'סטודיו דיגיטלי', 'בית תוכנה']
-const TOOLS: LogoKey[] = ['react', 'typescript', 'nodedotjs', 'vite', 'supabase', 'postgresql', 'vercel', 'gsap', 'swift', 'nextdotjs']
+const PHRASES = ['רימוב טכנולוגיות', 'RIMOV Technologies', 'סטודיו דיגיטלי', 'בית תוכנה']
+const TOOLS: LogoKey[] = ['nextdotjs', 'react', 'typescript', 'javascript', 'tailwindcss', 'nodedotjs', 'vite', 'supabase', 'postgresql', 'vercel', 'gsap', 'threedotjs', 'figma', 'framer', 'swift', 'github', 'html5', 'css']
 
 function Logo({ k }: { k: LogoKey }) {
   return <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d={LOGOS[k].d} /></svg>
 }
 
 /* ── the typed line ── */
-function Typed() {
-  const [txt, setTxt] = useState(PHRASES[0])
+function Typed({ go }: { go: boolean }) {
+  const reduced = prefersReducedMotion()
+  const [txt, setTxt] = useState(reduced ? PHRASES[0] : '')
   useEffect(() => {
-    if (prefersReducedMotion()) return
-    let i = 0, n = PHRASES[0].length, del = false, alive = true
+    if (reduced || !go) return
+    let i = 0, n = 0, del = false, alive = true
     let timer = 0
     const tick = () => {
       if (!alive) return
@@ -37,9 +39,9 @@ function Typed() {
       setTxt(PHRASES[i].slice(0, n))
       timer = window.setTimeout(tick, del ? 34 : 72)
     }
-    timer = window.setTimeout(tick, 2400)
+    timer = window.setTimeout(tick, 500)
     return () => { alive = false; clearTimeout(timer) }
-  }, [])
+  }, [go, reduced])
   return <span className="ab3-typed" aria-hidden="true"><span>{txt}</span><i /></span>
 }
 
@@ -56,7 +58,7 @@ function Badge({ start }: { start: boolean }) {
     const s = { th: 0, w: 0, e: 0, ve: 0, f: 0, vf: 0, flip: 0 }
     let raf = 0, last = 0, drag: null | { id: number; a0: number; d0: number; th0: number; e0: number; ax: number; ay: number; moved: boolean; px: number; py: number; t: number } = null
 
-    const cordLen = () => (innerWidth < 760 ? 54 : 74)
+    const cordLen = () => (innerWidth < 760 ? 48 : 60)
     const paint = () => {
       const yaw = s.f + s.w * 9
       arm.current!.style.transform = `rotate(${s.th}rad)`
@@ -153,15 +155,15 @@ function Badge({ start }: { start: boolean }) {
           <span className="bd-clip" aria-hidden="true" />
           <span className="bd-face bd-face--front" aria-hidden="true">
             <span className="bd-top"><span className="en">STUDIO PASS</span><span className="bd-dot" /></span>
-            <RMark className="bd-mark" />
-            <span className="bd-name en">RIMOV</span>
-            <span className="bd-role en">TECHNOLOGIES</span>
-            <span className="bd-tags">עיצוב · פיתוח · מערכות</span>
+            <span className="bd-logo">
+              <Wordmark title={null} className="bd-word" />
+              <span className="bd-role en">TECHNOLOGIES</span>
+              <span className="bd-tags en">Software <i /> AI <i /> Computing</span>
+            </span>
             <span className="bd-code" />
           </span>
           <span className="bd-face bd-face--back" aria-hidden="true">
             <RMark className="bd-mark" />
-            <span className="bd-name en">RIMOV</span>
           </span>
         </button>
       </div>
@@ -241,25 +243,33 @@ export function AboutBadge() {
         <path className="ab3-line" d={d} />
         <path className="ab3-stroke ab3-stroke--glow" d={d} />
         <path className="ab3-stroke ab3-stroke--core" d={d} />
-        <g className="ab3-head"><circle r="11" className="ab3-head__halo" /><circle r="5.5" /></g>
+        <g className="ab3-head"><circle r="15.4" className="ab3-head__halo" /><circle r="7" /></g>
       </svg>
 
+      <div className="ab3-screen">
       <div className="wrap ab3-grid">
         <div className="ab3-copy">
           <p className="ab3-pill" data-rv="text"><i aria-hidden="true" />פתוחים לפרויקטים חדשים</p>
-          <h2 className="ab3-title" id="ab3-title" aria-label="שלום, אנחנו RIMOV Technologies" data-rv="title">
+          <h2 className="ab3-title" id="ab3-title" aria-label="שלום, אנחנו רימוב טכנולוגיות" data-rv="title">
             <span aria-hidden="true">שלום,</span>
-            <span aria-hidden="true">אנחנו <Typed /></span>
+            <span aria-hidden="true">אנחנו <Typed go={seen} /></span>
           </h2>
-          <p className="ab3-role" data-rv="text">סטודיו דיגיטלי ובית תוכנה, לאתרים ולמערכות בהתאמה אישית</p>
-          <p className="ab3-text" data-rv="text">
-            אנחנו מעצבים ומפתחים אתרים, חנויות, מערכות CRM ואוטומציות לעסקים. כל פרויקט מתחיל בהבנת העסק והאנשים שמאחוריו,
-            ואתם עובדים ישירות מול מי שמעצב ובונה, מהשיחה הראשונה ועד יום ההשקה.
-          </p>
+          <p className="ab3-role" data-rv="text">סטודיו דיגיטלי ובית תוכנה לאתרים, מערכות ואוטומציות</p>
+          <div className="ab3-text" data-rv="text">
+            <p>
+              RIMOV נולד מתסכול שכל בעל עסק מכיר: עבודה טובה שמתנהלת בין גיליונות, הודעות וחמישה כלים שלא מדברים זה עם זה.
+              התחלנו מאתרים, והבנו מהר שהאתר הוא רק החזית. מאחוריו צריכה לעבוד מערכת שמתנהגת כמו העסק עצמו.
+            </p>
+            <p>
+              אז בנינו גם את זה: CRM, אוטומציות ומערכות פנימיות, כולל אלה שאנחנו עובדים איתן בעצמנו כל יום.
+              אצלנו אתם מדברים ישירות עם מי שמעצב ומפתח, מהשיחה הראשונה ועד אחרי ההשקה.
+            </p>
+          </div>
           <div className="ab3-actions" data-rv="text">
-            <a className="h2-btn" href="#contact" onClick={(e) => { e.preventDefault(); scrollToHash('#contact') }}>
-              בואו נדבר<span className="h2-btn__dot"><ArrowLeft /></span>
-            </a>
+            <div className="ab3-cta">
+              <a className="ab3-cta__label" href="#contact" onClick={(e) => { e.preventDefault(); scrollToHash('#contact') }}>בואו נדבר</a>
+              <a className="ab3-cta__go" href="#contact" tabIndex={-1} aria-hidden="true" onClick={(e) => { e.preventDefault(); scrollToHash('#contact') }}><ArrowLeft /></a>
+            </div>
             <TLink to="/work" className="ab3-more">לעבודות שלנו<ArrowLeft /></TLink>
           </div>
           <ul className="ab3-social" aria-label="דרכים ליצור קשר" data-rv="text">
@@ -287,6 +297,7 @@ export function AboutBadge() {
             </ul>
           ))}
         </div>
+      </div>
       </div>
     </section>
   )

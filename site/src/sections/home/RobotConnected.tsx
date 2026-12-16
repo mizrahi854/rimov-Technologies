@@ -1,27 +1,38 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { gsap, MQ_DESKTOP, MQ_MOBILE } from '../../lib/gsap'
 import { useGsap } from '../../lib/useGsap'
 import { RMark } from '../../components/RMark'
-import { Bolt, Chart, Check, Globe, Layers, Users } from '../../components/Icons'
-import { NODES, type NodeKey } from '../../data/home'
 
-const ICON: Record<NodeKey, ReactNode> = {
-  leads: <Users />, crm: <Layers />, tasks: <Check />, auto: <Bolt />, data: <Chart />,
-  custom: <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3" /><path d="M3.5 9h17M9 9v10.5" /></svg>,
-  sync: <Globe />,
-}
-/** Which side of the robot each card sits on (right = start in RTL). Four on one side, three on the other, like the reference. */
-const SIDE: Record<NodeKey, 'r' | 'l'> = { leads: 'r', crm: 'r', tasks: 'r', custom: 'r', auto: 'l', data: 'l', sync: 'l' }
+/* the eight interface illustrations around the robot. r = right of the robot (the start side in RTL), l = left */
+type Shot = { key: string; src: string; w: number; h: number; alt: string; side: 'r' | 'l' }
+const SHOTS: Shot[] = [
+  { key: 'leads', src: '/media/home/robot/leads.webp', w: 1038, h: 623, side: 'r', alt: 'המחשת ממשק: ניהול לידים, משפך לידים נכנסים' },
+  { key: 'customers', src: '/media/home/robot/customers.webp', w: 1000, h: 584, side: 'r', alt: 'המחשת ממשק: ספריית לקוחות עם פרטי לקוח וציר פעילות' },
+  { key: 'tasks', src: '/media/home/robot/tasks.webp', w: 722, h: 400, side: 'r', alt: 'המחשת ממשק: משימות ותהליכי עבודה' },
+  { key: 'calendar', src: '/media/home/robot/calendar.webp', w: 972, h: 624, side: 'r', alt: 'המחשת ממשק: לוח זמנים ופגישות מסונכרן ליומן' },
+  { key: 'automations', src: '/media/home/robot/automations.webp', w: 968, h: 602, side: 'l', alt: 'המחשת ממשק: כלל אוטומציה לסינון וסיווג לידים' },
+  { key: 'integrations', src: '/media/home/robot/integrations.webp', w: 1401, h: 807, side: 'l', alt: 'המחשת ממשק: חיבורים בין מערכות ואפליקציות עסקיות' },
+  { key: 'reports', src: '/media/home/robot/reports.webp', w: 998, h: 626, side: 'l', alt: 'המחשת ממשק: דוחות ונתונים' },
+  { key: 'custom', src: '/media/home/robot/custom-systems.webp', w: 1447, h: 936, side: 'l', alt: 'המחשת ממשק: מערכת מותאמת אישית' },
+]
 
 type Wire = { d: string; len: number }
 
+/** an element's layout position inside the stage, ignoring any transform on it */
+function at(el: HTMLElement, stage: HTMLElement) {
+  let x = 0, y = 0, n: HTMLElement | null = el
+  while (n && n !== stage) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent as HTMLElement | null }
+  return { x, y, w: el.offsetWidth, h: el.offsetHeight }
+}
+
 /*
   Connected systems. A black frame; the RIMOV robot stands in the middle as a line drawing.
-  Desktop (sticky stage, scrubbed): light reaches the robot and the drawing becomes the rendered figure, then one wire
-  at a time draws out of it and a system card follows the wire into place, until all seven are connected and small
-  points of light run along every line. The robot breathes and turns slightly toward the pointer.
-  Phones: no sticky stage — the robot resolves as it crosses the screen, cards arrive in a grid below.
-  The robot is the existing 2D render with a line-art pass (no 3D model exists); depth here is layered 2.5D.
+  Desktop (sticky stage, scrubbed): light reaches the robot and the drawing becomes the rendered figure; then, one at a
+  time, a thin rounded line grows out from behind the robot and an interface illustration travels out of the robot along
+  it and settles beside it, four on each side. When all eight are out, small points of light run along every line.
+  Phones: no sticky stage. The robot resolves as it crosses the screen, then the illustrations come out one by one in a
+  column, hanging off a thin line that draws down beside them with its own point of light.
+  The illustrations are images of interfaces: examples, not client data, and the section says so.
 */
 export function RobotConnected() {
   const root = useRef<HTMLElement>(null)
@@ -37,23 +48,27 @@ export function RobotConnected() {
       if (!matchMedia('(min-width: 1024px)').matches) return
       const fig = st.querySelector<HTMLElement>('.rb2__fig')
       if (!fig) return
-      const W = st.offsetWidth, H = st.offsetHeight
-      const box0 = fig.parentElement!
-      const fx = box0.offsetLeft + fig.offsetLeft, fw = fig.offsetWidth
+      const f = at(fig, st)
       const next: Record<string, Wire> = {}
-      NODES.forEach((n) => {
-        const card = st.querySelector<HTMLElement>(`.rb2__node--${n.key}`)
-        if (!card) return
-        const side = SIDE[n.key]
-        // each wire runs straight out from behind the figure (the svg sits under the robot), so lines never cross
-        // the body or each other
-        const bx = side === 'r' ? card.offsetLeft : card.offsetLeft + card.offsetWidth
-        const by = card.offsetTop + card.offsetHeight / 2
-        const ax = fx + fw * (side === 'r' ? 0.56 : 0.44)
-        const d = `M${ax},${by} L${bx},${by}`
-        next[n.key] = { d, len: Math.ceil(Math.abs(bx - ax)) }
+      const rows: Record<string, number> = { r: 0, l: 0 }
+      SHOTS.forEach((sh) => {
+        const el = st.querySelector<HTMLElement>(`.rb3__shot--${sh.key}`)
+        if (!el) return
+        const b = at(el, st)
+        const row = rows[sh.side]++
+        // from behind the robot's body (the svg sits under the figure), spread down the torso so lines never bunch up
+        const ax = f.x + f.w * (sh.side === 'r' ? 0.58 : 0.42)
+        const ay = f.y + f.h * (0.4 + row * 0.085)
+        const bx = sh.side === 'r' ? b.x - 6 : b.x + b.w + 6
+        const by = b.y + b.h / 2
+        const k = Math.abs(bx - ax) * 0.55
+        const c1x = ax + (sh.side === 'r' ? k : -k), c2x = bx + (sh.side === 'r' ? -k : k)
+        const d = `M${ax.toFixed(1)},${ay.toFixed(1)} C${c1x.toFixed(1)},${ay.toFixed(1)} ${c2x.toFixed(1)},${by.toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}`
+        const tmp = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+        tmp.setAttribute('d', d)
+        next[sh.key] = { d, len: Math.ceil(tmp.getTotalLength()) }
       })
-      setBox({ w: W, h: H })
+      setBox({ w: st.offsetWidth, h: st.offsetHeight })
       setWires(next)
     }
     measure()
@@ -83,7 +98,7 @@ export function RobotConnected() {
     return () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', leave) }
   }, [])
 
-  const ready = Object.keys(wires).length === NODES.length
+  const ready = Object.keys(wires).length === SHOTS.length
   useGsap(root, () => {
     const q = gsap.utils.selector(root)
     const mm = gsap.matchMedia()
@@ -95,7 +110,7 @@ export function RobotConnected() {
         defaults: { ease: 'none' },
         scrollTrigger: {
           trigger: q('.rb2__track')[0], start: 'top 70%', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true,
-          onUpdate: (s) => st.classList.toggle('is-live', s.progress > 0.86),
+          onUpdate: (s) => st.classList.toggle('is-live', s.progress > 0.9),
         },
       })
       tl.fromTo(fig, { yPercent: 8, scale: 0.92 }, { yPercent: 0, scale: 1, duration: 2.2, ease: 'power2.out' }, 0)
@@ -104,16 +119,18 @@ export function RobotConnected() {
         .to(q('.rb2__lines'), { autoAlpha: 0, duration: 1 }, 1.8)
         .fromTo(q('.rb2__robot, .rb2__rim'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.1 }, 1.7)
         .fromTo(q('.rb2__emblem'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, 2.6)
-      NODES.forEach((n, i) => {
-        const at = 3 + i * 0.78
-        const card = q(`.rb2__node--${n.key}`)[0] as HTMLElement
-        const fx0 = (fig.parentElement as HTMLElement).offsetLeft + fig.offsetLeft
-        const fy0 = (fig.parentElement as HTMLElement).offsetTop + fig.offsetTop
-        const fromX = fx0 + fig.offsetWidth / 2 - (card.offsetLeft + card.offsetWidth / 2)
-        const fromY = fy0 + fig.offsetHeight * 0.5 - (card.offsetTop + card.offsetHeight / 2)
-        tl.fromTo(q(`.rb2__wire--${n.key}`), { strokeDashoffset: wires[n.key].len }, { strokeDashoffset: 0, duration: 0.9, ease: 'power1.inOut' }, at)
-          .fromTo(card, { x: fromX * 0.55, y: fromY * 0.55, scale: 0.6, autoAlpha: 0, filter: 'blur(8px)' }, { x: 0, y: 0, scale: 1, autoAlpha: 1, filter: 'blur(0px)', duration: 1.1, ease: 'power3.out' }, at + 0.35)
-          .fromTo(q(`.rb2__end--${n.key}`), { scale: 0 }, { scale: 1, duration: 0.3 }, at + 0.85)
+      // alternate sides, top to bottom, so the robot fills out evenly
+      const order = ['leads', 'automations', 'customers', 'integrations', 'tasks', 'reports', 'calendar', 'custom']
+      order.forEach((key, i) => {
+        const t = 3 + i * 0.72
+        const el = q(`.rb3__shot--${key}`)[0] as HTMLElement
+        const f = at(fig, st), b = at(el, st)
+        const dx = f.x + f.w / 2 - (b.x + b.w / 2), dy = f.y + f.h * 0.48 - (b.y + b.h / 2)
+        tl.fromTo(q(`.rb2__wire--${key}`), { strokeDashoffset: wires[key].len }, { strokeDashoffset: 0, duration: 1, ease: 'power2.inOut' }, t)
+          .fromTo(el,
+            { x: dx, y: dy, z: -300, scale: 0.18, autoAlpha: 0 },
+            { x: 0, y: 0, z: 0, scale: 1, autoAlpha: 1, duration: 1.15, ease: 'power3.out', immediateRender: true }, t + 0.2)
+          .fromTo(q(`.rb2__end--${key}`), { scale: 0 }, { scale: 1, duration: 0.3 }, t + 0.9)
       })
       tl.set({}, {}, 10)
     })
@@ -123,8 +140,12 @@ export function RobotConnected() {
         .to(q('.rb2__lines'), { autoAlpha: 0, duration: 0.6 }, 0.9)
         .fromTo(q('.rb2__robot, .rb2__rim'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 }, 0.8)
         .fromTo(q('.rb2__spot'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 }, 0.8)
-      ;(q('.rb2__node') as HTMLElement[]).forEach((el, i) => {
-        gsap.fromTo(el, { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7, delay: (i % 2) * 0.08, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 92%', once: true } })
+      // the spine draws down with the scroll; each illustration comes out of it as it arrives
+      gsap.fromTo(q('.rb3__spine'), { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: q('.rb3__shots')[0], start: 'top 75%', end: 'bottom 70%', scrub: 0.4 } })
+      ;(q('.rb3__shot') as HTMLElement[]).forEach((el, i) => {
+        gsap.fromTo(el,
+          { x: i % 2 ? -36 : 36, y: 30, scale: 0.9, rotateY: i % 2 ? 10 : -10, autoAlpha: 0 },
+          { x: 0, y: 0, scale: 1, rotateY: 0, autoAlpha: 1, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } })
       })
     })
   }, [ready])
@@ -147,14 +168,12 @@ export function RobotConnected() {
                   <stop offset="1" stopColor="#fff" stopOpacity=".18" />
                 </linearGradient>
               </defs>
-              {NODES.map((n) => wires[n.key] && (
-                <g key={n.key}>
-                  <path className={`rb2__wire rb2__wire--${n.key}`} d={wires[n.key].d} style={{ strokeDasharray: wires[n.key].len }} />
-                </g>
+              {SHOTS.map((sh) => wires[sh.key] && (
+                <path key={sh.key} className={`rb2__wire rb2__wire--${sh.key}`} d={wires[sh.key].d} style={{ strokeDasharray: wires[sh.key].len }} />
               ))}
             </svg>
-            {NODES.map((n, i) => wires[n.key] && (
-              <span key={n.key} className={`rb2__spark rb2__end--${n.key}`} style={{ offsetPath: `path('${wires[n.key].d}')`, animationDelay: `${i * -0.53}s` }} aria-hidden="true" />
+            {SHOTS.map((sh, i) => wires[sh.key] && (
+              <span key={sh.key} className={`rb2__spark rb2__end--${sh.key}`} style={{ offsetPath: `path('${wires[sh.key].d}')`, animationDelay: `${i * -0.61}s` }} aria-hidden="true" />
             ))}
 
             <div className="rb2__figbox">
@@ -172,21 +191,21 @@ export function RobotConnected() {
               </div>
             </div>
 
-            <ul className="rb2__nodes">
-              {NODES.map((n) => (
-                <li key={n.key} className={`rb2__node rb2__node--${n.key} is-${SIDE[n.key]}`}>
-                  <span className="rb2__ic">{ICON[n.key]}</span>
-                  <span className="rb2__nt">
-                    <b>{n.title}</b>
-                    <span className="rb2__line"><i className="rb2__dot" aria-hidden="true" />{n.line}</span>
-                    <small>{n.meta}</small>
-                  </span>
-                </li>
+            <div className="rb3__shots">
+              <span className="rb3__spine" aria-hidden="true"><i /></span>
+              {(['r', 'l'] as const).map((side) => (
+                <ul key={side} className={`rb3__col rb3__col--${side}`}>
+                  {SHOTS.filter((sh) => sh.side === side).map((sh) => (
+                    <li key={sh.key} className={`rb3__shot rb3__shot--${sh.key}`}>
+                      <img src={sh.src} width={sh.w} height={sh.h} alt={sh.alt} loading="lazy" decoding="async" draggable={false} />
+                    </li>
+                  ))}
+                </ul>
               ))}
-            </ul>
+            </div>
           </div>
         </div>
-        <p className="rb2__note">הכרטיסים ממחישים סוגי פעולות שמערכת כזו מבצעת. הם אינם נתונים של לקוחות.</p>
+        <p className="rb2__note">המחשות של ממשקים. השמות, החברות והנתונים בהן לדוגמה בלבד ואינם נתונים של לקוחות.</p>
       </div>
     </section>
   )
