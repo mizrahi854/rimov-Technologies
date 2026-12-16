@@ -47,20 +47,27 @@ function Badge({ start }: { start: boolean }) {
   useEffect(() => {
     const reduced = prefersReducedMotion()
     const s = { th: 0, w: 0, e: 0, ve: 0, f: 0, vf: 0, flip: 0 }
-    let raf = 0, last = 0, drag: null | { id: number; a0: number; d0: number; th0: number; e0: number; ax: number; ay: number; moved: boolean; px: number; py: number; t: number } = null
+    let raf = 0, last = 0, drag: null | { id: number; a0: number; d0: number; th0: number; e0: number; ax: number; ay: number; moved: boolean; px: number; py: number; tth: number; tex: number } = null
 
     const cordLen = () => (innerWidth < 760 ? 48 : 60)
     const paint = () => {
-      const yaw = s.f + s.w * 9
+      const yaw = s.f + Math.max(-10, Math.min(10, s.w * 3))
       arm.current!.style.transform = `rotate(${s.th}rad)`
       cord.current!.style.height = `${Math.max(14, cordLen() + s.e)}px`
-      card.current!.style.transform = `rotateY(${yaw}deg) rotateX(${Math.max(-12, Math.min(12, -s.ve * 0.02))}deg)`
+      card.current!.style.transform = `rotateY(${yaw}deg) rotateX(${Math.max(-6, Math.min(6, -s.ve * 0.01))}deg)`
     }
     const step = (dt: number) => {
-      if (!drag) {
-        const a = -32 * Math.sin(s.th) - 2.6 * s.w
+      if (drag) {
+        // follow the pointer through a low-pass so the card glides instead of jumping between events
+        const k = 1 - Math.exp(-dt * 22), th0 = s.th, e0 = s.e
+        s.th += (drag.tth - s.th) * k; s.e += (drag.tex - s.e) * k
+        s.w = Math.max(-5, Math.min(5, (s.th - th0) / Math.max(dt, 1e-4)))
+        s.ve = Math.max(-300, Math.min(300, (s.e - e0) / Math.max(dt, 1e-4)))
+      } else {
+        // well damped: it comes to rest by itself and never keeps swinging on its own
+        const a = -32 * Math.sin(s.th) - 8.5 * s.w
         s.w += a * dt; s.th += s.w * dt
-        const ae = -150 * s.e - 7.5 * s.ve + 60 * s.w * s.w
+        const ae = -150 * s.e - 17 * s.ve
         s.ve += ae * dt; s.e += s.ve * dt
       }
       const af = -70 * (s.f - s.flip) - 10 * s.vf
@@ -82,12 +89,12 @@ function Badge({ start }: { start: boolean }) {
       if (dropped.current) return
       dropped.current = true
       if (reduced) return
-      // drop in: the pass falls from the line and bounces on the cord
-      s.e = -cordLen() - 140; s.ve = 0; s.th = 0.32; s.w = -0.4
+      // arrive: a short, soft drop onto the cord, then it rests
+      s.e = -34; s.ve = 0; s.th = 0.05; s.w = 0
       run()
     }
     if (reduced) { paint() }
-    else { s.e = -cordLen() - 140; paint() }
+    else { s.e = -cordLen() + 14; paint() }
 
     const el = card.current!
     const anchor = () => { const r = arm.current!.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top } }
@@ -95,7 +102,7 @@ function Badge({ start }: { start: boolean }) {
       if (reduced) return
       const a = anchor()
       const dx = e.clientX - a.x, dy = e.clientY - a.y
-      drag = { id: e.pointerId, a0: Math.atan2(-dx, dy), d0: Math.hypot(dx, dy), th0: s.th, e0: s.e, ax: a.x, ay: a.y, moved: false, px: e.clientX, py: e.clientY, t: performance.now() }
+      drag = { id: e.pointerId, a0: Math.atan2(-dx, dy), d0: Math.hypot(dx, dy), th0: s.th, e0: s.e, ax: a.x, ay: a.y, moved: false, px: e.clientX, py: e.clientY, tth: s.th, tex: s.e }
       el.setPointerCapture(e.pointerId)
       run()
     }
@@ -104,17 +111,14 @@ function Badge({ start }: { start: boolean }) {
       const dx = e.clientX - drag.ax, dy = e.clientY - drag.ay
       if (!drag.moved && Math.hypot(e.clientX - drag.px, e.clientY - drag.py) < 6) return
       drag.moved = true
-      const now = performance.now(), dt = Math.max(0.008, (now - drag.t) / 1000)
-      const th = Math.max(-1.3, Math.min(1.3, drag.th0 + Math.atan2(-dx, dy) - drag.a0))
-      const ex = Math.max(-60, Math.min(240, drag.e0 + Math.hypot(dx, dy) - drag.d0))
-      s.w = (th - s.th) / dt * 0.6; s.ve = (ex - s.e) / dt * 0.6
-      s.th = th; s.e = ex; drag.t = now
+      drag.tth = Math.max(-1.1, Math.min(1.1, drag.th0 + Math.atan2(-dx, dy) - drag.a0))
+      drag.tex = Math.max(-40, Math.min(120, drag.e0 + Math.hypot(dx, dy) - drag.d0))
     }
     const onUp = (e: PointerEvent) => {
       if (!drag || e.pointerId !== drag.id) return
       const moved = drag.moved
       drag = null
-      if (!moved) { s.flip = s.flip ? 0 : 180; s.w += 0.25 }
+      if (!moved) { s.flip = s.flip ? 0 : 180 }
       run()
     }
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); s.flip = s.flip ? 0 : 180; if (reduced) { s.f = s.flip; paint() } else run() } }
