@@ -330,7 +330,7 @@
 .ch + .ch { border-top: 1px solid var(--sx-line); }
 .ch__head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 24px clamp(40px, 6vw, 96px); align-items: end; margin-bottom: clamp(28px, 3.4vw, 44px); }
 .ch__n { display: flex; gap: 10px; align-items: baseline; font-weight: 600; color: var(--sx-muted); margin-bottom: 12px; }
-.ch__n .en { color: var(--lime-deep); font-weight: 700; }
+.ch__n .en { color: var(--lime-ink); font-weight: 700; }
 .ch__t { font-family: var(--f-disp); font-size: clamp(32px, 3.6vw, 54px); line-height: 1.06; letter-spacing: -.015em; color: var(--sx-ink); text-wrap: balance; }
 .ch__t span { font-weight: 300; } .ch__t b { font-weight: 700; display: block; }
 .ch__copy { display: grid; gap: 16px; justify-items: start; }

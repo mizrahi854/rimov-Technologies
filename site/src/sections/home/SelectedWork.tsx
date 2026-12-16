@@ -21,7 +21,7 @@ function Project({ p }: { p: WorkItem }) {
   )
   return (
     <li className="sw2__item" ref={ref}>
-      <TLink to={p.href} className="sw2__link" aria-label={`${p.name}: ${p.kind}`}>
+      <TLink to={p.href} className="sw2__link">
         <GlassFolder tint={p.tint} sheets={[{ src: p.shots[0] }, { src: p.shots[1] }, { src: p.shots[2] }]}>
           {body}
         </GlassFolder>

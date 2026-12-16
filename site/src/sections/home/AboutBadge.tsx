@@ -142,7 +142,7 @@ function Badge({ start }: { start: boolean }) {
         <span className="bd-strap" aria-hidden="true"><i /><RMark /><i /></span>
         <span className="bd-loop" aria-hidden="true" />
         <span className="bd-cord" ref={cord} aria-hidden="true" />
-        <button type="button" className="bd-card" ref={card} aria-label="כרטיס RIMOV. גררו אותו, או לחצו כדי להפוך">
+        <button type="button" className="bd-card" ref={card} aria-label="RIMOV Technologies Software AI Computing. כרטיס, גררו אותו או לחצו כדי להפוך">
           <span className="bd-clip" aria-hidden="true" />
           <span className="bd-face bd-face--front" aria-hidden="true">
             <span className="bd-dot" />
@@ -262,7 +262,7 @@ export function AboutBadge() {
               <li key={s.key}>
                 {s.href
                   ? <a href={s.href} aria-label={s.label} title={s.label} {...(s.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{s.icon}</a>
-                  : <span aria-label={`${s.label} (בקרוב)`} title={`${s.label} · בקרוב`} className="is-soon">{s.icon}</span>}
+                  : <span role="img" aria-label={`${s.label} (בקרוב)`} title={`${s.label} · בקרוב`} className="is-soon">{s.icon}</span>}
               </li>
             ))}
           </ul>
