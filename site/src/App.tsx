@@ -15,6 +15,8 @@ const Websites = lazy(() => import('./pages/Websites'))
 const Ecommerce = lazy(() => import('./pages/Ecommerce'))
 const Work = lazy(() => import('./pages/Work'))
 const NotFound = lazy(() => import('./pages/NotFound'))
+const Privacy = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Privacy })))
+const Accessibility = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Accessibility })))
 const DemoApp = lazy(() => import('./demo/DemoApp'))
 
 function RouteEffects({ main }: { main: React.RefObject<HTMLElement | null> }) {
@@ -85,6 +87,8 @@ export function App() {
             <Route path="/websites" element={<Websites />} />
             <Route path="/ecommerce" element={<Ecommerce />} />
             <Route path="/work" element={<Work />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/accessibility" element={<Accessibility />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

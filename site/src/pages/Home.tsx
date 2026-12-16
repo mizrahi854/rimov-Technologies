@@ -5,7 +5,7 @@ import { ServicesFolder } from '../sections/home/ServicesFolder'
 import { RobotConnected } from '../sections/home/RobotConnected'
 import { CustomSystems } from '../sections/home/CustomSystems'
 import { ProcessTimeline } from '../sections/home/ProcessTimeline'
-import { AboutDesk } from '../sections/home/AboutDesk'
+import { AboutBadge } from '../sections/home/AboutBadge'
 import { ClientStories } from '../sections/home/ClientStories'
 import { Care } from '../sections/home/Care'
 import { FaqGlass } from '../sections/home/FaqGlass'
@@ -13,6 +13,7 @@ import '@fontsource-variable/rubik'
 import '../styles/home.css'
 import '../styles/glass.css'
 import '../styles/home-v2.css'
+import '../styles/process-about.css'
 
 /*
   Home, v2 ("Liquid Glass"): the approved hero stays; then work → services → connected systems → custom systems →
@@ -31,7 +32,7 @@ export function Home() {
       <RobotConnected />
       <CustomSystems />
       <ProcessTimeline />
-      <AboutDesk />
+      <AboutBadge />
       <ClientStories />
       <Care />
       <FaqGlass />

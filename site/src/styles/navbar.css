@@ -49,7 +49,7 @@
 
 /* zone 1 · brand */
 .nb-mark { width: var(--nb-h); justify-content: center; color: #fff; }
-.nb-mark svg { width: 30px; height: auto; transition: transform .45s var(--ease-out); }
+.nb-mark svg { width: 32px; margin-inline-start: 2px; height: auto; transition: transform .45s var(--ease-out); }
 .nb-mark:hover svg { transform: scale(1.06); }
 .nb-brand { padding-inline: 10px 26px; gap: 16px; color: #fff; }
 .nb-brand__rule { width: 1px; height: 30px; background: linear-gradient(transparent, rgba(255, 255, 255, .38), transparent); }

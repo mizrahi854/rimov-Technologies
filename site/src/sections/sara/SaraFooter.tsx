@@ -392,7 +392,7 @@ export function SaraFooter() {
 
         <div className="f-bar">
           <div className="f-right"><ul><li>© {new Date().getFullYear()} RIMOV Technologies</li></ul></div>
-          <div className="f-left"><ul /></div>
+          <div className="f-left"><ul><li><TLink to="/privacy">מדיניות פרטיות</TLink></li><li><TLink to="/accessibility">הצהרת נגישות</TLink></li></ul></div>
         </div>
       </footer>
     </div>

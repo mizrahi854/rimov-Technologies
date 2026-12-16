@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { HalftoneSculpture } from '../../components/HalftoneSculpture'
 import { gsap } from '../../lib/gsap'
 import { useGsap } from '../../lib/useGsap'
 import { TLink } from '../../components/Transition'
@@ -18,11 +19,12 @@ const ORBIT = [
 
 export function Hero() {
   const root = useRef<HTMLElement>(null)
+  const [live, setLive] = useState(true)
 
   // the idle float and the chip marquee stop while the hero is off screen
   useEffect(() => {
     const el = root.current!
-    const io = new IntersectionObserver(([e]) => el.classList.toggle('is-live', e.isIntersecting))
+    const io = new IntersectionObserver(([e]) => { el.classList.toggle('is-live', e.isIntersecting); setLive(e.isIntersecting) })
     io.observe(el)
     return () => io.disconnect()
   }, [])
@@ -75,6 +77,7 @@ export function Hero() {
         </div>
         <div className="lh__art" aria-hidden="true">
           <div className="lh__spin">
+            <HalftoneSculpture src="/media/brand/sculpture.webp" live={live} />
             <picture>
               <source srcSet="/media/brand/sculpture.avif" type="image/avif" />
               <img src="/media/brand/sculpture.webp" alt="" width={696} height={716} fetchPriority="high" decoding="async" />

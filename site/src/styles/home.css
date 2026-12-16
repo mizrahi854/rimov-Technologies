@@ -311,3 +311,10 @@
 .lap__screen { display: flex; flex-direction: column; }
 .lap__screen > .mock { flex: 1; min-height: 0; overflow: hidden; }
 .lap__bar { flex: none; }
+
+/* the sculpture as a black-and-white halftone (HalftoneSculpture); the image stays underneath as the fallback */
+.lh__spin { position: relative; }
+.ht-art { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .8s ease; }
+.ht-art.is-ready { opacity: 1; }
+.lh.is-live .lh__art .ht-art { animation: lh-float 9s ease-in-out infinite; }
+.ht-art.is-ready ~ picture { opacity: 0; transition: opacity .8s ease; }

@@ -1,71 +1,120 @@
-import { useRef } from 'react'
-import { gsap, MQ_DESKTOP, MQ_MOBILE } from '../../lib/gsap'
-import { useGsap } from '../../lib/useGsap'
-import { SectionHead } from './SectionHead'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { GlassDefs, GlassObject } from './GlassObjects'
 import { STEPS } from '../../data/home'
+import { RMark } from '../../components/RMark'
+import { ArrowLeft } from '../../components/Icons'
+import { scrollToHash } from '../../components/Transition'
+import { driveLine, knotLengths, loopPoints, spline, type Pt } from '../../lib/windPath'
+import { prefersReducedMotion } from '../../lib/gsap'
 
 /*
-  Our process. Dark room, six glass objects on one thin line.
-  Desktop: the stage stays put for ~1.3 screens while the line fills from the first step to the last; each object lifts
-  and lights as the line reaches it, and the current step takes a small orange mark. Phones: a vertical line that fills
-  as you read. Reduced motion: every step shown, line full.
+  Our process, after the reference: a graphite liquid-glass room with a quiet grid, the heading on one side, and one
+  thick orange line that the scroll draws down the page, winding (and once looping) through six chrome-and-glass objects
+  set in a zig-zag. Each object wakes when the line reaches it. The path is rebuilt from the objects' real positions,
+  so a phone gets the same line and the same motion, just narrower. The line leaves through the bottom into About.
+  Reduced motion: the whole line is drawn and every step is lit.
 */
 export function ProcessTimeline() {
   const root = useRef<HTMLElement>(null)
-  useGsap(root, () => {
-    const q = gsap.utils.selector(root)
-    const steps = q('.pt-step') as HTMLElement[]
-    const setActive = (p: number) => {
-      const idx = Math.min(steps.length - 1, Math.floor(p * steps.length * 0.999))
-      steps.forEach((s, i) => { s.classList.toggle('is-done', i < idx); s.classList.toggle('is-on', i === idx) })
+  const svg = useRef<SVGSVGElement>(null)
+  const [d, setD] = useState('')
+  const lens = useRef<number[]>([])
+
+  // 1) measure the objects and build the path
+  useLayoutEffect(() => {
+    const sec = root.current, box = svg.current
+    if (!sec || !box) return
+    const build = () => {
+      const r = sec.getBoundingClientRect()
+      const W = r.width, H = sec.offsetHeight
+      const mobile = W < 760
+      const icons = [...sec.querySelectorAll<HTMLElement>('.pp-ico')]
+      const at = icons.map((el) => {
+        const b = el.getBoundingClientRect()
+        return { x: b.left - r.left + b.width / 2, y: b.top - r.top + b.height * 0.55 }
+      })
+      if (at.length < 6) return
+      const start: Pt = { x: W * (mobile ? 0.07 : 0.44), y: -2 }
+      const end: Pt = { x: W * 0.5, y: H + 2 }
+      const loopR = mobile ? Math.min(46, W * 0.11) : Math.min(84, W * 0.06)
+      const pts: Pt[] = [
+        start,
+        ...(mobile
+          // on a phone the heading fills the width: run down the edge, then drop onto the first object from above
+          ? [{ x: start.x + 4, y: at[0].y * 0.55 }, { x: at[0].x, y: at[0].y - 120 }]
+          : [{ x: start.x + (at[0].x - start.x) * 0.15, y: start.y + (at[0].y - start.y) * 0.5 }]),
+        at[0],
+        at[1],
+        ...loopPoints(at[1], at[2], loopR, 0.5, true),
+        at[2],
+        at[3],
+        at[4],
+        at[5],
+        { x: (at[5].x + end.x) / 2, y: at[5].y + (end.y - at[5].y) * 0.5 },
+        { x: end.x, y: end.y - Math.min(90, (end.y - at[5].y) * 0.25) },
+        end,
+      ]
+      const { d: path, segs } = spline(pts)
+      box.setAttribute('viewBox', `0 0 ${W} ${H}`)
+      lens.current = knotLengths(box, segs, at.map((p) => pts.find((q) => q === p)!))
+      setD(path)
     }
-    const mm = gsap.matchMedia()
-    mm.add(MQ_DESKTOP, () => {
-      const tl = gsap.timeline({
-        defaults: { ease: 'none' },
-        scrollTrigger: { trigger: q('.pt-track')[0], start: 'top top', end: 'bottom bottom', scrub: 0.5, onUpdate: (s) => setActive(s.progress) },
-      })
-      tl.fromTo(q('.pt-fill'), { scaleX: 0 }, { scaleX: 1, duration: 1 }, 0)
-      steps.forEach((s, i) => {
-        tl.fromTo(s.querySelector('.pt-obj'), { y: 30, autoAlpha: 0.25, scale: 0.86 }, { y: 0, autoAlpha: 1, scale: 1, duration: 0.18, ease: 'power2.out' }, Math.max(0, i / steps.length - 0.04))
-      })
+    build()
+    const ro = new ResizeObserver(() => build())
+    ro.observe(sec)
+    document.fonts?.ready.then(build)
+    return () => ro.disconnect()
+  }, [])
+
+  // 2) draw it with the scroll and light the steps it reaches
+  useLayoutEffect(() => {
+    const sec = root.current, box = svg.current
+    if (!sec || !box || !d) return
+    const path = box.querySelector<SVGPathElement>('.pp-line')!
+    const steps = [...sec.querySelectorAll<HTMLElement>('.pp-step')]
+    return driveLine({
+      trigger: sec,
+      path,
+      strokes: [...box.querySelectorAll<SVGPathElement>('.pp-stroke')],
+      head: box.querySelector<SVGElement>('.pp-head'),
+      reduced: prefersReducedMotion(),
+      onLen: (len) => steps.forEach((s, i) => s.classList.toggle('is-on', len >= (lens.current[i] ?? Infinity) - 30)),
     })
-    mm.add(MQ_MOBILE, () => {
-      gsap.fromTo(q('.pt-fill'), { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: q('.pt-list')[0], start: 'top 70%', end: 'bottom 60%', scrub: 0.4, onUpdate: (s) => setActive(s.progress) } })
-    })
-    mm.add('(prefers-reduced-motion: reduce)', () => { steps.forEach((s) => s.classList.add('is-done')) })
-  })
+  }, [d])
 
   return (
-    <section className="h2s pt2 on-dark" id="process" ref={root} aria-labelledby="pt2-title" data-noflow>
+    <section className="pp on-dark" id="process" ref={root} aria-labelledby="pp-title" data-noflow>
       <GlassDefs />
-      <div className="pt-track">
-        <div className="pt-stage">
-          <div className="wrap">
-            <SectionHead
-              id="pt2-title"
-              dark
-              eyebrow="Our process"
-              title={<>מרעיון <strong>למציאות.</strong></>}
-              text="תהליך מדויק שבו כל החלטה מתחילה בהבנת העסק ומסתיימת במוצר שעובד בפועל."
-            />
-            <div className="pt-line-wrap">
-              <div className="pt-rail" aria-hidden="true"><span className="pt-fill" /></div>
-              <ol className="pt-list">
-                {STEPS.map((s) => (
-                  <li key={s.key} className="pt-step">
-                    <div className="pt-obj"><span className="pt-halo" aria-hidden="true" /><GlassObject k={s.key} /></div>
-                    <span className="pt-dot" aria-hidden="true" />
-                    <p className="pt-n en">{s.n}</p>
-                    <h3>{s.title}</h3>
-                    <p className="pt-t">{s.text}</p>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </div>
-        </div>
+      <div className="pp-bg" aria-hidden="true"><i /><i /><i /></div>
+      <svg ref={svg} className="pp-svg" aria-hidden="true" focusable="false" preserveAspectRatio="none">
+        <path className="pp-line" d={d} />
+        <path className="pp-stroke pp-stroke--glow" d={d} />
+        <path className="pp-stroke pp-stroke--core" d={d} />
+        <g className="pp-head"><circle r="11" className="pp-head__halo" /><circle r="5.5" /></g>
+      </svg>
+
+      <div className="wrap pp-wrap">
+        <header className="pp-head-copy">
+          <p className="pp-eyebrow en" data-rv="text"><RMark />Process</p>
+          <h2 className="pp-title" id="pp-title" data-rv="title">מרעיון להשקה,<br />צעד אחר צעד.</h2>
+          <p className="pp-sub" data-rv="text">צוות אחד מהשיחה הראשונה ועד יום ההשקה. שלבים ברורים, בלי הפתעות.</p>
+          <a className="pp-link" href="#contact" onClick={(e) => { e.preventDefault(); scrollToHash('#contact') }} data-rv="text">
+            בואו נתחיל לעבוד<ArrowLeft />
+          </a>
+        </header>
+
+        <ol className="pp-steps">
+          {STEPS.map((s, i) => (
+            <li key={s.key} className={`pp-step pp-step--${i + 1}`}>
+              <span className="pp-ico"><GlassObject k={s.key} /></span>
+              <div className="pp-txt">
+                <p className="pp-n en">{s.n}</p>
+                <h3>{s.title}</h3>
+                <p className="pp-t">{s.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   )

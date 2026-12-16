@@ -1,103 +1,183 @@
 import type { StepKey } from '../../data/home'
 
 /*
-  Six small glass objects for the process timeline, drawn as SVG so they stay crisp at any size:
-  a translucent body (white → clear), a darker refracted edge, a hard specular streak and a soft inner glow.
-  They share one set of gradients (GlassDefs) so the material is identical across all six.
+  Six 3D objects for the process line, in one material family: polished chrome, clear liquid glass with a bright
+  refracted edge, a hard specular streak, a soft floor shadow, and one small orange touch each (the brand accent).
+  Drawn as SVG so they stay sharp, weigh nothing and can move part by part when the line reaches them
+  (the moving parts carry go-* classes; the motion itself lives in process-path.css).
+  All six share one set of gradients (GlassDefs), so the light and the material are identical.
 */
 export function GlassDefs() {
   return (
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">
       <defs>
-        <linearGradient id="g-body" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ffffff" stopOpacity=".92" />
-          <stop offset=".45" stopColor="#dfe3e6" stopOpacity=".42" />
-          <stop offset="1" stopColor="#9aa1a6" stopOpacity=".22" />
+        {/* chrome: bright sky on top, dark horizon band, bright floor bounce, like a polished steel tube */}
+        <linearGradient id="lg-chrome" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset=".2" stopColor="#dfe2e5" />
+          <stop offset=".44" stopColor="#80868b" />
+          <stop offset=".56" stopColor="#25282b" />
+          <stop offset=".74" stopColor="#b7bcc0" />
+          <stop offset=".9" stopColor="#f5f6f7" />
+          <stop offset="1" stopColor="#8d9297" />
         </linearGradient>
-        <linearGradient id="g-edge" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffffff" stopOpacity=".95" />
-          <stop offset=".6" stopColor="#ffffff" stopOpacity=".25" />
-          <stop offset="1" stopColor="#ffffff" stopOpacity=".6" />
+        <linearGradient id="lg-chrome-x" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#6f757a" />
+          <stop offset=".22" stopColor="#f6f7f8" />
+          <stop offset=".46" stopColor="#9ca2a7" />
+          <stop offset=".6" stopColor="#2b2e31" />
+          <stop offset=".82" stopColor="#d3d7da" />
+          <stop offset="1" stopColor="#7c8287" />
         </linearGradient>
-        <linearGradient id="g-deep" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#f2f4f5" stopOpacity=".7" />
-          <stop offset="1" stopColor="#6c7378" stopOpacity=".35" />
+        <linearGradient id="lg-dark" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#4a4e52" />
+          <stop offset=".5" stopColor="#141618" />
+          <stop offset="1" stopColor="#2c2f33" />
         </linearGradient>
-        <radialGradient id="g-core" cx=".35" cy=".3" r=".8">
-          <stop offset="0" stopColor="#ffffff" stopOpacity=".85" />
-          <stop offset=".5" stopColor="#ffffff" stopOpacity=".12" />
-          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+        {/* liquid glass: clear in the middle, milky at the top edge, cool grey refraction at the bottom */}
+        <linearGradient id="lg-glass" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ffffff" stopOpacity=".9" />
+          <stop offset=".35" stopColor="#e9ecef" stopOpacity=".38" />
+          <stop offset=".7" stopColor="#9ea5ab" stopOpacity=".22" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity=".55" />
+        </linearGradient>
+        <linearGradient id="lg-edge" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset=".55" stopColor="#ffffff" stopOpacity=".28" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity=".8" />
+        </linearGradient>
+        <linearGradient id="lg-tube" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset=".3" stopColor="#d6dbdf" />
+          <stop offset=".62" stopColor="#7b8389" />
+          <stop offset="1" stopColor="#e7eaec" />
+        </linearGradient>
+        <radialGradient id="lg-lens" cx=".38" cy=".34" r=".75">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset=".55" stopColor="#eef0f2" />
+          <stop offset=".85" stopColor="#c4c9cd" />
+          <stop offset="1" stopColor="#8f969b" />
         </radialGradient>
-        <linearGradient id="g-warm" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ffd2b0" stopOpacity=".95" />
-          <stop offset="1" stopColor="#ff6800" stopOpacity=".55" />
+        <linearGradient id="lg-orange" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ffc59a" />
+          <stop offset=".45" stopColor="#ff6800" />
+          <stop offset="1" stopColor="#b84300" />
         </linearGradient>
+        <radialGradient id="lg-floor" cx=".5" cy=".5" r=".5">
+          <stop offset="0" stopColor="#000" stopOpacity=".7" />
+          <stop offset="1" stopColor="#000" stopOpacity="0" />
+        </radialGradient>
       </defs>
     </svg>
   )
 }
 
-const B = { fill: 'url(#g-body)', stroke: 'url(#g-edge)', strokeWidth: 1.6 }
-const S = { fill: 'none', stroke: '#fff', strokeOpacity: 0.9, strokeWidth: 2.4, strokeLinecap: 'round' as const }
+const floor = (cx = 60, w = 34) => <ellipse className="go-floor" cx={cx} cy="110" rx={w} ry="5" fill="url(#lg-floor)" />
+const spec = { fill: 'none', stroke: '#fff', strokeLinecap: 'round' as const }
 
 function Research() {
   return (
     <>
-      <circle cx="44" cy="42" r="25" {...B} />
-      <circle cx="44" cy="42" r="17" fill="url(#g-core)" stroke="url(#g-edge)" strokeWidth="1.2" />
-      <rect x="61" y="60" width="11" height="30" rx="5.5" transform="rotate(-45 66.5 75)" fill="url(#g-deep)" stroke="url(#g-edge)" strokeWidth="1.4" />
-      <path d="M31 33a15 15 0 0 1 12-8" {...S} />
+      {floor(62, 36)}
+      <g className="go-mag">
+        {/* handle: collar, chrome grip with grooves */}
+        <g transform="rotate(45 82 82)">
+          <rect x="74" y="70" width="16" height="10" rx="2" fill="url(#lg-dark)" />
+          <rect x="72" y="79" width="20" height="30" rx="7" fill="url(#lg-chrome-x)" />
+          <path d="M72 88h20M72 95h20M72 102h20" stroke="#2a2d30" strokeOpacity=".45" strokeWidth="1.2" />
+        </g>
+        <circle cx="50" cy="48" r="30" fill="none" stroke="url(#lg-chrome)" strokeWidth="12" />
+        <circle cx="50" cy="48" r="24" fill="url(#lg-lens)" />
+        <circle cx="50" cy="48" r="23.2" fill="none" stroke="#ff6800" strokeOpacity=".55" strokeWidth="1.2" className="go-accent" />
+        <path d="M33 38a19 19 0 0 1 15-12" {...spec} strokeWidth="3.2" strokeOpacity=".95" />
+        <path d="M24.5 30a33 33 0 0 1 9-8" {...spec} strokeWidth="2" strokeOpacity=".9" />
+      </g>
     </>
   )
 }
+
 function Spec() {
+  const layer = (y: number, i: number, top = false) => (
+    <g key={i} className={`go-layer go-layer--${i}`}>
+      <path d={`M60 ${y + 5} 100 ${y + 24} 60 ${y + 43} 20 ${y + 24}z`} fill="#0c0d0f" fillOpacity=".55" />
+      <path d={`M60 ${y} 100 ${y + 19} 60 ${y + 38} 20 ${y + 19}z`} fill="url(#lg-glass)" stroke="url(#lg-edge)" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d={`M60 ${y + 4} 92 ${y + 19}`} {...spec} strokeWidth="1.6" strokeOpacity=".85" />
+      {top && <path d={`M20 ${y + 19} 60 ${y + 38} 100 ${y + 19}`} fill="none" stroke="#ff6800" strokeOpacity=".75" strokeWidth="1.4" className="go-accent" />}
+    </g>
+  )
   return (
     <>
-      <path d="M50 70 86 52 50 34 14 52z" fill="url(#g-deep)" stroke="url(#g-edge)" strokeWidth="1.4" />
-      <path d="M50 58 86 40 50 22 14 40z" {...B} />
-      <path d="M50 46 86 28 50 10 14 28z" fill="url(#g-body)" stroke="url(#g-edge)" strokeWidth="1.6" />
-      <path d="M36 27l12-6M40 31l18-9" {...S} strokeWidth={2} strokeOpacity={0.75} />
+      {floor(60, 40)}
+      {layer(62, 3)}
+      {layer(46, 2)}
+      {layer(30, 1)}
+      {layer(14, 0, true)}
     </>
   )
 }
+
 function Design() {
   return (
     <>
-      <path d="M50 12 72 50 58 84H42L28 50z" {...B} />
-      <path d="M50 12v42" stroke="url(#g-edge)" strokeWidth="1.4" />
-      <circle cx="50" cy="56" r="6" fill="url(#g-core)" stroke="#fff" strokeOpacity=".8" strokeWidth="1.4" />
-      <rect x="40" y="80" width="20" height="10" rx="3" fill="url(#g-deep)" stroke="url(#g-edge)" strokeWidth="1.2" />
-      <path d="M40 24 33 40" {...S} />
+      {floor(60, 22)}
+      <g className="go-nib">
+        <path d="M60 10 84 52 66 98H54L36 52z" fill="url(#lg-chrome-x)" stroke="#fff" strokeOpacity=".55" strokeWidth="1" />
+        <path d="M60 10 84 52 66 98H60z" fill="#000" fillOpacity=".18" />
+        <path d="M60 60v38" stroke="#141618" strokeWidth="2" />
+        <circle cx="60" cy="56" r="8" fill="url(#lg-lens)" stroke="url(#lg-chrome)" strokeWidth="2.5" />
+        <path d="M47 30 41 46" {...spec} strokeWidth="2.6" strokeOpacity=".9" />
+        <circle cx="60" cy="101" r="3.4" fill="url(#lg-orange)" className="go-accent go-ink" />
+      </g>
     </>
   )
 }
+
 function Dev() {
+  // thick glass brackets: a dark offset gives the depth, the gradient tube the body, a thin white line the gloss
+  const glyph = (d: string, cls: string, orange = false) => (
+    <g className={cls}>
+      <path d={d} fill="none" stroke="#0a0b0c" strokeOpacity=".8" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round" transform="translate(2.5 3.5)" />
+      <path d={d} fill="none" stroke={orange ? 'url(#lg-orange)' : 'url(#lg-tube)'} strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={d} fill="none" stroke="#fff" strokeOpacity=".85" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" transform="translate(-1.6 -2)" />
+    </g>
+  )
   return (
     <>
-      <rect x="12" y="20" width="76" height="60" rx="16" {...B} />
-      <rect x="12" y="20" width="76" height="60" rx="16" fill="url(#g-core)" />
-      <path d="M38 38 28 50l10 12M62 38l10 12-10 12M54 34l-8 32" {...S} />
+      {floor(60, 40)}
+      {glyph('M38 38 18 58l20 20', 'go-br go-br--l')}
+      {glyph('M67 30 53 86', 'go-slash', true)}
+      {glyph('M82 38l20 20-20 20', 'go-br go-br--r')}
     </>
   )
 }
+
 function Qa() {
+  const shield = 'M60 10 94 22v26c0 25-14 42-34 52C40 90 26 73 26 48V22z'
   return (
     <>
-      <path d="M50 10 80 22v24c0 19-12.5 33-30 42C32.5 79 20 65 20 46V22z" {...B} />
-      <path d="M50 10 80 22v24c0 19-12.5 33-30 42C32.5 79 20 65 20 46V22z" fill="url(#g-core)" />
-      <path d="m36 48 10 10 19-20" {...S} strokeWidth={3} />
+      {floor(60, 30)}
+      <g className="go-shield">
+        <path d={shield} fill="url(#lg-chrome-x)" />
+        <path d="M60 19 86 28v20c0 19-10.5 32-26 40-15.5-8-26-21-26-40V28z" fill="url(#lg-glass)" stroke="url(#lg-edge)" strokeWidth="1.2" />
+        <path d="m45 52 11 11 21-23" fill="none" stroke="#141618" strokeOpacity=".7" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" transform="translate(1.5 2.5)" />
+        <path className="go-check" d="m45 52 11 11 21-23" fill="none" stroke="url(#lg-orange)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" pathLength={1} />
+        <path d="M40 27c-3 6-4 12-4 20" {...spec} strokeWidth="2.6" strokeOpacity=".9" />
+      </g>
     </>
   )
 }
+
 function Launch() {
   return (
     <>
-      <path d="M50 8c14 10 20 26 18 46H32C30 34 36 18 50 8z" {...B} />
-      <path d="M50 8c14 10 20 26 18 46H32C30 34 36 18 50 8z" fill="url(#g-core)" />
-      <circle cx="50" cy="34" r="7" fill="url(#g-deep)" stroke="#fff" strokeOpacity=".85" strokeWidth="1.4" />
-      <path d="M32 46 20 62l14-2M68 46l12 16-14-2" fill="url(#g-deep)" stroke="url(#g-edge)" strokeWidth="1.2" />
-      <path d="M44 60c0 10 3 16 6 22 3-6 6-12 6-22" fill="url(#g-warm)" className="go-flame" />
-      <path d="M43 18c-3 5-5 11-5 18" {...S} />
+      {floor(60, 22)}
+      <g className="go-rocket">
+        <path className="go-flame" d="M52 86c0 12 4 18 8 26 4-8 8-14 8-26z" fill="url(#lg-orange)" />
+        <path d="M42 66 26 84l18-4zM78 66l16 18-18-4z" fill="url(#lg-dark)" stroke="#fff" strokeOpacity=".25" strokeWidth=".8" />
+        <path d="M60 8c17 12 24 32 21 62l-4 16H43l-4-16C36 40 43 20 60 8z" fill="url(#lg-chrome-x)" stroke="#fff" strokeOpacity=".5" strokeWidth=".8" />
+        <circle cx="60" cy="44" r="9.5" fill="url(#lg-lens)" stroke="url(#lg-orange)" strokeWidth="2.6" className="go-accent" />
+        <path d="M52 20c-4 6-6 13-7 22" {...spec} strokeWidth="2.6" strokeOpacity=".9" />
+      </g>
     </>
   )
 }
@@ -107,6 +187,6 @@ const MAP: Record<StepKey, () => React.JSX.Element> = { research: Research, spec
 export function GlassObject({ k }: { k: StepKey }) {
   const C = MAP[k]
   return (
-    <svg className={`go go--${k}`} viewBox="0 0 100 100" aria-hidden="true" focusable="false"><C /></svg>
+    <svg className={`go go--${k}`} viewBox="0 0 120 120" aria-hidden="true" focusable="false"><C /></svg>
   )
 }
