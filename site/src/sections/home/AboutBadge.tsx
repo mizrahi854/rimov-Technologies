@@ -5,7 +5,7 @@ import { TLink, scrollToHash } from '../../components/Transition'
 import { ArrowLeft, Globe, Phone } from '../../components/Icons'
 import { LOGOS, type LogoKey } from '../../data/logos'
 import { site } from '../../config/site'
-import { driveLine, loopPoints, spline, type Pt } from '../../lib/windPath'
+import { driveLine, spline, type Pt } from '../../lib/windPath'
 import { prefersReducedMotion } from '../../lib/gsap'
 
 /*
@@ -15,34 +15,10 @@ import { prefersReducedMotion } from '../../lib/gsap'
   typed name line, one CTA, a row of contact icons, and a strip of the tools we really build with.
 */
 
-const PHRASES = ['רימוב טכנולוגיות', 'RIMOV Technologies', 'סטודיו דיגיטלי', 'בית תוכנה']
 const TOOLS: LogoKey[] = ['nextdotjs', 'react', 'typescript', 'javascript', 'tailwindcss', 'nodedotjs', 'vite', 'supabase', 'postgresql', 'vercel', 'gsap', 'threedotjs', 'figma', 'framer', 'swift', 'github', 'html5', 'css']
 
 function Logo({ k }: { k: LogoKey }) {
   return <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d={LOGOS[k].d} /></svg>
-}
-
-/* ── the typed line ── */
-function Typed({ go }: { go: boolean }) {
-  const reduced = prefersReducedMotion()
-  const [txt, setTxt] = useState(reduced ? PHRASES[0] : '')
-  useEffect(() => {
-    if (reduced || !go) return
-    let i = 0, n = 0, del = false, alive = true
-    let timer = 0
-    const tick = () => {
-      if (!alive) return
-      const word = PHRASES[i]
-      if (!del && n === word.length) { del = true; timer = window.setTimeout(tick, 2200); return }
-      if (del && n === 0) { del = false; i = (i + 1) % PHRASES.length; timer = window.setTimeout(tick, 320); return }
-      n += del ? -1 : 1
-      setTxt(PHRASES[i].slice(0, n))
-      timer = window.setTimeout(tick, del ? 34 : 72)
-    }
-    timer = window.setTimeout(tick, 500)
-    return () => { alive = false; clearTimeout(timer) }
-  }, [go, reduced])
-  return <span className="ab3-typed" aria-hidden="true"><span>{txt}</span><i /></span>
 }
 
 /* ── the hanging pass: a pendulum on a spring, plus a spring for the flip ── */
@@ -154,13 +130,13 @@ function Badge({ start }: { start: boolean }) {
         <button type="button" className="bd-card" ref={card} aria-label="כרטיס RIMOV. גררו אותו, או לחצו כדי להפוך">
           <span className="bd-clip" aria-hidden="true" />
           <span className="bd-face bd-face--front" aria-hidden="true">
-            <span className="bd-top"><span className="en">STUDIO PASS</span><span className="bd-dot" /></span>
+            <span className="bd-dot" />
             <span className="bd-logo">
+              <RMark className="bd-r" />
               <Wordmark title={null} className="bd-word" />
               <span className="bd-role en">TECHNOLOGIES</span>
               <span className="bd-tags en">Software <i /> AI <i /> Computing</span>
             </span>
-            <span className="bd-code" />
           </span>
           <span className="bd-face bd-face--back" aria-hidden="true">
             <RMark className="bd-mark" />
@@ -199,7 +175,6 @@ export function AboutBadge() {
       const pts: Pt[] = [
         s,
         { x: s.x, y: mobile ? 30 : 50 },
-        ...loopPoints(s, mid, mobile ? 40 : 74, 0.62, true),
         mid,
         ...(mobile ? [] : [before]),
         { x: ax, y: ay },
@@ -240,6 +215,7 @@ export function AboutBadge() {
   return (
     <section className="ab3" id="about" ref={root} aria-labelledby="ab3-title" data-noflow>
       <svg ref={svg} className="ab3-svg" aria-hidden="true" focusable="false" preserveAspectRatio="none">
+        <defs><filter id="ab3-goo" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b" /><feColorMatrix in="b" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" /></filter></defs>
         <path className="ab3-line" d={d} />
         <path className="ab3-stroke ab3-stroke--glow" d={d} />
         <path className="ab3-stroke ab3-stroke--core" d={d} />
@@ -250,23 +226,17 @@ export function AboutBadge() {
       <div className="wrap ab3-grid">
         <div className="ab3-copy">
           <p className="ab3-pill" data-rv="text"><i aria-hidden="true" />פתוחים לפרויקטים חדשים</p>
-          <h2 className="ab3-title" id="ab3-title" aria-label="שלום, אנחנו רימוב טכנולוגיות" data-rv="title">
+          <h2 className="ab3-title" id="ab3-title" aria-label="שלום, אנחנו RIMOV Technologies" data-rv="title">
             <span aria-hidden="true">שלום,</span>
-            <span aria-hidden="true">אנחנו <Typed go={seen} /></span>
+            <span aria-hidden="true">אנחנו <span className="ab3-typed en"><i />RIMOV Technologies</span></span>
           </h2>
-          <p className="ab3-role" data-rv="text">סטודיו דיגיטלי ובית תוכנה לאתרים, מערכות ואוטומציות</p>
-          <div className="ab3-text" data-rv="text">
-            <p>
-              RIMOV נולד מתסכול שכל בעל עסק מכיר: עבודה טובה שמתנהלת בין גיליונות, הודעות וחמישה כלים שלא מדברים זה עם זה.
-              התחלנו מאתרים, והבנו מהר שהאתר הוא רק החזית. מאחוריו צריכה לעבוד מערכת שמתנהגת כמו העסק עצמו.
-            </p>
-            <p>
-              אז בנינו גם את זה: CRM, אוטומציות ומערכות פנימיות, כולל אלה שאנחנו עובדים איתן בעצמנו כל יום.
-              אצלנו אתם מדברים ישירות עם מי שמעצב ומפתח, מהשיחה הראשונה ועד אחרי ההשקה.
-            </p>
-          </div>
+          <p className="ab3-role" data-rv="text">בניית אתרים ומערכות מותאמת אישית</p>
+          <p className="ab3-text" data-rv="text">
+            אנחנו מפתחים פתרונות דיגיטליים מתקדמים – אתרים, מערכות ושירותי אוטומציה שמייעלים תהליכים, מחברים בין אנשים וטכנולוגיה, ומייצרים תוצאות אמיתיות לעסק שלכם.
+          </p>
           <div className="ab3-actions" data-rv="text">
             <div className="ab3-cta">
+              <span className="ab3-cta__bg" aria-hidden="true"><i /><i /><i /></span>
               <a className="ab3-cta__label" href="#contact" onClick={(e) => { e.preventDefault(); scrollToHash('#contact') }}>בואו נדבר</a>
               <a className="ab3-cta__go" href="#contact" tabIndex={-1} aria-hidden="true" onClick={(e) => { e.preventDefault(); scrollToHash('#contact') }}><ArrowLeft /></a>
             </div>

@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
-import { HalftoneSculpture } from '../../components/HalftoneSculpture'
+import { useEffect, useRef } from 'react'
 import { gsap } from '../../lib/gsap'
 import { useGsap } from '../../lib/useGsap'
 import { TLink } from '../../components/Transition'
-import { introDone, introPlayed } from '../../components/Intro'
+import { introDone } from '../../components/Intro'
 import { ArrowDown, ArrowUpLeft, Calendar, Cart, Chart, Form, Globe, Layers, Users } from '../../components/Icons'
 
 /* The things RIMOV builds, orbiting the approved sculpture. */
@@ -19,12 +18,11 @@ const ORBIT = [
 
 export function Hero() {
   const root = useRef<HTMLElement>(null)
-  const [live, setLive] = useState(true)
 
   // the idle float and the chip marquee stop while the hero is off screen
   useEffect(() => {
     const el = root.current!
-    const io = new IntersectionObserver(([e]) => { el.classList.toggle('is-live', e.isIntersecting); setLive(e.isIntersecting) })
+    const io = new IntersectionObserver(([e]) => el.classList.toggle('is-live', e.isIntersecting))
     io.observe(el)
     return () => io.disconnect()
   }, [])
@@ -37,7 +35,7 @@ export function Hero() {
         .from('.lh__line > span', { yPercent: 108, stagger: 0.12 }, '-=0.55')
         .from('.lh__sub, .lh__actions', { y: 22, opacity: 0, stagger: 0.08, duration: 0.8 }, '-=0.7')
         .from('.lh__orbit', { opacity: 0, y: 30, duration: 0.9 }, '-=0.6')
-      if (!introPlayed) tl.from('.lh__art', { opacity: 0, scale: 0.86, rotate: -8, duration: 1.5, ease: 'expo.out' }, 0.15)
+      tl.from('.lh__art', { opacity: 0, scale: 0.86, rotate: -8, duration: 1.5, ease: 'expo.out' }, 0.15)
       introDone.then(() => tl.play())
 
       // scrolling turns the sculpture and opens the rings
@@ -77,7 +75,6 @@ export function Hero() {
         </div>
         <div className="lh__art" aria-hidden="true">
           <div className="lh__spin">
-            <HalftoneSculpture src="/media/brand/sculpture.webp" live={live} />
             <picture>
               <source srcSet="/media/brand/sculpture.avif" type="image/avif" />
               <img src="/media/brand/sculpture.webp" alt="" width={696} height={716} fetchPriority="high" decoding="async" />

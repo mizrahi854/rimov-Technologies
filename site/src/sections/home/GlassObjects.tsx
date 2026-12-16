@@ -97,21 +97,26 @@ function Research() {
 }
 
 function Spec() {
-  const layer = (y: number, i: number, top = false) => (
-    <g key={i} className={`go-layer go-layer--${i}`}>
-      <path d={`M60 ${y + 5} 100 ${y + 24} 60 ${y + 43} 20 ${y + 24}z`} fill="#0c0d0f" fillOpacity=".55" />
-      <path d={`M60 ${y} 100 ${y + 19} 60 ${y + 38} 20 ${y + 19}z`} fill="url(#lg-glass)" stroke="url(#lg-edge)" strokeWidth="1.5" strokeLinejoin="round" />
-      <path d={`M60 ${y + 4} 92 ${y + 19}`} {...spec} strokeWidth="1.6" strokeOpacity=".85" />
-      {top && <path d={`M20 ${y + 19} 60 ${y + 38} 100 ${y + 19}`} fill="none" stroke="#ff6800" strokeOpacity=".75" strokeWidth="1.4" className="go-accent" />}
+  // strategy as a structure: a root node that branches into two, joined by chrome tubes
+  const node = (x: number, y: number, i: number, accent = false) => (
+    <g className={`go-layer go-layer--${i}`}>
+      <rect x={x + 1.5} y={y + 4} width="34" height="34" rx="10" fill="#050607" fillOpacity=".6" />
+      <rect x={x} y={y} width="34" height="34" rx="10" fill="url(#lg-dark)" stroke="url(#lg-tube)" strokeWidth="2.6" />
+      <rect x={x + 3} y={y + 3} width="28" height="14" rx="7" fill="url(#lg-glass)" fillOpacity=".55" />
+      <path d={`M${x + 9} ${y + 22}h16M${x + 9} ${y + 28}h10`} {...spec} strokeWidth="2.4" strokeOpacity=".8" />
+      {accent && <circle cx={x + 27} cy={y + 8} r="3.2" fill="url(#lg-orange)" className="go-accent" />}
     </g>
   )
+  const tube = 'M60 46V58M60 58H27M60 58H93M27 58V68M93 58V68'
   return (
     <>
-      {floor(60, 40)}
-      {layer(62, 3)}
-      {layer(46, 2)}
-      {layer(30, 1)}
-      {layer(14, 0, true)}
+      {floor(60, 42)}
+      <path d={tube} fill="none" stroke="#050607" strokeOpacity=".6" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" transform="translate(1.5 2.5)" />
+      <path d={tube} fill="none" stroke="url(#lg-tube)" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={tube} fill="none" stroke="#fff" strokeOpacity=".8" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" transform="translate(-1 -1)" />
+      {node(10, 70, 1)}
+      {node(76, 70, 2)}
+      {node(43, 10, 0, true)}
     </>
   )
 }
@@ -133,20 +138,25 @@ function Design() {
 }
 
 function Dev() {
-  // thick glass brackets: a dark offset gives the depth, the gradient tube the body, a thin white line the gloss
+  // a dark glass app window with bright chrome code brackets and an orange slash
   const glyph = (d: string, cls: string, orange = false) => (
     <g className={cls}>
-      <path d={d} fill="none" stroke="#0a0b0c" strokeOpacity=".8" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round" transform="translate(2.5 3.5)" />
-      <path d={d} fill="none" stroke={orange ? 'url(#lg-orange)' : 'url(#lg-tube)'} strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
-      <path d={d} fill="none" stroke="#fff" strokeOpacity=".85" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" transform="translate(-1.6 -2)" />
+      <path d={d} fill="none" stroke="#000" strokeOpacity=".7" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" transform="translate(2 3)" />
+      <path d={d} fill="none" stroke={orange ? 'url(#lg-orange)' : 'url(#lg-tube)'} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={d} fill="none" stroke="#fff" strokeOpacity=".9" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" transform="translate(-1.4 -1.6)" />
     </g>
   )
   return (
     <>
-      {floor(60, 40)}
-      {glyph('M38 38 18 58l20 20', 'go-br go-br--l')}
-      {glyph('M67 30 53 86', 'go-slash', true)}
-      {glyph('M82 38l20 20-20 20', 'go-br go-br--r')}
+      {floor(60, 44)}
+      <rect x="14" y="26" width="96" height="76" rx="16" fill="#050607" fillOpacity=".6" transform="translate(2 4)" />
+      <rect x="12" y="20" width="96" height="76" rx="16" fill="url(#lg-dark)" stroke="url(#lg-tube)" strokeWidth="3" />
+      <rect x="15" y="23" width="90" height="26" rx="13" fill="url(#lg-glass)" fillOpacity=".4" />
+      <circle cx="26" cy="33" r="3" fill="url(#lg-tube)" /><circle cx="36" cy="33" r="3" fill="url(#lg-tube)" /><circle cx="46" cy="33" r="3" fill="url(#lg-orange)" className="go-accent" />
+      <path d="M12 43H108" stroke="#fff" strokeOpacity=".16" />
+      {glyph('M44 56 30 68l14 12', 'go-br go-br--l')}
+      {glyph('M65 53 55 83', 'go-slash', true)}
+      {glyph('M76 56l14 12-14 12', 'go-br go-br--r')}
     </>
   )
 }

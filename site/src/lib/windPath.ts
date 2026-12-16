@@ -9,24 +9,45 @@ import { gsap } from './gsap'
 */
 export type Pt = { x: number; y: number }
 
-/** A loop (prolate cycloid) laid along the direction from a to b, centred at a share t of the way. */
-export function loopPoints(a: Pt, b: Pt, r: number, t = 0.5, up = true, samples = 12): Pt[] {
+/*
+  The loop of the reference line (atlasuiuxdesign.com): not a regular curl but a lopsided one. The path comes in low,
+  swings up and round to the right of the travel direction, crosses itself and leaves low again. Its four Bézier
+  segments are copied from the reference and laid along the direction from a to b, so the shape matches it.
+*/
+const REF: [number, number][][] = [
+  [[420, 610], [420, 720], [560, 770], [650, 742]],
+  [[650, 742], [760, 708], [770, 600], [696, 596]],
+  [[696, 596], [620, 592], [610, 700], [690, 760]],
+  [[690, 760], [780, 828], [1040, 760], [1040, 880]],
+]
+const REF_RANGE = [0.55, 1, 1, 0.4]
+const bez = (c: [number, number][], t: number) => {
+  const m = 1 - t
+  return [0, 1].map((k) => m * m * m * c[0][k] + 3 * m * m * t * c[1][k] + 3 * m * t * t * c[2][k] + t * t * t * c[3][k])
+}
+
+/** The reference loop, laid along the direction from a to b, centred at a share t of the way. r is half its height. */
+export function loopPoints(a: Pt, b: Pt, r: number, t = 0.5, up = true): Pt[] {
   const dx = b.x - a.x, dy = b.y - a.y
   const d = Math.hypot(dx, dy) || 1
   const u = { x: dx / d, y: dy / d }
   let n = { x: u.y, y: -u.x }
   if ((n.y > 0) === up) n = { x: -n.x, y: -n.y }
   const m = { x: a.x + dx * t, y: a.y + dy * t }
-  const k = r * 0.42
+  const sc = r / 82
+  const cx = 690, cy = 680
   const out: Pt[] = []
-  for (let i = 0; i <= samples; i++) {
-    const s = -Math.PI + (2 * Math.PI * i) / samples
-    const along = k * s - r * Math.sin(s)
-    const side = -r * Math.cos(s)
-    out.push({ x: m.x + u.x * along + n.x * side, y: m.y + u.y * along + n.y * side })
-  }
-  // drop the two ends: the curve from a and into b replaces them
-  return out.slice(1, -1)
+  REF.forEach((c, i) => {
+    const t0 = i === 0 ? REF_RANGE[0] : 0
+    const t1 = REF_RANGE[i]
+    const steps = i === 0 || i === 3 ? 4 : 8
+    for (let k = i === 0 ? 0 : 1; k <= steps; k++) {
+      const [x, y] = bez(c, t0 + ((t1 - t0) * k) / steps)
+      const along = (x - cx) * sc, side = -(y - cy) * sc
+      out.push({ x: m.x + u.x * along + n.x * side, y: m.y + u.y * along + n.y * side })
+    }
+  })
+  return out
 }
 
 /** Catmull-Rom through the points, as cubic segments (each one "C c1 c2 p"). */

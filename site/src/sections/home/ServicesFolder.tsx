@@ -4,7 +4,6 @@ import { useGsap } from '../../lib/useGsap'
 import { scrollToHash } from '../../components/Transition'
 import { RMark } from '../../components/RMark'
 import { FRONT_MASK, BACK_MASK, FolderOutline } from '../../components/glass/GlassFolder'
-import { SectionHead } from './SectionHead'
 import { SERVICES } from '../../data/home'
 
 /** Card button: pre-fills the contact form with the service and scrolls there. */
@@ -107,19 +106,23 @@ export function ServicesFolder() {
 
   return (
     <section className="h2s svc2 on-dark" id="services" ref={root} aria-labelledby="svc2-title" data-noflow>
-      <div className="wrap">
-        <SectionHead
-          id="svc2-title"
-          dark
-          eyebrow="Our services"
-          title={<>כל מה שהעסק שלכם צריך <strong>כדי להתקדם.</strong></>}
-          text="מהנוכחות הדיגיטלית ועד למערכות שמנהלות את העסק מאחורי הקלעים."
-        />
+      <div className="wrap svc2__top">
+        <p className="shd__eyebrow en" data-rv="text"><i aria-hidden="true" />Our services</p>
+        <h2 className="svc2__big" id="svc2-title" data-rv="title">
+          <span>בניית <b>אתרים</b></span>
+          <span className="svc2__big2">בניית <b>מערכות</b></span>
+        </h2>
+        <p className="svc2__lead" data-rv="text">מהנוכחות הדיגיטלית ועד למערכות שמנהלות את העסק מאחורי הקלעים.</p>
       </div>
       <div className="svc2__track">
         <div className="svc2__stage">
           <div className="svc2__layout wrap">
-            <div className="svc2__center"><DarkFolder /></div>
+            <div className="svc2__center">
+              <DarkFolder />
+              <a className="svc2__all" href="#packages" onClick={(e) => { e.preventDefault(); scrollToHash('#packages') }}>
+                <span>לכל החבילות והמסלולים</span><i aria-hidden="true">↓</i>
+              </a>
+            </div>
             {SERVICES.map((s, i) => (
               <article key={s.key} className={`svc2__card svc2__shot svc2__card--${i + 1}`} aria-labelledby={`svc-${s.key}`}>
                 <div className="sr-only">

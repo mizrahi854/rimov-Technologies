@@ -103,3 +103,54 @@
   .rb3__spine i { animation: none; display: none; }
   .rb3__shot img { transition: none; }
 }
+
+/* ───────── Services heading, the link under the folder ───────── */
+.svc2__top { padding-top: clamp(56px, 7vw, 104px); }
+.svc2__big {
+  margin-top: 18px; display: grid; gap: 0; font-family: var(--f-head); font-weight: 800;
+  font-size: clamp(54px, 9.4vw, 150px); line-height: .94; letter-spacing: -.045em; color: #f5f5f3;
+}
+.svc2__big b { font-weight: 800; color: var(--brand-accent); }
+.svc2__big2 { color: transparent; -webkit-text-stroke: clamp(1.5px, .16vw, 2.5px) rgba(255, 255, 255, .88); }
+.svc2__big2 b { color: transparent; -webkit-text-stroke-color: var(--brand-accent); }
+.svc2__lead { margin-top: clamp(16px, 2vw, 26px); max-width: 46ch; font-size: clamp(16.5px, 1.3vw, 20px); line-height: 1.6; color: rgba(255, 255, 255, .62); }
+.svc2__all {
+  display: inline-flex; align-items: center; gap: 10px; margin: 18px auto 0; min-height: 44px; padding-inline: 20px 8px; border-radius: 99px;
+  font-weight: 600; font-size: 15px; color: #f5f5f3; border: 1px solid rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .05);
+  transition: background-color .25s, border-color .25s;
+}
+.svc2__all i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--brand-accent); color: #140800; font-style: normal; transition: transform .35s var(--ease-out); }
+.svc2__all:hover { background: rgba(255, 255, 255, .12); border-color: #fff; }
+.svc2__all:hover i { transform: translateY(3px); }
+.svc2__center { display: flex; flex-direction: column; align-items: center; }
+.svc2__center .dfo { width: 100%; }
+
+/* ───────── Packages ───────── */
+.pk { background: var(--background); padding-block: var(--sec); }
+.pk__head { max-width: 900px; }
+.pk__title { margin-top: 16px; font-family: var(--f-head); font-weight: 300; font-size: clamp(36px, 5.2vw, 76px); line-height: 1.04; letter-spacing: -.035em; color: #111; }
+.pk__title strong { font-weight: 800; }
+.pk__tracks { list-style: none; margin: clamp(36px, 5vw, 72px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid #111; }
+.pk__track { padding: clamp(22px, 2.6vw, 38px) clamp(18px, 2.4vw, 36px) clamp(26px, 3vw, 44px); display: flex; flex-direction: column; }
+.pk__track + .pk__track { border-inline-start: 1px solid #d9d9d5; }
+.pk__n { display: flex; align-items: baseline; gap: 12px; font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #6d6d69; }
+.pk__n span { font-size: clamp(34px, 3.6vw, 52px); font-weight: 300; letter-spacing: -.03em; color: var(--brand-accent); }
+.pk__track h3 { margin-top: 18px; font-family: var(--f-head); font-size: clamp(24px, 2.3vw, 34px); font-weight: 800; letter-spacing: -.02em; color: #111; }
+.pk__lead { margin-top: 8px; font-size: 16.5px; line-height: 1.55; color: #4b4b48; }
+.pk__track ul { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 12px; }
+.pk__track li { display: grid; grid-template-columns: 20px 1fr; gap: 10px; align-items: start; font-size: 15.5px; line-height: 1.5; color: #222; }
+.pk__track li svg { width: 18px; height: 18px; margin-top: 2px; color: var(--brand-accent); }
+.pk__cta { margin-top: auto; padding-top: 28px; align-self: flex-start; display: inline-flex; gap: 8px; min-height: 44px; align-items: center; font-weight: 700; font-size: 15.5px; color: #111; }
+.pk__cta span { color: var(--brand-accent); transition: transform .3s var(--ease-out); }
+.pk__cta:hover span { transform: translateX(-4px); }
+.pk__foot { margin-top: clamp(24px, 3vw, 40px); padding-top: 18px; border-top: 1px solid #d9d9d5; font-size: 15px; color: #5b5b57; max-width: 70ch; }
+@media (max-width: 900px) {
+  .pk__tracks { grid-template-columns: 1fr; }
+  .pk__track + .pk__track { border-inline-start: 0; border-top: 1px solid #d9d9d5; }
+}
+
+/* ───────── Robot: the text only gives the eye a place to rest; the robot and the images own the frame ───────── */
+.rb2__head { max-width: 520px; padding-top: clamp(40px, 4.6vw, 72px); }
+.rb2__head .shd__title { font-size: clamp(24px, 2.4vw, 36px); line-height: 1.15; letter-spacing: -.02em; }
+.rb2__sub { margin-top: 8px; font-size: 14.5px; line-height: 1.55; color: rgba(255, 255, 255, .5); max-width: 44ch; }
+.rb2__track { margin-top: -4vh; }
