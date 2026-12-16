@@ -4,16 +4,16 @@ import { useGsap } from '../../lib/useGsap'
 import { RMark } from '../../components/RMark'
 
 /* the eight interface illustrations around the robot. r = right of the robot (the start side in RTL), l = left */
-type Shot = { key: string; src: string; w: number; h: number; alt: string; side: 'r' | 'l' }
+type Shot = { key: string; label: string; src: string; w: number; h: number; alt: string; side: 'r' | 'l' }
 const SHOTS: Shot[] = [
-  { key: 'leads', src: '/media/home/robot/leads.webp', w: 1038, h: 623, side: 'r', alt: 'המחשת ממשק: ניהול לידים, משפך לידים נכנסים' },
-  { key: 'customers', src: '/media/home/robot/customers.webp', w: 1000, h: 584, side: 'r', alt: 'המחשת ממשק: ספריית לקוחות עם פרטי לקוח וציר פעילות' },
-  { key: 'tasks', src: '/media/home/robot/tasks.webp', w: 722, h: 400, side: 'r', alt: 'המחשת ממשק: משימות ותהליכי עבודה' },
-  { key: 'calendar', src: '/media/home/robot/calendar.webp', w: 972, h: 624, side: 'r', alt: 'המחשת ממשק: לוח זמנים ופגישות מסונכרן ליומן' },
-  { key: 'automations', src: '/media/home/robot/automations.webp', w: 968, h: 602, side: 'l', alt: 'המחשת ממשק: כלל אוטומציה לסינון וסיווג לידים' },
-  { key: 'integrations', src: '/media/home/robot/integrations.webp', w: 1401, h: 807, side: 'l', alt: 'המחשת ממשק: חיבורים בין מערכות ואפליקציות עסקיות' },
-  { key: 'reports', src: '/media/home/robot/reports.webp', w: 998, h: 626, side: 'l', alt: 'המחשת ממשק: דוחות ונתונים' },
-  { key: 'custom', src: '/media/home/robot/custom-systems.webp', w: 1447, h: 936, side: 'l', alt: 'המחשת ממשק: מערכת מותאמת אישית' },
+  { key: 'leads', label: 'ניהול לידים', src: '/media/home/robot/leads.webp', w: 1038, h: 623, side: 'r', alt: 'המחשת ממשק: ניהול לידים, משפך לידים נכנסים' },
+  { key: 'customers', label: 'ספריית לקוחות', src: '/media/home/robot/customers.webp', w: 1000, h: 584, side: 'r', alt: 'המחשת ממשק: ספריית לקוחות עם פרטי לקוח וציר פעילות' },
+  { key: 'tasks', label: 'משימות ותהליכים', src: '/media/home/robot/tasks.webp', w: 722, h: 400, side: 'r', alt: 'המחשת ממשק: משימות ותהליכי עבודה' },
+  { key: 'calendar', label: 'לוח זמנים', src: '/media/home/robot/calendar.webp', w: 972, h: 624, side: 'r', alt: 'המחשת ממשק: לוח זמנים ופגישות מסונכרן ליומן' },
+  { key: 'automations', label: 'אוטומציות', src: '/media/home/robot/automations.webp', w: 968, h: 602, side: 'l', alt: 'המחשת ממשק: כלל אוטומציה לסינון וסיווג לידים' },
+  { key: 'integrations', label: 'חיבורים בין מערכות', src: '/media/home/robot/integrations.webp', w: 1401, h: 807, side: 'l', alt: 'המחשת ממשק: חיבורים בין מערכות ואפליקציות עסקיות' },
+  { key: 'reports', label: 'דוחות ונתונים', src: '/media/home/robot/reports.webp', w: 998, h: 626, side: 'l', alt: 'המחשת ממשק: דוחות ונתונים' },
+  { key: 'custom', label: 'מערכת מותאמת', src: '/media/home/robot/custom-systems.webp', w: 1447, h: 936, side: 'l', alt: 'המחשת ממשק: מערכת מותאמת אישית' },
 ]
 
 type Wire = { d: string; len: number }
@@ -198,6 +198,7 @@ export function RobotConnected() {
                   {SHOTS.filter((sh) => sh.side === side).map((sh) => (
                     <li key={sh.key} className={`rb3__shot rb3__shot--${sh.key}`}>
                       <img src={sh.src} width={sh.w} height={sh.h} alt={sh.alt} loading="lazy" decoding="async" draggable={false} />
+                      <span className="rb3__cap" aria-hidden="true">{sh.label}</span>
                     </li>
                   ))}
                 </ul>

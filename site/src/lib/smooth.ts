@@ -10,7 +10,7 @@ const expo = (t: number) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t))
 export function startSmoothScroll() {
   if (prefersReducedMotion()) return () => {}
   const lenis: Lenis = new Lenis({
-    lerp: 0.075, wheelMultiplier: 0.9, smoothWheel: true, syncTouch: false, touchMultiplier: 1.5,
+    lerp: 0.13, wheelMultiplier: 1.1, smoothWheel: true, syncTouch: false, touchMultiplier: 1.5,
     anchors: { offset: 0, duration: 1.6, easing: expo },
     virtualScroll: (d) => {
       if (!d.event || d.event.type !== 'wheel') return true

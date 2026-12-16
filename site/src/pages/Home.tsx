@@ -2,7 +2,6 @@ import { usePageMeta } from '../lib/meta'
 import { Hero } from '../sections/landing/Hero'
 import { SelectedWork } from '../sections/home/SelectedWork'
 import { ServicesFolder } from '../sections/home/ServicesFolder'
-import { Packages } from '../sections/home/Packages'
 import { RobotConnected } from '../sections/home/RobotConnected'
 import { CustomSystems } from '../sections/home/CustomSystems'
 import { ProcessTimeline } from '../sections/home/ProcessTimeline'
@@ -31,7 +30,6 @@ export function Home() {
       <Hero />
       <SelectedWork />
       <ServicesFolder />
-      <Packages />
       <RobotConnected />
       <CustomSystems />
       <ProcessTimeline />

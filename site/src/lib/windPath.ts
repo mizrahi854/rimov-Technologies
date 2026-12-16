@@ -10,43 +10,31 @@ import { gsap } from './gsap'
 export type Pt = { x: number; y: number }
 
 /*
-  The loop of the reference line (atlasuiuxdesign.com): not a regular curl but a lopsided one. The path comes in low,
-  swings up and round to the right of the travel direction, crosses itself and leaves low again. Its four Bézier
-  segments are copied from the reference and laid along the direction from a to b, so the shape matches it.
+  A symmetric loop (trochoid) laid along the direction from a to b, centred at a share t of the way. The baseline is the
+  path itself: the curve leaves it tangentially, makes one round loop to one side and rejoins it, mirrored about the
+  loop's own centre line. r is the loop's radius.
 */
-const REF: [number, number][][] = [
-  [[420, 610], [420, 720], [560, 770], [650, 742]],
-  [[650, 742], [760, 708], [770, 600], [696, 596]],
-  [[696, 596], [620, 592], [610, 700], [690, 760]],
-  [[690, 760], [780, 828], [1040, 760], [1040, 880]],
-]
-const REF_RANGE = [0.55, 1, 1, 0.4]
-const bez = (c: [number, number][], t: number) => {
-  const m = 1 - t
-  return [0, 1].map((k) => m * m * m * c[0][k] + 3 * m * m * t * c[1][k] + 3 * m * t * t * c[2][k] + t * t * t * c[3][k])
-}
-
-/** The reference loop, laid along the direction from a to b, centred at a share t of the way. r is half its height. */
-export function loopPoints(a: Pt, b: Pt, r: number, t = 0.5, up = true): Pt[] {
+export function loopPoints(a: Pt, b: Pt, r: number, t = 0.5, up = true, samples = 28): Pt[] {
   const dx = b.x - a.x, dy = b.y - a.y
   const d = Math.hypot(dx, dy) || 1
   const u = { x: dx / d, y: dy / d }
   let n = { x: u.y, y: -u.x }
   if ((n.y > 0) === up) n = { x: -n.x, y: -n.y }
   const m = { x: a.x + dx * t, y: a.y + dy * t }
-  const sc = r / 82
-  const cx = 690, cy = 680
+  const k = r * 0.32
   const out: Pt[] = []
-  REF.forEach((c, i) => {
-    const t0 = i === 0 ? REF_RANGE[0] : 0
-    const t1 = REF_RANGE[i]
-    const steps = i === 0 || i === 3 ? 4 : 8
-    for (let k = i === 0 ? 0 : 1; k <= steps; k++) {
-      const [x, y] = bez(c, t0 + ((t1 - t0) * k) / steps)
-      const along = (x - cx) * sc, side = -(y - cy) * sc
-      out.push({ x: m.x + u.x * along + n.x * side, y: m.y + u.y * along + n.y * side })
-    }
-  })
+  // lead-in and lead-out, parallel to the baseline and spaced like the loop's own samples
+  const end = k * Math.PI
+  const step = (2 * Math.PI * k) / samples + 0.0001
+  const lead = (j: number) => end + j * Math.max(step * 3, r * 0.45)
+  for (let j = 3; j >= 1; j--) out.push({ x: m.x - u.x * lead(j), y: m.y - u.y * lead(j) })
+  for (let i = 0; i <= samples; i++) {
+    const s = -Math.PI + (2 * Math.PI * i) / samples
+    const along = k * s - r * Math.sin(s)
+    const side = r * (1 + Math.cos(s))
+    out.push({ x: m.x + u.x * along + n.x * side, y: m.y + u.y * along + n.y * side })
+  }
+  for (let j = 1; j <= 3; j++) out.push({ x: m.x + u.x * lead(j), y: m.y + u.y * lead(j) })
   return out
 }
 

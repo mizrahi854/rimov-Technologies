@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { gsap, MQ_DESKTOP, MQ_MOBILE } from '../../lib/gsap'
 import { useGsap } from '../../lib/useGsap'
 import { scrollToHash } from '../../components/Transition'
+import { SectionHead } from './SectionHead'
 import { RMark } from '../../components/RMark'
 import { FRONT_MASK, BACK_MASK, FolderOutline } from '../../components/glass/GlassFolder'
 import { SERVICES } from '../../data/home'
@@ -34,6 +35,7 @@ function DarkFolder() {
 }
 
 /* the interface illustrations that come out of the folder (shown as illustrations: the numbers inside them are examples) */
+const LABEL: Record<string, string> = { site: 'אתרים', landing: 'דפי נחיתה', store: 'חנויות אונליין', crm: 'מערכות CRM ו־SaaS', app: 'אפליקציות ואוטומציות', care: 'תחזוקה ופיתוח' }
 const SHOTS: Record<string, { src: string; w: number; h: number; alt: string }> = {
   site: { src: '/media/home/services/websites.webp', w: 998, h: 666, alt: 'המחשת ממשק: עיצוב ופיתוח אתרים, פלטפורמות מותאמות ורספונסיביות' },
   landing: { src: '/media/home/services/landing-pages.webp', w: 1080, h: 664, alt: 'המחשת ממשק: דף נחיתה עם טופס ובדיקות A/B' },
@@ -106,21 +108,22 @@ export function ServicesFolder() {
 
   return (
     <section className="h2s svc2 on-dark" id="services" ref={root} aria-labelledby="svc2-title" data-noflow>
-      <div className="wrap svc2__top">
-        <p className="shd__eyebrow en" data-rv="text"><i aria-hidden="true" />Our services</p>
-        <h2 className="svc2__big" id="svc2-title" data-rv="title">
-          <span>בניית <b>אתרים</b></span>
-          <span className="svc2__big2">בניית <b>מערכות</b></span>
-        </h2>
-        <p className="svc2__lead" data-rv="text">מהנוכחות הדיגיטלית ועד למערכות שמנהלות את העסק מאחורי הקלעים.</p>
+      <div className="wrap">
+        <SectionHead
+          id="svc2-title"
+          dark
+          eyebrow="Our services"
+          title={<>בניית אתרים, <strong>בניית מערכות.</strong></>}
+          text="מהנוכחות הדיגיטלית ועד למערכות שמנהלות את העסק מאחורי הקלעים."
+        />
       </div>
       <div className="svc2__track">
         <div className="svc2__stage">
           <div className="svc2__layout wrap">
             <div className="svc2__center">
               <DarkFolder />
-              <a className="svc2__all" href="#packages" onClick={(e) => { e.preventDefault(); scrollToHash('#packages') }}>
-                <span>לכל החבילות והמסלולים</span><i aria-hidden="true">↓</i>
+              <a className="svc2__all" href="#contact" onClick={(e) => { e.preventDefault(); ask('חבילות ומסלולים') }}>
+                <span>לכל החבילות והמסלולים</span><i aria-hidden="true">←</i>
               </a>
             </div>
             {SERVICES.map((s, i) => (
@@ -131,6 +134,7 @@ export function ServicesFolder() {
                 </div>
                 <button type="button" className="svc2__pick" onClick={() => ask(s.ask)} aria-label={`לדבר איתנו על ${s.ask}`}>
                   <img src={SHOTS[s.key].src} width={SHOTS[s.key].w} height={SHOTS[s.key].h} alt={SHOTS[s.key].alt} loading="lazy" decoding="async" draggable={false} />
+                  <span className="svc2__cap" aria-hidden="true"><b className="en">{s.n}</b>{LABEL[s.key]}</span>
                   <span className="svc2__hint" aria-hidden="true">לדבר על {s.ask} ←</span>
                 </button>
               </article>

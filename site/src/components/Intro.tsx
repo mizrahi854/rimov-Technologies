@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { gsap, prefersReducedMotion } from '../lib/gsap'
-import { RMark } from './RMark'
 import { Wordmark } from './Wordmark'
 
 /*
@@ -57,7 +56,6 @@ export function Intro() {
       <div className="intro__paper" />
       <div className="intro__stage en">
         <div className="intro__logo">
-          <RMark className="intro__r" />
           <Wordmark title={null} className="intro__word" />
           <span className="intro__tech">TECHNOLOGIES</span>
         </div>

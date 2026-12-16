@@ -21,6 +21,21 @@ function Logo({ k }: { k: LogoKey }) {
   return <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d={LOGOS[k].d} /></svg>
 }
 
+/* ── the name, typed once when the section arrives; the caret keeps blinking ── */
+const NAME = 'RIMOV Technologies'
+function Typed({ go }: { go: boolean }) {
+  const reduced = prefersReducedMotion()
+  const [n, setN] = useState(reduced ? NAME.length : 0)
+  useEffect(() => {
+    if (reduced || !go) return
+    let i = 0, timer = 0
+    const tick = () => { i += 1; setN(i); if (i < NAME.length) timer = window.setTimeout(tick, 70 + Math.random() * 60) }
+    timer = window.setTimeout(tick, 450)
+    return () => clearTimeout(timer)
+  }, [go, reduced])
+  return <span className="ab3-typed en"><span>{NAME.slice(0, n)}</span><i /></span>
+}
+
 /* ── the hanging pass: a pendulum on a spring, plus a spring for the flip ── */
 function Badge({ start }: { start: boolean }) {
   const arm = useRef<HTMLDivElement>(null)
@@ -43,7 +58,7 @@ function Badge({ start }: { start: boolean }) {
     }
     const step = (dt: number) => {
       if (!drag) {
-        const a = -26 * Math.sin(s.th) - 1.5 * s.w
+        const a = -32 * Math.sin(s.th) - 2.6 * s.w
         s.w += a * dt; s.th += s.w * dt
         const ae = -150 * s.e - 7.5 * s.ve + 60 * s.w * s.w
         s.ve += ae * dt; s.e += s.ve * dt
@@ -225,14 +240,14 @@ export function AboutBadge() {
       <div className="ab3-screen">
       <div className="wrap ab3-grid">
         <div className="ab3-copy">
-          <p className="ab3-pill" data-rv="text"><i aria-hidden="true" />פתוחים לפרויקטים חדשים</p>
+          <p className="ab3-pill en" data-rv="text"><i aria-hidden="true" />Wisdom · Intelligence · Knowledge</p>
           <h2 className="ab3-title" id="ab3-title" aria-label="שלום, אנחנו RIMOV Technologies" data-rv="title">
             <span aria-hidden="true">שלום,</span>
-            <span aria-hidden="true">אנחנו <span className="ab3-typed en"><i />RIMOV Technologies</span></span>
+            <span aria-hidden="true">אנחנו <Typed go={seen} /></span>
           </h2>
           <p className="ab3-role" data-rv="text">בניית אתרים ומערכות מותאמת אישית</p>
           <p className="ab3-text" data-rv="text">
-            אנחנו מפתחים פתרונות דיגיטליים מתקדמים – אתרים, מערכות ושירותי אוטומציה שמייעלים תהליכים, מחברים בין אנשים וטכנולוגיה, ומייצרים תוצאות אמיתיות לעסק שלכם.
+            אנחנו מפתחים פתרונות דיגיטליים מתקדמים: אתרים, מערכות ושירותי אוטומציה. לא כדי להרשים, אלא כדי שהעסק יעבוד חכם יותר. כל פרויקט נבנה מתוך הבנה של התהליך, של האנשים שמאחוריו ושל הטכנולוגיה שיכולה לחבר ביניהם, וכך נולדת תוצאה אמיתית לעסק שלכם.
           </p>
           <div className="ab3-actions" data-rv="text">
             <div className="ab3-cta">

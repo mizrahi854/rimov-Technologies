@@ -76,21 +76,24 @@ const floor = (cx = 60, w = 34) => <ellipse className="go-floor" cx={cx} cy="110
 const spec = { fill: 'none', stroke: '#fff', strokeLinecap: 'round' as const }
 
 function Research() {
+  // a chrome loupe: thick ring, clear glass with a focus target and a few magnified bars inside, dark grip
   return (
     <>
       {floor(62, 36)}
       <g className="go-mag">
-        {/* handle: collar, chrome grip with grooves */}
-        <g transform="rotate(45 82 82)">
-          <rect x="74" y="70" width="16" height="10" rx="2" fill="url(#lg-dark)" />
-          <rect x="72" y="79" width="20" height="30" rx="7" fill="url(#lg-chrome-x)" />
-          <path d="M72 88h20M72 95h20M72 102h20" stroke="#2a2d30" strokeOpacity=".45" strokeWidth="1.2" />
+        <g transform="rotate(-45 60 60)">
+          <rect x="53" y="86" width="14" height="9" rx="3" fill="url(#lg-dark)" />
+          <rect x="50" y="93" width="20" height="26" rx="9" fill="#0d0e10" stroke="url(#lg-tube)" strokeWidth="2" />
+          <path d="M54 101h12M54 107h12M54 113h12" stroke="#fff" strokeOpacity=".28" strokeWidth="1.4" strokeLinecap="round" />
         </g>
-        <circle cx="50" cy="48" r="30" fill="none" stroke="url(#lg-chrome)" strokeWidth="12" />
-        <circle cx="50" cy="48" r="24" fill="url(#lg-lens)" />
-        <circle cx="50" cy="48" r="23.2" fill="none" stroke="#ff6800" strokeOpacity=".55" strokeWidth="1.2" className="go-accent" />
-        <path d="M33 38a19 19 0 0 1 15-12" {...spec} strokeWidth="3.2" strokeOpacity=".95" />
-        <path d="M24.5 30a33 33 0 0 1 9-8" {...spec} strokeWidth="2" strokeOpacity=".9" />
+        <circle cx="52" cy="48" r="33" fill="#050607" fillOpacity=".55" transform="translate(2 4)" />
+        <circle cx="52" cy="48" r="29" fill="url(#lg-dark)" />
+        <circle cx="52" cy="48" r="29" fill="url(#lg-glass)" fillOpacity=".5" />
+        <path d="M33 58v-9M42 58V40M51 58v-14M60 58V36" stroke="#fff" strokeOpacity=".55" strokeWidth="4.5" strokeLinecap="round" />
+        <circle cx="62" cy="40" r="9" fill="none" stroke="url(#lg-orange)" strokeWidth="2.6" className="go-accent" />
+        <circle cx="62" cy="40" r="2.4" fill="url(#lg-orange)" className="go-accent" />
+        <circle cx="52" cy="48" r="29" fill="none" stroke="url(#lg-chrome)" strokeWidth="9" />
+        <path d="M33 33a24 24 0 0 1 16-11" {...spec} strokeWidth="3" strokeOpacity=".95" />
       </g>
     </>
   )
@@ -122,16 +125,26 @@ function Spec() {
 }
 
 function Design() {
+  // a bezier curve with its handles, the designer's shape tool: chrome tube, glass anchor squares, one orange anchor
+  const curve = 'M20 88C26 30 70 96 100 30'
+  const anchor = (x: number, y: number, o = false) => (
+    <g>
+      <rect x={x - 8} y={y - 6} width="16" height="16" rx="4" fill="#000" fillOpacity=".55" />
+      <rect x={x - 8} y={y - 8} width="16" height="16" rx="4" fill={o ? 'url(#lg-orange)' : 'url(#lg-lens)'} stroke="url(#lg-tube)" strokeWidth="2" className={o ? 'go-accent' : undefined} />
+    </g>
+  )
   return (
     <>
-      {floor(60, 22)}
+      {floor(60, 40)}
       <g className="go-nib">
-        <path d="M60 10 84 52 66 98H54L36 52z" fill="url(#lg-chrome-x)" stroke="#fff" strokeOpacity=".55" strokeWidth="1" />
-        <path d="M60 10 84 52 66 98H60z" fill="#000" fillOpacity=".18" />
-        <path d="M60 60v38" stroke="#141618" strokeWidth="2" />
-        <circle cx="60" cy="56" r="8" fill="url(#lg-lens)" stroke="url(#lg-chrome)" strokeWidth="2.5" />
-        <path d="M47 30 41 46" {...spec} strokeWidth="2.6" strokeOpacity=".9" />
-        <circle cx="60" cy="101" r="3.4" fill="url(#lg-orange)" className="go-accent go-ink" />
+        <path d="M20 88 34 38M100 30 84 80" stroke="#fff" strokeOpacity=".5" strokeWidth="1.6" strokeDasharray="3 3" fill="none" />
+        <circle cx="34" cy="38" r="4.5" fill="url(#lg-tube)" stroke="#fff" strokeOpacity=".6" />
+        <circle cx="84" cy="80" r="4.5" fill="url(#lg-tube)" stroke="#fff" strokeOpacity=".6" />
+        <path d={curve} fill="none" stroke="#050607" strokeOpacity=".6" strokeWidth="11" strokeLinecap="round" transform="translate(1.5 3)" />
+        <path d={curve} fill="none" stroke="url(#lg-tube)" strokeWidth="9" strokeLinecap="round" />
+        <path d={curve} fill="none" stroke="#fff" strokeOpacity=".85" strokeWidth="2" strokeLinecap="round" transform="translate(-1 -1.5)" />
+        {anchor(20, 88)}
+        {anchor(100, 30, true)}
       </g>
     </>
   )

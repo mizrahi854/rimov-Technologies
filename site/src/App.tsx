@@ -4,7 +4,6 @@ import { ScrollTrigger } from './lib/gsap'
 import { initReveals, queueRefresh } from './lib/reveal'
 import { NavBar } from './components/NavBar'
 import { Intro } from './components/Intro'
-import { Cursor } from './components/Cursor'
 import { initFlow } from './lib/flow'
 import { SaraFooter } from './sections/sara/SaraFooter'
 import { TransitionProvider, scrollToHash } from './components/Transition'
@@ -77,7 +76,6 @@ export function App() {
     <TransitionProvider>
       <a href="#main" className="skip-link">דילוג לתוכן</a>
       <Intro />
-      <Cursor />
       <NavBar />
       <main id="main" ref={main} tabIndex={-1}>
         <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
