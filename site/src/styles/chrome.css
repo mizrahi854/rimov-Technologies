@@ -129,7 +129,7 @@
 .form__note { margin-top: 18px; font-size: 16px; line-height: 1.65; color: rgba(255,255,255,.82); max-width: 30ch; }
 .form__status { margin-top: 14px; border-radius: 14px; padding: 12px 14px; font-size: 14.5px; line-height: 1.5; background: rgba(10, 6, 40, .35); border: 1px solid rgba(255,255,255,.25); display: flex; gap: 10px; }
 .form__status::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; background: #fff; }
-.form__status[data-tone='ok']::before { background: #6FF0C4; }
+.form__status[data-tone='ok']::before { background: #F2FF7A; }
 .form__status[data-tone='warn']::before { background: #ffd65c; }
 .form__status[data-tone='err']::before { background: #ff9aa9; }
 .form__submit {
@@ -177,7 +177,7 @@
 .foot__cta b { display: block; font-size: 24px; font-weight: 400; color: #111; line-height: 1.2; }
 .foot__cta small { display: block; font-size: 13px; color: #77746f; }
 .foot__cta-c { width: 34px; height: 34px; border-radius: 50%; background: #111; color: #fff; display: grid; place-items: center; flex: none; transition: transform .3s var(--ease-out); }
-.foot__cta-c--grad { background: #2EE6A6; color: #101010; }
+.foot__cta-c--grad { background: #E7FF25; color: #101010; }
 .foot__cta-c svg { width: 16px; height: 16px; }
 .foot__cta:hover .foot__cta-c { transform: rotate(-12deg) scale(1.06); }
 .foot__cta:focus-visible { outline: 2px solid #111; outline-offset: 4px; border-radius: 8px; }
@@ -190,12 +190,12 @@
   padding: 11px 24px; border-radius: 99px; font-size: 18px; font-weight: 400; white-space: nowrap;
   border: 1.5px solid #111; background: #f4f3ef; color: #111; cursor: grab; user-select: none; touch-action: none;
 }
-.foot__pill[data-tone='grad'] { background: #2EE6A6; border-color: transparent; color: #101010; }
+.foot__pill[data-tone='grad'] { background: #E7FF25; border-color: transparent; color: #101010; }
 .foot__pill:active { cursor: grabbing; }
 .foot__badge {
   position: absolute; z-index: 3; left: 50%; top: 18%; width: 108px; height: 108px; translate: -50% 0; border-radius: 50%;
   display: grid; place-items: center; color: #fff;
-  background: #2EE6A6;
+  background: #E7FF25;
   box-shadow: 0 18px 40px -12px rgba(16, 16, 16, .35);
 }
 .foot__badge svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; animation: badgeSpin 14s linear infinite; }
@@ -229,7 +229,7 @@ html.is-intro { overflow: hidden; }
 html.is-intro .intro { pointer-events: auto; }
 .intro__paper { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 40%, #ffffff 0%, #f5f5f3 55%, #ececea 100%); }
 .intro__glow { position: absolute; left: 50%; top: 44%; width: min(70vw, 820px); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(46,230,166,.55), rgba(46,230,166,.18) 45%, rgba(46,230,166,0) 72%); filter: blur(20px); }
+  background: radial-gradient(closest-side, rgba(231,255,37,.55), rgba(231,255,37,.18) 45%, rgba(231,255,37,0) 72%); filter: blur(20px); }
 .intro__stage { position: absolute; left: 50%; top: 46%; translate: -50% -50%; display: flex; flex-direction: column; align-items: center; gap: clamp(6px, 1.4vh, 18px); }
 .intro__fig { display: block; width: min(34vw, 42vh, 420px); will-change: transform, filter; }
 .intro__fig img { width: 100%; height: auto; display: block; filter: drop-shadow(0 30px 40px rgba(16,16,16,.18)); }
@@ -239,7 +239,7 @@ html.is-intro .intro { pointer-events: auto; }
 .intro__meta { position: absolute; left: clamp(20px, 4vw, 60px); right: clamp(20px, 4vw, 60px); bottom: clamp(20px, 5vh, 48px); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 24px; direction: ltr; color: #101010; }
 .intro__num { font: 500 clamp(28px, 3.4vw, 54px)/1 var(--f-en); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .intro__bar { position: relative; height: 2px; background: rgba(16,16,16,.12); border-radius: 2px; overflow: hidden; }
-.intro__bar i { position: absolute; inset: 0; background: linear-gradient(90deg, #101010 0%, #101010 85%, #2EE6A6 100%); transform-origin: left; transform: scaleX(0); }
+.intro__bar i { position: absolute; inset: 0; background: linear-gradient(90deg, #101010 0%, #101010 85%, #E7FF25 100%); transform-origin: left; transform: scaleX(0); }
 .intro__tag { font: 400 13px/1 var(--f-wide); letter-spacing: .14em; text-transform: uppercase; color: #666; }
 
 /* ───────── Scroll dynamics (FORME fog, ELEMENT blinds) ───────── */

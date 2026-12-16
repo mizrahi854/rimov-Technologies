@@ -84,7 +84,7 @@
 .store__img { aspect-ratio: .85; border-radius: 16px; position: relative; overflow: hidden; }
 .store__img::after { content: ''; position: absolute; inset: 22% 26%; border-radius: 40% 60% 55% 45% / 50% 40% 60% 50%; }
 .store__img--silver { background: linear-gradient(160deg, #f6f6f4, #dcdddb); } .store__img--silver::after { background: linear-gradient(140deg, #fff, #9a9d9e 60%, #2a2a2a); box-shadow: 0 20px 30px -10px rgba(0,0,0,.35); }
-.store__img--lime { background: linear-gradient(160deg, #ffd7c6, #f4a582); } .store__img--lime::after { background: linear-gradient(140deg, #E3FAF1, #e44f0e 55%, #a53a0c); box-shadow: 0 20px 30px -10px rgba(163,57,12,.5); border-radius: 50%; }
+.store__img--lime { background: linear-gradient(160deg, #ffd7c6, #f4a582); } .store__img--lime::after { background: linear-gradient(140deg, #F8FFD6, #e44f0e 55%, #a53a0c); box-shadow: 0 20px 30px -10px rgba(163,57,12,.5); border-radius: 50%; }
 .store__img--dark { background: linear-gradient(160deg, #2a2a2a, #121212); } .store__img--dark::after { background: linear-gradient(140deg, #6d7072, #1a1a1a); border-radius: 20%; box-shadow: inset 0 1px 0 rgba(255,255,255,.3); }
 .store__toast { position: absolute; left: 0; bottom: 12px; display: flex; align-items: center; gap: 10px; background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 16px; box-shadow: var(--shadow-3); font-weight: 500; }
 .store__toast svg { width: 18px; height: 18px; color: var(--lime); }
