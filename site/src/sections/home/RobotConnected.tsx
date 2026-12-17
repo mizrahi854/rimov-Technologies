@@ -30,7 +30,7 @@ function at(el: HTMLElement, stage: HTMLElement) {
   Desktop (sticky stage, scrubbed): light reaches the robot and the drawing becomes the rendered figure; then, one at a
   time, a thin rounded line grows out from behind the robot and an interface illustration travels out of the robot along
   it and settles beside it, four on each side. When all eight are out, small points of light run along every line.
-  Phones and tablets: the same composition scaled down, no sticky stage. The robot resolves as it crosses the screen,
+  Phones and tablets: the same composition and sticky stage, scaled down. The robot resolves as it arrives,
   then the lines grow and the illustrations come out of it, four on each side.
   The illustrations are images of interfaces: examples, not client data, and the section says so.
 */
@@ -137,17 +137,17 @@ export function RobotConnected() {
       tl.set({}, {}, 10)
     })
     mm.add(MQ_MOBILE, () => {
-      // the same composition as desktop, scaled down and without the pin: the robot resolves as the stage scrolls in,
-      // then the lines grow out of it and the illustrations travel out along them; all eight are out once the whole
-      // stage is on screen, and then the points of light start running along the lines
+      // the same composition and the same hold as desktop, scaled down: the robot resolves as the section arrives, the stage
+      // stays on screen, and the lines grow out of it one at a time with the illustrations travelling out along them;
+      // once all eight are out, the points of light start running along the lines
       if (!ready) return
       const st = stage.current!
       const fig = q('.rb2__fig')[0] as HTMLElement
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: {
-          trigger: st, start: 'top 85%', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true,
-          onUpdate: (s) => st.classList.toggle('is-live', s.progress > 0.95),
+          trigger: q('.rb2__track')[0], start: 'top 60%', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true,
+          onUpdate: (s) => st.classList.toggle('is-live', s.progress > 0.9),
         },
       })
       tl.fromTo(q('.rb2__lines'), { opacity: 0.4 }, { opacity: 1, duration: 0.6 }, 0)

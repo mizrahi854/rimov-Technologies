@@ -175,3 +175,22 @@
   .rb3__col--r .rb3__cap { justify-content: flex-start; }
   .rb3__col--l .rb3__cap { justify-content: flex-end; }
 }
+
+/* Phones & tablets, with motion: the stage holds still like on desktop. The section arrives, stays on screen,
+   and the next scrolls bring the illustrations out one at a time; then it lets go. */
+@media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
+  .svc2__track { height: 260svh; }
+  .svc2__stage {
+    position: sticky; top: 0; height: 100svh; min-height: 0;
+    display: flex; flex-direction: column; justify-content: center; padding-top: 56px;
+  }
+  .svc2__layout { width: 100%; padding-top: 0; }
+  .svc2__note { padding-top: 14px; }
+
+  .rb2__track { height: 260svh; margin-top: 0; }
+  .rb2__stage {
+    position: sticky; top: 0; height: 100svh; min-height: 0;
+    display: flex; flex-direction: column; justify-content: center; padding-top: 56px;
+  }
+  .rb3__shots { width: 100%; }
+}
