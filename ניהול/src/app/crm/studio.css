@@ -1,0 +1,141 @@
+/* Studio theme, built from the references saved under "עיצוב מערכות":
+   white floating shell with MENU groups and a filled primary stat card (project dashboard),
+   dark active pill with a lime chip and a collapsible rail (sidebar concepts),
+   round chips and airy rows (users table). Brand stays RIMOV ink + lime. Loaded after crm.css. */
+
+.crm {
+  --c-bg: #eef0ec;
+  --c-surface: #ffffff;
+  --c-sunk: #f3f4f0;
+  --c-line: #e6e8e2;
+  --c-line-2: #d9dcd4;
+  --c-dark: #121411;
+  --r-btn: 999px; --r-field: 14px; --r-card: 22px; --r-sheet: 26px;
+  --shadow-card: 0 1px 2px rgba(18, 20, 17, 0.04), 0 12px 28px -18px rgba(18, 20, 17, 0.18);
+  --side-w: 264px;
+}
+body:has(.crm) { background: #eef0ec; }
+
+/* ── Shell: floating sidebar ── */
+.cs { transition: grid-template-columns 320ms cubic-bezier(0.32, 0.72, 0, 1); }
+.cs__side {
+  margin: 12px; margin-inline-end: 0; height: calc(100dvh - 24px); top: 12px; padding: 20px 14px 14px;
+  background: var(--c-surface); border: 1px solid var(--c-line); border-radius: 26px; box-shadow: var(--shadow-card);
+  overflow-y: auto; overflow-x: hidden; scrollbar-width: none; min-width: 0;
+}
+.cs__brandrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cs__brand svg { height: 17px; }
+.cs__toggle { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%; border: 1px solid var(--c-line); background: var(--c-surface); color: var(--c-muted); cursor: pointer; }
+.cs__toggle:hover { color: var(--c-ink); border-color: var(--c-line-2); }
+.cs__navlabel { font-family: var(--f-latin), var(--f-he); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; padding-block-start: 16px; }
+.cs__item { height: 44px; padding-inline: 6px 12px; border-radius: 999px; gap: 10px; white-space: nowrap; }
+.cs__item > svg { box-sizing: content-box; padding: 7px; border-radius: 50%; flex: none; transition: background-color var(--t-tab), color var(--t-tab); }
+.cs__item[aria-current='page'] { color: #fff; }
+.cs__item[aria-current='page'] > svg { background: var(--c-lime); color: var(--c-ink); }
+.cs__item[aria-current='page'] .count { background: var(--c-lime); color: var(--c-ink); }
+.cs__pill { height: 44px; border-radius: 999px; background: var(--c-dark); box-shadow: 0 10px 20px -12px rgba(18, 20, 17, 0.6); }
+.cs__pill::before { display: none; }
+.cs__user { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 10px; border-radius: 18px; background: var(--c-sunk); min-width: 0; }
+.cs__avatar { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 50%; background: var(--c-dark); color: var(--c-lime); font-family: var(--f-latin); font-weight: 600; font-size: 14px; }
+.cs__user span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--c-muted); }
+
+@media (min-width: 900px) {
+  .cs[data-rail='true'] { grid-template-columns: 92px 1fr; }
+  .cs[data-rail='true'] .cs__side { padding-inline: 10px; }
+  .cs[data-rail='true'] .cs__brand, .cs[data-rail='true'] .cs__navlabel,
+  .cs[data-rail='true'] .cs__item > span:not(.count), .cs[data-rail='true'] .cs__user span:last-child { display: none; }
+  .cs[data-rail='true'] .cs__brandrow { justify-content: center; }
+  .cs[data-rail='true'] .cs__item { justify-content: center; padding: 0; width: 44px; margin-inline: auto; }
+  .cs[data-rail='true'] .cs__pill { inset-inline: 13px; }
+  .cs[data-rail='true'] .cs__item .count { position: absolute; top: 0; inset-inline-end: -4px; }
+  .cs[data-rail='true'] .cs__user { justify-content: center; background: none; padding: 0; }
+}
+
+.cs__head { background: color-mix(in srgb, var(--c-bg) 86%, transparent); }
+.cs__head[data-scrolled='true'] { border-bottom-color: transparent; box-shadow: 0 10px 24px -20px rgba(18, 20, 17, 0.35); }
+.cs__search { height: 46px; min-width: 340px; border-radius: 999px; padding-inline: 18px; border-color: var(--c-line); box-shadow: var(--shadow-card); }
+.cs__content { max-width: 1400px; padding-top: 14px; }
+@media (max-width: 899px) {
+  .cs__search { min-width: 0; width: 44px; height: 44px; padding: 0; box-shadow: none; }
+  .cs__barpill { background: var(--c-dark); }
+  .cs__baritem[aria-current='page'] { color: #fff; }
+  .cs__bar { background: rgba(255, 255, 255, 0.86); border-radius: 999px; }
+  .cs__baritem, .cs__barpill { border-radius: 999px; }
+}
+
+/* ── Surfaces ── */
+.crm .card { border-color: var(--c-line); box-shadow: var(--shadow-card); }
+.crm .card__head { border-bottom: 0; padding-block: 20px 8px; }
+.crm .card__head .dot { width: 9px; height: 9px; }
+.crm .li { border-top-color: #f0f1ed; }
+.crm a.li:hover, .crm button.li:hover { background: var(--c-sunk); }
+.crm .tbl th { background: var(--c-sunk); border-bottom: 0; padding-block: 12px; }
+.crm .tbl th:first-child { border-start-start-radius: 14px; border-end-start-radius: 14px; }
+.crm .tbl th:last-child { border-start-end-radius: 14px; border-end-end-radius: 14px; }
+.crm .tbl td { padding-block: 16px; border-bottom-color: #f0f1ed; }
+.crm .tbl tbody tr:hover { background: var(--c-sunk); }
+
+.crm .cb--primary:not(:disabled) { background: var(--c-dark); }
+.crm .cb--sm { padding-inline: 14px; }
+.crm .cb--icon { padding: 0; }
+.crm .bdg { border-radius: 999px; height: 24px; padding-inline: 10px; }
+.crm .tabs { border-radius: 999px; background: var(--c-surface); }
+.crm .tab, .crm .tabs__pill { border-radius: 999px; }
+.crm .tabs__pill { background: var(--c-dark); box-shadow: none; }
+.crm .tab[aria-selected='true'], .crm .tab[aria-current='page'] { color: #fff; }
+.crm .tab[aria-selected='true'] .count, .crm .tab[aria-current='page'] .count { color: var(--c-lime); }
+.crm .alert { border-radius: 18px; }
+
+/* ── Dashboard: greeting + four stat cards, the first one filled ── */
+.crm .dash-hero { display: grid; gap: 20px; align-items: stretch; }
+.crm .dash-hero h1 { max-width: 30ch; font-size: clamp(28px, 3.4vw, 42px); line-height: 1.15; }
+.crm .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.crm .kpi { position: relative; overflow: hidden; gap: 6px; min-height: 144px; padding: 18px 20px; border-radius: var(--r-card); box-shadow: var(--shadow-card);
+  transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.crm .kpi span { order: -1; font-size: 14px; font-weight: 500; color: var(--c-ink-2); padding-inline-end: 44px; }
+.crm .kpi b { margin-top: auto; font-size: clamp(30px, 3.2vw, 42px); line-height: 1.05; }
+.crm .kpi > svg { position: absolute; top: 14px; inset-inline-end: 14px; width: 34px; height: 34px; padding: 8px; box-sizing: border-box; border-radius: 50%; border: 1px solid var(--c-line-2); transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.crm a.kpi:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(18, 20, 17, 0.05), 0 24px 36px -20px rgba(18, 20, 17, 0.3); }
+.crm a.kpi:hover > svg { transform: rotate(-45deg); }
+.crm .kpi--hero { background: linear-gradient(150deg, #1b1f18 0%, #121411 60%, #26300a 130%); border-color: transparent; color: #fff; }
+.crm .kpi--hero::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(115deg, transparent 0 14px, rgba(213, 255, 63, 0.05) 14px 16px); }
+.crm .kpi--hero span { color: rgba(255, 255, 255, 0.78); }
+.crm .kpi--hero b { color: var(--c-lime); }
+.crm .kpi--hero > svg { background: #fff; color: var(--c-ink); border-color: transparent; }
+.crm .kpi--alert { border-color: #efcfcc; }
+.crm .kpi--hero.kpi--alert b { color: #ff9b8f; }
+@media (max-width: 899px) { .crm .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .crm .kpi { min-height: 122px; padding: 14px; } }
+
+/* ── Board ── */
+.crm .kb__col { border-radius: 20px; background: rgba(255, 255, 255, 0.6); border-color: var(--c-line); }
+.crm .kb__col[data-over='true'] { border-color: var(--c-ink); background: color-mix(in srgb, var(--c-lime) 16%, #fff); }
+.crm .kb__card { border-radius: 16px; padding: 14px; box-shadow: var(--shadow-card); }
+.crm .kb__card:hover { transform: translateY(-2px); box-shadow: 0 16px 28px -18px rgba(18, 20, 17, 0.32); }
+.crm .progress { height: 6px; }
+
+/* ── One quiet entrance per screen ── */
+@media (prefers-reduced-motion: no-preference) {
+  .crm .kpi, .crm .dash > * { animation: studio-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .crm .kpi:nth-child(2) { animation-delay: 60ms; }
+  .crm .kpi:nth-child(3) { animation-delay: 120ms; }
+  .crm .kpi:nth-child(4) { animation-delay: 180ms; }
+  .crm .dash > :nth-child(1) { animation-delay: 200ms; }
+  .crm .dash > :nth-child(2) { animation-delay: 250ms; }
+  .crm .dash > :nth-child(n + 3) { animation-delay: 300ms; }
+}
+@media (prefers-reduced-motion: reduce) { .cs { transition: none; } .crm a.kpi:hover, .crm .kb__card:hover { transform: none; } }
+@keyframes studio-in { from { opacity: 0; transform: translateY(14px); } }
+
+/* ── Agreements inside the CRM share the same surfaces ── */
+.crm .agp--crm .agcard, .crm .agp--crm .aglist__item { border-radius: var(--r-card); box-shadow: var(--shadow-card); }
+.crm .agp--crm .agb { border-radius: 999px; }
+
+/* Short laptop screens: keep the whole sidebar, including the account chip, without scrolling. */
+@media (min-width: 900px) and (max-height: 900px) {
+  .cs__side { padding-block: 14px 10px; gap: 12px; }
+  .cs__item, .cs__pill { height: 38px; }
+  .cs__item > svg { padding: 5px; }
+  .cs__navlabel { padding-block-start: 8px; }
+  .cs__user { padding: 6px 10px; }
+  .cs[data-rail='true'] .cs__item { width: 38px; }
+}

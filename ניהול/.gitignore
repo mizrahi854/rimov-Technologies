@@ -17,3 +17,4 @@ DerivedData/
 .env.production.local
 .vercel
 .env*
+e2e-screenshots

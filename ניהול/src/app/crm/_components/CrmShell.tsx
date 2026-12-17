@@ -1,8 +1,8 @@
 'use client';
 
 import {
-  ArrowRight, Building2, CheckSquare, FileText, Folder, FolderKanban, Globe, KeyRound, LayoutGrid, ListChecks, Menu, Plus, Search, Settings, Sun,
-  Users, Wallet, X,
+  ArrowRight, Building2, CheckSquare, FileSignature, FileText, Folder, FolderKanban, Globe, KeyRound, LayoutGrid, ListChecks, Menu, Plus, Search, Settings, Sun,
+  PanelRightClose, PanelRightOpen, Users, Wallet, X,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -20,6 +20,7 @@ const MAIN: Item[] = [
   { href: '/crm/tasks', label: 'משימות', Icon: ListChecks },
   { href: '/crm/sites', label: 'אתרים ותחזוקה', Icon: Globe },
   { href: '/crm/finance', label: 'כספים', Icon: Wallet },
+  { href: '/crm/agreements', label: 'הסכמים', Icon: FileSignature },
   { href: '/crm/documents', label: 'מסמכים', Icon: FileText },
   { href: '/crm/files', label: 'קבצים', Icon: Folder },
 ];
@@ -36,6 +37,13 @@ export function CrmShell({ email, pendingAccounts, children }: { email: string; 
   const [palette, setPalette] = useState(false);
   const [more, setMore] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  // Sidebar collapsed to an icon rail; remembered on this device (read after mount, so server and client agree).
+  const [rail, setRail] = useState(false);
+  useEffect(() => {
+    const t = window.setTimeout(() => setRail(localStorage.getItem('crm-rail') === '1'), 0);
+    return () => window.clearTimeout(t);
+  }, []);
+  const toggleRail = () => setRail((v) => { localStorage.setItem('crm-rail', v ? '0' : '1'); return !v; });
   const navRef = useRef<HTMLElement>(null);
   const barRef = useRef<HTMLElement>(null);
   const [pill, setPill] = useState<number | null>(null);
@@ -49,7 +57,7 @@ export function CrmShell({ email, pendingAccounts, children }: { email: string; 
     setPill(el ? el.offsetTop : null);
     const b = barRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
     setBarPill(b ? { x: b.offsetLeft, w: b.offsetWidth } : null);
-  }, [path]);
+  }, [path, rail]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -64,7 +72,7 @@ export function CrmShell({ email, pendingAccounts, children }: { email: string; 
   if (morePath !== path) { setMorePath(path); setMore(false); }
 
   const link = (it: Item, cls: string) => (
-    <Link key={it.href} href={it.href} className={cls} aria-current={active(path, it) ? 'page' : undefined}>
+    <Link key={it.href} href={it.href} className={cls} title={rail ? it.label : undefined} aria-current={active(path, it) ? 'page' : undefined}>
       <it.Icon size={18} strokeWidth={1.6} aria-hidden />
       <span>{it.label}</span>
       {it.href === '/crm/settings' && pendingAccounts > 0 ? <span className="count" aria-label={`${pendingAccounts} חשבונות ממתינים לשיוך`}>{pendingAccounts}</span> : null}
@@ -73,18 +81,24 @@ export function CrmShell({ email, pendingAccounts, children }: { email: string; 
 
   return (
     <ToastProvider>
-      <div className="cs">
+      <div className="cs" data-rail={rail}>
         <aside className="cs__side" aria-label="ניווט CRM">
-          <Link href="/crm" className="cs__brand" aria-label="RIMOV CRM · היום"><Wordmark /><span>CRM</span></Link>
+          <div className="cs__brandrow">
+            <Link href="/crm" className="cs__brand" aria-label="RIMOV CRM · היום"><Wordmark /><span>CRM</span></Link>
+            <button type="button" className="cs__toggle" onClick={toggleRail} aria-pressed={rail} aria-label={rail ? 'הרחבת התפריט' : 'כיווץ התפריט'}>
+              {rail ? <PanelRightOpen size={16} aria-hidden /> : <PanelRightClose size={16} aria-hidden />}
+            </button>
+          </div>
           <nav className="cs__nav" ref={navRef}>
             {pill !== null ? <span className="cs__pill" aria-hidden style={{ transform: `translateY(${pill}px)`, top: 0 }} /> : null}
+            <span className="cs__navlabel">תפריט</span>
             {MAIN.map((it) => link(it, 'cs__item'))}
             <span className="cs__navlabel">ניהול</span>
             {MORE.map((it) => link(it, 'cs__item'))}
           </nav>
           <div className="cs__foot">
             <Link href="/" className="cs__item"><LayoutGrid size={18} strokeWidth={1.6} aria-hidden /><span>כל המערכות</span></Link>
-            <span className="small faint" style={{ paddingInline: 12 }} title={email}><bdi dir="ltr">{email}</bdi></span>
+            <div className="cs__user" title={email}><span className="cs__avatar" aria-hidden>{email.slice(0, 1).toUpperCase()}</span><span><bdi dir="ltr">{email}</bdi></span></div>
           </div>
         </aside>
 

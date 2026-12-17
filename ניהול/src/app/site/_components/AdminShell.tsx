@@ -1,8 +1,8 @@
 'use client';
 
 import {
-  BookOpenText, ChevronRight, Ellipsis, FileText, FolderKanban, Home, Images, Inbox, LayoutTemplate, ListChecks,
-  MessageSquareQuote, MonitorPlay, Search, Settings2, ShieldCheck, Sparkles, X,
+  BookOpenText, ChevronRight, Ellipsis, FileText, FolderKanban, Home, Images, Inbox, LayoutTemplate, ListChecks, PanelRightClose, PanelRightOpen,
+  MessageSquareQuote, MonitorPlay, MonitorSmartphone, Search, Settings2, ShieldCheck, Sparkles, X,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -29,6 +29,7 @@ export const NAV: Group[] = [
     items: [
       { href: '/site/pages', label: 'עמודים', Icon: LayoutTemplate, allow: can.content },
       { href: '/site/projects', label: 'פרויקטים', Icon: FolderKanban, allow: can.content },
+      { href: '/site/studio', label: 'Mockup Studio', Icon: MonitorSmartphone, allow: can.content },
       { href: '/site/services', label: 'שירותים', Icon: Sparkles, allow: can.content },
       { href: '/site/testimonials', label: 'המלצות', Icon: MessageSquareQuote, allow: can.content },
       { href: '/site/posts', label: 'מאמרים', Icon: BookOpenText, allow: can.content },
@@ -55,6 +56,13 @@ export function AdminShell({ me, children }: { me: SiteMe; children: React.React
   const router = useRouter();
   const [more, setMore] = useState(false);
   const [q, setQ] = useState('');
+  // Sidebar collapsed to an icon rail; remembered on this device (read after mount, so server and client agree).
+  const [rail, setRail] = useState(false);
+  useEffect(() => {
+    const t = window.setTimeout(() => setRail(localStorage.getItem('adm-rail') === '1'), 0);
+    return () => window.clearTimeout(t);
+  }, []);
+  const toggleRail = () => setRail((v) => { localStorage.setItem('adm-rail', v ? '0' : '1'); return !v; });
   const search = useRef<HTMLInputElement>(null);
   const groups = NAV.map((g) => ({ ...g, items: g.items.filter((i) => i.allow(me.role)) })).filter((g) => g.items.length);
   const flat = groups.flatMap((g) => g.items);
@@ -85,12 +93,17 @@ export function AdminShell({ me, children }: { me: SiteMe; children: React.React
   const initial = (me.name || me.email || '?').trim().charAt(0).toUpperCase();
 
   return (
-    <div className="adm">
+    <div className="adm" data-rail={rail}>
       <aside className="adm__rail g" aria-label="ניווט ניהול האתר">
-        <Link href="/" className="adm__brand" aria-label="חזרה ל־RIMOV">
-          <Wordmark />
-          <span><small>ניהול האתר</small></span>
-        </Link>
+        <div className="adm__brandrow">
+          <Link href="/" className="adm__brand" aria-label="חזרה ל־RIMOV">
+            <Wordmark />
+            <span><small>ניהול האתר</small></span>
+          </Link>
+          <button type="button" className="adm__toggle" onClick={toggleRail} aria-pressed={rail} aria-label={rail ? 'הרחבת התפריט' : 'כיווץ התפריט'}>
+            {rail ? <PanelRightOpen size={16} aria-hidden /> : <PanelRightClose size={16} aria-hidden />}
+          </button>
+        </div>
         <form className="adm__search" onSubmit={submit} role="search">
           <Search size={16} strokeWidth={1.8} aria-hidden />
           <input ref={search} value={q} onChange={(e) => setQ(e.target.value)} placeholder="חיפוש פנייה או מסך" aria-label="חיפוש" />
@@ -101,9 +114,9 @@ export function AdminShell({ me, children }: { me: SiteMe; children: React.React
             <div className="adm__group">{g.label}</div>
             <nav className="adm__nav">
               {g.items.map((it) => (
-                <Link key={it.href} href={it.href} prefetch className={`adm__link${current === it ? ' is-active' : ''}`} aria-current={current === it ? 'page' : undefined}>
+                <Link key={it.href} href={it.href} prefetch className={`adm__link${current === it ? ' is-active' : ''}`} aria-current={current === it ? 'page' : undefined} title={rail ? it.label : undefined}>
                   <it.Icon size={19} strokeWidth={1.7} aria-hidden />
-                  {it.label}
+                  <span>{it.label}</span>
                 </Link>
               ))}
             </nav>

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { Approval, Charge, FileRow, Finance, ProjectDetail } from '@/lib/crm/types';
+import { AgreementsPanel } from '../../../_components/AgreementsPanel';
 import { load } from '../../../_lib/load';
 import { ProjectView } from './ProjectView';
 
@@ -17,5 +18,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   ]);
   if (!p.ok) return <div className="alert alert--err" role="alert">{p.error}</div>;
   const charges: Charge[] = fin.ok ? fin.data.charges.filter((c) => c.projectId === id) : [];
-  return <ProjectView project={p.data} approvals={approvals.ok ? approvals.data : []} files={files.ok ? files.data : []} charges={charges} />;
+  return (
+    <>
+      <ProjectView project={p.data} approvals={approvals.ok ? approvals.data : []} files={files.ok ? files.data : []} charges={charges} />
+      <AgreementsPanel projectId={id} clientId={p.data.clientId} />
+    </>
+  );
 }

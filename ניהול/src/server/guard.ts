@@ -26,3 +26,11 @@ export async function requireInternal(next = '/') {
   }
   return user;
 }
+
+/** The agreements area is for the studio owner only (not staff, not a client portal login). */
+export async function requireOwner(next = '/') {
+  const user = await requireInternal(next);
+  const who = await rpc<{ kind: string }>('crm_whoami').catch(() => null);
+  if (who?.kind !== 'owner') redirect('/');
+  return user;
+}

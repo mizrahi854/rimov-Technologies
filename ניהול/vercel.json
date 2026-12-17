@@ -1,5 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "regions": ["fra1"]
+  "regions": ["fra1"],
+  "functions": {
+    "src/app/api/studio/scan/route.ts": { "memory": 2048, "maxDuration": 300 },
+    "src/app/api/studio/capture/route.ts": { "memory": 2048, "maxDuration": 300 }
+  }
 }

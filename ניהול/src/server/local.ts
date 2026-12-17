@@ -56,6 +56,13 @@ export async function localSignIn(email: string, password: string): Promise<{ id
     `insert into auth.users (email) values ($1) on conflict (email) do update set email = excluded.email returning id`,
     [e],
   );
+  // Local dev only: the first local user becomes the studio owner, so owner-only screens can be tried.
+  await db.query(
+    `insert into public.crm_internal_members (auth_user_id, email, role)
+     select $1::uuid, $2, 'owner' where not exists (select 1 from public.crm_internal_members where role = 'owner' and enabled)
+     on conflict do nothing`,
+    [res.rows[0]!.id, e],
+  );
   return { id: res.rows[0]!.id, email: e };
 }
 

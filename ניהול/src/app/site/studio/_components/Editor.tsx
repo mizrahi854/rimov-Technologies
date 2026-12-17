@@ -1,0 +1,200 @@
+'use client';
+/* eslint-disable @next/next/no-img-element -- stored screenshots are signed/blob URLs; next/image does not apply */
+
+import { ArrowDownToLine, Crop as CropIcon, ImagePlus, Loader2, Repeat2, Upload, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { StudioError, templatePreviewUrl, uploadCapture } from '../_lib/api';
+import { switchTemplate } from '../_lib/compose-plan';
+import { DEFAULT_CROP, SCREEN_ASPECT, deviceOf, errText, type Capture, type Comp, type JobDto, type TemplateMeta } from '../_lib/types';
+import { CropTool } from './CropTool';
+import { useMockupPreview } from './preview';
+
+const KIND_LABEL = { laptop: 'מקבוק', phone: 'אייפון' } as const;
+
+export function Editor({
+  job, templates, comp, onChange, onClose, onJob, onDownload, busy,
+}: {
+  job: JobDto;
+  templates: TemplateMeta[];
+  comp: Comp;
+  onChange: (c: Comp) => void;
+  onClose: () => void;
+  onJob: (j: JobDto) => void;
+  onDownload: (c: Comp, f: 'png' | 'webp') => void;
+  busy: string | null;
+}) {
+  const tpl = templates.find((t) => t.id === comp.templateId)!;
+  const { url, loading, error } = useMockupPreview(job.id, comp, 160);
+  const [pickFor, setPickFor] = useState<string | null>(null);
+  const [cropFor, setCropFor] = useState<string | null>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (pickFor) setPickFor(null);
+      else onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [onClose, pickFor]);
+
+  const setSlot = (screenId: string, patch: Partial<Comp['slots'][string]>) =>
+    onChange({ ...comp, slots: { ...comp.slots, [screenId]: { ...comp.slots[screenId]!, ...patch } } });
+
+  return (
+    <div className="mk-modal" role="dialog" aria-modal="true" aria-label="עריכת הדמיה">
+      <div className="mk-editor">
+        <header className="mk-editor__top">
+          <div>
+            <span className="mk-eyebrow">עריכת הדמיה</span>
+            <h2>{tpl.name}</h2>
+          </div>
+          <div className="mk-editor__actions">
+            <button className="mk-btn mk-btn--ghost" onClick={() => onDownload(comp, 'webp')} disabled={!!busy}><ArrowDownToLine size={16} /> WebP</button>
+            <button className="mk-btn" onClick={() => onDownload(comp, 'png')} disabled={!!busy}>
+              {busy ? <Loader2 size={16} className="mk-spin" /> : <ArrowDownToLine size={16} />} הורדה PNG
+            </button>
+            <button ref={closeRef} className="mk-icon mk-icon--lg" onClick={onClose} aria-label="סגור"><X size={20} /></button>
+          </div>
+        </header>
+
+        <div className="mk-editor__body">
+          <div className="mk-stage" aria-busy={loading}>
+            {url && <img src={url} alt={`הדמיה: ${tpl.name}`} className="mk-stage__img" />}
+            {(loading || !url) && <div className="mk-stage__load"><Loader2 className="mk-spin" size={22} /> מרכיב…</div>}
+            {error && <div className="mk-stage__err">ההרכבה נכשלה. נסה לשנות משהו או לסגור ולפתוח שוב.</div>}
+          </div>
+
+          <aside className="mk-side">
+            <section>
+              <h3>תבנית</h3>
+              <div className="mk-tplstrip">
+                {templates.map((t) => (
+                  <button
+                    key={t.id}
+                    className="mk-tplthumb"
+                    aria-pressed={t.id === comp.templateId}
+                    onClick={() => onChange({ ...comp, templateId: t.id, slots: switchTemplate(job, tpl, t, comp.slots) })}
+                    title={t.name}
+                  >
+                    <img src={templatePreviewUrl(t.id)} alt={t.name} loading="lazy" />
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            <section>
+              <h3>מסכים</h3>
+              <ul className="mk-slots">
+                {tpl.screens.map((s, i) => {
+                  const slot = comp.slots[s.id];
+                  const cap = job.captures.find((c) => c.id === slot?.captureId);
+                  return (
+                    <li key={s.id} className="mk-slot">
+                      <div className="mk-slot__row">
+                        <div className="mk-slot__thumb" data-kind={s.kind}>
+                          {cap && <img src={cap.src} alt="" />}
+                        </div>
+                        <div className="mk-slot__meta">
+                          <b>{KIND_LABEL[s.kind]}{tpl.screens.filter((x) => x.kind === s.kind).length > 1 ? ` ${tpl.screens.filter((x) => x.kind === s.kind).indexOf(s) + 1}` : ''}</b>
+                          <span>{cap ? cap.label : 'לא נבחר צילום'}</span>
+                          <small>{i + 1} · {s.kind === 'laptop' ? 'דסקטופ' : 'מובייל'}</small>
+                        </div>
+                      </div>
+                      <div className="mk-slot__btns">
+                        <button className="mk-btn mk-btn--sm mk-btn--ghost" onClick={() => setPickFor(s.id)}><Repeat2 size={14} /> החלף צילום</button>
+                        <button className="mk-btn mk-btn--sm mk-btn--ghost" aria-pressed={cropFor === s.id} onClick={() => setCropFor(cropFor === s.id ? null : s.id)}><CropIcon size={14} /> חיתוך והזזה</button>
+                      </div>
+                      {cropFor === s.id && cap && slot && (
+                        <CropTool capture={cap} aspect={SCREEN_ASPECT[s.kind]} crop={slot.crop ?? DEFAULT_CROP} onChange={(crop) => setSlot(s.id, { crop })} />
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+            <p className="mk-note">התוכן בתוך המכשירים הוא צילום מסך אמיתי של האתר. המערכת לא משנה אותו.</p>
+          </aside>
+        </div>
+      </div>
+
+      {pickFor && (
+        <Picker
+          job={job}
+          device={deviceOf(tpl.screens.find((s) => s.id === pickFor)!.kind)}
+          current={comp.slots[pickFor]?.captureId}
+          onClose={() => setPickFor(null)}
+          onJob={onJob}
+          onPick={(id) => {
+            setSlot(pickFor, { captureId: id, crop: { ...DEFAULT_CROP } });
+            setPickFor(null);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function Picker({
+  job, device, current, onPick, onClose, onJob,
+}: { job: JobDto; device: 'desktop' | 'mobile'; current?: string; onPick: (id: string) => void; onClose: () => void; onJob: (j: JobDto) => void }) {
+  const [err, setErr] = useState('');
+  const [up, setUp] = useState(false);
+  const file = useRef<HTMLInputElement>(null);
+  const list: Capture[] = job.captures.filter((c) => c.device === device);
+
+  return (
+    <div className="mk-modal mk-modal--top" role="dialog" aria-modal="true" aria-label="בחירת צילום" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="mk-picker">
+        <header>
+          <h3>בחר צילום · {device === 'desktop' ? 'דסקטופ' : 'מובייל'}</h3>
+          <button className="mk-icon" onClick={onClose} aria-label="סגור"><X size={18} /></button>
+        </header>
+        <div className="mk-picker__grid" data-device={device}>
+          <button className="mk-uploadtile" onClick={() => file.current?.click()} disabled={up}>
+            {up ? <Loader2 size={22} className="mk-spin" /> : <Upload size={22} />}
+            <span>העלאת צילום משלך</span>
+            <small>JPG · PNG · WebP, כל גודל</small>
+          </button>
+          <input
+            ref={file}
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            hidden
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              e.target.value = '';
+              if (!f) return;
+              setUp(true);
+              setErr('');
+              try {
+                const r = await uploadCapture(job.id, device, f);
+                onJob(r.job);
+                onPick(r.captureId);
+              } catch (x) {
+                setErr(errText(x instanceof StudioError ? x.code : ''));
+              } finally {
+                setUp(false);
+              }
+            }}
+          />
+          {list.map((c) => (
+            <button key={c.id} className="mk-pick" aria-pressed={c.id === current} onClick={() => onPick(c.id)}>
+              <img src={c.src} alt="" loading="lazy" />
+              <span>{c.label}</span>
+            </button>
+          ))}
+        </div>
+        {err && <p className="mk-error" role="alert">{err}</p>}
+        {!list.length && <p className="mk-note"><ImagePlus size={14} /> אין עדיין צילומים למכשיר הזה.</p>}
+      </div>
+    </div>
+  );
+}

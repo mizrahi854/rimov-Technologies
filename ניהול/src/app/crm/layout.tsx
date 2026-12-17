@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Inter, Rubik } from 'next/font/google';
 import './crm.css';
+import './studio.css';
 
 // Rubik: geometric Hebrew-capable display face for headings; Inter for numbers, amounts and Latin text.
 const rubik = Rubik({ subsets: ['hebrew', 'latin'], weight: ['500', '600', '700'], variable: '--f-rubik', display: 'swap' });

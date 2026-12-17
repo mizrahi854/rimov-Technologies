@@ -1,0 +1,136 @@
+/* The agreement document. Used on screen (paper card) and, unchanged, inside the PDF.
+   Colours/radii come from the workspace tokens (:root in globals.css); the fallbacks make the same
+   file work in the PDF, where those tokens do not exist. */
+
+.agd {
+  --agd-ink: var(--ink, #0b0b0c);
+  --agd-soft: var(--graphite, #5d5e66);
+  --agd-hair: var(--hair, rgba(60, 60, 67, 0.16));
+  --agd-line: var(--line-strong, rgba(60, 60, 67, 0.3));
+  --agd-paper: var(--surface, #ffffff);
+  --agd-fill: var(--fill, rgba(118, 118, 128, 0.12));
+  --agd-ok: #17692f;
+  --agd-ok-bg: #e6f3ea;
+  --agd-warn: #7a4b00;
+  --agd-warn-bg: #fbf0dc;
+
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 820px;
+  margin-inline: auto;
+  padding: 28px 20px 36px;
+  background: var(--agd-paper);
+  color: var(--agd-ink);
+  font-family: var(--f-he, 'Heebo'), 'SF Hebrew', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.8;
+  text-align: start;
+  overflow-wrap: anywhere;
+  /* One light source, top-left: layered, soft. */
+  box-shadow: 0 1px 2px rgba(15, 20, 35, 0.06), 0 8px 24px -8px rgba(15, 20, 35, 0.12), 0 28px 60px -24px rgba(15, 20, 35, 0.14);
+}
+.agd *, .agd *::before, .agd *::after { box-sizing: border-box; }
+.agd p, .agd h1, .agd h2, .agd dl, .agd dd, .agd dt, .agd ol, .agd li, .agd figure { margin: 0; padding: 0; }
+@media (min-width: 640px) { .agd { padding: 56px 56px 48px; border-radius: 4px; } }
+
+/* ── Header ── */
+.agd__head {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding-bottom: 20px; border-bottom: 2.5px solid var(--agd-ink);
+}
+.agd__logo { width: 168px; height: auto; color: var(--agd-ink); flex: none; }
+.agd__meta { display: flex; gap: 20px; font-size: 12.5px; line-height: 1.4; color: var(--agd-soft); }
+.agd__meta dt { font-size: 11.5px; }
+.agd__meta dd { font-weight: 600; color: var(--agd-ink); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+
+/* ── Status badge ── */
+.agd__badge {
+  width: fit-content; margin: 18px 0 0; padding: 5px 16px; border: 1px solid var(--agd-ink);
+  font-size: 13.5px; font-weight: 600; line-height: 1.5; text-align: center;
+}
+.agd__badge[data-kind='completed'] { border-color: var(--agd-ok); background: var(--agd-ok-bg); color: var(--agd-ok); }
+.agd__badge[data-kind='superseded'] { border-color: var(--agd-line); color: var(--agd-soft); background: var(--agd-fill); }
+.agd__badge[data-kind^='partial'] { border-color: var(--agd-warn); background: var(--agd-warn-bg); color: var(--agd-warn); }
+
+/* ── Title ── */
+.agd__title { margin-top: 30px; text-align: start; }
+.agd__title h1 { font-size: clamp(30px, 8vw, 44px); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+.agd__sub { margin-top: 12px; font-size: 18px; font-weight: 400; color: var(--agd-ink); }
+.agd__date { margin-top: 14px; font-size: 15px; color: var(--agd-soft); }
+.agd__date b { color: var(--agd-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.agd__blank { display: inline-block; min-width: 7.5em; letter-spacing: 0; border-bottom: 1px solid var(--agd-line); color: transparent; user-select: none; vertical-align: -1px; }
+
+/* ── Sections ── */
+.agd__sec { margin-top: 40px; }
+.agd__sec > h2 { font-size: 21px; font-weight: 800; line-height: 1.3; margin-bottom: 14px; break-after: avoid; }
+
+.agd__parties { display: grid; gap: 0; }
+.agd__parties > div { display: grid; grid-template-columns: 1fr; gap: 0; padding: 10px 0; border-bottom: 1px solid var(--agd-hair); }
+.agd__parties dt { font-size: 13.5px; color: var(--agd-soft); font-weight: 500; line-height: 1.5; }
+.agd__parties dd { font-weight: 600; }
+@media (min-width: 640px) { .agd__parties > div { grid-template-columns: 9.5em 1fr; gap: 16px; align-items: baseline; } }
+
+.agd__clauses { list-style: none; display: grid; gap: 16px; }
+.agd__clauses li { display: grid; grid-template-columns: 2.2em 1fr; align-items: start; break-inside: avoid; }
+.agd__n { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--agd-soft); }
+.agd__clauses p { max-width: 68ch; }
+
+/* ── Signatures ── */
+.agd__signing { break-inside: avoid; }
+.agd__intro { font-weight: 600; margin-bottom: 18px; }
+.agd__sigs { display: grid; grid-template-columns: 1fr; gap: 28px; }
+@media (min-width: 640px) { .agd__sigs { grid-template-columns: 1fr 1fr; gap: 48px; } }
+.agd__sig { display: grid; align-content: start; justify-items: stretch; break-inside: avoid; }
+.agd__sigLabel { font-size: 13.5px; font-weight: 600; color: var(--agd-soft); line-height: 1.4; }
+.agd__sigBox {
+  display: grid; place-items: center; height: 108px; margin-top: 6px;
+  border: 1.5px dashed var(--agd-line); border-bottom: 0;
+}
+.agd__sig[data-signed='true'] .agd__sigBox { border-color: transparent; }
+.agd__sigBox img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.agd__sigEmpty { color: var(--agd-soft); font-size: 14px; }
+.agd__sigLine { height: 0; border-top: 1.5px solid var(--agd-ink); }
+.agd__sigName { margin-top: 8px; font-weight: 700; line-height: 1.4; }
+.agd__sigRole { font-size: 14px; color: var(--agd-soft); line-height: 1.5; }
+.agd__sigAt { margin-top: 4px; font-size: 13px; color: var(--agd-soft); font-variant-numeric: tabular-nums; }
+.agd__sigAct { margin-top: 12px; min-height: 28px; }
+.agd__chip {
+  display: inline-flex; align-items: center; min-height: 28px; padding: 0 12px; border-radius: 999px;
+  background: var(--agd-ok-bg); color: var(--agd-ok); font-size: 13.5px; font-weight: 700;
+}
+
+/* ── Services table: the last block of the document ── */
+.agd__services { break-inside: avoid; }
+.agd__table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6; border: 1px solid var(--agd-ink); }
+.agd__table th, .agd__table td { padding: 14px 12px; text-align: start; vertical-align: top; border: 1px solid var(--agd-line); }
+.agd__table thead th { font-size: 14px; font-weight: 800; color: var(--agd-ink); background: #ececec; border-bottom: 1px solid var(--agd-ink); }
+.agd__table tbody th { font-weight: 700; white-space: nowrap; }
+.agd__table .agd__price { white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
+.agd__table tfoot th, .agd__table tfoot td { border-top: 1.5px solid var(--agd-ink); font-weight: 800; font-size: 17px; background: #f6f6f6; }
+
+@media (max-width: 560px) {
+  .agd__table, .agd__table tbody, .agd__table tfoot, .agd__table tr, .agd__table th, .agd__table td { display: block; width: 100%; }
+  .agd__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .agd__table tbody tr { padding: 14px 0; border-bottom: 1px solid var(--agd-hair); }
+  .agd__table tbody th, .agd__table tbody td { padding: 0 0 6px; border: 0; white-space: normal; }
+  .agd__table tbody th { font-size: 16px; }
+  .agd__table tbody td::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 600; color: var(--agd-soft); }
+  .agd__table tfoot tr { display: flex; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1.5px solid var(--agd-ink); }
+  .agd__table tfoot th, .agd__table tfoot td { width: auto; padding: 0; border: 0; }
+  .agd__table tfoot td::before { content: none; }
+}
+
+/* ── Footer ── */
+.agd__foot { margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--agd-hair); display: grid; gap: 2px; font-size: 12px; line-height: 1.6; color: var(--agd-soft); }
+.agd__hash { font-family: var(--f-mono, ui-monospace, monospace); font-size: 11.5px; text-align: start; }
+
+/* ── PDF ── */
+.agd[data-mode='pdf'] { max-width: none; padding: 0; box-shadow: none; border-radius: 0; font-size: 13.5px; line-height: 1.7; }
+.agd[data-mode='pdf'] .agd__logo { width: 150px; }
+.agd[data-mode='pdf'] .agd__title h1 { font-size: 38px; }
+.agd[data-mode='pdf'] .agd__sec { margin-top: 28px; }
+.agd[data-mode='pdf'] .agd__sigs { grid-template-columns: 1fr 1fr; gap: 40px; }
+.agd[data-mode='pdf'] .agd__parties > div { grid-template-columns: 9.5em 1fr; gap: 16px; align-items: baseline; }
+.agd[data-mode='pdf'] .agd__sigBox { height: 92px; }
+.agd[data-mode='pdf'] .agd__table { font-size: 13px; }
+.agd[data-mode='pdf'] * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

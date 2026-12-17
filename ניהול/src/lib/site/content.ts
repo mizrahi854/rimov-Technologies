@@ -386,6 +386,10 @@ export function collectionFields(type: ItemType, ctx: { templates: { value: stri
         { key: 'title', label: 'שם הפרויקט', kind: 'text', max: 80 },
         { key: 'client', label: 'לקוח', kind: 'text', max: 80 },
         { key: 'field', label: 'תחום', kind: 'text', max: 80, placeholder: 'למשל: אתר לחברת הנדסה' },
+        { key: 'year', label: 'שנה', kind: 'text', max: 4, placeholder: '2026' },
+        { key: 'shots', label: 'תמונות לכרטיס בדף הבית', kind: 'list', itemLabel: 'תמונה', max: 3, help: 'עד 3 תמונות. אפשר ליצור אותן מהאתר עצמו בכפתור "יצירת הדמיות".', of: [
+          { key: 'src', label: 'קובץ', kind: 'media', accept: 'image' },
+        ] },
         { key: 'cover', label: 'תמונת קאבר', kind: 'media', accept: 'image' },
         { key: 'summary', label: 'תיאור', kind: 'textarea', max: 800 },
         { key: 'built', label: 'מה בנינו בפועל', kind: 'tags', max: 10 },

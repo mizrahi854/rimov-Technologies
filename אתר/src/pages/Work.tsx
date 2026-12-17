@@ -1,52 +1,61 @@
 import { usePageMeta } from '../lib/meta'
 import { Picture } from '../components/Picture'
 import { External } from '../components/Icons'
-import { PROJECTS, WORK_SLOTS } from '../data/projects'
+import { useLiveProjects, workPage } from '../data/live-work'
 
 export default function Work() {
   usePageMeta('עבודות | רימוב – RIMOV Technologies', 'פרויקטים שבנינו: מלאכים בדרכים – אתר לארגון סיוע בדרכים, ותכלת הנדסה – אתר לחברת בדק בית והנדסה.')
-  const projects = Object.values(PROJECTS)
+  const projects = workPage(useLiveProjects())
   return (
     <>
       <section className="wk-hero" aria-labelledby="wk-title">
         <div className="wrap">
           <span className="eyebrow" data-rv="text">Work</span>
           <h1 className="wk-hero__title" id="wk-title" data-rv="title">עבודות</h1>
-          <p className="lead" data-rv="text">{projects.length} פרויקטים אמיתיים שבנינו ונמצאים באוויר. לכל אחד מוצגים עמוד הבית, מבט נוסף ותצוגת נייד.</p>
+          <p className="lead" data-rv="text">{projects.length} פרויקטים אמיתיים שבנינו ונמצאים באוויר.</p>
         </div>
       </section>
       {projects.map((p, i) => {
-        const shots = WORK_SLOTS.filter((s) => s.projectId === p.id)
+        const L = p.local
+        const main = L ? null : p.images[0]
         return (
           <section key={p.id} className="wk" aria-labelledby={`wk-${p.id}`}>
             <div className="wrap">
               <div className="wk__head">
-                <span className="wk__n en">0{i + 1}</span>
+                <span className="wk__n en">{String(i + 1).padStart(2, '0')}</span>
                 <div>
-                  <h2 className="wk__name" id={`wk-${p.id}`} data-rv="title">{p.name}</h2>
-                  <p className="wk__type" data-rv="text">{p.type}</p>
+                  <h2 className="wk__name" id={`wk-${p.id}`}>{p.name}</h2>
+                  {p.type && <p className="wk__type">{p.type}</p>}
                 </div>
-                <a className="btn btn--sm" href={p.url} target="_blank" rel="noopener noreferrer">
-                  <span className="btn__label">לצפייה באתר<span className="sr-only"> {p.name} (נפתח בכרטיסייה חדשה)</span></span>
-                  <span className="btn__dot"><External /></span>
-                </a>
+                {p.url && (
+                  <a className="btn btn--sm" href={p.url} target="_blank" rel="noopener noreferrer">
+                    <span className="btn__label">לצפייה באתר<span className="sr-only"> {p.name} (נפתח בכרטיסייה חדשה)</span></span>
+                    <span className="btn__dot"><External /></span>
+                  </a>
+                )}
               </div>
               <div className="wk__grid">
-                <figure className="wk__main" data-rv="visual">
-                  <Picture base={`/media/work/${shots[0].image}`} small sizes="(min-width: 1024px) 860px, 92vw" alt={`${p.name} – ${shots[0].viewLabel}`} width={1440} height={900} eager={i === 0} />
-                  <figcaption>{shots[0].viewLabel}</figcaption>
-                </figure>
-                <div className="wk__side">
-                  <p className="wk__summary" data-rv="text">{p.summary}</p>
-                  <ul className="work__scope" data-rv="text">{p.scope.map((s) => <li key={s}>{s}</li>)}</ul>
-                  <figure className="wk__phone" data-rv="visual"><Picture base={`/media/work/${p.mobile}`} alt={`${p.name} – תצוגת נייד`} width={390} height={844} /><figcaption>נייד</figcaption></figure>
-                </div>
-                {shots[1] && (
-                  <figure className="wk__alt" data-rv="visual">
-                    <Picture base={`/media/work/${shots[1].image}`} small sizes="(min-width: 1024px) 860px, 92vw" alt={`${p.name} – ${shots[1].viewLabel}`} width={1440} height={900} />
-                    <figcaption>{shots[1].viewLabel}</figcaption>
+                {L ? (
+                  <figure className="wk__main">
+                    <Picture base={`/media/work/${L.main.image}`} small sizes="(min-width: 1024px) 860px, 92vw" alt={`${p.name} – ${L.main.viewLabel}`} width={1440} height={900} eager={i === 0} />
+                    <figcaption>{L.main.viewLabel}</figcaption>
                   </figure>
-                )}
+                ) : main ? (
+                  <figure className="wk__main"><img src={main} alt={`${p.name} – הדמיה`} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" style={{ width: '100%', height: 'auto', display: 'block' }} /></figure>
+                ) : null}
+                <div className="wk__side">
+                  {p.summary && <p className="wk__summary">{p.summary}</p>}
+                  {p.scope.length > 0 && <ul className="work__scope">{p.scope.map((s) => <li key={s}>{s}</li>)}</ul>}
+                  {L && <figure className="wk__phone"><Picture base={`/media/work/${L.mobile}`} alt={`${p.name} – תצוגת נייד`} width={390} height={844} /><figcaption>נייד</figcaption></figure>}
+                </div>
+                {L?.alt ? (
+                  <figure className="wk__alt">
+                    <Picture base={`/media/work/${L.alt.image}`} small sizes="(min-width: 1024px) 860px, 92vw" alt={`${p.name} – ${L.alt.viewLabel}`} width={1440} height={900} />
+                    <figcaption>{L.alt.viewLabel}</figcaption>
+                  </figure>
+                ) : !L && p.images[1] ? (
+                  <figure className="wk__alt"><img src={p.images[1]} alt={`${p.name} – הדמיה נוספת`} loading="lazy" decoding="async" style={{ width: '100%', height: 'auto', display: 'block' }} /></figure>
+                ) : null}
               </div>
             </div>
           </section>
