@@ -40,13 +40,13 @@ function Project({ p }: { p: WorkItem }) {
 }
 
 /** The fourth folder is the visitor's: empty sheets waiting for their project. */
-function NextProject() {
+function NextProject({ wide }: { wide?: boolean }) {
   const ref = useGlassLight<HTMLLIElement>()
   const blank = (k: string) => ({ node: <span className={`gf-blank gf-blank--${k}`}><RMark /></span> })
   return (
     <li className="sw2__item sw2__item--next" ref={ref}>
       <TLink to="#contact" className="sw2__link">
-        <GlassFolder tint="rgba(255, 104, 0, .34)" sheets={[blank('a'), blank('b'), blank('c')]}>
+        <GlassFolder className={wide ? 'gf--wide' : ''} tint="rgba(255, 104, 0, .34)" sheets={[blank('a'), blank('b'), blank('c')]}>
           <div className="gf-text">
             <h3>הפרויקט הבא שלכם</h3>
             <p>ספרו לנו מה אתם רוצים לבנות, ונתחיל מהמחקר.</p>
@@ -115,7 +115,7 @@ export function SelectedWork() {
           <div className="sw2__rail">
             <ul className="sw2__grid">
               {work.map((p) => <Project key={p.id} p={p} />)}
-              <NextProject />
+              <NextProject wide={work.some((p) => p.wide)} />
             </ul>
             <div className="sw2__end">
               <TLink to="/work" className="sw2__all"><span>לכל העבודות</span><i aria-hidden="true"><ArrowLeft /></i></TLink>
