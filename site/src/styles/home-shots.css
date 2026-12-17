@@ -222,3 +222,11 @@
   .sw2__stage { min-height: 0; padding-block: var(--sec); }
   .sw2__row { overflow-x: auto; }
 }
+
+/* Phones: the six services a little bigger — the composition takes almost the full width, the folder column narrows */
+@media (max-width: 760px) {
+  .svc2__layout {
+    width: auto; margin-inline: calc(10px - var(--gutter));
+    grid-template-columns: minmax(0, 1fr) 23% minmax(0, 1fr); column-gap: 6px; row-gap: clamp(16px, 4.4vw, 26px);
+  }
+}
