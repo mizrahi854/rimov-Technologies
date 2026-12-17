@@ -1,5 +1,8 @@
+import { useRef } from 'react'
 import { TLink } from '../../components/Transition'
-import { ArrowUpLeft } from '../../components/Icons'
+import { ArrowUpLeft, ArrowLeft } from '../../components/Icons'
+import { gsap } from '../../lib/gsap'
+import { useGsap } from '../../lib/useGsap'
 import { RMark } from '../../components/RMark'
 import { GlassFolder, useGlassLight } from '../../components/glass/GlassFolder'
 import { SectionHead } from './SectionHead'
@@ -52,21 +55,63 @@ function NextProject() {
   )
 }
 
+/*
+  Selected work. The section holds still on screen while you scroll, and the scroll rolls the four folders sideways,
+  one after another; each folder opens as it reaches the middle of the screen. The button to all the work comes last.
+  Same on phones and desktop. Reduced motion: no hold, the row simply scrolls sideways by hand.
+*/
 export function SelectedWork() {
+  const root = useRef<HTMLElement>(null)
+
+  useGsap(root, () => {
+    const q = gsap.utils.selector(root)
+    const stage = q('.sw2__stage')[0] as HTMLElement
+    const row = q('.sw2__row')[0] as HTMLElement
+    const items = q('.sw2__item') as HTMLElement[]
+    const mm = gsap.matchMedia()
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      // how far the row has to travel so its last element (the button) ends inside the screen
+      const travel = () => Math.max(0, row.scrollWidth - row.clientWidth)
+      const open = () => {
+        const mid = innerWidth / 2
+        items.forEach((el) => {
+          const r = el.getBoundingClientRect()
+          el.classList.toggle('is-open', r.left < mid + r.width * 0.35 && r.right > mid - r.width * 0.35)
+        })
+      }
+      // RTL: the row starts on the right and runs off to the left, so it rolls to the right
+      gsap.fromTo(q('.sw2__rail'), { x: 0 }, {
+        x: () => travel(), ease: 'none',
+        scrollTrigger: {
+          trigger: stage, start: 'top top', end: () => `+=${travel() * 1.15}`, pin: true, scrub: 0.6,
+          invalidateOnRefresh: true, anticipatePin: 1, onUpdate: open, onRefresh: open,
+        },
+      })
+    })
+  })
+
   return (
-    <section className="h2s sw2" id="work" aria-labelledby="sw2-title" data-noflow>
-      <div className="wrap">
-        <SectionHead
-          id="sw2-title"
-          eyebrow="Selected work"
-          title={<>כל פרויקט <strong>מתחיל ברעיון.</strong></>}
-          text="עיצוב, פיתוח וטכנולוגיה שמתחברים לחוויה דיגיטלית אחת, שנבנתה סביב הצרכים הייחודיים של כל עסק."
-          link={{ to: '/work', label: 'לכל העבודות' }}
-        />
-        <ul className="sw2__grid">
-          {WORK.map((p) => <Project key={p.id} p={p} />)}
-          <NextProject />
-        </ul>
+    <section className="h2s sw2" id="work" ref={root} aria-labelledby="sw2-title" data-noflow>
+      <div className="sw2__stage">
+        <div className="wrap">
+          <SectionHead
+            id="sw2-title"
+            eyebrow="Selected work"
+            title={<>כל פרויקט <strong>מתחיל ברעיון.</strong></>}
+            text="עיצוב, פיתוח וטכנולוגיה שמתחברים לחוויה דיגיטלית אחת, שנבנתה סביב הצרכים הייחודיים של כל עסק."
+          />
+        </div>
+        <div className="sw2__row">
+          <div className="sw2__rail">
+            <ul className="sw2__grid">
+              {WORK.map((p) => <Project key={p.id} p={p} />)}
+              <NextProject />
+            </ul>
+            <div className="sw2__end">
+              <TLink to="/work" className="sw2__all"><span>לכל העבודות</span><i aria-hidden="true"><ArrowLeft /></i></TLink>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   )
