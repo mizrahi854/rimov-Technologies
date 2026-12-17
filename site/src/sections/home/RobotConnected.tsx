@@ -30,8 +30,8 @@ function at(el: HTMLElement, stage: HTMLElement) {
   Desktop (sticky stage, scrubbed): light reaches the robot and the drawing becomes the rendered figure; then, one at a
   time, a thin rounded line grows out from behind the robot and an interface illustration travels out of the robot along
   it and settles beside it, four on each side. When all eight are out, small points of light run along every line.
-  Phones: no sticky stage. The robot resolves as it crosses the screen, then the illustrations come out one by one in a
-  column, hanging off a thin line that draws down beside them with its own point of light.
+  Phones and tablets: the same composition scaled down, no sticky stage. The robot resolves as it crosses the screen,
+  then the lines grow and the illustrations come out of it, four on each side.
   The illustrations are images of interfaces: examples, not client data, and the section says so.
 */
 export function RobotConnected() {
@@ -45,7 +45,6 @@ export function RobotConnected() {
     const st = stage.current
     if (!st) return
     const measure = () => {
-      if (!matchMedia('(min-width: 1024px)').matches) return
       const fig = st.querySelector<HTMLElement>('.rb2__fig')
       if (!fig) return
       const f = at(fig, st)
@@ -57,10 +56,13 @@ export function RobotConnected() {
         const b = at(el, st)
         const row = rows[sh.side]++
         // from behind the robot's body (the svg sits under the figure), spread down the torso so lines never bunch up
+        const small = matchMedia('(max-width: 1023px)').matches
         const ax = f.x + f.w * (sh.side === 'r' ? 0.58 : 0.42)
-        const ay = f.y + f.h * (0.4 + row * 0.085)
-        const bx = sh.side === 'r' ? b.x - 6 : b.x + b.w + 6
-        const by = b.y + b.h / 2
+        const ay = f.y + f.h * (small ? 0.36 + row * 0.1 : 0.4 + row * 0.085)
+        // on phones the line meets the image at its inner edge, beside the picture (above its caption)
+        const img = el.querySelector('img')
+        const bx = sh.side === 'r' ? b.x - (small ? 3 : 6) : b.x + b.w + (small ? 3 : 6)
+        const by = small && img ? b.y + img.offsetHeight / 2 : b.y + b.h / 2
         const k = Math.abs(bx - ax) * 0.55
         const c1x = ax + (sh.side === 'r' ? k : -k), c2x = bx + (sh.side === 'r' ? -k : k)
         const d = `M${ax.toFixed(1)},${ay.toFixed(1)} C${c1x.toFixed(1)},${ay.toFixed(1)} ${c2x.toFixed(1)},${by.toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}`
@@ -135,18 +137,37 @@ export function RobotConnected() {
       tl.set({}, {}, 10)
     })
     mm.add(MQ_MOBILE, () => {
-      gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: q('.rb2__fig')[0], start: 'top 80%', end: 'center 40%', scrub: 0.4 } })
-        .fromTo(q('.rb2__lines'), { opacity: 0.4 }, { opacity: 1, duration: 0.6 }, 0)
+      // the same composition as desktop, scaled down and without the pin: the robot resolves as the stage scrolls in,
+      // then the lines grow out of it and the illustrations travel out along them; all eight are out once the whole
+      // stage is on screen, and then the points of light start running along the lines
+      if (!ready) return
+      const st = stage.current!
+      const fig = q('.rb2__fig')[0] as HTMLElement
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: st, start: 'top 85%', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true,
+          onUpdate: (s) => st.classList.toggle('is-live', s.progress > 0.95),
+        },
+      })
+      tl.fromTo(q('.rb2__lines'), { opacity: 0.4 }, { opacity: 1, duration: 0.6 }, 0)
+        .fromTo(q('.rb2__spot'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, 0.4)
         .to(q('.rb2__lines'), { autoAlpha: 0, duration: 0.6 }, 0.9)
         .fromTo(q('.rb2__robot, .rb2__rim'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 }, 0.8)
-        .fromTo(q('.rb2__spot'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 }, 0.8)
-      // the spine draws down with the scroll; each illustration comes out of it as it arrives
-      gsap.fromTo(q('.rb3__spine'), { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: q('.rb3__shots')[0], start: 'top 75%', end: 'bottom 70%', scrub: 0.4 } })
-      ;(q('.rb3__shot') as HTMLElement[]).forEach((el, i) => {
-        gsap.fromTo(el,
-          { x: i % 2 ? -36 : 36, y: 30, scale: 0.9, rotateY: i % 2 ? 10 : -10, autoAlpha: 0 },
-          { x: 0, y: 0, scale: 1, rotateY: 0, autoAlpha: 1, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } })
+        .fromTo(q('.rb2__emblem'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 }, 1.3)
+      const order = ['leads', 'automations', 'customers', 'integrations', 'tasks', 'reports', 'calendar', 'custom']
+      order.forEach((key, i) => {
+        const t = 1.6 + i * 0.45
+        const el = q(`.rb3__shot--${key}`)[0] as HTMLElement
+        const f = at(fig, st), b = at(el, st)
+        const dx = f.x + f.w / 2 - (b.x + b.w / 2), dy = f.y + f.h * 0.45 - (b.y + b.h / 2)
+        tl.fromTo(q(`.rb2__wire--${key}`), { strokeDashoffset: wires[key].len }, { strokeDashoffset: 0, duration: 0.7, ease: 'power2.inOut' }, t)
+          .fromTo(el,
+            { x: dx, y: dy, z: -200, scale: 0.2, autoAlpha: 0 },
+            { x: 0, y: 0, z: 0, scale: 1, autoAlpha: 1, duration: 0.8, ease: 'power3.out', immediateRender: true }, t + 0.15)
+          .fromTo(q(`.rb2__end--${key}`), { scale: 0 }, { scale: 1, duration: 0.2 }, t + 0.6)
       })
+      tl.set({}, {}, 6)
     })
   }, [ready])
 

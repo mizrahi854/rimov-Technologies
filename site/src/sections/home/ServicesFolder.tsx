@@ -49,7 +49,7 @@ const SHOTS: Record<string, { src: string; w: number; h: number; alt: string }> 
   Our services. Desktop: the stage is sticky inside a ~2.5-screen track (CSS, no JS pin). The folder rises out of the dark, its front tips open,
   and the six services leave it one at a time for their place on either side; the folder then steps back so the
   final composition reads cleanly, and the pin lets go. Scrubbed, so scrolling back puts them away again.
-  Phones and tablets: no pin — the folder opens as it crosses the screen and the cards follow in a column.
+  Phones and tablets: the same composition scaled down, no pin — the folder opens as it crosses the screen and the cards leave it.
   Reduced motion: the final composition, static. All text is in the DOM from the start.
 */
 export function ServicesFolder() {
@@ -94,15 +94,29 @@ export function ServicesFolder() {
     })
 
     mm.add(MQ_MOBILE, () => {
-      gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: folder, start: 'top 85%', end: 'bottom 35%', scrub: 0.5 } })
-        .fromTo(folder, { scale: 0.86, autoAlpha: 0.3 }, { scale: 1, autoAlpha: 1, duration: 1 }, 0)
-        .to(q('.dfo-front'), { rotateX: -48, duration: 1 }, 0.8)
-        .to(q('.dfo-sheet'), { y: (i: number) => -22 - i * 12, duration: 0.9 }, 0.9)
-      cards.forEach((el, i) => {
-        gsap.fromTo(el,
-          { y: 70, scale: 0.86, rotateX: 16, rotateY: (i % 2 ? 1 : -1) * 10, autoAlpha: 0 },
-          { y: 0, scale: 1, rotateX: 0, rotateY: 0, autoAlpha: 1, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 92%', once: true } })
+      // the same composition as desktop, scaled down and without the pin: as the stage scrolls into view the folder opens
+      // and the six services leave it for their places on either side; by the time the whole stage is on screen they are all out
+      const delta = (el: HTMLElement) => ({
+        x: folder.offsetLeft + folder.offsetWidth / 2 - (el.offsetLeft + el.offsetWidth / 2),
+        y: folder.offsetTop + folder.offsetHeight * 0.42 - (el.offsetTop + el.offsetHeight / 2),
       })
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: { trigger: q('.svc2__layout')[0], start: 'top 80%', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true },
+      })
+      tl.fromTo(folder, { scale: 0.82, autoAlpha: 0.2 }, { scale: 1, autoAlpha: 1, duration: 1, ease: 'power2.out' }, 0)
+        .to(q('.dfo-front'), { rotateX: -52, duration: 1, ease: 'power2.inOut' }, 0.8)
+        .to(q('.dfo-sheet'), { y: (i: number) => -10 - i * 6, duration: 0.9, ease: 'power2.out', stagger: 0.08 }, 0.9)
+      cards.forEach((el, i) => {
+        const side = i < 3 ? 1 : -1
+        tl.fromTo(el,
+          { x: () => delta(el).x, y: () => delta(el).y + 16, z: -260, scale: 0.22, rotateY: side * -24, rotateX: 12, autoAlpha: 0 },
+          { x: 0, y: 0, z: 0, scale: 1, rotateY: 0, rotateX: 0, autoAlpha: 1, duration: 1.2, ease: 'power3.out', immediateRender: true },
+          1.6 + [0, 3, 1, 4, 2, 5].indexOf(i) * 0.4)
+      })
+      tl.to(folder, { scale: 0.92, autoAlpha: 0.6, duration: 0.8 }, 4.2)
+        .to(q('.dfo-front'), { rotateX: -38, duration: 0.8 }, 4.2)
+        .set({}, {}, 5)
     })
   })
 
