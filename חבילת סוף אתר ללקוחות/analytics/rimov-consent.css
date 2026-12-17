@@ -1,0 +1,15 @@
+/* התאם לטוקנים של הפרויקט (צבעים/פונט/רדיוס). ברירות מחדל ניטרליות. */
+.rc { position: fixed; z-index: 50; inset-inline: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); max-width: 520px; margin-inline: auto 0;
+  padding: 20px; border-radius: 12px; background: #fff; color: #14203b; border: 1px solid rgba(20,32,59,.2); box-shadow: 0 1px 2px rgba(20,32,59,.12), 0 12px 32px rgba(20,32,59,.18); font: 400 .9375rem/1.5 inherit; }
+.rc h2 { margin: 0 0 6px; font-size: 1.0625rem; }
+.rc p { margin: 0 0 8px; }
+.rc a { color: inherit; text-decoration: underline; }
+.rc__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.rc__btn { min-height: 44px; padding: 0 16px; border-radius: 8px; border: 2px solid #14203b; background: #14203b; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.rc__btn--ghost { background: transparent; color: #14203b; }
+.rc__btn:focus-visible, .rc input:focus-visible { outline: 3px solid #F2B632; outline-offset: 3px; }
+.rc__row { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0; }
+.rc__row input { width: 22px; height: 22px; flex: none; margin-top: 2px; }
+.rc__detail[hidden] { display: none; }
+@media (max-width: 600px) { .rc { inset-inline: 8px; margin-inline: 0; max-width: none; } .rc__btn { flex: 1 1 100%; } }
+@media (prefers-reduced-motion: no-preference) { .rc { animation: rc-in .3s cubic-bezier(.2,.7,.2,1); } @keyframes rc-in { from { opacity: 0; transform: translateY(12px); } } }

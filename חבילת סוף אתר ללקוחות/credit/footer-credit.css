@@ -1,0 +1,5 @@
+/* קרדיט בנייה — מקור: פרויקט יוסקה (yoske.css .foot__made). משתני צבע: --s3/--s5 ריווח, --sun צבע פוקוס. התאם את שמות המשתנים לפרויקט, לא את המבנה. */
+.foot__made { display: flex; align-items: center; gap: var(--s3, 12px); margin-top: var(--s5, 32px); color: rgba(255, 255, 255, .72); font-size: .8125rem; }
+.foot__made img { display: block; height: 40px; width: auto; }
+.foot__made a { display: inline-flex; border-radius: 6px; }
+.foot__made a:focus-visible { outline: 3px solid var(--sun, #F2B632); outline-offset: 4px; }

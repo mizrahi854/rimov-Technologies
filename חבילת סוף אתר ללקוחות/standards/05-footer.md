@@ -1,0 +1,3 @@
+- בכל עמוד, בתחתית הפוטר: ״עיצוב ופיתוח על ידי״ ולצדו לוגו RIMOV. הקוד נלקח **כמות שהוא** מ-`credit/footer-credit.html` ו-`credit/footer-credit.css` (הלוגו: `credit/rimov-credit-white.webp`). הלוגו הוא הקישור ל-https://rimov-technologies.vercel.app/.
+- שמור יחס תמונה, התאמה למובייל ופוקוס גלוי. שם נגיש לקישור: ״לאתר של מעצבי ומפתחי האתר, RIMOV Technologies״. אין קישור דמה.
+- כלול בפוטר קישורי: הצהרת נגישות, מדיניות פרטיות, ״העדפות עוגיות״ (כפתור `data-cookie-open`), וכתבות אם יש תוכן מאושר.

@@ -1,0 +1,10 @@
+- עסק ודומיין: [BUSINESS_NAME], [SITE_URL]
+- כתובת האתר שלי לקרדיט: https://rimov-technologies.vercel.app/
+- הלוגו שלי: assets/[LOGO_FILENAME]
+- כתבות: content/articles/ | כתובת באתר: [/articles]
+- יעד הטפסים: [FORM_DESTINATION]
+- רכז/ת נגישות: [ACCESSIBILITY_CONTACT]
+- פרטי עסק ואיש קשר לפרטיות: [BUSINESS_DETAILS], [PRIVACY_CONTACT]
+- מקבלי מידע, שמירה מחוץ לישראל, משך שמירה ומחיקה: [DATA_HANDLING]
+- יעדי עומס: [CONCURRENT_USERS] בו־זמנית ו-[REGISTERED_USERS] רשומים, 2 vCPU ו-4GB RAM
+- ספקים מאושרים: [APPROVED_SERVICES]

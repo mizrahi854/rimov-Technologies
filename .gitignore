@@ -1,5 +1,22 @@
 node_modules
 dist
+.next
 .DS_Store
-site/.env.local
 .playwright-mcp
+*.tsbuildinfo
+
+# Secrets and local Vercel links never go to GitHub
+.env*
+!.env.example
+.vercel
+
+# Claude Code worktrees and local session data inside the folders
+**/.claude/worktrees/
+ניהול/.claude/
+אתר/.claude/
+
+# Xcode
+**/xcuserdata/
+*.xcuserstate
+ניהול/ios/build/
+DerivedData/

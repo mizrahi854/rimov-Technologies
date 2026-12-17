@@ -1,0 +1,19 @@
+node_modules
+.next
+.env
+.env.local
+.env.*.local
+.local-db
+playwright-report
+test-results
+*.tsbuildinfo
+next-env.d.ts
+
+# Xcode
+ios/**/xcuserdata/
+*.xcuserstate
+ios/build/
+DerivedData/
+.env.production.local
+.vercel
+.env*

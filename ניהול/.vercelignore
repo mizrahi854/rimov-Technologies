@@ -1,0 +1,8 @@
+ios
+.local-db
+.next
+node_modules
+playwright-report
+test-results
+.env.local
+.env.production.local

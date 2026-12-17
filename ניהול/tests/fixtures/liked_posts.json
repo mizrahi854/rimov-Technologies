@@ -1,0 +1,9 @@
+{
+  "likes_media_likes": [
+    { "title": "studio.one", "string_list_data": [{ "href": "https://www.instagram.com/p/C1aBcDeFgHi/", "value": "👍", "timestamp": 1717000000 }] },
+    { "title": "food.lab", "string_list_data": [{ "href": "https://www.instagram.com/reel/C2xYz_12345/?igsh=abc", "value": "👍", "timestamp": 1717000100 }] },
+    { "title": "food.lab", "string_list_data": [{ "href": "https://www.instagram.com/p/C2xYz_12345/", "value": "👍", "timestamp": 1717000200 }] },
+    { "title": "someone", "string_list_data": [{ "href": "https://www.instagram.com/someone/", "value": "", "timestamp": 1717000300 }] },
+    { "title": "broken", "string_list_data": [] }
+  ]
+}
