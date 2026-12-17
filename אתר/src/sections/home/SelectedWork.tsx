@@ -77,14 +77,13 @@ export function SelectedWork() {
     const q = gsap.utils.selector(root)
     const stage = q('.sw2__stage')[0] as HTMLElement
     const row = q('.sw2__row')[0] as HTMLElement
-    const items = q('.sw2__item') as HTMLElement[]
     const mm = gsap.matchMedia()
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       // how far the row has to travel so its last element (the button) ends inside the screen
       const travel = () => Math.max(0, row.scrollWidth - row.clientWidth)
       const open = () => {
         const mid = innerWidth / 2
-        items.forEach((el) => {
+        ;(q('.sw2__item') as HTMLElement[]).forEach((el) => {
           const r = el.getBoundingClientRect()
           el.classList.toggle('is-open', r.left < mid + r.width * 0.35 && r.right > mid - r.width * 0.35)
         })
