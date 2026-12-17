@@ -79,14 +79,19 @@ export function SelectedWork() {
           el.classList.toggle('is-open', r.left < mid + r.width * 0.35 && r.right > mid - r.width * 0.35)
         })
       }
-      // RTL: the row starts on the right and runs off to the left, so it rolls to the right
-      gsap.fromTo(q('.sw2__rail'), { x: 0 }, {
-        x: () => travel(), ease: 'none',
+      // The section pins with every folder in view and holds for a beat (the visitor takes in the whole
+      // row, with room under the folders) before the scroll starts rolling it sideways.
+      // RTL: the row starts on the right and runs off to the left, so it rolls to the right.
+      const HOLD = 0.35 // share of the move, as a pause at the start
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
         scrollTrigger: {
-          trigger: stage, start: 'top top', end: () => `+=${travel() * 1.15}`, pin: true, scrub: 0.6,
+          trigger: stage, start: 'center center', end: () => `+=${travel() * 1.15 * (1 + HOLD)}`, pin: true, scrub: 0.6,
           invalidateOnRefresh: true, anticipatePin: 1, onUpdate: open, onRefresh: open,
         },
       })
+      tl.to({}, { duration: HOLD })
+      tl.fromTo(q('.sw2__rail'), { x: 0 }, { x: () => travel(), duration: 1 })
     })
   })
 
