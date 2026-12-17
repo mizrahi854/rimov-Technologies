@@ -743,25 +743,21 @@
 }
 
 /* Work folders whose images are whole landscape mockups (made in the admin).
-   Closed: a deck, the first mockup whole on top and the other two peeking out below it.
-   Open (hover / focus / touch when it reaches the middle of the screen): the deck fans out as an arch, the first one
-   up top, the other two under it to each side, tilted outward and touching only at the corners, so all three show whole. */
-.gf.gf--wide { aspect-ratio: 5 / 5.6; }
-.gf.gf--wide .gf-back { top: 52%; left: 8%; right: 8%; bottom: 8%; }
+   Closed: only the first mockup peeks out of the glass folder.
+   Open (hover / focus / touch): all three rise out of it and fan into an arch, the first on top, the other two tilted
+   outward, each fully above the glass so every pixel shows. */
+.gf.gf--wide { aspect-ratio: 1 / 1.02; }
+.gf.gf--wide .gf-back { top: 50%; left: 8%; right: 8%; bottom: 8%; }
 .gf.gf--wide .gf-front { left: 6%; right: 6%; top: 60%; bottom: 4%; }
-.gf.gf--wide .gf-body { padding: 24px 20px 14px; }
-.gf.gf--wide .gf-sheet { aspect-ratio: 762 / 334; padding: 3px; margin-left: 0; border-radius: 11px; transform-origin: 50% 50%; transition: transform .9s var(--g-ease), box-shadow .5s; }
+.gf.gf--wide .gf-body { padding: 22px 20px 14px; }
+.gf.gf--wide .gf-sheet { aspect-ratio: 762 / 334; padding: 3px; margin-left: 0; border-radius: 11px; transform-origin: 50% 80%;
+  transition: transform .85s cubic-bezier(.2, .9, .25, 1.08), box-shadow .5s; }
 .gf.gf--wide .gf-sheet img, .gf.gf--wide .gf-sheet > span { object-fit: contain; object-position: center; border-radius: 8px; background: #0b0b0c; }
-/* open positions */
-.gf.gf--wide .gf-sheet--c { left: 15%; top: 2%; width: 70%; z-index: 3; }
-.gf.gf--wide .gf-sheet--l { left: 2.5%; top: 29%; width: 47%; z-index: 2; }
-.gf.gf--wide .gf-sheet--r { left: 50.5%; top: 29%; width: 47%; z-index: 1; }
-/* closed: pulled back into a deck */
-.gf.gf--wide .gf-sheet--c { transform: translateY(73%); }
-.gf.gf--wide .gf-sheet--l { transform: translate(51%, 2.7%) scale(1.49) rotate(-3deg); transition-delay: .04s; }
-.gf.gf--wide .gf-sheet--r { transform: translate(-51%, 2.7%) scale(1.49) rotate(3deg); transition-delay: .08s; }
+.gf.gf--wide .gf-sheet--c { left: 20%; top: 4%; width: 60%; z-index: 3; transform: translateY(176%); transition-delay: 0s; }
+.gf.gf--wide .gf-sheet--l { left: 0; top: 31%; width: 52%; z-index: 2; transform: translate(26%, 150%); transition-delay: .05s; }
+.gf.gf--wide .gf-sheet--r { left: 48%; top: 31%; width: 52%; z-index: 1; transform: translate(-26%, 150%); transition-delay: .1s; }
 .sw2__link:hover .gf--wide .gf-sheet--c, .sw2__link:focus-visible .gf--wide .gf-sheet--c, .is-open .gf--wide .gf-sheet--c { transform: none; }
-.sw2__link:hover .gf--wide .gf-sheet--l, .sw2__link:focus-visible .gf--wide .gf-sheet--l, .is-open .gf--wide .gf-sheet--l { transform: translateY(4%) rotate(-5deg); }
-.sw2__link:hover .gf--wide .gf-sheet--r, .sw2__link:focus-visible .gf--wide .gf-sheet--r, .is-open .gf--wide .gf-sheet--r { transform: translateY(4%) rotate(5deg); }
-.sw2__link:hover .gf--wide .gf-front, .sw2__link:focus-visible .gf--wide .gf-front, .is-open .gf--wide .gf-front { transform: translateY(1.5%); }
+.sw2__link:hover .gf--wide .gf-sheet--l, .sw2__link:focus-visible .gf--wide .gf-sheet--l, .is-open .gf--wide .gf-sheet--l { transform: rotate(-8deg); }
+.sw2__link:hover .gf--wide .gf-sheet--r, .sw2__link:focus-visible .gf--wide .gf-sheet--r, .is-open .gf--wide .gf-sheet--r { transform: rotate(8deg); }
 .sw2__grid { align-items: start; }
+@media (prefers-reduced-motion: reduce) { .gf.gf--wide .gf-sheet { transition: none; } }
