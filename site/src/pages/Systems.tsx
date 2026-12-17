@@ -27,7 +27,7 @@ const SYS_FAQ: QA[] = [
 
 export default function Systems() {
   usePageMeta(
-    'מערכות CRM ומערכות ניהול לאתרים | RIMOV Technologies',
+    'מערכות CRM ומערכות ניהול לאתרים | רימוב – RIMOV Technologies',
     'מערכות CRM, מערכות ניהול לאתרים וכלי תפעול שנבנים לפי הדרך שבה אתם עובדים. דמו חי עם נתוני דוגמה, קטלוג מערכות ותהליך עבודה בחמישה שלבים.',
   )
   return (

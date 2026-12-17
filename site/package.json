@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -p tsconfig.json && vite build && cp dist/index.html dist/404.html",
+    "build": "tsc -p tsconfig.json && vite build && cp dist/index.html dist/404.html && node scripts/seo-prerender.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "preview": "vite preview",
     "test": "node --test tests/*.test.ts"

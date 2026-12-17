@@ -22,8 +22,8 @@ import '../styles/home-shots.css'
 */
 export function Home() {
   usePageMeta(
-    'RIMOV Technologies | סטודיו דיגיטלי לאתרים ומערכות בהתאמה אישית',
-    'RIMOV Technologies – סטודיו דיגיטלי ובית תוכנה: עיצוב ופיתוח אתרים, חנויות אונליין, מערכות CRM ואוטומציות בהתאמה אישית לעסק.',
+    'רימוב | RIMOV Technologies – סטודיו דיגיטלי לאתרים ומערכות בהתאמה אישית',
+    'רימוב (RIMOV Technologies) – סטודיו דיגיטלי ובית תוכנה: עיצוב ופיתוח אתרים, חנויות אונליין, מערכות CRM ואוטומציות בהתאמה אישית לעסק.',
   )
   return (
     <div className="home home2">

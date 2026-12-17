@@ -27,7 +27,7 @@ const FAQ: QA[] = [
 ]
 
 export default function Websites() {
-  usePageMeta('אתרי תדמית ודפי נחיתה | RIMOV Technologies', 'עיצוב ופיתוח אתרי תדמית, דפי נחיתה ואתרי שירותים מותאמים לכל מסך, עם מבנה שמוביל לפנייה.')
+  usePageMeta('אתרי תדמית ודפי נחיתה | רימוב – RIMOV Technologies', 'עיצוב ופיתוח אתרי תדמית, דפי נחיתה ואתרי שירותים מותאמים לכל מסך, עם מבנה שמוביל לפנייה.')
   const m = PROJECTS.malachim, t = PROJECTS.tkhelet
   return (
     <>

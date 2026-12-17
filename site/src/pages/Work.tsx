@@ -4,7 +4,7 @@ import { External } from '../components/Icons'
 import { PROJECTS, WORK_SLOTS } from '../data/projects'
 
 export default function Work() {
-  usePageMeta('עבודות | RIMOV Technologies', 'פרויקטים שבנינו: מלאכים בדרכים – אתר לארגון סיוע בדרכים, ותכלת הנדסה – אתר לחברת בדק בית והנדסה.')
+  usePageMeta('עבודות | רימוב – RIMOV Technologies', 'פרויקטים שבנינו: מלאכים בדרכים – אתר לארגון סיוע בדרכים, ותכלת הנדסה – אתר לחברת בדק בית והנדסה.')
   const projects = Object.values(PROJECTS)
   return (
     <>

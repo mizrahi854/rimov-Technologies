@@ -3,5 +3,45 @@ Allow: /
 Disallow: /app
 Disallow: /demo
 Disallow: /api/
+Disallow: /_seo/
+
+# AI search and assistants: public marketing pages are open to them
+User-agent: GPTBot
+Allow: /
+Disallow: /app
+Disallow: /demo
+Disallow: /api/
+Disallow: /_seo/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /app
+Disallow: /demo
+Disallow: /api/
+Disallow: /_seo/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /app
+Disallow: /demo
+Disallow: /api/
+Disallow: /_seo/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /app
+Disallow: /demo
+Disallow: /api/
+Disallow: /_seo/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /app
+Disallow: /demo
+Disallow: /api/
+Disallow: /_seo/
+
+User-agent: Google-Extended
+Allow: /
 
 Sitemap: https://rimov-technologies.com/sitemap.xml

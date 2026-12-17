@@ -19,27 +19,27 @@
     },
     {
       "source": "/systems",
-      "destination": "/index.html"
+      "destination": "/_seo/systems.html"
     },
     {
       "source": "/websites",
-      "destination": "/index.html"
+      "destination": "/_seo/websites.html"
     },
     {
       "source": "/ecommerce",
-      "destination": "/index.html"
+      "destination": "/_seo/ecommerce.html"
     },
     {
       "source": "/work",
-      "destination": "/index.html"
+      "destination": "/_seo/work.html"
     },
     {
       "source": "/privacy",
-      "destination": "/index.html"
+      "destination": "/_seo/privacy.html"
     },
     {
       "source": "/accessibility",
-      "destination": "/index.html"
+      "destination": "/_seo/accessibility.html"
     },
     {
       "source": "/demo",
