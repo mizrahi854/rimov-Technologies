@@ -3,7 +3,7 @@
  * To launch a product: set `href` to its route (e.g. '/crm') and `status: 'active'`.
  * Nothing else needs to change on the home screen.
  */
-export type ProductId = 'crm' | 'site' | 'references' | 'marketing';
+export type ProductId = 'crm' | 'site' | 'agreements' | 'mockups' | 'references' | 'marketing';
 
 export interface Product {
   id: ProductId;

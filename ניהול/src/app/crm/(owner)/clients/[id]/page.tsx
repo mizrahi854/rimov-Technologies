@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { Charge, ClientDetail, DocumentRow, FileRow, Finance, PortalAccount, Site } from '@/lib/crm/types';
+import { AgreementsPanel } from '../../../_components/AgreementsPanel';
 import { load } from '../../../_lib/load';
 import { ClientView } from './ClientView';
 
@@ -24,6 +25,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
     ? accounts.data.flatMap((a) => a.memberships.filter((m) => m.clientId === id).map((m) => ({ ...m, accountId: a.id, email: a.email, state: a.state, displayName: a.displayName })))
     : [];
   return (
+    <>
     <ClientView
       client={c.data}
       files={files.ok ? files.data : []}
@@ -33,5 +35,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
       sites={sites.ok ? sites.data.filter((s) => s.clientId === id) : []}
       initialTab={tab}
     />
+      <AgreementsPanel clientId={id} />
+    </>
   );
 }

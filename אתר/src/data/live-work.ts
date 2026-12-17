@@ -1,0 +1,97 @@
+import { useEffect, useState } from 'react'
+import { WORK, type WorkItem } from './home'
+import { PROJECTS, WORK_SLOTS } from './projects'
+
+/**
+ * Projects come from the admin (ניהול האתר → פרויקטים) through /app/api/site/work: name, description, type, year,
+ * order and images. The built-in data below is only the fallback when the admin can't be reached, and the source of
+ * the photos already in the site for the projects that have them.
+ */
+export type LiveProject = {
+  id: string; featured: boolean; name: string; blurb: string; kind: string; year: string; url: string
+  built: string[]; shots: string[]; images: string[]
+}
+
+const TINTS = ['rgba(255, 196, 120, .5)', 'rgba(120, 190, 255, .5)', 'rgba(255, 140, 70, .42)']
+const same = (a: string, b: string) => a.replace(/\s+/g, '').toLowerCase() === b.replace(/\s+/g, '').toLowerCase()
+const firstSentence = (s: string) => (s.match(/^.*?[.!?](\s|$)/)?.[0] ?? s).trim()
+const abs = (u: string) => (!u ? '' : /^https?:\/\//.test(u) ? u : `https://${u}`)
+/** Back to front (left, right, centre) from up to three images; '' = an empty sheet. */
+const three = (s: string[]): [string, string, string] => [s[1] ?? s[0] ?? '', s[2] ?? s[0] ?? '', s[0] ?? '']
+
+let cache: Promise<LiveProject[] | null> | null = null
+function load() {
+  cache ??= fetch('/app/api/site/work')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d: { projects?: LiveProject[] } | null) => (Array.isArray(d?.projects) ? d!.projects : null))
+    .catch(() => null)
+  return cache
+}
+
+/** The admin's published projects, or null while loading / when unreachable. */
+export function useLiveProjects(): LiveProject[] | null {
+  const [list, setList] = useState<LiveProject[] | null>(null)
+  useEffect(() => {
+    let on = true
+    load().then((l) => on && setList(l))
+    return () => { on = false }
+  }, [])
+  return list
+}
+
+/**
+ * Home page: what the admin has, in the admin's order: the projects marked "בדף הבית" first, then the other published
+ * projects that have images, three at most. The built-in work only shows when the admin is unreachable or has nothing.
+ */
+export function homeWork(live: LiveProject[] | null): WorkItem[] {
+  if (!live?.length) return WORK
+  const hasImg = (p: LiveProject) => p.shots.length > 0 || p.images.length > 0
+  const picked = [...live.filter((p) => p.featured), ...live.filter((p) => !p.featured && hasImg(p))].slice(0, 3)
+  return picked.map((w, i) => {
+    const known = WORK.find((k) => same(k.name, w.name))
+    const href = known?.href ?? (abs(w.url) || '/work')
+    return {
+      id: known?.id ?? w.id,
+      name: w.name,
+      blurb: firstSentence(w.blurb),
+      kind: w.kind,
+      year: w.year || undefined,
+      shots: w.shots.length ? three(w.shots) : w.images.length ? three(w.images) : known ? known.shots : three([]),
+      shotsAlt: `מסכים מתוך ${w.name}`,
+      href,
+      external: !known && /^https?:\/\//.test(href),
+      wide: w.shots.length > 0,
+      tint: known?.tint ?? TINTS[i % TINTS.length],
+    }
+  })
+}
+
+/** The /work page entry for one project: admin text, and the site's own photos when it has them. */
+export type WorkPageProject = {
+  id: string; name: string; type: string; url: string; summary: string; scope: string[]
+  local?: { main: { image: string; viewLabel: string }; alt?: { image: string; viewLabel: string }; mobile: string }
+  images: string[]
+}
+
+export function workPage(live: LiveProject[] | null): WorkPageProject[] {
+  const builtIn = Object.values(PROJECTS)
+  const localOf = (id: string) => {
+    const p = PROJECTS[id]
+    const s = WORK_SLOTS.filter((x) => x.projectId === id)
+    return p && s[0] ? { main: s[0], alt: s[1], mobile: p.mobile } : undefined
+  }
+  if (!live?.length) return builtIn.map((p) => ({ id: p.id, name: p.name, type: p.type, url: p.url, summary: p.summary, scope: p.scope, local: localOf(p.id), images: [] }))
+  return live.map((w) => {
+    const known = builtIn.find((k) => same(k.name, w.name))
+    return {
+      id: known?.id ?? w.id,
+      name: w.name,
+      type: w.kind,
+      url: abs(w.url),
+      summary: w.blurb,
+      scope: w.built.length ? w.built : known?.scope ?? [],
+      local: known ? localOf(known.id) : undefined,
+      images: [...w.shots, ...w.images],
+    }
+  })
+}

@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowUpLeft } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ASSET_KIND, HEALTH, PAYER, date, dateShort, ils, relDay, time } from '@/lib/crm/format';
@@ -49,10 +49,10 @@ export default async function TodayPage() {
           </h1>
         </div>
         <div className="kpis" aria-label="סיכום">
-          <div className={`kpi${d.overdue.length ? ' kpi--alert' : ''}`}><b>{d.overdue.length}</b><span>באיחור</span></div>
-          <div className="kpi"><b>{calls}</b><span>לחזור היום</span></div>
-          <div className={`kpi${d.stuck.length ? ' kpi--alert' : ''}`}><b>{d.stuck.length}</b><span>פרויקטים תקועים</span></div>
-          <div className={`kpi${d.money.late.length ? ' kpi--alert' : ''}`}><b className="num">{ils(d.money.late.reduce((s, c) => s + c.balanceAgorot, 0))}</b><span>חובות באיחור</span></div>
+          <Link href="/crm/tasks?view=overdue" className={`kpi kpi--hero${d.overdue.length ? ' kpi--alert' : ''}`}><b>{d.overdue.length}</b><span>באיחור</span><ArrowUpLeft aria-hidden /></Link>
+          <Link href="/crm/tasks?view=today" className="kpi"><b>{calls}</b><span>לחזור היום</span><ArrowUpLeft aria-hidden /></Link>
+          <Link href="/crm/projects" className={`kpi${d.stuck.length ? ' kpi--alert' : ''}`}><b>{d.stuck.length}</b><span>פרויקטים תקועים</span><ArrowUpLeft aria-hidden /></Link>
+          <Link href="/crm/finance" className={`kpi${d.money.late.length ? ' kpi--alert' : ''}`}><b className="num">{ils(d.money.late.reduce((s, c) => s + c.balanceAgorot, 0))}</b><span>חובות באיחור</span><ArrowUpLeft aria-hidden /></Link>
         </div>
       </div>
 

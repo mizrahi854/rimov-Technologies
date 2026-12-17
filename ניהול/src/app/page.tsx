@@ -1,4 +1,4 @@
-import { Bookmark, LogOut, Megaphone, PanelsTopLeft, Settings, UsersRound } from 'lucide-react';
+import { Bookmark, FileSignature, LogOut, Megaphone, MonitorSmartphone, PanelsTopLeft, Settings, UsersRound } from 'lucide-react';
 import Link from 'next/link';
 import { Wordmark } from '@/components/Wordmark';
 import { PRODUCTS, type ProductId } from '@/config/products';
@@ -12,6 +12,8 @@ export const dynamic = 'force-dynamic';
 const ICONS: Record<ProductId, typeof Bookmark> = {
   crm: UsersRound,
   site: PanelsTopLeft,
+  agreements: FileSignature,
+  mockups: MonitorSmartphone,
   references: Bookmark,
   marketing: Megaphone,
 };

@@ -1,12 +1,15 @@
 import { useRef } from 'react'
 import { TLink } from '../../components/Transition'
 import { ArrowUpLeft, ArrowLeft } from '../../components/Icons'
-import { gsap } from '../../lib/gsap'
+import { gsap, ScrollTrigger } from '../../lib/gsap'
 import { useGsap } from '../../lib/useGsap'
 import { RMark } from '../../components/RMark'
 import { GlassFolder, useGlassLight } from '../../components/glass/GlassFolder'
+type Sheet = Parameters<typeof GlassFolder>[0]['sheets'][number]
 import { SectionHead } from './SectionHead'
-import { WORK, type WorkItem } from '../../data/home'
+import { type WorkItem } from '../../data/home'
+import { homeWork, useLiveProjects } from '../../data/live-work'
+import { useEffect } from 'react'
 
 function Project({ p }: { p: WorkItem }) {
   const ref = useGlassLight<HTMLLIElement>()
@@ -22,13 +25,16 @@ function Project({ p }: { p: WorkItem }) {
       </div>
     </>
   )
+  const folder = (
+    <GlassFolder className={p.wide ? 'gf--wide' : ''} tint={p.tint} sheets={[0, 1, 2].map((k) => (p.shots[k] ? { src: p.shots[k] } : { node: <span className={`gf-blank gf-blank--${'abc'[k]}`}><RMark /></span> })) as [Sheet, Sheet, Sheet]}>
+      {body}
+    </GlassFolder>
+  )
   return (
     <li className="sw2__item" ref={ref}>
-      <TLink to={p.href} className="sw2__link">
-        <GlassFolder tint={p.tint} sheets={[{ src: p.shots[0] }, { src: p.shots[1] }, { src: p.shots[2] }]}>
-          {body}
-        </GlassFolder>
-      </TLink>
+      {p.external
+        ? <a href={p.href} className="sw2__link" target="_blank" rel="noopener noreferrer">{folder}</a>
+        : <TLink to={p.href} className="sw2__link">{folder}</TLink>}
     </li>
   )
 }
@@ -62,6 +68,10 @@ function NextProject() {
 */
 export function SelectedWork() {
   const root = useRef<HTMLElement>(null)
+  const live = useLiveProjects()
+  const work = homeWork(live)
+  // the admin's work can arrive after the row was measured: measure again
+  useEffect(() => { requestAnimationFrame(() => ScrollTrigger.refresh()) }, [work])
 
   useGsap(root, () => {
     const q = gsap.utils.selector(root)
@@ -104,7 +114,7 @@ export function SelectedWork() {
         <div className="sw2__row">
           <div className="sw2__rail">
             <ul className="sw2__grid">
-              {WORK.map((p) => <Project key={p.id} p={p} />)}
+              {work.map((p) => <Project key={p.id} p={p} />)}
               <NextProject />
             </ul>
             <div className="sw2__end">

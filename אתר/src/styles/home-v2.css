@@ -741,3 +741,16 @@
   .cs3__ring { animation: none; }
   .rb2__spark { display: none; }
 }
+
+/* Work folders whose images are whole landscape mockups (made in the admin): each sheet is landscape and shows the full image, uncropped */
+.gf.gf--wide .gf-sheet { top: 8%; width: 64%; margin-left: -32%; aspect-ratio: 762 / 334; padding: 4px; border-radius: 12px; }
+.gf.gf--wide .gf-sheet img, .gf.gf--wide .gf-sheet > span { object-fit: contain; object-position: center; border-radius: 8px; background: #0b0b0c; }
+.gf.gf--wide .gf-sheet--l { transform: translate(-24%, 5%) rotate(-7deg) scale(.9); z-index: 0; }
+.gf.gf--wide .gf-sheet--r { transform: translate(24%, 5%) rotate(7deg) scale(.9); z-index: 0; }
+.gf.gf--wide .gf-sheet--c { transform: none; z-index: 2; }
+.sw2__link:hover .gf--wide .gf-sheet--c, .sw2__link:focus-visible .gf--wide .gf-sheet--c, .is-open .gf--wide .gf-sheet--c { transform: translateY(-3%) scale(1.02); }
+.sw2__link:hover .gf--wide .gf-sheet--l, .sw2__link:focus-visible .gf--wide .gf-sheet--l, .is-open .gf--wide .gf-sheet--l { transform: translate(-34%, 0) rotate(-10deg) scale(.9); }
+.sw2__link:hover .gf--wide .gf-sheet--r, .sw2__link:focus-visible .gf--wide .gf-sheet--r, .is-open .gf--wide .gf-sheet--r { transform: translate(34%, 0) rotate(10deg) scale(.9); }
+@media (max-width: 760px) {
+  .gf.gf--wide .gf-sheet { top: 6%; width: 74%; margin-left: -37%; }
+}

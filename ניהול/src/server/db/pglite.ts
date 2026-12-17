@@ -48,7 +48,7 @@ export async function openLocalDb(dataDir?: string, rootDir = process.cwd()): Pr
 }
 
 export async function localRpc<T>(db: PGlite, auth: LocalAuth, fn: string, args: RpcArgs = {}): Promise<T> {
-  if (!/^(ref|site|crm|app)_[a-z0-9_]+$/.test(fn)) throw new Error('invalid function');
+  if (!/^(ref|site|crm|app|agreement)_[a-z0-9_]+$/.test(fn)) throw new Error('invalid function');
   const keys = Object.keys(args);
   for (const k of keys) if (!/^p_[a-z0-9_]+$/.test(k)) throw new Error('invalid argument');
   const sql = `select public.${fn}(${keys.map((k, i) => `${k} => $${i + 1}`).join(', ')}) as r`;

@@ -10,6 +10,7 @@ import { siteFileUrl } from '@/lib/site/media-url';
 import type { SiteItem } from '@/lib/site/types';
 import { deleteItem, publishItem, restoreItem, saveItem } from '../actions';
 import { ago } from './format';
+import { ProjectShots } from './ProjectShots';
 import { SchemaForm } from './SchemaForm';
 import { Versions } from './useDoc';
 
@@ -85,6 +86,7 @@ export function ItemEditor({ type, slug, initial, ctx }: { type: ItemType; slug:
 
       <div className="editor" style={{ marginTop: 12 }}>
         <div className="editor__main">
+          {type === 'project' && <ProjectShots draft={draft} onChange={setDraft} notify={(text, error) => show({ text, tone: error ? 'error' : 'ok' }, error ? undefined : 3200)} />}
           <section className="g sect"><SchemaForm fields={fields} value={draft} onChange={setDraft} /></section>
           {item && (
             <button type="button" className="btn btn--ghost btn--sm" style={{ justifySelf: 'start', color: 'var(--danger)' }} onClick={() => setConfirmDelete(true)}>

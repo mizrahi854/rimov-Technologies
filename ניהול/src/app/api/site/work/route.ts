@@ -1,0 +1,44 @@
+import { anonRpc } from '@/server/session';
+import { json } from '@/server/site-public';
+import { siteMediaUrl } from '@/server/site-media';
+
+export const dynamic = 'force-dynamic';
+
+type Item = { id: string; type: string; data: Record<string, unknown> | null; sort: number; featured: boolean };
+
+const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+const srcs = (v: unknown) => (Array.isArray(v) ? (v as { src?: string }[]).map((s) => str(s?.src)).filter(Boolean) : []);
+
+/**
+ * Published projects for the public site, in the admin's order: what the admin shows is what the site shows.
+ * `shots` = the home-page card images; `images` = cover + gallery (used when a project has no card images).
+ */
+export async function GET() {
+  try {
+    const c = await anonRpc<{ items: Item[] }>('site_public_content');
+    const projects = (c.items ?? [])
+      .filter((i) => i.type === 'project' && i.data && str(i.data.title))
+      .sort((a, b) => a.sort - b.sort)
+      .map((i) => {
+        const d = i.data!;
+        const images = [str(d.cover), ...srcs(d.gallery)].filter((p) => p && !/\.(mp4|webm|mov)$/i.test(p));
+        return {
+          id: i.id,
+          featured: i.featured,
+          name: str(d.title),
+          blurb: str(d.summary),
+          kind: str(d.field),
+          year: str(d.year),
+          url: str(d.url),
+          built: Array.isArray(d.built) ? (d.built as unknown[]).map(str).filter(Boolean) : [],
+          shots: srcs(d.shots).map(siteMediaUrl),
+          images: images.map(siteMediaUrl),
+        };
+      });
+    // `work` keeps the earlier shape (featured with card images) for site builds that still read it
+    const work = projects.filter((p) => p.featured && p.shots.length).slice(0, 3);
+    return json({ ok: true, projects, work }, 200, 'public, s-maxage=30, stale-while-revalidate=300');
+  } catch {
+    return json({ ok: false, projects: [], work: [] }, 503);
+  }
+}

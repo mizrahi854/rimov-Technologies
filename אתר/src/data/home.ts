@@ -17,6 +17,8 @@ export type WorkItem = {
   href: string
   external?: boolean
   concept?: boolean
+  /** images are full landscape mockups (from the admin): show them whole, not cropped */
+  wide?: boolean
   tint: string
 }
 
