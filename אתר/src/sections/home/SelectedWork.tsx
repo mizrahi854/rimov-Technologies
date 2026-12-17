@@ -81,12 +81,18 @@ export function SelectedWork() {
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       // how far the row has to travel so its last element (the button) ends inside the screen
       const travel = () => Math.max(0, row.scrollWidth - row.clientWidth)
+      // only the folder nearest the middle of the screen is open: one fan at a time, like hovering in the reference
       const open = () => {
         const mid = innerWidth / 2
-        ;(q('.sw2__item') as HTMLElement[]).forEach((el) => {
+        const all = q('.sw2__item') as HTMLElement[]
+        let best: HTMLElement | null = null
+        let bestD = Infinity
+        all.forEach((el) => {
           const r = el.getBoundingClientRect()
-          el.classList.toggle('is-open', r.left < mid + r.width * 0.35 && r.right > mid - r.width * 0.35)
+          const d = Math.abs(r.left + r.width / 2 - mid)
+          if (d < bestD) { bestD = d; best = el }
         })
+        all.forEach((el) => el.classList.toggle('is-open', el === best))
       }
       // The section pins with every folder in view and holds for a beat (the visitor takes in the whole
       // row, with room under the folders) before the scroll starts rolling it sideways.

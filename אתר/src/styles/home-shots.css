@@ -202,7 +202,8 @@
 .sw2__row { overflow: hidden; padding-block: 6px 10px; }
 .sw2__rail { display: flex; align-items: center; gap: clamp(16px, 2vw, 28px); width: max-content; padding-inline: var(--gutter); will-change: transform; }
 .sw2__grid { display: flex !important; gap: clamp(16px, 2vw, 28px); margin: 0; padding: 0; list-style: none; }
-.sw2__item { flex: none; width: min(42vw, calc((100svh - 330px) * 1.25), 620px); }
+.sw2 { --chrome: 450px; } /* everything on the stage that is not the folder: padding, title, gaps, and air under the folders */
+.sw2__item { flex: none; width: min(42vw, calc((100svh - var(--chrome)) * .98), 620px); }
 .sw2__end { flex: none; display: grid; place-items: center; padding-inline: clamp(20px, 4vw, 64px); }
 .sw2__all {
   display: inline-flex; align-items: center; gap: 12px; min-height: 52px; padding-inline: 24px 8px; border-radius: 99px; white-space: nowrap;
@@ -220,6 +221,7 @@
 }
 /* Short laptop screens: the whole stage (title, folders, a little air under them) must fit in one screen before it pins */
 @media (min-width: 761px) and (max-height: 820px) {
+  .sw2 { --chrome: 292px; }
   .sw2__stage { padding-block: 76px 24px; }
   .sw2 .shd { margin-bottom: 14px; }
   .sw2 .shd__side { display: none; }
