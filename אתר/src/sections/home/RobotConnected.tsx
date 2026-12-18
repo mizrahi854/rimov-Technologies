@@ -9,11 +9,11 @@ const SHOTS: Shot[] = [
   { key: 'leads', label: 'ניהול לידים', src: '/media/home/robot/leads.webp', w: 1038, h: 623, side: 'r', alt: 'המחשת ממשק: ניהול לידים, משפך לידים נכנסים' },
   { key: 'customers', label: 'ספריית לקוחות', src: '/media/home/robot/customers.webp', w: 1000, h: 584, side: 'r', alt: 'המחשת ממשק: ספריית לקוחות עם פרטי לקוח וציר פעילות' },
   { key: 'tasks', label: 'משימות ותהליכים', src: '/media/home/robot/tasks.webp', w: 722, h: 400, side: 'r', alt: 'המחשת ממשק: משימות ותהליכי עבודה' },
-  { key: 'calendar', label: 'לוח זמנים', src: '/media/home/robot/calendar.webp', w: 972, h: 624, side: 'r', alt: 'המחשת ממשק: לוח זמנים ופגישות מסונכרן ליומן' },
-  { key: 'automations', label: 'אוטומציות', src: '/media/home/robot/automations.webp', w: 968, h: 602, side: 'l', alt: 'המחשת ממשק: כלל אוטומציה לסינון וסיווג לידים' },
+  { key: 'calendar', label: 'ניהול יומן ותורים', src: '/media/home/robot/calendar.webp', w: 972, h: 624, side: 'r', alt: 'המחשת ממשק: לוח זמנים ופגישות מסונכרן ליומן' },
+  { key: 'automations', label: 'אוטומציות עסקיות', src: '/media/home/robot/automations.webp', w: 968, h: 602, side: 'l', alt: 'המחשת ממשק: כלל אוטומציה לסינון וסיווג לידים' },
   { key: 'integrations', label: 'חיבורים בין מערכות', src: '/media/home/robot/integrations.webp', w: 1401, h: 807, side: 'l', alt: 'המחשת ממשק: חיבורים בין מערכות ואפליקציות עסקיות' },
   { key: 'reports', label: 'דוחות ונתונים', src: '/media/home/robot/reports.webp', w: 998, h: 626, side: 'l', alt: 'המחשת ממשק: דוחות ונתונים' },
-  { key: 'custom', label: 'מערכת מותאמת', src: '/media/home/robot/custom-systems.webp', w: 1447, h: 936, side: 'l', alt: 'המחשת ממשק: מערכת מותאמת אישית' },
+  { key: 'custom', label: 'מערכות מותאמות אישית', src: '/media/home/robot/custom-systems.webp', w: 1447, h: 936, side: 'l', alt: 'המחשת ממשק: מערכת מותאמת אישית' },
 ]
 
 type Wire = { d: string; len: number }
