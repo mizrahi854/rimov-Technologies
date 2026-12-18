@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import Matter from 'matter-js'
 import { TLink } from '../../components/Transition'
 import { site } from '../../config/site'
+import { PLANS, PROJECT_TYPES, type PlanKey, type ProjectType } from '../../data/home'
 
 /*
   Contact + footer — ported 1:1 from saraweizman.co.il (footer#contact, main.js FOOT).
@@ -290,15 +291,22 @@ export function SaraFooter() {
   const sending = useRef(false)
   const form = useRef<HTMLFormElement>(null)
   const wa = site.whatsapp
+  // chosen on a plan card: shown above the fields, sent with the lead, and can be changed or removed here
+  const [plan, setPlan] = useState<{ type: ProjectType; plan: PlanKey } | null>(null)
+  const planName = plan ? `RIMOV ${PLANS.find((p) => p.key === plan.plan)!.name}` : ''
+  const typeName = plan ? PROJECT_TYPES.find((t) => t.key === plan.type)!.label : ''
 
   // a service card's button pre-fills which service the visitor asked about
   useEffect(() => {
     const onService = (e: Event) => {
       const what = form.current?.elements.namedItem('what') as HTMLInputElement | null
       if (what) what.value = String((e as CustomEvent).detail || '')
+      setPlan(null)
     }
+    const onPlan = (e: Event) => { setPlan((e as CustomEvent).detail); setMsg('') }
     addEventListener('rimov:service', onService)
-    return () => removeEventListener('rimov:service', onService)
+    addEventListener('rimov:plan', onPlan)
+    return () => { removeEventListener('rimov:service', onService); removeEventListener('rimov:plan', onPlan) }
   }, [])
 
   async function send(ev?: FormEvent) {
@@ -306,7 +314,8 @@ export function SaraFooter() {
     const f = form.current!
     const name = (f.elements.namedItem('name') as HTMLInputElement)
     const phone = (f.elements.namedItem('phone') as HTMLInputElement)
-    const what = (f.elements.namedItem('what') as HTMLInputElement).value.trim()
+    const need = (f.elements.namedItem('what') as HTMLInputElement).value.trim()
+    const what = plan ? [`מסלול: ${planName}`, `סוג הפרויקט: ${typeName}`, need && `הצורך: ${need}`].filter(Boolean).join('\n') : need
     const okPhone = /^[\d\s+()-]{9,}$/.test(phone.value.trim())
     name.setAttribute('aria-invalid', String(!name.value.trim()))
     phone.setAttribute('aria-invalid', String(!okPhone))
@@ -321,11 +330,12 @@ export function SaraFooter() {
       setMsg('שולחים…')
       try {
         const website = (f.elements.namedItem('website') as HTMLInputElement).value
-        const res = await fetch(site.contactEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name.value.trim(), phone: phone.value.trim(), message: what, website, source: 'טופס תחתון' }) })
+        const res = await fetch(site.contactEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name.value.trim(), phone: phone.value.trim(), message: what, website, source: plan ? `מסלול ${planName} · ${typeName}` : 'טופס תחתון' }) })
         const j = await res.json().catch(() => ({ ok: false }))
         if (!res.ok || !j.ok) throw new Error(String(res.status))
         setMsg('הפנייה התקבלה. נחזור אליכם בהקדם.')
         f.reset()
+        setPlan(null)
       } catch { setMsg('השליחה נכשלה, והפרטים נשארו בטופס. אפשר לנסות שוב בעוד רגע.') }
       finally { sending.current = false }
       return
@@ -354,9 +364,17 @@ export function SaraFooter() {
             <b>יש לכם רעיון או אתגר?</b>
             <p>ספרו לנו על העסק, הרעיון או האתגר שאתם רוצים לפתור. נבין יחד איך אפשר להפוך אותו לפתרון דיגיטלי שמתאים לכם.</p>
             <form className="f-form" noValidate ref={form} onSubmit={send}>
+              {plan && (
+                <div className="f-plan" role="group" aria-label="המסלול שבחרתם">
+                  <span className="f-plan__name"><b className="en">{planName}</b><button type="button" onClick={() => setPlan(null)} aria-label="הסרת המסלול מהפנייה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg></button></span>
+                  <span className="f-plan__types">
+                    {PROJECT_TYPES.map((t) => <button key={t.key} type="button" aria-pressed={plan.type === t.key} onClick={() => setPlan({ ...plan, type: t.key })}>{t.label}</button>)}
+                  </span>
+                </div>
+              )}
               <label><span className="sw-sr">שם</span><input name="name" autoComplete="name" placeholder="שם" required /></label>
               <label><span className="sw-sr">טלפון</span><input name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="טלפון" required /></label>
-              <label className="wide"><span className="sw-sr">על מה תרצו לדבר (לא חובה)</span><input name="what" placeholder="על מה תרצו לדבר? (לא חובה)" /></label>
+              <label className="wide"><span className="sw-sr">{plan ? 'מה אתם צריכים? (לא חובה)' : 'על מה תרצו לדבר (לא חובה)'}</span><input name="what" placeholder={plan ? 'מה אתם צריכים? ספרו בכמה מילים (לא חובה)' : 'על מה תרצו לדבר? (לא חובה)'} /></label>
               <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', insetInlineStart: '-9999px', width: 1, height: 1, opacity: 0 }} />
               <p className="f-msg" aria-live="polite">{msg}</p>
               <p className="f-note">{wa ? 'הפרטים נשלחים אלינו בוואטסאפ, רק כדי לחזור אליכם. מסירתם מרצון.' : 'הפרטים נשמרים במערכת שלנו ומשמשים רק כדי לחזור אליכם. מסירתם מרצון. '}<TLink to="/privacy">מדיניות פרטיות</TLink></p>

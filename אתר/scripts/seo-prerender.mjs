@@ -20,7 +20,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
 const ORIGIN = 'https://rimov-technologies.com'
 
-const { SERVICES, STEPS, CARE, FAQ } = await import(new URL('../src/data/home.ts', import.meta.url))
+const { SERVICES, STEPS, PLANS, PROJECT_TYPES, FAQ } = await import(new URL('../src/data/home.ts', import.meta.url))
 const { PROJECTS } = await import(new URL('../src/data/projects.ts', import.meta.url))
 const { site } = await import(new URL('../src/config/site.ts', import.meta.url).href).catch(() => ({ site: { phone: '050-512-0820' } }))
 
@@ -97,14 +97,14 @@ const pages = [
 <h1>רימוב (RIMOV Technologies): טכנולוגיה שנבנית סביב העסק שלכם</h1>
 <p>RIMOV Technologies, בעברית רימוב טכנולוגיות, היא סטודיו דיגיטלי ובית תוכנה ישראלי. אנחנו מעצבים ומפתחים אתרי אינטרנט, חנויות אונליין, מערכות CRM ומערכות ניהול, אפליקציות ואוטומציות בהתאמה אישית, משלב הרעיון ועד לפרטים הקטנים ביותר.</p>
 <h2>שירותים</h2>
-${list(SERVICES.map((s) => `<strong>${esc(s.title)}</strong>: ${esc(s.text)}`))}
+${SERVICES.map((s) => `<h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>${list(s.areas.map(esc))}`).join('')}
 <h2>עבודות נבחרות</h2>
 ${projectsHtml}
 <p>בנוסף, בנינו מערכת דמו למשרד הנהלת חשבונות (לקוחות, משימות, מסמכים ויומן) עם נתוני דוגמה, כפרויקט קונספט.</p>
 <h2>תהליך העבודה</h2>
 <ol>${STEPS.map((s) => `<li><strong>${esc(s.title)}</strong>: ${esc(s.text)}</li>`).join('')}</ol>
-<h2>RIMOV Care: ליווי ותחזוקה</h2>
-${list(CARE.map((c) => `<strong>${esc(c.title)}</strong>: ${esc(c.text)}`))}
+<h2>מסלולי עבודה: הפרויקט שלכם. הדרך שלכם.</h2>
+${PLANS.map((p) => `<h3>RIMOV ${esc(p.name)}: ${esc(p.model)}</h3><p>${esc(p.text)}</p>${PROJECT_TYPES.map((t) => `<h4>${esc(t.label)}</h4>${list(p.includes[t.key].map(esc))}`).join('')}${p.note ? `<p>${esc(p.note)}</p>` : ''}`).join('')}
 <h2>שאלות נפוצות</h2>
 ${FAQ.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}
 ${contactBlock}
