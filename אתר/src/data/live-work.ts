@@ -40,6 +40,29 @@ export function useLiveProjects(): LiveProject[] | null {
 }
 
 /**
+ * The admin uploads full-size PNGs (over 1 MB each). On Vercel they go through its image optimizer (see "images" in
+ * the root vercel.json), which serves AVIF/WebP at the size the folder needs; anywhere else the original is used.
+ */
+const OPTIMIZE = import.meta.env?.PROD && typeof location !== 'undefined' && !/^(localhost|127\.|\[::1\])/.test(location.host)
+const REMOTE = /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/site-media\//
+export function photo(src: string): { src: string; srcSet?: string; fallback?: string } {
+  if (!OPTIMIZE || !REMOTE.test(src)) return { src }
+  const at = (w: number) => `/_vercel/image?url=${encodeURIComponent(src)}&w=${w}&q=78`
+  return { src: at(960), srcSet: [480, 640, 960, 1280].map((w) => `${at(w)} ${w}w`).join(', '), fallback: src }
+}
+
+/** Home page projects: undefined while the admin is still answering, so nothing is shown and then swapped. */
+export function useHomeWork(): WorkItem[] | undefined {
+  const [work, setWork] = useState<WorkItem[]>()
+  useEffect(() => {
+    let on = true
+    load().then((l) => on && setWork(homeWork(l)))
+    return () => { on = false }
+  }, [])
+  return work
+}
+
+/**
  * Home page: what the admin has, in the admin's order: the projects marked "בדף הבית" first, then the other published
  * projects that have images, three at most. The built-in work only shows when the admin is unreachable or has nothing.
  */
