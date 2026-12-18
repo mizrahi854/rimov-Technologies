@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { RMark } from '../../components/RMark'
-import { Wordmark } from '../../components/Wordmark'
+import { Lockup } from '../../components/Wordmark'
 import { TLink, scrollToHash } from '../../components/Transition'
 import { ArrowLeft, Globe, Phone } from '../../components/Icons'
 import { LOGOS, type LogoKey } from '../../data/logos'
@@ -10,8 +10,8 @@ import { prefersReducedMotion } from '../../lib/gsap'
 
 /*
   About, after the reference: the orange line comes in from the process section, loops once and runs across the top;
-  the RIMOV pass hangs from it on a strap and a stretchy cord. It drops in when the section arrives, swings, stretches
-  and settles on springs; it can be grabbed and thrown, and a tap flips it to its back. Copy on the other side with a
+  a RIMOV business card hangs from it on a strap and a stretchy cord. It drops in when the section arrives and settles;
+  it can be turned freely in any direction, thrown, and flipped with a tap. Copy on the other side with a
   typed name line, one CTA, a row of contact icons, and a strip of the tools we really build with.
 */
 
@@ -36,103 +36,171 @@ function Typed({ go }: { go: boolean }) {
   return <span className="ab3-typed en"><span>{NAME.slice(0, n)}</span><i /></span>
 }
 
-/* ── the hanging pass: a pendulum on a spring, plus a spring for the flip ── */
+/* ── the hanging card ── */
+type Q = [number, number, number, number] // w x y z
+const mul = (a: Q, b: Q): Q => [
+  a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+  a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+  a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+  a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0],
+]
+const unit = (q: Q): Q => { const l = Math.hypot(...q) || 1; return [q[0] / l, q[1] / l, q[2] / l, q[3] / l] }
+/** rotation by the vector (x, y, z): its direction is the axis, its length the angle in radians */
+const turn = (x: number, y: number, z: number): Q => {
+  const a = Math.hypot(x, y, z)
+  if (a < 1e-7) return [1, 0, 0, 0]
+  const k = Math.sin(a / 2) / a
+  return [Math.cos(a / 2), x * k, y * k, z * k]
+}
+const clamp = (v: number, m: number) => Math.max(-m, Math.min(m, v))
+
+/*
+  A business card that behaves like an object. There is one state only: the card's orientation (a quaternion) and its
+  spin. Dragging adds to the orientation, letting go keeps the spin and lets it fade, and then a soft spring brings the
+  card to rest on whichever face is nearer. Hover tilt and flip only move the resting pose that spring aims for, so
+  drag, hover and flip can never fight, jump or wrap around.
+*/
 function Badge({ start }: { start: boolean }) {
   const arm = useRef<HTMLDivElement>(null)
   const cord = useRef<HTMLSpanElement>(null)
-  const card = useRef<HTMLButtonElement>(null)
+  const hit = useRef<HTMLButtonElement>(null)
+  const card = useRef<HTMLSpanElement>(null)
   const kick = useRef<() => void>(() => {})
-  const dropped = useRef(false)
 
   useEffect(() => {
     const reduced = prefersReducedMotion()
-    const s = { th: 0, w: 0, e: 0, ve: 0, f: 0, vf: 0, flip: 0 }
-    let raf = 0, last = 0, drag: null | { id: number; a0: number; d0: number; th0: number; e0: number; ax: number; ay: number; moved: boolean; px: number; py: number; tth: number; tex: number } = null
+    const el = hit.current!, body = card.current!
+    const sheens = [...body.querySelectorAll<HTMLElement>('.bd-sheen')]
+    const shade = body.querySelector<HTMLElement>('.bd-shade')!
+    let q: Q = [1, 0, 0, 0]
+    const w = { x: 0, y: 0, z: 0 } // spin, rad/s
+    const hang = { th: 0, w: 0, e: 0, ve: 0 } // the cord: swing and stretch
+    const tiltTo = { x: 0, y: 0 }
+    let back = false, free = 1, forced = false, raf = 0, last = 0, dropped = false, visible = true
+    let drag: null | { id: number; x: number; y: number; x0: number; y0: number; t: number; moved: boolean; dx: number; dy: number } = null
 
-    const cordLen = () => (innerWidth < 760 ? 48 : 60)
     const paint = () => {
-      const yaw = s.f + Math.max(-10, Math.min(10, s.w * 3))
-      arm.current!.style.transform = `rotate(${s.th}rad)`
-      cord.current!.style.height = `${Math.max(14, cordLen() + s.e)}px`
-      card.current!.style.transform = `rotateY(${yaw}deg) rotateX(${Math.max(-6, Math.min(6, -s.ve * 0.01))}deg)`
+      const [a, x, y, z] = q
+      // CSS y runs down, so this is the plain quaternion → matrix3d, column by column
+      body.style.transform = `matrix3d(${1 - 2 * (y * y + z * z)},${2 * (x * y + a * z)},${2 * (x * z - a * y)},0,${2 * (x * y - a * z)},${1 - 2 * (x * x + z * z)},${2 * (y * z + a * x)},0,${2 * (x * z + a * y)},${2 * (y * z - a * x)},${1 - 2 * (x * x + y * y)},0,0,0,0,1)`
+      const nx = 2 * (x * z + a * y), ny = 2 * (y * z - a * x), nz = 1 - 2 * (x * x + y * y)
+      const side = nz < 0 ? -1 : 1
+      sheens.forEach((s, i) => { s.style.transform = `translate3d(${((i ? -1 : 1) * nx * side * 95 + ny * 30).toFixed(1)}%, 0, 0)` })
+      shade.style.opacity = (0.5 - 0.35 * (1 - Math.abs(nz))).toFixed(3)
+      arm.current!.style.transform = `rotate(${hang.th.toFixed(4)}rad)`
+      cord.current!.style.transform = `scaleY(${(1 + hang.e / 60).toFixed(4)})`
+      el.style.transform = `translate3d(0, ${hang.e.toFixed(2)}px, 0)`
     }
     const step = (dt: number) => {
-      if (drag) {
-        // follow the pointer through a low-pass so the card glides instead of jumping between events
-        const k = 1 - Math.exp(-dt * 22), th0 = s.th, e0 = s.e
-        s.th += (drag.tth - s.th) * k; s.e += (drag.tex - s.e) * k
-        s.w = Math.max(-5, Math.min(5, (s.th - th0) / Math.max(dt, 1e-4)))
-        s.ve = Math.max(-300, Math.min(300, (s.e - e0) / Math.max(dt, 1e-4)))
-      } else {
-        // well damped: it comes to rest by itself and never keeps swinging on its own
-        const a = -32 * Math.sin(s.th) - 8.5 * s.w
-        s.w += a * dt; s.th += s.w * dt
-        const ae = -150 * s.e - 17 * s.ve
-        s.ve += ae * dt; s.e += s.ve * dt
-      }
-      const af = -70 * (s.f - s.flip) - 10 * s.vf
-      s.vf += af * dt; s.f += s.vf * dt
+      // the cord follows the hand a little while it pulls, then swings out and settles
+      const tth = drag ? clamp(-(drag.x - drag.x0) / 900, 0.2) : 0, te = drag ? clamp((drag.y - drag.y0) / 7, 26) : 0
+      hang.w += (-38 * (hang.th - tth) - 6.5 * hang.w) * dt; hang.th += hang.w * dt
+      hang.ve += (-150 * (hang.e - te) - 15 * hang.ve) * dt; hang.e += hang.ve * dt
+      if (drag) return
+      free += dt
+      // rest pose: the nearer face (or the one asked for by a flip), leaning toward the cursor
+      const spin = Math.hypot(w.x, w.y, w.z)
+      if (!forced) back = Math.abs(q[2]) > Math.abs(q[0]) // |dot| with the back face vs. with the front face
+      let goal: Q = mul(turn(tiltTo.x, tiltTo.y, 0), back ? [0, 0, 1, 0] : [1, 0, 0, 0])
+      if (goal[0] * q[0] + goal[1] * q[1] + goal[2] * q[2] + goal[3] * q[3] < 0) goal = [-goal[0], -goal[1], -goal[2], -goal[3]]
+      const d = mul(goal, [q[0], -q[1], -q[2], -q[3]])
+      const s = Math.hypot(d[1], d[2], d[3]), ang = 2 * Math.atan2(s, d[0]), f = s > 1e-6 ? ang / s : 2
+      // the pull comes in gradually after a throw, and only once the spin has mostly spent itself
+      const pull = forced ? 1 : Math.min(1, free / 0.7) * Math.min(1, 4 / (spin + 0.001))
+      const k = 26 * pull, c = 1.5 + 6.2 * pull
+      w.x += (d[1] * f * k - c * w.x) * dt; w.y += (d[2] * f * k - c * w.y) * dt; w.z += (d[3] * f * k - c * w.z) * dt
+      q = unit(mul(turn(w.x * dt, w.y * dt, w.z * dt), q))
+      if (forced && ang < 0.25) forced = false
+      return ang + spin
     }
     const loop = (now: number) => {
       raf = 0
-      let dt = Math.min(0.033, (now - (last || now)) / 1000); last = now
-      // a few small sub-steps keep the springs stable on slow frames
-      for (let i = 0; i < 3; i++) step(dt / 3)
+      const dt = Math.min(0.033, (now - (last || now - 16)) / 1000)
+      last = now
+      let rest = 0
+      for (let i = 0; i < 4; i++) rest = step(dt / 4) ?? 1
       paint()
-      const calm = Math.abs(s.th) + Math.abs(s.w) + Math.abs(s.e) / 40 + Math.abs(s.ve) / 40 + Math.abs(s.f - s.flip) / 20 + Math.abs(s.vf) / 20
-      if (drag || calm > 0.002) raf = requestAnimationFrame(loop)
-      else { last = 0; s.th = s.w = s.e = s.ve = s.vf = 0; s.f = s.flip; paint() }
-      dt = 0
+      const calm = rest + Math.abs(hang.th) + Math.abs(hang.w) + (Math.abs(hang.e) + Math.abs(hang.ve)) / 40
+      if (visible && (drag || calm > 0.003)) raf = requestAnimationFrame(loop)
+      else last = 0
     }
-    const run = () => { if (!raf) { last = 0; raf = requestAnimationFrame(loop) } }
+    const run = () => { if (!raf) raf = requestAnimationFrame(loop) }
+    const flip = () => {
+      back = !(Math.abs(q[2]) > Math.abs(q[0]))
+      if (reduced) { q = back ? [0, 0, 1, 0] : [1, 0, 0, 0]; paint(); return }
+      forced = true; free = 1
+      w.y += back ? 7 : -7 // a push around the upright axis, so it always turns like a page
+      run()
+    }
     kick.current = () => {
-      if (dropped.current) return
-      dropped.current = true
-      if (reduced) return
-      // arrive: a short, soft drop onto the cord, then it rests
-      s.e = -34; s.ve = 0; s.th = 0.05; s.w = 0
+      if (dropped || reduced) return
+      dropped = true
+      // arrive: a short drop on the cord and a half-turned card that comes round to its face
+      hang.e = -26; hang.th = 0.05; q = turn(0.12, -0.85, 0)
       run()
     }
-    if (reduced) { paint() }
-    else { s.e = -cordLen() + 14; paint() }
 
-    const el = card.current!
-    const anchor = () => { const r = arm.current!.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top } }
     const onDown = (e: PointerEvent) => {
-      if (reduced) return
-      const a = anchor()
-      const dx = e.clientX - a.x, dy = e.clientY - a.y
-      drag = { id: e.pointerId, a0: Math.atan2(-dx, dy), d0: Math.hypot(dx, dy), th0: s.th, e0: s.e, ax: a.x, ay: a.y, moved: false, px: e.clientX, py: e.clientY, tth: s.th, tex: s.e }
+      if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), moved: false, dx: 0, dy: 0 }
       el.setPointerCapture(e.pointerId)
-      run()
+      if (!reduced) run()
     }
     const onMove = (e: PointerEvent) => {
-      if (!drag || e.pointerId !== drag.id) return
-      const dx = e.clientX - drag.ax, dy = e.clientY - drag.ay
-      if (!drag.moved && Math.hypot(e.clientX - drag.px, e.clientY - drag.py) < 6) return
-      drag.moved = true
-      drag.tth = Math.max(-1.1, Math.min(1.1, drag.th0 + Math.atan2(-dx, dy) - drag.a0))
-      drag.tex = Math.max(-40, Math.min(120, drag.e0 + Math.hypot(dx, dy) - drag.d0))
+      if (!drag) {
+        if (e.pointerType !== 'mouse' || reduced) return
+        const r = el.getBoundingClientRect()
+        tiltTo.y = clamp(((e.clientX - r.left) / r.width) * 2 - 1, 1) * 0.26
+        tiltTo.x = -clamp(((e.clientY - r.top) / r.height) * 2 - 1, 1) * 0.2
+        run()
+        return
+      }
+      if (e.pointerId !== drag.id) return
+      if (!drag.moved) {
+        if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 5) return
+        // start turning from here, not from the press: the slack is never spent as a jump
+        drag.moved = true; drag.x = e.clientX; drag.y = e.clientY; drag.t = performance.now()
+        w.x = w.y = w.z = 0; forced = false
+        return
+      }
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y, now = performance.now(), dt = Math.max(0.004, (now - drag.t) / 1000)
+      drag.x = e.clientX; drag.y = e.clientY; drag.t = now
+      if (reduced) return
+      const R = 0.0105 // radians per pixel: about half a turn across the card
+      q = unit(mul(turn(-dy * R, dx * R, 0), q))
+      const m = 1 - Math.exp(-dt * 30)
+      w.x += (clamp((-dy * R) / dt, 16) - w.x) * m; w.y += (clamp((dx * R) / dt, 16) - w.y) * m; w.z *= 1 - m
+      run()
     }
     const onUp = (e: PointerEvent) => {
       if (!drag || e.pointerId !== drag.id) return
-      const moved = drag.moved
+      const { moved, t } = drag
       drag = null
-      if (!moved) { s.flip = s.flip ? 0 : 180 }
+      if (!moved) { if (e.type === 'pointerup') flip(); return }
+      // held still before letting go: no throw
+      if (performance.now() - t > 90) w.x = w.y = w.z = 0
+      free = 0
+      if (e.pointerType !== 'mouse') tiltTo.x = tiltTo.y = 0
       run()
     }
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); s.flip = s.flip ? 0 : 180; if (reduced) { s.f = s.flip; paint() } else run() } }
+    const onLeave = () => { tiltTo.x = tiltTo.y = 0; if (!reduced) run() }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip() } }
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !reduced) run() })
+    io.observe(el)
     el.addEventListener('pointerdown', onDown)
     el.addEventListener('pointermove', onMove)
     el.addEventListener('pointerup', onUp)
     el.addEventListener('pointercancel', onUp)
+    el.addEventListener('pointerleave', onLeave)
     el.addEventListener('keydown', onKey)
+    paint()
     return () => {
-      cancelAnimationFrame(raf)
+      cancelAnimationFrame(raf); io.disconnect()
       el.removeEventListener('pointerdown', onDown)
       el.removeEventListener('pointermove', onMove)
       el.removeEventListener('pointerup', onUp)
       el.removeEventListener('pointercancel', onUp)
+      el.removeEventListener('pointerleave', onLeave)
       el.removeEventListener('keydown', onKey)
     }
   }, [])
@@ -146,19 +214,19 @@ function Badge({ start }: { start: boolean }) {
         <span className="bd-strap" aria-hidden="true"><i /><RMark /><i /></span>
         <span className="bd-loop" aria-hidden="true" />
         <span className="bd-cord" ref={cord} aria-hidden="true" />
-        <button type="button" className="bd-card" ref={card} aria-label="RIMOV Technologies Software AI Computing. כרטיס, גררו אותו או לחצו כדי להפוך">
-          <span className="bd-clip" aria-hidden="true" />
-          <span className="bd-face bd-face--front" aria-hidden="true">
-            <span className="bd-dot" />
-            <span className="bd-logo">
-              <RMark className="bd-r" />
-              <Wordmark title={null} className="bd-word" />
-              <span className="bd-role en">TECHNOLOGIES</span>
-              <span className="bd-tags en">Software <i /> AI <i /> Computing</span>
+        <button type="button" className="bd-hit" ref={hit} aria-label="כרטיס הביקור של RIMOV Technologies. אפשר לגרור ולסובב אותו לכל כיוון, ולחיצה הופכת אותו">
+          <span className="bd-card" ref={card} aria-hidden="true">
+            {/* the card's thickness: a few slices between the two faces, so it has a real edge when it turns */}
+            {[-2, -1, 0, 1, 2].map((k) => <span key={k} className="bd-slice" style={{ transform: `translateZ(${k}px)` }} />)}
+            <span className="bd-face bd-face--front">
+              <Lockup className="bd-lockup" />
+              <span className="bd-sheen" />
+              <span className="bd-shade" />
             </span>
-          </span>
-          <span className="bd-face bd-face--back" aria-hidden="true">
-            <RMark className="bd-mark" />
+            <span className="bd-face bd-face--back">
+              <RMark className="bd-mark" />
+              <span className="bd-sheen" />
+            </span>
           </span>
         </button>
       </div>
