@@ -11,7 +11,8 @@ import { prefersReducedMotion } from '../../lib/gsap'
 /*
   About, after the reference: the orange line comes in from the process section, loops once and runs across the top;
   a RIMOV business card hangs from it on a strap and a stretchy cord. It drops in when the section arrives and settles;
-  it can be turned freely in any direction, thrown, and flipped with a tap. Copy on the other side with a
+  it
+  can be picked up and carried anywhere on the page, thrown, and flipped with a tap. Copy on the other side with a
   typed name line, one CTA, a row of contact icons, and a strip of the tools we really build with.
 */
 
@@ -55,10 +56,10 @@ const turn = (x: number, y: number, z: number): Q => {
 const clamp = (v: number, m: number) => Math.max(-m, Math.min(m, v))
 
 /*
-  A business card that behaves like an object. There is one state only: the card's orientation (a quaternion) and its
-  spin. Dragging adds to the orientation, letting go keeps the spin and lets it fade, and then a soft spring brings the
-  card to rest on whichever face is nearer. Hover tilt and flip only move the resting pose that spring aims for, so
-  drag, hover and flip can never fight, jump or wrap around.
+  A business card on a stretchy cord. In the hand it goes wherever the pointer goes, with the cord stretching after it;
+  let go, and it flies back and swings until it rests. Moving it also turns it: every push adds to the card's spin, and
+  a soft spring always brings it back to rest on whichever face is nearer. Hover tilt and flip only move the resting
+  pose that spring aims for, so drag, hover and flip can never fight, jump or wrap around.
 */
 function Badge({ start }: { start: boolean }) {
   const arm = useRef<HTMLDivElement>(null)
@@ -69,15 +70,16 @@ function Badge({ start }: { start: boolean }) {
 
   useEffect(() => {
     const reduced = prefersReducedMotion()
-    const el = hit.current!, body = card.current!
+    const el = hit.current!, body = card.current!, rig = arm.current!.parentElement!
     const sheens = [...body.querySelectorAll<HTMLElement>('.bd-sheen')]
     const shade = body.querySelector<HTMLElement>('.bd-shade')!
     let q: Q = [1, 0, 0, 0]
     const w = { x: 0, y: 0, z: 0 } // spin, rad/s
-    const hang = { th: 0, w: 0, e: 0, ve: 0 } // the cord: swing and stretch
+    const at = { x: 0, y: 0, vx: 0, vy: 0 } // where the card hangs, from its resting place (px, px/s)
+    const L0 = el.offsetTop, CORD = cord.current!.offsetHeight // cord + strap, and the part that stretches
     const tiltTo = { x: 0, y: 0 }
     let back = false, free = 1, forced = false, raf = 0, last = 0, dropped = false, visible = true
-    let drag: null | { id: number; x: number; y: number; x0: number; y0: number; t: number; moved: boolean; dx: number; dy: number } = null
+    let drag: null | { id: number; x: number; y: number; x0: number; y0: number; ax: number; ay: number; t: number; moved: boolean } = null
 
     const paint = () => {
       const [a, x, y, z] = q
@@ -87,21 +89,23 @@ function Badge({ start }: { start: boolean }) {
       const side = nz < 0 ? -1 : 1
       sheens.forEach((s, i) => { s.style.transform = `translate3d(${((i ? -1 : 1) * nx * side * 95 + ny * 30).toFixed(1)}%, 0, 0)` })
       shade.style.opacity = (0.5 - 0.35 * (1 - Math.abs(nz))).toFixed(3)
-      arm.current!.style.transform = `rotate(${hang.th.toFixed(4)}rad)`
-      cord.current!.style.transform = `scaleY(${(1 + hang.e / 60).toFixed(4)})`
-      el.style.transform = `translate3d(0, ${hang.e.toFixed(2)}px, 0)`
+      // the strap and cord point from the ring to the card, wherever it is; the card itself stays upright
+      const len = Math.hypot(at.x, L0 + at.y), th = Math.atan2(-at.x, L0 + at.y)
+      arm.current!.style.transform = `rotate(${th.toFixed(4)}rad)`
+      cord.current!.style.transform = `scaleY(${Math.max(0.02, (CORD + len - L0) / CORD).toFixed(4)})`
+      el.style.transform = `translate3d(0, ${(len - L0).toFixed(2)}px, 0) rotate(${(-th).toFixed(4)}rad)`
     }
     const step = (dt: number) => {
-      // the cord follows the hand a little while it pulls, then swings out and settles
-      const tth = drag ? clamp(-(drag.x - drag.x0) / 900, 0.2) : 0, te = drag ? clamp((drag.y - drag.y0) / 7, 26) : 0
-      hang.w += (-38 * (hang.th - tth) - 6.5 * hang.w) * dt; hang.th += hang.w * dt
-      hang.ve += (-150 * (hang.e - te) - 15 * hang.ve) * dt; hang.e += hang.ve * dt
-      if (drag) return
+      if (!drag) {
+        at.vx += (-62 * at.x - 4.6 * at.vx) * dt; at.x += at.vx * dt
+        at.vy += (-120 * at.y - 8 * at.vy) * dt; at.y += at.vy * dt
+      }
       free += dt
       // rest pose: the nearer face (or the one asked for by a flip), leaning toward the cursor
       const spin = Math.hypot(w.x, w.y, w.z)
       if (!forced) back = Math.abs(q[2]) > Math.abs(q[0]) // |dot| with the back face vs. with the front face
-      let goal: Q = mul(turn(tiltTo.x, tiltTo.y, 0), back ? [0, 0, 1, 0] : [1, 0, 0, 0])
+      const lean = drag ? 0 : clamp(at.vx / 2600, 0.28) // swinging, it leans into the movement
+      let goal: Q = mul(turn(tiltTo.x, tiltTo.y, lean), back ? [0, 0, 1, 0] : [1, 0, 0, 0])
       if (goal[0] * q[0] + goal[1] * q[1] + goal[2] * q[2] + goal[3] * q[3] < 0) goal = [-goal[0], -goal[1], -goal[2], -goal[3]]
       const d = mul(goal, [q[0], -q[1], -q[2], -q[3]])
       const s = Math.hypot(d[1], d[2], d[3]), ang = 2 * Math.atan2(s, d[0]), f = s > 1e-6 ? ang / s : 2
@@ -118,9 +122,9 @@ function Badge({ start }: { start: boolean }) {
       const dt = Math.min(0.033, (now - (last || now - 16)) / 1000)
       last = now
       let rest = 0
-      for (let i = 0; i < 4; i++) rest = step(dt / 4) ?? 1
+      for (let i = 0; i < 4; i++) rest = step(dt / 4)
       paint()
-      const calm = rest + Math.abs(hang.th) + Math.abs(hang.w) + (Math.abs(hang.e) + Math.abs(hang.ve)) / 40
+      const calm = rest + (Math.abs(at.x) + Math.abs(at.y)) / 60 + (Math.abs(at.vx) + Math.abs(at.vy)) / 400
       if (visible && (drag || calm > 0.003)) raf = requestAnimationFrame(loop)
       else last = 0
     }
@@ -136,13 +140,14 @@ function Badge({ start }: { start: boolean }) {
       if (dropped || reduced) return
       dropped = true
       // arrive: a short drop on the cord and a half-turned card that comes round to its face
-      hang.e = -26; hang.th = 0.05; q = turn(0.12, -0.85, 0)
+      at.y = -60; at.x = 26; q = turn(0.12, -0.85, 0)
       run()
     }
 
     const onDown = (e: PointerEvent) => {
       if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return
-      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), moved: false, dx: 0, dy: 0 }
+      drag = { id: e.pointerId, x: e.pageX, y: e.pageY, x0: e.pageX, y0: e.pageY, ax: at.x, ay: at.y, t: performance.now(), moved: false }
+      at.vx = at.vy = 0
       el.setPointerCapture(e.pointerId)
       if (!reduced) run()
     }
@@ -157,19 +162,21 @@ function Badge({ start }: { start: boolean }) {
       }
       if (e.pointerId !== drag.id) return
       if (!drag.moved) {
-        if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 5) return
-        // start turning from here, not from the press: the slack is never spent as a jump
-        drag.moved = true; drag.x = e.clientX; drag.y = e.clientY; drag.t = performance.now()
-        w.x = w.y = w.z = 0; forced = false
+        if (Math.hypot(e.pageX - drag.x0, e.pageY - drag.y0) < 5) return
+        // carry on from here, not from the press: the slack is never spent as a jump
+        drag.moved = true; drag.x = drag.x0 = e.pageX; drag.y = drag.y0 = e.pageY; drag.t = performance.now()
+        forced = false; tiltTo.x = tiltTo.y = 0; free = 1
+        rig.classList.add('is-held')
         return
       }
-      const dx = e.clientX - drag.x, dy = e.clientY - drag.y, now = performance.now(), dt = Math.max(0.004, (now - drag.t) / 1000)
-      drag.x = e.clientX; drag.y = e.clientY; drag.t = now
-      if (reduced) return
-      const R = 0.0105 // radians per pixel: about half a turn across the card
-      q = unit(mul(turn(-dy * R, dx * R, 0), q))
-      const m = 1 - Math.exp(-dt * 30)
-      w.x += (clamp((-dy * R) / dt, 16) - w.x) * m; w.y += (clamp((dx * R) / dt, 16) - w.y) * m; w.z *= 1 - m
+      const dx = e.pageX - drag.x, dy = e.pageY - drag.y, now = performance.now(), dt = Math.max(0.004, (now - drag.t) / 1000)
+      drag.x = e.pageX; drag.y = e.pageY; drag.t = now
+      at.x = drag.ax + drag.x - drag.x0; at.y = drag.ay + drag.y - drag.y0
+      if (reduced) { paint(); return }
+      const m = 1 - Math.exp(-dt * 24)
+      at.vx += (clamp(dx / dt, 2600) - at.vx) * m; at.vy += (clamp(dy / dt, 2600) - at.vy) * m
+      // the push also turns it: a slow carry leans the card, a quick sweep turns it right over
+      w.y = clamp(w.y + dx * 0.04, 14); w.x = clamp(w.x - dy * 0.04, 14)
       run()
     }
     const onUp = (e: PointerEvent) => {
@@ -178,7 +185,9 @@ function Badge({ start }: { start: boolean }) {
       drag = null
       if (!moved) { if (e.type === 'pointerup') flip(); return }
       // held still before letting go: no throw
-      if (performance.now() - t > 90) w.x = w.y = w.z = 0
+      if (performance.now() - t > 90) at.vx = at.vy = 0
+      rig.classList.remove('is-held')
+      if (reduced) { at.x = at.y = 0; paint(); return }
       free = 0
       if (e.pointerType !== 'mouse') tiltTo.x = tiltTo.y = 0
       run()
@@ -186,7 +195,7 @@ function Badge({ start }: { start: boolean }) {
     const onLeave = () => { tiltTo.x = tiltTo.y = 0; if (!reduced) run() }
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip() } }
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !reduced) run() })
-    io.observe(el)
+    io.observe(rig)
     el.addEventListener('pointerdown', onDown)
     el.addEventListener('pointermove', onMove)
     el.addEventListener('pointerup', onUp)
@@ -214,7 +223,7 @@ function Badge({ start }: { start: boolean }) {
         <span className="bd-strap" aria-hidden="true"><i /><RMark /><i /></span>
         <span className="bd-loop" aria-hidden="true" />
         <span className="bd-cord" ref={cord} aria-hidden="true" />
-        <button type="button" className="bd-hit" ref={hit} aria-label="כרטיס הביקור של RIMOV Technologies. אפשר לגרור ולסובב אותו לכל כיוון, ולחיצה הופכת אותו">
+        <button type="button" className="bd-hit" ref={hit} aria-label="כרטיס הביקור של RIMOV Technologies. אפשר לגרור אותו לכל מקום, ולחיצה הופכת אותו">
           <span className="bd-card" ref={card} aria-hidden="true">
             {/* the card's thickness: a few slices between the two faces, so it has a real edge when it turns */}
             {[-2, -1, 0, 1, 2].map((k) => <span key={k} className="bd-slice" style={{ transform: `translateZ(${k}px)` }} />)}

@@ -13,7 +13,7 @@ if (location.pathname === '/') void loadRest()
 */
 export function Home() {
   usePageMeta(
-    'רימוב | RIMOV Technologies – סטודיו דיגיטלי לאתרים ומערכות בהתאמה אישית',
+    'RIMOV Technologies | רימוב – סטודיו דיגיטלי לאתרים ומערכות בהתאמה אישית',
     'רימוב (RIMOV Technologies) – סטודיו דיגיטלי ובית תוכנה: עיצוב ופיתוח אתרים, חנויות אונליין, מערכות CRM ואוטומציות בהתאמה אישית לעסק.',
   )
   return (

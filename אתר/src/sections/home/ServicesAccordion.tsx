@@ -6,13 +6,13 @@ import { queueRefresh } from '../../lib/reveal'
 import { liveWhileVisible, tilt } from '../../lib/tilt'
 import { SERVICES, SERVICE_LEAD, type ServiceKey } from '../../data/home'
 
-const ART: Record<ServiceKey, { w: number; h: number; alt: string; kind: 'phone' | 'wide' | 'sheet' }> = {
-  site: { w: 620, h: 930, kind: 'phone', alt: 'המחשה: אתר תדמית במסך טלפון' },
-  landing: { w: 1000, h: 615, kind: 'sheet', alt: 'המחשה: דף נחיתה עם טופס' },
-  store: { w: 620, h: 930, kind: 'phone', alt: 'המחשה: חנות אונליין במסך טלפון' },
-  crm: { w: 1000, h: 667, kind: 'wide', alt: 'המחשה: מסכי מערכת CRM' },
-  app: { w: 620, h: 930, kind: 'phone', alt: 'המחשה: אפליקציית הזמנת תורים' },
-  care: { w: 1000, h: 667, kind: 'wide', alt: 'המחשה: לוח ניהול משימות ונתונים' },
+const ART: Record<ServiceKey, { w: number; h: number; alt: string }> = {
+  site: { w: 998, h: 666, alt: 'המחשת ממשק: עיצוב ופיתוח אתרים, פלטפורמות מותאמות ורספונסיביות' },
+  landing: { w: 1080, h: 664, alt: 'המחשת ממשק: דף נחיתה עם טופס ובדיקות A/B' },
+  store: { w: 998, h: 618, alt: 'המחשת ממשק: חנות אונליין עם עגלת קניות ותשלום' },
+  crm: { w: 1080, h: 664, alt: 'המחשת ממשק: מערכת CRM ו־SaaS מותאמת' },
+  app: { w: 1080, h: 664, alt: 'המחשת ממשק: אפליקציה לנייד ותהליך אוטומציה' },
+  care: { w: 998, h: 556, alt: 'המחשת ממשק: לוח תחזוקה ופיתוח שוטף' },
 }
 const STEP = 8000 // how long each service stays open while the section plays by itself
 
@@ -111,7 +111,7 @@ export function ServicesAccordion() {
               {SERVICES.map((s, i) => {
                 const a = ART[s.key]
                 return (
-                  <div key={s.key} className={`sa__art sa__art--${a.kind}${i === open ? ' is-on' : ''}`} aria-hidden={i !== open}>
+                  <div key={s.key} className={`sa__art${i === open ? ' is-on' : ''}`} aria-hidden={i !== open}>
                     {seen.has(i) && (
                       <picture>
                         <source srcSet={`/media/home/services/${s.key}.avif`} type="image/avif" />

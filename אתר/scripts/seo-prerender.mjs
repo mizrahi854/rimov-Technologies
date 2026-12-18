@@ -89,7 +89,7 @@ const pages = [
     path: '/',
     file: null, // replaces dist/index.html
     name: 'דף הבית',
-    title: 'רימוב | RIMOV Technologies – סטודיו דיגיטלי לאתרים ומערכות בהתאמה אישית',
+    title: 'RIMOV Technologies | רימוב – סטודיו דיגיטלי לאתרים ומערכות בהתאמה אישית',
     description:
       'רימוב (RIMOV Technologies) – סטודיו דיגיטלי ובית תוכנה: עיצוב ופיתוח אתרים, חנויות אונליין, מערכות CRM ואוטומציות בהתאמה אישית לעסק.',
     schema: [organization, website, faqPage],

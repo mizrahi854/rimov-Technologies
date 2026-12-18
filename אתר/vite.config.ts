@@ -21,6 +21,8 @@ export default defineConfig({
     // never on production (Vercel sets VERCEL_ENV=production there).
     __STORY_TEMPLATES__: JSON.stringify(env.VERCEL_ENV !== 'production'),
   },
+  // local only: the published projects (public, read-only), so the home page shows the same work as the live site
+  server: { proxy: { '/app/api/site': { target: 'https://rimov-technologies.com', changeOrigin: true } } },
   build: {
     target: 'es2020',
     rollupOptions: {

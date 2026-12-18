@@ -55,18 +55,26 @@ export function SelectedWork() {
     mm.add(`(prefers-reduced-motion: no-preference)${n < 3 ? ' and (max-width: 760px)' : ''}`, () => {
       // how far the row has to travel so its last element (the button) ends inside the screen
       const travel = () => Math.max(0, row.scrollWidth - row.clientWidth)
-      // The section pins with the row in view and holds for a beat before the scroll starts rolling it sideways.
+      // The stage sticks with the row in view and holds for a beat before the scroll starts rolling it sideways
+      // (position: sticky, so nothing is swapped in the layout when it starts or ends).
       // RTL: the row starts on the right and runs off to the left, so it rolls to the right.
       const HOLD = 0.35
+      const sec = root.current!, stage = q('.sw2__stage')[0] as HTMLElement
+      const top = () => Math.round((window.innerHeight - stage.offsetHeight) / 2)
+      const length = () => Math.round(travel() * 1.15 * (1 + HOLD))
+      const fit = () => { stage.style.position = 'sticky'; stage.style.top = `${top()}px`; sec.style.height = `${stage.offsetHeight + length()}px` }
+      fit()
+      ScrollTrigger.addEventListener('refreshInit', fit)
       gsap.timeline({
         defaults: { ease: 'none' },
-        scrollTrigger: {
-          trigger: q('.sw2__stage')[0], start: 'center center', end: () => `+=${travel() * 1.15 * (1 + HOLD)}`, pin: true, scrub: 0.6,
-          invalidateOnRefresh: true, anticipatePin: 1,
-        },
+        scrollTrigger: { trigger: sec, start: () => `top ${top()}px`, end: () => `+=${length()}`, scrub: 0.6, invalidateOnRefresh: true },
       })
         .to({}, { duration: HOLD })
         .fromTo(q('.sw2__rail'), { x: 0 }, { x: () => travel(), duration: 1 })
+      return () => {
+        ScrollTrigger.removeEventListener('refreshInit', fit)
+        stage.style.position = stage.style.top = sec.style.height = ''
+      }
     })
   }, [work])
 
