@@ -2,47 +2,6 @@
    The images carry their own rounded corners and dark panels; all that is added is a soft contact shadow. */
 
 /* ───────── Services ───────── */
-.svc2__layout { perspective: 1400px; padding-top: 84px; padding-bottom: 34px; row-gap: clamp(14px, 2.4vh, 26px); }
-.svc2__center { align-self: center; }
-.svc2__shot {
-  /* undo the old glass card */
-  --iw: min(25vw, calc((100vh - 200px) / 3 * 1.58), 440px);
-  display: block !important; width: var(--iw);
-  height: auto !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important;
-  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important;
-  transform-style: preserve-3d;
-}
-.svc2__pick { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 14px; }
-.svc2__pick:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 6px; }
-.svc2__shot img {
-  display: block; width: 100%; aspect-ratio: 1.6; height: auto; object-fit: contain;
-  border-radius: 14px; box-shadow: 0 26px 40px -22px rgba(0, 0, 0, .75);
-  transition: transform .45s var(--ease-out);
-  -webkit-user-select: none; user-select: none;
-}
-.svc2__hint {
-  position: absolute; bottom: 10px; inset-inline-start: 50%; translate: 50% 6px; padding: 6px 12px; border-radius: 99px; white-space: nowrap;
-  font-size: 12.5px; font-weight: 600; color: #140800; background: var(--brand-accent); opacity: 0;
-  transition: opacity .25s, translate .35s var(--ease-out);
-}
-.svc2__pick:hover img, .svc2__pick:focus-visible img { transform: translateY(-4px) scale(1.02); }
-.svc2__pick:hover .svc2__hint, .svc2__pick:focus-visible .svc2__hint { opacity: 1; translate: 50% 0; }
-.svc2__card--1, .svc2__card--2, .svc2__card--3 { justify-self: end; }
-.svc2__card--4, .svc2__card--5, .svc2__card--6 { justify-self: start; }
-.svc2__card--2 { margin-inline-end: clamp(10px, 2vw, 36px); }
-.svc2__card--5 { margin-inline-start: clamp(10px, 2vw, 36px); }
-.svc2__note { position: absolute; left: 0; right: 0; bottom: 12px; text-align: center; font-size: 12.5px; color: rgba(255, 255, 255, .4); }
-
-@media (max-width: 1023px) {
-  .svc2__layout { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 20px; }
-  .svc2__shot { width: auto; margin: 0 !important; }
-  .svc2__hint { position: static; display: inline-block; translate: none; opacity: 1; margin-top: 10px; background: none; color: rgba(255, 255, 255, .82); padding: 0; border-bottom: 1px solid rgba(255, 255, 255, .25); border-radius: 0; }
-  .svc2__card--1, .svc2__card--2, .svc2__card--3, .svc2__card--4, .svc2__card--5, .svc2__card--6 { justify-self: stretch; }
-  .svc2__note { position: static; padding: 22px var(--gutter) 0; }
-}
-@media (max-width: 760px) {
-  .svc2__layout { grid-template-columns: 1fr; gap: 30px; }
-}
 
 /* ───────── Robot ───────── */
 .rb2__fig { height: 80%; }
@@ -105,16 +64,6 @@
 }
 
 /* ───────── The link under the folder, small labels under the images ───────── */
-.svc2__all {
-  display: inline-flex; align-items: center; gap: 10px; margin: 18px auto 0; min-height: 44px; padding-inline: 20px 8px; border-radius: 99px;
-  font-weight: 600; font-size: 15px; color: #f5f5f3; border: 1px solid rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .05);
-  transition: background-color .25s, border-color .25s;
-}
-.svc2__all i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--brand-accent); color: #140800; font-style: normal; transition: transform .35s var(--ease-out); }
-.svc2__all:hover { background: rgba(255, 255, 255, .12); border-color: #fff; }
-.svc2__all:hover i { transform: translateY(3px); }
-.svc2__center { display: flex; flex-direction: column; align-items: center; }
-.svc2__center .dfo { width: 100%; }
 
 /* ───────── Robot: the text only gives the eye a place to rest; the robot and the images own the frame ───────── */
 .rb2__head { max-width: 520px; padding-top: clamp(40px, 4.6vw, 72px); }
@@ -122,37 +71,14 @@
 .rb2__sub { margin-top: 8px; font-size: 14.5px; line-height: 1.55; color: rgba(255, 255, 255, .5); max-width: 44ch; }
 .rb2__track { margin-top: -4vh; }
 
-.svc2__cap, .rb3__cap { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; font-weight: 500; letter-spacing: .01em; color: rgba(255, 255, 255, .72); }
-.svc2__cap b, .rb3__cap b { font-size: 11px; font-weight: 600; letter-spacing: .12em; color: var(--brand-accent); }
-.svc2__cap { justify-content: center; }
-.svc2__cap::before, .rb3__cap::before { content: none; }
+.rb3__cap { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; font-weight: 500; letter-spacing: .01em; color: rgba(255, 255, 255, .72); }
+.rb3__cap b { font-size: 11px; font-weight: 600; letter-spacing: .12em; color: var(--brand-accent); }
+.rb3__cap::before { content: none; }
 
 /* ───────── Phones & tablets: the same composition as desktop, scaled down ─────────
    Services: three columns, the folder in the middle, three illustrations on each side.
    Robot: the robot in the middle, four illustrations on each side, joined to it by thin white lines. */
 @media (max-width: 1023px) {
-  /* services */
-  .svc2__layout {
-    display: grid; grid-template-columns: minmax(0, 1fr) 27% minmax(0, 1fr); grid-template-rows: repeat(3, auto);
-    gap: clamp(14px, 3.6vw, 28px) clamp(6px, 1.8vw, 16px); align-items: center; padding-top: 40px; padding-bottom: 0;
-  }
-  /* the folder takes the middle column; its link drops under the whole composition */
-  .svc2__center { display: contents; }
-  .svc2__center .dfo { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
-  .svc2__card--1, .svc2__card--2, .svc2__card--3 { grid-column: 1 !important; }
-  .svc2__card--4, .svc2__card--5, .svc2__card--6 { grid-column: 3 !important; }
-  .svc2__card--1, .svc2__card--4 { grid-row: 1 !important; }
-  .svc2__card--2, .svc2__card--5 { grid-row: 2 !important; }
-  .svc2__card--3, .svc2__card--6 { grid-row: 3 !important; }
-  .svc2__shot { width: 100%; }
-  .svc2__shot img { border-radius: clamp(7px, 1.6vw, 14px); }
-  .svc2__hint { display: none; }
-  .svc2__cap { gap: 5px; margin-top: 6px; font-size: clamp(10.5px, 2.9vw, 13px); line-height: 1.25; }
-  .svc2__cap b { font-size: clamp(9px, 2.4vw, 11px); }
-  .svc2__center .dfo-label { font-size: clamp(5px, 1.3vw, 9px); letter-spacing: .14em; }
-  .svc2__center .dfo-count { font-size: clamp(15px, 4.6vw, 30px); }
-  .svc2__center .dfo-sheet { border-radius: clamp(5px, 1.2vw, 12px); }
-  .svc2__all { grid-column: 1 / -1; grid-row: 4; justify-self: center; margin-top: 4px; }
 
   /* robot */
   .rb2__stage { padding: 8px 10px 0; }
@@ -179,13 +105,6 @@
 /* Phones & tablets, with motion: the stage holds still like on desktop. The section arrives, stays on screen,
    and the next scrolls bring the illustrations out one at a time; then it lets go. */
 @media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
-  .svc2__track { height: 260svh; }
-  .svc2__stage {
-    position: sticky; top: 0; height: 100svh; min-height: 0;
-    display: flex; flex-direction: column; justify-content: center; padding-top: 56px;
-  }
-  .svc2__layout { width: 100%; padding-top: 0; }
-  .svc2__note { padding-top: 14px; }
 
   .rb2__track { height: 260svh; margin-top: 0; }
   .rb2__stage {
@@ -230,12 +149,4 @@
 @media (prefers-reduced-motion: reduce) {
   .sw2__stage { min-height: 0; padding-block: var(--sec); }
   .sw2__row { overflow-x: auto; }
-}
-
-/* Phones: the six services a little bigger — the composition takes almost the full width, the folder column narrows */
-@media (max-width: 760px) {
-  .svc2__layout {
-    width: auto; margin-inline: calc(10px - var(--gutter));
-    grid-template-columns: minmax(0, 1fr) 23% minmax(0, 1fr); column-gap: 6px; row-gap: clamp(16px, 4.4vw, 26px);
-  }
 }

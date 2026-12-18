@@ -33,7 +33,9 @@ function RouteEffects({ main }: { main: React.RefObject<HTMLElement | null> }) {
       initReveals(main.current)
       ScrollTrigger.refresh()
       if (hash) {
-        if (!scrollToHash(hash, false) && tries++ < 20) return void setTimeout(tick, 60)
+        // sections still on their way: their heights would move the target
+        const ready = !main.current.querySelector('[data-pending]') && scrollToHash(hash, false)
+        if (!ready && tries++ < 60) return void setTimeout(tick, 60)
       }
     }
     const id = requestAnimationFrame(tick)
@@ -43,8 +45,17 @@ function RouteEffects({ main }: { main: React.RefObject<HTMLElement | null> }) {
   // page-wide scroll dynamics (FORME fog/blur, ELEMENT blinds), rebuilt per route once content is in
   useLayoutEffect(() => {
     let undo = () => {}
-    const t = window.setTimeout(() => { if (main.current) undo = initFlow(main.current) }, 450)
-    return () => { clearTimeout(t); undo() }
+    let t = 0
+    const start = () => {
+      clearTimeout(t)
+      t = window.setTimeout(() => {
+        if (!main.current || main.current.querySelector('[data-pending]')) return // runs again on rimov:home-ready
+        undo(); undo = initFlow(main.current)
+      }, 450)
+    }
+    start()
+    addEventListener('rimov:home-ready', start)
+    return () => { clearTimeout(t); removeEventListener('rimov:home-ready', start); undo() }
   }, [pathname]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // re-scan for new reveal targets when lazy content mounts

@@ -32,7 +32,10 @@ export function initReveals(root: HTMLElement) {
         opacity: 1, y: 0, yPercent: 0, scale: 1,
         duration: preset.duration, ease: 'power3.out',
         delay: (Number(preset.delay) || 0) + index * 0.07 + extra,
-        scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+        // the home page breathes both ways: what came in on the way down goes back out on the way up
+        scrollTrigger: el.closest('.home2')
+          ? { trigger: el, start: 'top 90%', toggleActions: 'play none none reverse' }
+          : { trigger: el, start: 'top 88%', once: true },
       },
     )
   })

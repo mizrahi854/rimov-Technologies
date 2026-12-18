@@ -1,22 +1,11 @@
+import { lazy, Suspense } from 'react'
 import { usePageMeta } from '../lib/meta'
 import { Hero } from '../sections/landing/Hero'
-import { SelectedWork } from '../sections/home/SelectedWork'
-import { ServicesAccordion } from '../sections/home/ServicesAccordion'
-import { RobotConnected } from '../sections/home/RobotConnected'
-import { CustomSystems } from '../sections/home/CustomSystems'
-import { ProcessTimeline } from '../sections/home/ProcessTimeline'
-import { AboutBadge } from '../sections/home/AboutBadge'
-import { ClientStories } from '../sections/home/ClientStories'
-import { Plans } from '../sections/home/Plans'
-import { LiquidFilter } from '../components/LiquidCta'
-import { FaqGlass } from '../sections/home/FaqGlass'
-import '@fontsource-variable/rubik'
-import '../styles/home.css'
-import '../styles/glass.css'
-import '../styles/home-v2.css'
-import '../styles/process-about.css'
-import '../styles/home-shots.css'
-import '../styles/home-final.css'
+
+const loadRest = () => import('../sections/home/HomeRest')
+const HomeRest = lazy(loadRest)
+// start fetching right away, in parallel with the hero, instead of after the first render
+if (location.pathname === '/') void loadRest()
 
 /*
   Home, v2 ("Liquid Glass"): the approved hero stays; then work → services → connected systems → custom systems →
@@ -29,17 +18,8 @@ export function Home() {
   )
   return (
     <div className="home home2">
-      <LiquidFilter />
       <Hero />
-      <SelectedWork />
-      <ServicesAccordion />
-      <RobotConnected />
-      <CustomSystems />
-      <ProcessTimeline />
-      <AboutBadge />
-      <ClientStories />
-      <Plans />
-      <FaqGlass />
+      <Suspense fallback={<div data-pending style={{ minHeight: '300vh' }} />}><HomeRest /></Suspense>
     </div>
   )
 }

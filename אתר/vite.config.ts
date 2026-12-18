@@ -1,10 +1,21 @@
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}
 
+/** The two Hebrew font files the first screen is set in are requested with the page, not after the CSS is parsed. */
+const preloadFonts: Plugin = {
+  name: 'rimov-preload-fonts',
+  transformIndexHtml: {
+    order: 'post',
+    handler: (_html, ctx) => Object.keys(ctx.bundle ?? {})
+      .filter((f) => /(rubik-hebrew-wght|heebo-hebrew-400)[^/]*\.woff2$/.test(f))
+      .map((f) => ({ tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: `/${f}`, crossorigin: '' }, injectTo: 'head' as const })),
+  },
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), preloadFonts],
   define: {
     // Client-stories templates are a design placeholder: shown locally and on preview deployments,
     // never on production (Vercel sets VERCEL_ENV=production there).

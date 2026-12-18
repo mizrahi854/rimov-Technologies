@@ -157,10 +157,12 @@
   .sa__acts { inset-inline: 20px; bottom: 22px; }
   .sa__tags { gap: 7px; }
   .sa__tags li { padding: 7px 13px; font-size: 14px; }
-  .sa__acts .lq { font-size: 15px; }
-  .sa__acts .lq__label { padding-inline: 20px 16px; }
+  .sa__acts { gap: 8px 12px; }
+  .sa__acts .lq { font-size: 14.5px; }
+  .sa__acts .lq__label { padding-inline: 17px 11px; margin-inline-end: 4px; }
+  .sa__toggle { font-size: 14.5px; }
 }
-@media (max-width: 374px) {
+@media (max-width: 384px) {
   .sa__lead { padding-bottom: 146px; }
   .sa__acts { flex-direction: column; align-items: flex-start; gap: 4px; }
 }
@@ -203,7 +205,7 @@
 .bd-face--back::after { background: none; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), inset 0 0 0 1px rgba(255, 255, 255, .06); }
 .bd-lockup { width: 70%; height: auto; color: #0c0c0d; }
 .bd-face--back .bd-mark { width: 34%; filter: none; }
-.bd-sheen { position: absolute; inset: -30% -60%; background: linear-gradient(112deg, transparent 40%, rgba(255, 255, 255, .75) 49%, rgba(255, 255, 255, .25) 53%, transparent 60%); will-change: transform; }
+.bd-sheen { position: absolute; inset: -30% -60%; background: linear-gradient(112deg, transparent 40%, rgba(255, 255, 255, .46) 49%, rgba(255, 255, 255, .16) 53%, transparent 60%); will-change: transform; }
 .bd-face--back .bd-sheen { background: linear-gradient(112deg, transparent 38%, rgba(255, 255, 255, .2) 49%, transparent 60%); }
 .bd-shade { position: absolute; inset: 0; background: linear-gradient(200deg, rgba(255, 255, 255, .5), transparent 45%); }
 @media (max-width: 760px) {

@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { gsap, prefersReducedMotion } from '../lib/gsap'
-import { Wordmark } from './Wordmark'
+import { Lockup } from './Wordmark'
 
 /*
-  Site loader: a light, quiet screen. The R mark, the wordmark and TECHNOLOGIES sit centred while a thin black
+  Site loader: a light, quiet screen. The official logo sits centred while a thin black
   bar fills; then the page lifts away. Plays once per session; skipped for reduced motion.
 */
 
@@ -39,13 +39,11 @@ export function Intro() {
           el.style.display = 'none'
         },
       })
-      tl.fromTo('.intro__logo > *', { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.09 }, 0.05)
-        .fromTo('.intro__bar', { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.3)
-        .fromTo('.intro__bar i', { scaleX: 0 }, { scaleX: 1, duration: 1.5, ease: 'power2.inOut' }, 0.3)
-        .to('.intro__stage', { y: -14, opacity: 0, duration: 0.5, ease: 'power2.in' }, 1.95)
-        .add(() => resolveIntro(), 2.1)
-        .to('.intro__paper', { opacity: 0, duration: 0.6, ease: 'power2.inOut' }, 2.2)
-        .to({}, { duration: 0.05 }, 2.85)
+      tl.fromTo('.intro__logo path', { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, stagger: 0.07 }, 0)
+        .fromTo('.intro__bar i', { scaleX: 0 }, { scaleX: 1, duration: 0.75, ease: 'power2.inOut' }, 0.1)
+        .to('.intro__stage', { y: -14, opacity: 0, duration: 0.3, ease: 'power2.in' }, 0.85)
+        .add(() => resolveIntro(), 0.95)
+        .to('.intro__paper', { opacity: 0, duration: 0.4, ease: 'power2.out' }, 1)
     }, el)
     return () => { ctx.revert(); document.documentElement.classList.remove('is-intro'); lenis?.start() }
   }, [on])
@@ -55,10 +53,7 @@ export function Intro() {
     <div className="intro" ref={root} aria-hidden="true">
       <div className="intro__paper" />
       <div className="intro__stage en">
-        <div className="intro__logo">
-          <Wordmark title={null} className="intro__word" />
-          <span className="intro__tech">TECHNOLOGIES</span>
-        </div>
+        <div className="intro__logo"><Lockup className="intro__word" /></div>
         <span className="intro__bar"><i /></span>
       </div>
     </div>

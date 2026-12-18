@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import Matter from 'matter-js'
+import type Matter from 'matter-js'
 import { TLink } from '../../components/Transition'
 import { site } from '../../config/site'
 import { PLANS, PROJECT_TYPES, type PlanKey, type ProjectType } from '../../data/home'
@@ -32,9 +32,21 @@ function replay(el: Element, th: number, onIn: () => void, onOut?: () => void) {
   return io
 }
 
+/** The falling pills need a physics engine: it is fetched when the footer is a couple of screens away. */
 function useFoot(root: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
-    const footer = root.current!
+    let undo = () => {}, off = false
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return
+      io.disconnect()
+      void import('matter-js').then((m) => { if (!off && root.current) undo = setupFoot(root.current, m.default) })
+    }, { rootMargin: '200% 0px' })
+    io.observe(root.current!)
+    return () => { off = true; io.disconnect(); undo() }
+  }, [root])
+}
+
+function setupFoot(footer: HTMLElement, Matter: typeof import('matter-js')) {
     const $ = <T extends Element>(s: string) => footer.querySelector<T>(s)!
     const cta = $<HTMLElement>('.f-cta'), panel = $<HTMLElement>('.f-panel'), play = $<HTMLElement>('.f-play'), word = $<HTMLElement>('.f-word'), go2 = $<HTMLElement>('.f-go')
     const { Engine, Bodies, Body, Composite, Sleeping } = Matter
@@ -281,7 +293,6 @@ function useFoot(root: React.RefObject<HTMLElement | null>) {
       pills.forEach((p) => p.el.remove())
       clearTimeout(rvT); clearTimeout(rz)
     }
-  }, [root])
 }
 
 export function SaraFooter() {
@@ -374,7 +385,7 @@ export function SaraFooter() {
               )}
               <label><span className="sw-sr">שם</span><input name="name" autoComplete="name" placeholder="שם" required /></label>
               <label><span className="sw-sr">טלפון</span><input name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="טלפון" required /></label>
-              <label className="wide"><span className="sw-sr">{plan ? 'מה אתם צריכים? (לא חובה)' : 'על מה תרצו לדבר (לא חובה)'}</span><input name="what" placeholder={plan ? 'מה אתם צריכים? ספרו בכמה מילים (לא חובה)' : 'על מה תרצו לדבר? (לא חובה)'} /></label>
+              <label className="wide"><span className="sw-sr">{plan ? 'מה אתם צריכים? (לא חובה)' : 'על מה תרצו לדבר (לא חובה)'}</span><input name="what" placeholder={plan ? 'מה אתם צריכים? (לא חובה)' : 'על מה תרצו לדבר? (לא חובה)'} /></label>
               <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', insetInlineStart: '-9999px', width: 1, height: 1, opacity: 0 }} />
               <p className="f-msg" aria-live="polite">{msg}</p>
               <p className="f-note">{wa ? 'הפרטים נשלחים אלינו בוואטסאפ, רק כדי לחזור אליכם. מסירתם מרצון.' : 'הפרטים נשמרים במערכת שלנו ומשמשים רק כדי לחזור אליכם. מסירתם מרצון. '}<TLink to="/privacy">מדיניות פרטיות</TLink></p>

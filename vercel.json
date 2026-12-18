@@ -4,6 +4,15 @@
   "installCommand": "npm ci --prefix אתר",
   "buildCommand": "npm run build --prefix אתר",
   "outputDirectory": "אתר/dist",
+  "images": {
+    "sizes": [480, 640, 960, 1280],
+    "qualities": [78],
+    "formats": ["image/avif", "image/webp"],
+    "minimumCacheTTL": 2592000,
+    "remotePatterns": [
+      { "protocol": "https", "hostname": "txbzonrjsdmcpenzxddk.supabase.co", "pathname": "/storage/v1/object/public/site-media/**" }
+    ]
+  },
   "rewrites": [
     {
       "source": "/app",

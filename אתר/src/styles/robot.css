@@ -24,8 +24,8 @@
   position: relative; z-index: 1; isolation: isolate; overflow: clip; background: var(--rs-bg); color: var(--rs-ink);
   padding-block: clamp(96px, 10vw, 150px) clamp(56px, 7vw, 100px); }
 .rs__head { position: relative; z-index: 6; max-width: 900px; margin: 0 auto; padding-inline: var(--gutter); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 18px; }
-.rs__head .sx-t, .rs__head .duo { color: var(--rs-ink); }
-.rs__head .sx-t__l, .rs__head .duo span { color: #d4d0c9; }
+.rs__head .sx-t { color: var(--rs-ink); }
+.rs__head .sx-t__l { color: #d4d0c9; }
 .rs__sub { font-size: clamp(16px, 1.25vw, 18px); line-height: 1.6; color: #b4afa7; max-width: 46ch; text-wrap: balance; }
 .rs__cta { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 22px; border-radius: 99px; background: #f4f2ee; color: #0b0a09; font-weight: 600; font-size: 15px; transition: background-color .2s, transform .15s var(--ease-out); }
 .rs__cta:hover { background: #ff5500; color: #0b0a09; } .rs__cta:active { transform: scale(.97); }
@@ -109,9 +109,3 @@
 @media (max-width: 560px) { .rs__cards { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
 /* without motion: the finished robot, the drawing gone */
 @media (prefers-reduced-motion: reduce) { .rs__lines { opacity: 0; } }
-
-/* the door to /systems, under the homepage version */
-.rs-bridge { max-width: 640px; margin: clamp(40px, 5vw, 64px) auto 0; padding-inline: var(--gutter); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 16px; }
-.rs-bridge h3 { font-family: var(--f-head, var(--f-he)); font-size: clamp(26px, 2.9vw, 40px); font-weight: 800; line-height: 1.14; letter-spacing: -.015em; text-wrap: balance; }
-.rs-bridge h3 { color: var(--rs-ink); }
-.rs-bridge p { font-size: clamp(17px, 1.3vw, 19px); line-height: 1.6; color: #bdb8b0; text-wrap: balance; }

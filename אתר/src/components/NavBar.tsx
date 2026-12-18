@@ -38,8 +38,10 @@ function useActiveKey(): Key {
       }),
       { rootMargin: '-45% 0px -50% 0px' },
     )
-    const t = window.setTimeout(() => map.forEach(([id]) => { const el = document.getElementById(id); if (el) io.observe(el) }), 500)
-    return () => { window.clearTimeout(t); io.disconnect() }
+    const watch = () => map.forEach(([id]) => { const el = document.getElementById(id); if (el) io.observe(el) })
+    const t = window.setTimeout(watch, 500)
+    addEventListener('rimov:home-ready', watch) // the home sections arrive in their own chunk
+    return () => { window.clearTimeout(t); removeEventListener('rimov:home-ready', watch); io.disconnect() }
   }, [pathname])
   if (pathname.startsWith('/systems')) return 'systems'
   if (pathname.startsWith('/work')) return 'work'
