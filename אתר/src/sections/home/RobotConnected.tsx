@@ -30,8 +30,8 @@ function at(el: HTMLElement, stage: HTMLElement) {
   Desktop (sticky stage, scrubbed): light reaches the robot and the drawing becomes the rendered figure; then, one at a
   time, a thin rounded line grows out from behind the robot and an interface illustration travels out of the robot along
   it and settles beside it, four on each side. When all eight are out, small points of light run along every line.
-  Phones and tablets: the same composition and sticky stage, scaled down. The robot resolves as it arrives,
-  then the lines grow and the illustrations come out of it, four on each side.
+  Phones and tablets: the same sticky stage, and the robot keeps its desktop presence: it stands on the bottom edge at
+  the full width of the frame. Two pairs of illustrations open above it and two beside its head, never over it.
   The illustrations are images of interfaces: examples, not client data, and the section says so.
 */
 export function RobotConnected() {
@@ -57,15 +57,20 @@ export function RobotConnected() {
         const row = rows[sh.side]++
         // from behind the robot's body (the svg sits under the figure), spread down the torso so lines never bunch up
         const small = matchMedia('(max-width: 1023px)').matches
-        const ax = f.x + f.w * (sh.side === 'r' ? 0.58 : 0.42)
-        const ay = f.y + f.h * (small ? 0.36 + row * 0.1 : 0.4 + row * 0.085)
+        // on phones two pairs sit above the robot and two beside its head, so their lines start behind the head and the neck
+        const above = small && row < 2
+        const ax = f.x + f.w * (0.5 + (sh.side === 'r' ? 1 : -1) * (above ? 0.075 - row * 0.04 : 0.08))
+        const ay = f.y + f.h * (small ? [0.1, 0.1, 0.37, 0.43][row] : 0.4 + row * 0.085)
         // on phones the line meets the image at its inner edge, beside the picture (above its caption)
         const img = el.querySelector('img')
         const bx = sh.side === 'r' ? b.x - (small ? 3 : 6) : b.x + b.w + (small ? 3 : 6)
         const by = small && img ? b.y + img.offsetHeight / 2 : b.y + b.h / 2
         const k = Math.abs(bx - ax) * 0.55
         const c1x = ax + (sh.side === 'r' ? k : -k), c2x = bx + (sh.side === 'r' ? -k : k)
-        const d = `M${ax.toFixed(1)},${ay.toFixed(1)} C${c1x.toFixed(1)},${ay.toFixed(1)} ${c2x.toFixed(1)},${by.toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}`
+        // to the pictures above, the line rises out of the head and bends into the picture's edge
+        const d = above
+          ? `M${ax.toFixed(1)},${ay.toFixed(1)} C${ax.toFixed(1)},${(by + (ay - by) * 0.45).toFixed(1)} ${ax.toFixed(1)},${by.toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}`
+          : `M${ax.toFixed(1)},${ay.toFixed(1)} C${c1x.toFixed(1)},${ay.toFixed(1)} ${c2x.toFixed(1)},${by.toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}`
         const tmp = document.createElementNS('http://www.w3.org/2000/svg', 'path')
         tmp.setAttribute('d', d)
         next[sh.key] = { d, len: Math.ceil(tmp.getTotalLength()) }

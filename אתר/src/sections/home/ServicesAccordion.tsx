@@ -4,7 +4,7 @@ import { LiquidCta } from '../../components/LiquidCta'
 import { prefersReducedMotion } from '../../lib/gsap'
 import { queueRefresh } from '../../lib/reveal'
 import { liveWhileVisible, tilt } from '../../lib/tilt'
-import { SERVICES, SERVICE_LEAD, type ServiceKey } from '../../data/home'
+import { SERVICES, SERVICE_LEAD, type ProjectType, type ServiceKey } from '../../data/home'
 
 const ART: Record<ServiceKey, { w: number; h: number; alt: string }> = {
   site: { w: 998, h: 666, alt: 'המחשת ממשק: עיצוב ופיתוח אתרים, פלטפורמות מותאמות ורספונסיביות' },
@@ -14,12 +14,30 @@ const ART: Record<ServiceKey, { w: number; h: number; alt: string }> = {
   app: { w: 1080, h: 664, alt: 'המחשת ממשק: אפליקציה לנייד ותהליך אוטומציה' },
   care: { w: 998, h: 556, alt: 'המחשת ממשק: לוח תחזוקה ופיתוח שוטף' },
 }
+/** which side of the plans switch each service belongs to (care fits both: the switch stays where it is) */
+const TYPE: Partial<Record<ServiceKey, ProjectType>> = { site: 'site', landing: 'site', store: 'site', crm: 'system', app: 'system' }
 const STEP = 8000 // how long each service stays open while the section plays by itself
 
 /** Card button: pre-fills the contact form with the service and scrolls there. */
 function ask(what: string) {
   dispatchEvent(new CustomEvent('rimov:service', { detail: what }))
   scrollToHash('#contact')
+}
+
+/** "Our plans": opens the plans section already switched to a website or a system. */
+function plansFor(k: ServiceKey) {
+  if (TYPE[k]) dispatchEvent(new CustomEvent('rimov:plans', { detail: TYPE[k] }))
+  scrollToHash('#plans')
+}
+
+function Art({ k }: { k: ServiceKey }) {
+  const a = ART[k]
+  return (
+    <picture>
+      <source srcSet={`/media/home/services/${k}.avif`} type="image/avif" />
+      <img src={`/media/home/services/${k}.webp`} width={a.w} height={a.h} alt={a.alt} loading="lazy" decoding="async" draggable={false} />
+    </picture>
+  )
 }
 
 /*
@@ -48,6 +66,8 @@ export function ServicesAccordion() {
   useLayoutEffect(() => {
     const ol = list.current!
     const measure = () => {
+      // the buttons take one line or more, depending on the screen: the panel leaves exactly that much room
+      ol.style.setProperty('--ah', `${Math.max(...[...ol.querySelectorAll<HTMLElement>('.sa__acts')].map((a) => a.offsetHeight))}px`)
       let h = 0
       ol.querySelectorAll<HTMLElement>('.sa__row').forEach((li) => {
         const extra = li.querySelector<HTMLElement>('.sa__more')!
@@ -109,17 +129,7 @@ export function ServicesAccordion() {
           <figure className="sa__stage" data-rv="visual">
             <div className="sa__object" ref={object}>
               {SERVICES.map((s, i) => {
-                const a = ART[s.key]
-                return (
-                  <div key={s.key} className={`sa__art${i === open ? ' is-on' : ''}`} aria-hidden={i !== open}>
-                    {seen.has(i) && (
-                      <picture>
-                        <source srcSet={`/media/home/services/${s.key}.avif`} type="image/avif" />
-                        <img src={`/media/home/services/${s.key}.webp`} width={a.w} height={a.h} alt={a.alt} loading="lazy" decoding="async" draggable={false} />
-                      </picture>
-                    )}
-                  </div>
-                )
+                return <div key={s.key} className={`sa__art${i === open ? ' is-on' : ''}`} aria-hidden={i !== open}>{seen.has(i) && <Art k={s.key} />}</div>
               })}
             </div>
             <figcaption>המחשה. הנתונים במסכים לדוגמה</figcaption>
@@ -136,7 +146,7 @@ export function ServicesAccordion() {
             const on = i === open, rest = s.areas.length - SERVICE_LEAD
             return (
               <li
-                key={s.key} className={`sa__row${on ? ' is-open' : ''}${on && more ? ' is-more' : ''}`} data-rv="item"
+                key={s.key} className={`sa__row${on ? ' is-open' : ''}${on && more ? ' is-more' : ''}`} data-rv="item" data-rv-once
                 onPointerEnter={hover(i)} onPointerLeave={() => clearTimeout(intent.current)}
               >
                 <h3>
@@ -147,6 +157,8 @@ export function ServicesAccordion() {
                 </h3>
                 <div className="sa__panel" id={`sa-p-${s.key}`} role="region" aria-labelledby={`sa-h-${s.key}`} inert={!on}>
                   <div className="sa__lead">
+                    {/* phones: the picture belongs to the card itself (the big stage is hidden there, and neither loads while hidden) */}
+                    <figure className="sa__pic">{seen.has(i) && <Art k={s.key} />}<figcaption>המחשה. הנתונים לדוגמה</figcaption></figure>
                     <p>{s.text}</p>
                     <ul className="sa__tags">
                       {s.areas.slice(0, SERVICE_LEAD).map((a, k) => <li key={a} style={{ ['--i' as string]: k } as CSSProperties}>{a}</li>)}
@@ -159,6 +171,7 @@ export function ServicesAccordion() {
                   </div>
                   <div className="sa__acts">
                     <LiquidCta onClick={() => ask(s.ask)}>לדבר על השירות</LiquidCta>
+                    <button type="button" className="sa__plans" onClick={() => plansFor(s.key)}><span>למסלולים</span><span className="sa__plans-x">&nbsp;שלנו</span></button>
                     <button type="button" className="sa__toggle" aria-expanded={on && more} onClick={expand}>{on && more ? 'להציג פחות' : `עוד ${rest} תחומים`}</button>
                   </div>
                 </div>

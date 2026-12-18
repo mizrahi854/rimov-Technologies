@@ -33,7 +33,8 @@ export function initReveals(root: HTMLElement) {
         duration: preset.duration, ease: 'power3.out',
         delay: (Number(preset.delay) || 0) + index * 0.07 + extra,
         // the home page breathes both ways: what came in on the way down goes back out on the way up
-        scrollTrigger: el.closest('.home2')
+        // (data-rv-once: for rows that move after they were measured, like an accordion's, which must never hide again)
+        scrollTrigger: el.closest('.home2') && !el.hasAttribute('data-rv-once')
           ? { trigger: el, start: 'top 90%', toggleActions: 'play none none reverse' }
           : { trigger: el, start: 'top 88%', once: true },
       },

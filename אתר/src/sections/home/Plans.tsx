@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { prefersReducedMotion } from '../../lib/gsap'
 import { scrollToHash } from '../../components/Transition'
 import { LiquidCta } from '../../components/LiquidCta'
 import { RMark, R_PATH } from '../../components/RMark'
@@ -34,11 +35,14 @@ function Items({ items, type }: { items: string[]; type: ProjectType }) {
   )
 }
 
-function Card({ p, type, active, onActive }: { p: Plan; type: ProjectType; active: boolean; onActive: () => void }) {
+function Card({ p, type, active, swipe, onActive }: { p: Plan; type: ProjectType; active: boolean; swipe: boolean; onActive: () => void }) {
   const card = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
   useEffect(() => tilt(card.current!, { max: p.key === 'growth' ? 1.6 : 3.5, lift: 4, host: card.current!.parentElement! }), [p.key])
+  // in the swipe deck a card folds back once it leaves the middle, so the deck is never taller than it needs
+  useEffect(() => { if (swipe && !active) setOpen(false) }, [swipe, active])
   const items = p.includes[type]
+  const lead = !swipe ? p.lead : p.key === 'growth' ? 4 : 6
   const typeLabel = PROJECT_TYPES.find((t) => t.key === type)!.label
   const choose = () => {
     dispatchEvent(new CustomEvent('rimov:plan', { detail: { type, plan: p.key } }))
@@ -59,8 +63,8 @@ function Card({ p, type, active, onActive }: { p: Plan; type: ProjectType; activ
         </div>
         <div className="pl__list">
           <p className="pl__for">מה כלול ב{type === 'site' ? 'אתר' : 'מערכת'}</p>
-          <Items items={items.slice(0, p.lead)} type={type} />
-          <div className="pl__rest" id={`pl-rest-${p.key}`} inert={!open}><div><Items items={items.slice(p.lead)} type={type} />{p.note && <p className="pl__note">{p.note}</p>}</div></div>
+          <Items items={items.slice(0, lead)} type={type} />
+          <div className="pl__rest" id={`pl-rest-${p.key}`} inert={!open}><div><Items items={items.slice(lead)} type={type} />{p.note && <p className="pl__note">{p.note}</p>}</div></div>
           <button type="button" className="pl__toggle" aria-expanded={open} aria-controls={`pl-rest-${p.key}`} onClick={() => { setOpen((v) => !v); window.setTimeout(queueRefresh, 650) }}>
             <i aria-hidden="true"><Plus /></i>{open ? 'להציג פחות' : `כל מה שכלול (${items.length})`}
           </button>
@@ -74,6 +78,8 @@ function Card({ p, type, active, onActive }: { p: Plan; type: ProjectType; activ
   )
 }
 
+const SWIPE = '(max-width: 760px)'
+
 /*
   Ways to work with RIMOV. One switch (website / custom system) rewrites all four cards in place.
   Not a price list: there are no prices, periods or hour quotas here. The button carries the project type and the plan
@@ -83,7 +89,63 @@ export function Plans() {
   const root = useRef<HTMLElement>(null)
   const [type, setType] = useState<ProjectType>('site')
   const [active, setActive] = useState<PlanKey>('growth')
+  const deck = useRef<HTMLUListElement>(null)
+  const landing = useRef(0)
+  useEffect(() => () => clearTimeout(landing.current), [])
+  const [swipe, setSwipe] = useState(() => matchMedia(SWIPE).matches)
   useEffect(() => liveWhileVisible(root.current!), [])
+  useEffect(() => {
+    const on = (e: Event) => setType((e as CustomEvent<ProjectType>).detail)
+    addEventListener('rimov:plans', on)
+    return () => removeEventListener('rimov:plans', on)
+  }, [])
+  useEffect(() => {
+    const mq = matchMedia(SWIPE), on = () => setSwipe(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
+
+  // phones: the finger moves the deck (native scrolling with snap); each card turns and recedes by its distance from the middle
+  useEffect(() => {
+    const ul = deck.current!
+    if (!swipe) return
+    const slots = [...ul.children] as HTMLElement[], cards = slots.map((s) => s.firstElementChild as HTMLElement)
+    const still = prefersReducedMotion()
+    let raf = 0
+    const paint = () => {
+      raf = 0
+      const r = ul.getBoundingClientRect(), mid = r.left + r.width / 2
+      let best = 0, near = Infinity
+      const off = slots.map((s, i) => {
+        const b = s.getBoundingClientRect(), d = (b.left + b.width / 2 - mid) / b.width
+        if (Math.abs(d) < near) { near = Math.abs(d); best = i }
+        return Math.max(-1.2, Math.min(1.2, d))
+      })
+      if (!still) off.forEach((d, i) => {
+        const a = Math.abs(d)
+        cards[i].style.transform = `translate3d(${(-d * 5).toFixed(2)}%, 0, 0) rotateY(${(-d * 20).toFixed(2)}deg) scale(${(1 - a * 0.09).toFixed(4)})`
+        cards[i].style.opacity = (1 - a * 0.4).toFixed(3)
+      })
+      setActive(PLANS[best].key)
+    }
+    const run = () => { if (!raf) raf = requestAnimationFrame(paint) }
+    paint()
+    ul.addEventListener('scroll', run, { passive: true })
+    const ro = new ResizeObserver(run)
+    ro.observe(ul)
+    return () => {
+      cancelAnimationFrame(raf); ro.disconnect(); ul.removeEventListener('scroll', run)
+      cards.forEach((c) => { c.style.transform = c.style.opacity = '' })
+    }
+  }, [swipe])
+  const goTo = (k: number) => {
+    const ul = deck.current!, r = ul.getBoundingClientRect(), b = ul.children[k].getBoundingClientRect()
+    // a finger moves one plan at a time; a tap on a name may cross several, so the snapping waits until it lands
+    ul.style.scrollSnapType = 'none'
+    clearTimeout(landing.current)
+    landing.current = window.setTimeout(() => { ul.style.scrollSnapType = '' }, 900)
+    ul.scrollBy({ left: b.left + b.width / 2 - (r.left + r.width / 2), behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+  }
 
   return (
     <section className="h2s plans" id="plans" ref={root} aria-labelledby="plans-title" data-noflow>
@@ -111,9 +173,12 @@ export function Plans() {
           ))}
         </fieldset>
 
-        <ul className="plans__grid" onPointerLeave={() => setActive('growth')}>
-          {PLANS.map((p) => <Card key={p.key} p={p} type={type} active={active === p.key} onActive={() => setActive(p.key)} />)}
+        <ul className="plans__grid" ref={deck} onPointerLeave={swipe ? undefined : () => setActive('growth')}>
+          {PLANS.map((p) => <Card key={p.key} p={p} type={type} active={active === p.key} swipe={swipe} onActive={() => { if (!swipe) setActive(p.key) }} />)}
         </ul>
+        <div className="plans__nav en" role="group" aria-label="בחירת מסלול">
+          {PLANS.map((p, k) => <button key={p.key} type="button" aria-pressed={active === p.key} onClick={() => goTo(k)}>{p.name}</button>)}
+        </div>
       </div>
     </section>
   )

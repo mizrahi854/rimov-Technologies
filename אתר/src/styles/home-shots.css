@@ -81,23 +81,27 @@
 @media (max-width: 1023px) {
 
   /* robot */
-  .rb2__stage { padding: 8px 10px 0; }
+  .rb2__stage { --H: max(100svh, 560px); height: var(--H); min-height: 0; padding: 0; }
   .rb2__wires { display: block; }
   .rb2__spark { display: block; }
-  .rb2__figbox { position: absolute; inset: 0; height: auto; align-items: center; }
-  .rb2__fig { height: auto; width: 44%; margin-top: 6%; }
-  .rb3__shots {
-    position: relative; inset: auto; display: flex; justify-content: space-between; gap: 0;
-    margin: 0; padding: 0;
-  }
+  /* the robot: standing on the bottom edge, as wide as the frame */
+  .rb2__figbox { position: absolute; inset: 0; height: auto; align-items: flex-end; }
+  .rb2__fig { flex: none; width: auto; height: 62%; margin: 0; margin-inline-start: 4%; }
   .rb3__spine, .rb3__shot::before { display: none !important; }
-  .rb3__col {
-    position: static; width: 33.5%; display: flex; flex-direction: column; justify-content: space-around;
-    gap: clamp(16px, 4.4vw, 34px); padding-block: 22px 10px;
+  .rb3__shots { position: absolute; inset: 0; display: block; margin: 0; padding: 0; }
+  .rb3__col { display: contents; }
+  .rb3__col .rb3__shot {
+    --row: calc((var(--H) * .392 - 74px) / 2);
+    --w: min(38%, calc((var(--row) - 33px) * 1.6));
+    position: absolute; width: var(--w); top: calc(74px + var(--row) * var(--k, 0));
   }
-  .rb3__col .rb3__shot { width: 100%; align-self: auto !important; }
+  .rb3__col--r .rb3__shot { right: 8px; }
+  .rb3__col--l .rb3__shot { left: 10px; }
+  .rb3__col .rb3__shot:nth-child(2) { --k: 1; }
+  /* the lower two pairs stand beside the head */
+  .rb3__col .rb3__shot:nth-child(n+3) { --row: calc(var(--H) * .15); --w: min(26%, calc((var(--row) - 46px) * 1.6)); top: calc(var(--H) * .405 + var(--row) * var(--k, 0)); }
+  .rb3__col .rb3__shot:nth-child(4) { --k: 1; }
   .rb3__shot img { height: auto; aspect-ratio: 1.6; border-radius: clamp(6px, 1.4vw, 12px); }
-  .rb3__cap { margin-top: 6px; font-size: clamp(10.5px, 2.9vw, 13px); line-height: 1.25; }
   .rb3__col--r .rb3__cap { justify-content: flex-start; }
   .rb3__col--l .rb3__cap { justify-content: flex-end; }
 }
@@ -108,10 +112,8 @@
 
   .rb2__track { height: 260svh; margin-top: 0; }
   .rb2__stage {
-    position: sticky; top: 0; height: 100svh; min-height: 0;
-    display: flex; flex-direction: column; justify-content: center; padding-top: 56px;
+    position: sticky; top: 0;
   }
-  .rb3__shots { width: 100%; }
 }
 
 /* ───────── Selected work: one row that rolls sideways as you scroll (phones and desktop) ───────── */
