@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { WORK, type WorkItem } from './home'
 import { PROJECTS, WORK_SLOTS } from './projects'
+import { caseOf, slugOf, type CaseStudy } from './case-studies'
 
 /**
  * Projects come from the admin (ניהול האתר → פרויקטים) through /app/api/site/work: name, description, type, year,
@@ -72,7 +73,8 @@ export function homeWork(live: LiveProject[] | null): WorkItem[] {
   const picked = [...live.filter((p) => p.featured), ...live.filter((p) => !p.featured && hasImg(p))].slice(0, 3)
   return picked.map((w, i) => {
     const known = WORK.find((k) => same(k.name, w.name))
-    const href = known?.href ?? (abs(w.url) || '/work')
+    // every project opens its own page on this site, never the client's domain
+    const href = known?.href.startsWith('/demo') ? known.href : `/work/${slugOf(w)}`
     return {
       id: known?.id ?? w.id,
       name: w.name,
@@ -82,7 +84,6 @@ export function homeWork(live: LiveProject[] | null): WorkItem[] {
       shots: w.shots.length ? three(w.shots) : w.images.length ? three(w.images) : known ? known.shots : three([]),
       shotsAlt: `מסכים מתוך ${w.name}`,
       href,
-      external: !known && /^https?:\/\//.test(href),
       wide: w.shots.length > 0,
       tint: known?.tint ?? TINTS[i % TINTS.length],
     }
@@ -117,4 +118,35 @@ export function workPage(live: LiveProject[] | null): WorkPageProject[] {
       images: [...w.shots, ...w.images],
     }
   })
+}
+
+/** One project page: the admin's text and images, with the longer explanation and site screens when there are any. */
+export type ProjectPage = {
+  slug: string; name: string; kind: string; year: string; url: string; lead: string; concept: boolean
+  built: string[]; about: string[]; made: string[]; photos: string[]; screens: CaseStudy['screens']
+}
+
+function projectPages(live: LiveProject[] | null): ProjectPage[] {
+  const list: LiveProject[] = live?.length ? live : Object.values(PROJECTS).map((p) => (
+    { id: p.id, featured: false, name: p.name, blurb: p.summary, kind: p.type, year: '', url: p.url, built: p.scope, shots: [], images: [] }))
+  return list.map((p) => {
+    const c = caseOf(p.name)
+    return {
+      slug: slugOf(p), name: p.name, kind: p.kind || c?.kind || '', year: p.year, url: abs(p.url),
+      lead: c?.lead ?? firstSentence(p.blurb), concept: c?.concept ?? /קונספט/.test(p.blurb),
+      built: p.built, about: c?.about ?? (p.blurb ? [p.blurb] : []), made: c?.made ?? [],
+      photos: [...new Set([...p.shots, ...p.images])], screens: c?.screens ?? [],
+    }
+  })
+}
+
+/** undefined while the admin is still answering. */
+export function useProjectPages(): ProjectPage[] | undefined {
+  const [list, setList] = useState<ProjectPage[]>()
+  useEffect(() => {
+    let on = true
+    load().then((l) => on && setList(projectPages(l)))
+    return () => { on = false }
+  }, [])
+  return list
 }

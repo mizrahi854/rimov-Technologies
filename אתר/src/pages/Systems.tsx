@@ -1,20 +1,14 @@
-import '@fontsource-variable/rubik/wght.css'
-import '../styles/systems.css'
-import '../styles/systems-demos.css'
 import { usePageMeta } from '../lib/meta'
 import { Faq, type QA } from '../components/Faq'
-import { SxTitle } from '../sections/systems/bits'
-import { DashboardHero } from '../sections/systems/DashboardHero'
-import { RobotSystems } from '../sections/shared/RobotSystems'
-import { Compare } from '../sections/systems/Compare'
-import { Chapters } from '../sections/systems/Chapters'
-import { Catalog } from '../sections/systems/Catalog'
-import { ProcessRing } from '../sections/systems/ProcessRing'
-import { FinalCta } from '../sections/systems/Closing'
+import { SysHero } from '../sections/sys/SysHero'
+import { Strings } from '../sections/sys/Strings'
+import { Modules } from '../sections/sys/Modules'
+import { Anywhere, SysSteps } from '../sections/sys/Anywhere'
+import '../styles/sys.css'
 
 /*
-  /systems — composition, type scale, light/dark rhythm and motion follow enigma.jetdomains.co.il (home page).
-  Copy, data, demos and brand are RIMOV's. All interface data on this page is illustrative and labelled.
+  /systems: the working system rises under a short headline, then the story of it: scattered tools cut loose,
+  the parts of a system, how people use it, and how it gets built. Every screen shown is a demo and says so.
 */
 
 const SYS_FAQ: QA[] = [
@@ -28,18 +22,16 @@ const SYS_FAQ: QA[] = [
 export default function Systems() {
   usePageMeta(
     'מערכות CRM ומערכות ניהול לאתרים | רימוב – RIMOV Technologies',
-    'מערכות CRM, מערכות ניהול לאתרים וכלי תפעול שנבנים לפי הדרך שבה אתם עובדים. דמו חי עם נתוני דוגמה, קטלוג מערכות ותהליך עבודה בחמישה שלבים.',
+    'מערכות CRM, מערכות ניהול לאתרים וכלי תפעול שנבנים לפי הדרך שבה אתם עובדים. דמו חי עם נתוני דוגמה והסבר על מה נכנס למערכת.',
   )
   return (
-    <div className="sx">
-      <DashboardHero />
-      <RobotSystems heading={<SxTitle id="rs-title" className="sx-t--c" light="מערכת אחת," bold="כל מה שהעסק מנהל" />} />
-      <Chapters />
-      <Catalog />
-      <Compare />
-      <ProcessRing />
+    <div className="st sy">
+      <SysHero />
+      <Strings />
+      <Modules />
+      <Anywhere />
+      <SysSteps />
       <Faq items={SYS_FAQ} title="שאלות על מערכות" id="sys-faq" />
-      <FinalCta />
     </div>
   )
 }

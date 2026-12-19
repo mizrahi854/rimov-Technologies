@@ -1,0 +1,41 @@
+/* The silver pages: /systems and /work/<project>. Light steel canvas, one orange curve, black gloss for the main action. */
+.st {
+  --o: #ff6800; --o-ink: #b23f00; --tx: #17181b; --tx-2: #5b5f68; --cv: #e9eaee; --cv-2: #f3f4f6; --hair: rgba(22, 26, 36, .09);
+  --f-head: 'Rubik Variable', 'Heebo', 'Arial Hebrew', Arial, sans-serif;
+  --raise: inset 0 1px 0 #fff, 0 1px 1px rgba(30, 36, 52, .1), 0 3px 5px rgba(30, 36, 52, .07), 0 14px 26px -12px rgba(30, 36, 52, .22);
+  --sec: clamp(88px, 10vw, 156px);
+  background: var(--cv); color: var(--tx); overflow-x: clip;
+}
+.st-h { font-family: var(--f-head); font-weight: 300; font-size: clamp(36px, 5vw, 76px); line-height: 1.04; letter-spacing: -.028em; text-wrap: balance; }
+.st-h strong { display: block; font-weight: 650; }
+.st-h em { font-style: normal; display: block; font-weight: 500; background: linear-gradient(180deg, #8d919a 10%, #c9ccd3 95%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .08em; }
+.st-p { margin-top: 20px; font-size: clamp(17px, 1.3vw, 19px); line-height: 1.6; color: var(--tx-2); max-width: 52ch; text-wrap: pretty; }
+.st-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding-inline: 15px; margin-bottom: 22px; border-radius: 11px; font-size: 14.5px; font-weight: 500; color: var(--o-ink); background: linear-gradient(#fff, #f4f5f7); box-shadow: var(--raise); }
+.st-chip svg { width: 16px; height: 16px; color: var(--o); }
+
+.st-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding-inline: 28px; border-radius: 99px; font-weight: 500; font-size: 16.5px; white-space: nowrap; transition: transform .2s var(--ease-out), box-shadow .3s var(--ease-out), background-color .2s; }
+.st-btn svg { width: 18px; height: 18px; transition: transform .3s var(--ease-out); }
+.st-btn--dark { color: #fff; background: linear-gradient(#3b3d43, #121316 62%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 -8px 14px -8px rgba(255, 255, 255, .16), 0 2px 3px rgba(12, 14, 20, .3), 0 18px 28px -12px rgba(12, 14, 20, .5); }
+.st-btn--light { color: var(--tx); background: linear-gradient(#fff, #f1f2f5); box-shadow: var(--raise); }
+.st-btn:active { transform: scale(.97); }
+@media (hover: hover) { .st-btn:hover { transform: translateY(-2px); } .st-btn:hover:active { transform: scale(.97); } .st-btn:hover svg { transform: translateX(-4px); } }
+.st-row { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* light arcs */
+.st-arcs { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: radial-gradient(60% 70% at 46% 50%, #f9fafc, transparent 75%), linear-gradient(105deg, #d9dce3, #eceef2 40%, #e3e5ea); }
+.st-arcs svg { position: absolute; top: 0; height: 900px; fill: none; overflow: visible; }
+.st-arcs__l { left: -4vw; width: 44vw; min-width: 420px; }
+.st-arcs__l path { stroke: #9aa2af; stroke-width: 46; filter: blur(30px); opacity: .62; }
+.st-arcs__l path + path { stroke: #fff; stroke-width: 30; filter: blur(16px); opacity: .9; }
+.st-arcs__r { right: -5vw; width: 42vw; min-width: 400px; animation: st-sway 14s ease-in-out infinite alternate; }
+.st-arcs__r .a1 { stroke: #ff7a2b; stroke-width: 130; filter: blur(46px); opacity: .68; }
+.st-arcs__r .a2 { stroke: #ff5a00; stroke-width: 54; filter: blur(22px); opacity: .85; }
+.st-arcs__r .a3 { stroke: #0c0d11; stroke-width: 44; filter: blur(17px); opacity: .88; }
+.st-arcs__r .a4 { stroke: #ffb98d; stroke-width: 5; filter: blur(3px); opacity: .9; }
+@keyframes st-sway { from { transform: translate3d(0, -10px, 0) rotate(-1.2deg); } to { transform: translate3d(-22px, 12px, 0) rotate(1.6deg); } }
+@media (max-width: 760px) {
+  .st-arcs svg { height: 640px; }
+  .st-arcs__r { right: -190px; min-width: 360px; } .st-arcs__l { left: -230px; }
+  .st-btn { min-height: 52px; padding-inline: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .st-arcs__r { animation: none; } }

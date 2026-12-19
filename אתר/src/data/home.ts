@@ -15,7 +15,6 @@ export type WorkItem = {
   shots: [string, string, string]
   shotsAlt: string
   href: string
-  external?: boolean
   concept?: boolean
   /** images are full landscape mockups (from the admin): show them whole, not cropped */
   wide?: boolean
@@ -30,7 +29,7 @@ export const WORK: WorkItem[] = [
     kind: 'אתר תדמית · ארגון סיוע',
     shots: ['/media/work/malachim-2-sm.webp', '/media/work/malachim-m.webp', '/media/work/malachim-1-sm.webp'],
     shotsAlt: 'מסכים מתוך האתר של מלאכים בדרכים',
-    href: '/work#wk-malachim',
+    href: '/work/malachim',
     tint: 'rgba(255, 196, 120, .5)',
   },
   {
@@ -40,7 +39,7 @@ export const WORK: WorkItem[] = [
     kind: 'אתר תדמית · הנדסה',
     shots: ['/media/work/tkhelet-2-sm.webp', '/media/work/tkhelet-m.webp', '/media/work/tkhelet-1-sm.webp'],
     shotsAlt: 'מסכים מתוך האתר של תכלת הנדסה',
-    href: '/work#wk-tkhelet',
+    href: '/work/tkhelet',
     tint: 'rgba(120, 190, 255, .5)',
   },
   {

@@ -22,6 +22,7 @@ const ORIGIN = 'https://rimov-technologies.com'
 
 const { SERVICES, STEPS, PLANS, PROJECT_TYPES, FAQ } = await import(new URL('../src/data/home.ts', import.meta.url))
 const { PROJECTS } = await import(new URL('../src/data/projects.ts', import.meta.url))
+const { CASE_STUDIES } = await import(new URL('../src/data/case-studies.ts', import.meta.url))
 const { site } = await import(new URL('../src/config/site.ts', import.meta.url).href).catch(() => ({ site: { phone: '050-512-0820' } }))
 
 const PHONE_LOCAL = site.phone || '050-512-0820'
@@ -146,10 +147,10 @@ ${nav}`,
     name: 'מערכות CRM ומערכות ניהול',
     title: 'מערכות CRM ומערכות ניהול לאתרים | רימוב – RIMOV Technologies',
     description:
-      'מערכות CRM, מערכות ניהול לאתרים וכלי תפעול שנבנים לפי הדרך שבה אתם עובדים. דמו חי עם נתוני דוגמה, קטלוג מערכות ותהליך עבודה בחמישה שלבים.',
+      'מערכות CRM, מערכות ניהול לאתרים וכלי תפעול שנבנים לפי הדרך שבה אתם עובדים. דמו חי עם נתוני דוגמה והסבר על מה נכנס למערכת.',
     schema: [organization, crumbs('מערכות CRM ומערכות ניהול', '/systems')],
     body: () => `
-<h1>מערכת אחת, כל מה שהעסק מנהל</h1>
+<h1>מערכת אחת לכל העסק</h1>
 <p>${esc(SERVICES.find((s) => s.key === 'crm').text)}</p>
 <p>מערכות CRM (לידים, תיקי לקוח, משימות ומעקב אחרי הצעות) ומערכות ניהול לאתרים, שבהן בעל האתר מעדכן פרויקטים, שירותים, גלריות ותוכן בעצמו. אפשר לראות דמו חי עם נתוני דוגמה ב-<a href="/demo">rimov-technologies.com/demo</a>.</p>
 ${contactBlock}
@@ -189,6 +190,18 @@ ${nav}`,
   },
 ]
 
+/* one file per project page; projects added later in the admin are served by the app itself (vercel.json: /work/:slug) */
+const projectPages = CASE_STUDIES.filter((c) => ['yoska-klain', 'eshkar'].includes(c.slug)).map((c) => ({
+  path: `/work/${c.slug}`,
+  file: `work-${c.slug}`,
+  name: c.name,
+  title: `${c.name}: ${c.kind} | RIMOV Technologies`,
+  description: c.lead,
+  schema: [organization, crumbs(c.name, `/work/${c.slug}`)],
+  body: () => `<h1>${esc(c.name)}</h1><p>${esc(c.lead)}</p><h2>על הפרויקט</h2>${c.about.map((t) => `<p>${esc(t)}</p>`).join('')}<h2>מה בנינו</h2>${c.made.map((t) => `<p>${esc(t)}</p>`).join('')}${contactBlock}${nav}`,
+}))
+pages.push(...projectPages)
+
 /* ───────── apply to the built template ───────── */
 const template = await readFile(join(dist, 'index.html'), 'utf8')
 
@@ -222,7 +235,7 @@ const day = new Date().toISOString().slice(0, 10)
 await writeFile(
   join(dist, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages
-    .filter((p) => !['/websites', '/ecommerce', '/systems', '/work'].includes(p.path)) // under construction: not offered to search engines
+    .filter((p) => !['/websites', '/ecommerce', '/work'].includes(p.path)) // under construction: not offered to search engines
     .map((p) => `  <url><loc>${ORIGIN}${p.path}</loc><lastmod>${day}</lastmod></url>`)
     .join('\n')}\n</urlset>\n`,
 )

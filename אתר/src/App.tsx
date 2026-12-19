@@ -11,6 +11,8 @@ import { Home } from './pages/Home'
 import { A11yFab } from './components/A11yFab'
 
 const UnderConstruction = lazy(() => import('./pages/UnderConstruction'))
+const Systems = lazy(() => import('./pages/Systems'))
+const ProjectPage = lazy(() => import('./pages/ProjectPage'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 const Privacy = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Privacy })))
 const Accessibility = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Accessibility })))
@@ -90,10 +92,11 @@ export function App() {
         <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/systems" element={<UnderConstruction />} />
+            <Route path="/systems" element={<Systems />} />
             <Route path="/websites" element={<UnderConstruction />} />
             <Route path="/ecommerce" element={<UnderConstruction />} />
             <Route path="/work" element={<UnderConstruction />} />
+            <Route path="/work/:slug" element={<ProjectPage />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/accessibility" element={<Accessibility />} />
             <Route path="*" element={<NotFound />} />
