@@ -28,9 +28,8 @@ function Project({ p }: { p: WorkItem }) {
   )
   return (
     <li className="sw2__item">
-      {p.external
-        ? <a href={p.href} className="sw2__link" target="_blank" rel="noopener noreferrer">{folder}</a>
-        : <TLink to={p.href} className="sw2__link">{folder}</TLink>}
+      {/* a project never sends the visitor to the client's own domain: it opens the projects page, which is under construction */}
+      <TLink to={p.external ? '/work' : p.href} className="sw2__link">{folder}</TLink>
     </li>
   )
 }
