@@ -15,8 +15,13 @@ module.exports = async function handler(req, res) {
   if (name.length < 2 || phone.replace(/\D/g, '').length < 9) return res.status(422).json({ ok: false, error: 'invalid' })
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return res.status(422).json({ ok: false, error: 'invalid' })
   try {
-    const r = await rpc('site_public_lead', {
+    const a = b.attribution && typeof b.attribution === 'object' ? b.attribution : {}
+    const r = await rpc('site_public_lead_attr', {
       p_data: { source: 'contact', sourceDetail: clean(b.source, 120) || 'אתר השיווק', contactName: name, phone, email, message },
+      p_attr: {
+        requestId: clean(a.requestId, 40), page: clean(a.page, 200), sid: clean(a.sid, 40), vid: clean(a.vid, 40), referrer: clean(a.referrer, 100),
+        utm_source: clean(a.utm_source, 60), utm_medium: clean(a.utm_medium, 60), utm_campaign: clean(a.utm_campaign, 80),
+      },
     })
     if (!r.ok) return res.status(502).json({ ok: false })
     return res.status(200).json({ ok: true })

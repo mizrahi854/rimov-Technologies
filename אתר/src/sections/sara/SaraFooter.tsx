@@ -341,9 +341,10 @@ export function SaraFooter() {
       setMsg('שולחים…')
       try {
         const website = (f.elements.namedItem('website') as HTMLInputElement).value
-        const res = await fetch(site.contactEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name.value.trim(), phone: phone.value.trim(), message: what, website, source: plan ? `מסלול ${planName} · ${typeName}` : 'טופס תחתון' }) })
+        const res = await fetch(site.contactEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name.value.trim(), phone: phone.value.trim(), message: what, website, source: plan ? `מסלול ${planName} · ${typeName}` : 'טופס תחתון', attribution: (window as unknown as { rimovAttribution?: () => unknown }).rimovAttribution?.() }) })
         const j = await res.json().catch(() => ({ ok: false }))
         if (!res.ok || !j.ok) throw new Error(String(res.status))
+        window.dispatchEvent(new Event('rimov:lead'))
         setMsg('הפנייה התקבלה. נחזור אליכם בהקדם.')
         f.reset()
         setPlan(null)

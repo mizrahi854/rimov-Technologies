@@ -1,7 +1,7 @@
 'use client';
 
 import {
-  BookOpenText, ChevronRight, Ellipsis, FileText, FolderKanban, Home, Images, Inbox, LayoutTemplate, ListChecks, PanelRightClose, PanelRightOpen,
+  BarChart3, BookOpenText, ChevronRight, Ellipsis, FileText, FolderKanban, Home, Images, Inbox, LayoutTemplate, ListChecks, PanelRightClose, PanelRightOpen,
   MessageSquareQuote, MonitorPlay, MonitorSmartphone, Search, Settings2, ShieldCheck, Sparkles, X,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -15,7 +15,13 @@ type Group = { label: string; items: Item[] };
 
 const all = () => true;
 export const NAV: Group[] = [
-  { label: 'סקירה', items: [{ href: '/site', label: 'בית', Icon: Home, allow: all, exact: true }] },
+  {
+    label: 'סקירה',
+    items: [
+      { href: '/site', label: 'בית', Icon: Home, allow: all, exact: true },
+      { href: '/site/analytics', label: 'אנליטיקה', Icon: BarChart3, allow: can.analytics },
+    ],
+  },
   {
     label: 'מכירות',
     items: [
@@ -43,6 +49,7 @@ export const NAV: Group[] = [
 const DOCK: Item[] = [
   { href: '/site', label: 'בית', Icon: Home, allow: all, exact: true },
   { href: '/site/leads', label: 'פניות', Icon: Inbox, allow: can.leads },
+  { href: '/site/analytics', label: 'אנליטיקה', Icon: BarChart3, allow: can.analytics },
   { href: '/site/pages', label: 'תוכן', Icon: FileText, allow: can.content },
   { href: '/site/demos', label: 'הדמיות', Icon: MonitorPlay, allow: all },
 ];

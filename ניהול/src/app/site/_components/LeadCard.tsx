@@ -11,6 +11,7 @@ import { useState, useTransition } from 'react';
 import { Sheet, Toast, useToast } from '@/app/references/_components/ui';
 import { BASE_PATH } from '@/config/base-path';
 import type { Capability } from '@/lib/site/quiz';
+import { channelLabel, pageName } from '@/lib/site/analytics';
 import { SOURCE_LABEL, STATUS_LABEL, type LeadDetail, type LeadStatus } from '@/lib/site/types';
 import { addLeadNote, createDemoLink, getLead, revokeDemoLink, updateLead } from '../actions';
 import { ago, dateTime, dueState, fromLocalInput, initial, preset, toLocalInput, when } from './format';
@@ -84,6 +85,9 @@ export function LeadCard({ initial: start, capabilities, templates, crm }: { ini
               {lead.phone && <><dt>טלפון</dt><dd dir="ltr" style={{ textAlign: 'right' }}>{lead.phone}</dd></>}
               {lead.email && <><dt>מייל</dt><dd dir="ltr" style={{ textAlign: 'right' }}>{lead.email}</dd></>}
               {lead.sourceDetail && <><dt>הגיע דרך</dt><dd>{lead.sourceDetail}</dd></>}
+              {lead.page && <><dt>נשלחה מעמוד</dt><dd>{pageName(lead.page)}</dd></>}
+              {lead.channel && <><dt>מקור הגעה</dt><dd>{channelLabel(lead.channel)}{lead.referrer ? ` · ${lead.referrer}` : ''}</dd></>}
+              {(lead.utmCampaign || lead.utmSource) && <><dt>קמפיין (UTM)</dt><dd dir="ltr" style={{ textAlign: 'right' }}>{[lead.utmSource, lead.utmMedium, lead.utmCampaign].filter(Boolean).join(' / ')}</dd></>}
             </dl>
         </section>
       </div>

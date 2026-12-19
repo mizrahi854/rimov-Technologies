@@ -28,14 +28,14 @@ const RANGE = {
   latin: 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD',
 };
 /** @font-face for the PDF body and footer: the output never depends on system fonts. */
-function fontFaces(weights: number[]) {
+export function fontFaces(weights: number[]) {
   return (['hebrew', 'latin'] as const)
     .flatMap((subset) => weights.map((w) =>
       `@font-face{font-family:'Heebo';font-style:normal;font-weight:${w};font-display:block;src:url(${font(subset, w)}) format('woff2');unicode-range:${RANGE[subset]};}`))
     .join('');
 }
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 // Next bundles route handlers with the react-server condition, where react-dom/server is a stub.
 // The PDF only needs plain static markup, so load the real renderer through Node at runtime.
@@ -66,7 +66,7 @@ function footerTemplate(agreement: AgreementRecord) {
 <span>${esc(f.left)}</span><span>עמוד <span class="pageNumber"></span> מתוך <span class="totalPages"></span></span><span dir="ltr" style="letter-spacing:.08em;font-weight:700">${esc(f.right)}</span></div>`;
 }
 
-async function launchBrowser() {
+export async function launchBrowser() {
   const puppeteer = (await import('puppeteer-core')).default;
   if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
     const chromium = (await import('@sparticuz/chromium')).default;

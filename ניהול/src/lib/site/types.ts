@@ -16,6 +16,7 @@ export const can = {
   content: (r: SiteRole) => r === 'admin' || r === 'editor',
   team: (r: SiteRole) => r === 'admin',
   demoLinks: (r: SiteRole) => r === 'admin' || r === 'sales',
+  analytics: (r: SiteRole) => r === 'admin' || r === 'sales',
 };
 
 export type LeadStatus = 'new' | 'contacted' | 'discovery' | 'proposal' | 'won' | 'irrelevant';
@@ -24,9 +25,9 @@ export type LeadSource = 'contact' | 'service' | 'quiz' | 'manual';
 export const STATUSES: { id: LeadStatus; label: string }[] = [
   { id: 'new', label: 'חדש' },
   { id: 'contacted', label: 'נוצר קשר' },
-  { id: 'discovery', label: 'שיחת אפיון' },
-  { id: 'proposal', label: 'נשלחה הצעה' },
-  { id: 'won', label: 'נסגר' },
+  { id: 'discovery', label: 'בטיפול' },
+  { id: 'proposal', label: 'הצעת מחיר' },
+  { id: 'won', label: 'נסגר בהצלחה' },
   { id: 'irrelevant', label: 'לא רלוונטי' },
 ];
 export const STATUS_LABEL = Object.fromEntries(STATUSES.map((s) => [s.id, s.label])) as Record<LeadStatus, string>;
@@ -58,6 +59,12 @@ export interface Lead {
   ownerEmail: string | null;
   nextAction: string | null;
   nextActionAt: string | null;
+  page?: string | null;
+  channel?: string | null;
+  referrer?: string | null;
+  utmSource?: string | null;
+  utmMedium?: string | null;
+  utmCampaign?: string | null;
   firstReplyAt: string | null;
 }
 

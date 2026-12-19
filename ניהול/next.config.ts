@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
     '/agreement/sign/[token]/**': ['./node_modules/@sparticuz/chromium/bin/**', './src/server/agreements/fonts/**', './src/components/agreements/document.css', './node_modules/react-dom/**', './node_modules/react/**', './node_modules/scheduler/**'],
     // Mockup Studio: Playwright's data files and the serverless Chromium binary.
     '/api/studio/**': ['./node_modules/playwright-core/**/*', './node_modules/@sparticuz/chromium/**/*'],
+    '/api/admin/analytics/**': ['./node_modules/@sparticuz/chromium/bin/**', './src/server/agreements/fonts/**'],
     '/api/admin/agreements/**': ['./node_modules/@sparticuz/chromium/bin/**', './src/server/agreements/fonts/**', './src/components/agreements/document.css', './node_modules/react-dom/**', './node_modules/react/**', './node_modules/scheduler/**'],
   },
   basePath: BASE_PATH,
