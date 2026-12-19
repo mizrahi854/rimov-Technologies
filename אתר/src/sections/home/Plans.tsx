@@ -42,7 +42,8 @@ function Card({ p, type, active, swipe, onActive }: { p: Plan; type: ProjectType
   // in the swipe deck a card folds back once it leaves the middle, so the deck is never taller than it needs
   useEffect(() => { if (swipe && !active) setOpen(false) }, [swipe, active])
   const items = p.includes[type]
-  const lead = !swipe ? p.lead : p.key === 'growth' ? 4 : 6
+  // phones show five key items; the rest sit behind one button that says how many more there are
+  const lead = !swipe ? p.lead : 5
   const typeLabel = PROJECT_TYPES.find((t) => t.key === type)!.label
   const choose = () => {
     dispatchEvent(new CustomEvent('rimov:plan', { detail: { type, plan: p.key } }))
@@ -66,7 +67,7 @@ function Card({ p, type, active, swipe, onActive }: { p: Plan; type: ProjectType
           <Items items={items.slice(0, lead)} type={type} />
           <div className="pl__rest" id={`pl-rest-${p.key}`} inert={!open}><div><Items items={items.slice(lead)} type={type} />{p.note && <p className="pl__note">{p.note}</p>}</div></div>
           <button type="button" className="pl__toggle" aria-expanded={open} aria-controls={`pl-rest-${p.key}`} onClick={() => { setOpen((v) => !v); window.setTimeout(queueRefresh, 650) }}>
-            <i aria-hidden="true"><Plus /></i>{open ? 'להציג פחות' : `כל מה שכלול (${items.length})`}
+            <i aria-hidden="true"><Plus /></i>{open ? 'להציג פחות' : `כל מה שכלול במסלול +${items.length - lead}`}
           </button>
         </div>
         <div className="pl__act">

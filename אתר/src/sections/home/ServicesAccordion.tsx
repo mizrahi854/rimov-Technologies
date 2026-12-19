@@ -157,8 +157,6 @@ export function ServicesAccordion() {
                 </h3>
                 <div className="sa__panel" id={`sa-p-${s.key}`} role="region" aria-labelledby={`sa-h-${s.key}`} inert={!on}>
                   <div className="sa__lead">
-                    {/* phones: the picture belongs to the card itself (the big stage is hidden there, and neither loads while hidden) */}
-                    <figure className="sa__pic">{seen.has(i) && <Art k={s.key} />}<figcaption>המחשה. הנתונים לדוגמה</figcaption></figure>
                     <p>{s.text}</p>
                     <ul className="sa__tags">
                       {s.areas.slice(0, SERVICE_LEAD).map((a, k) => <li key={a} style={{ ['--i' as string]: k } as CSSProperties}>{a}</li>)}

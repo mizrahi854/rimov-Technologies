@@ -52,6 +52,8 @@ export default function NevoStage() {
   }, [still])
 
   const toggle = () => { held.current = playing; setPlaying(!playing); sync.current() }
+  // starts the whole demo again from the first frame and keeps it playing
+  const replay = () => { held.current = false; setPlaying(true); tlRef.current?.restart(); sync.current() }
 
   return (
     <>
@@ -64,7 +66,12 @@ export default function NevoStage() {
           <div className="nv-cur"><i className="nv-cur__r" /><svg className="nv-cur__a" viewBox="0 0 24 24"><path d="M5 3.2 19 11l-6.3 1.7L9.8 19z" /></svg><i className="nv-cur__a nv-cur__t" /></div>
         </div>
       </div>
-      {!still && <button type="button" className="nvs__pause" onClick={toggle}><Glyph on={playing} />{playing ? 'השהיית ההדמיה' : 'הפעלת ההדמיה'}</button>}
+      {!still && (
+        <div className="nvs__ctrls">
+          <button type="button" className="nvs__pause" onClick={toggle}><Glyph on={playing} />{playing ? 'השהיית ההדמיה' : 'הפעלת ההדמיה'}</button>
+          <button type="button" className="nvs__replay" onClick={replay}>הפעלה מחדש</button>
+        </div>
+      )}
     </>
   )
 }

@@ -251,3 +251,11 @@
 .sw .f-plan__types button[aria-pressed=true]{background:#fff;color:#141414}
 .sw .f-plan button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media (max-width: 900px){.sw .f-plan{padding:8px}.sw .f-plan__name{padding-inline-start:10px}.sw .f-plan__types{flex-wrap:wrap}.sw .f-plan__types button{white-space:nowrap;min-height:42px}}
+
+/* phones: the send button sits centred under the form, a little closer to it, and the spacing is tighter */
+@media (max-width: 560px){
+  .sw .f-cta{grid-template-columns:minmax(0,1fr);row-gap:14px}
+  .sw .f-cta-main,.sw .f-cta-note{grid-column:1 / -1}
+  .sw .f-go{grid-column:1 / -1;justify-self:center;width:88px;margin-top:-6px}
+  .sw .f-cta-note .f-form{margin-top:16px;gap:8px}
+}
