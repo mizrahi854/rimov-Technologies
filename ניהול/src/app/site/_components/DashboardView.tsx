@@ -4,7 +4,7 @@ import { can, SOURCE_LABEL, STATUS_LABEL, STATUSES, type Dashboard } from '@/lib
 import { ago, dueState, initial, when } from './format';
 
 const STATUS_COLOR: Record<string, string> = {
-  new: '#d5ff3f',
+  new: '#ff6800',
   contacted: '#b9cdf3',
   discovery: '#cdbbf2',
   proposal: '#ffd29e',

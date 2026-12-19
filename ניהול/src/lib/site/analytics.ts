@@ -48,13 +48,13 @@ export const CHANNEL_LABEL: Record<string, string> = {
 };
 export const CHANNEL_COLOR: Record<string, string> = {
   google: '#7c9cff',
-  instagram: '#ff8f6b',
+  instagram: '#d6457f',
   facebook: '#5b7cfa',
   tiktok: '#35d3c8',
   direct: '#c9cbd1',
   referral: '#b79cff',
   paid: '#ffc24d',
-  utm: '#d5ff3f',
+  utm: '#8a5cf6',
 };
 export const channelLabel = (c: string | null | undefined) => CHANNEL_LABEL[c ?? ''] ?? (c || 'לא ידוע');
 

@@ -47,7 +47,7 @@ const FEED_ICON: Record<string, { Icon: typeof Eye; bg: string }> = {
   visit: { Icon: Users, bg: '#d7e3ff' },
   page_view: { Icon: Eye, bg: '#e9eaec' },
   click: { Icon: MousePointerClick, bg: '#e9eaec' },
-  cta: { Icon: Target, bg: '#e6f2b6' },
+  cta: { Icon: Target, bg: '#ffe3cf' },
   whatsapp: { Icon: MessageCircle, bg: '#d9f3e2' },
   phone: { Icon: Phone, bg: '#ffeccf' },
   email: { Icon: Mail, bg: '#ece4fb' },
@@ -56,7 +56,7 @@ const FEED_ICON: Record<string, { Icon: typeof Eye; bg: string }> = {
   form_view: { Icon: FileText, bg: '#e9eaec' },
   form_start: { Icon: PenLine, bg: '#ffeccf' },
   form_abandon: { Icon: PenLine, bg: '#ffd9c7' },
-  lead: { Icon: Rocket, bg: '#d5ff3f' },
+  lead: { Icon: Rocket, bg: '#ff6800' },
 };
 
 function eventLine(e: LiveEvent) {
