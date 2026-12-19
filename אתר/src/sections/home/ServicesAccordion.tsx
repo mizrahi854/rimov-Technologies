@@ -3,17 +3,9 @@ import { scrollToHash } from '../../components/Transition'
 import { LiquidCta } from '../../components/LiquidCta'
 import { prefersReducedMotion } from '../../lib/gsap'
 import { queueRefresh } from '../../lib/reveal'
-import { liveWhileVisible, tilt } from '../../lib/tilt'
+import { liveWhileVisible } from '../../lib/tilt'
 import { SERVICES, SERVICE_LEAD, type ProjectType, type ServiceKey } from '../../data/home'
 
-const ART: Record<ServiceKey, { w: number; h: number; alt: string }> = {
-  site: { w: 998, h: 666, alt: 'המחשת ממשק: עיצוב ופיתוח אתרים, פלטפורמות מותאמות ורספונסיביות' },
-  landing: { w: 1080, h: 664, alt: 'המחשת ממשק: דף נחיתה עם טופס ובדיקות A/B' },
-  store: { w: 998, h: 618, alt: 'המחשת ממשק: חנות אונליין עם עגלת קניות ותשלום' },
-  crm: { w: 1080, h: 664, alt: 'המחשת ממשק: מערכת CRM ו־SaaS מותאמת' },
-  app: { w: 1080, h: 664, alt: 'המחשת ממשק: אפליקציה לנייד ותהליך אוטומציה' },
-  care: { w: 998, h: 556, alt: 'המחשת ממשק: לוח תחזוקה ופיתוח שוטף' },
-}
 /** which side of the plans switch each service belongs to (care fits both: the switch stays where it is) */
 const TYPE: Partial<Record<ServiceKey, ProjectType>> = { site: 'site', landing: 'site', store: 'site', crm: 'system', app: 'system' }
 const STEP = 8000 // how long each service stays open while the section plays by itself
@@ -30,15 +22,6 @@ function plansFor(k: ServiceKey) {
   scrollToHash('#plans')
 }
 
-function Art({ k }: { k: ServiceKey }) {
-  const a = ART[k]
-  return (
-    <picture>
-      <source srcSet={`/media/home/services/${k}.avif`} type="image/avif" />
-      <img src={`/media/home/services/${k}.webp`} width={a.w} height={a.h} alt={a.alt} loading="lazy" decoding="async" draggable={false} />
-    </picture>
-  )
-}
 
 /*
   Our services, as one accordion: a milky capsule per service, the open one a charcoal card.
@@ -49,17 +32,14 @@ function Art({ k }: { k: ServiceKey }) {
 export function ServicesAccordion() {
   const root = useRef<HTMLElement>(null)
   const list = useRef<HTMLOListElement>(null)
-  const object = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(0)
   const [more, setMore] = useState(false)
   const [auto, setAuto] = useState(false)
   const [live, setLive] = useState(false)
-  const [seen, setSeen] = useState<ReadonlySet<number>>(() => new Set([0]))
   const intent = useRef(0)
   const touched = useRef(false)
 
-  const load = useCallback((i: number) => setSeen((s) => (s.has(i) ? s : new Set(s).add(i))), [])
-  const show = useCallback((i: number) => { load(i); setMore(false); setOpen(i) }, [load])
+  const show = useCallback((i: number) => { setMore(false); setOpen(i) }, [])
   const stop = () => { touched.current = true; setAuto(false) }
 
   // one shared height for the open panel
@@ -82,7 +62,6 @@ export function ServicesAccordion() {
     return () => ro.disconnect()
   }, [])
 
-  useEffect(() => tilt(object.current!, { max: 9, host: object.current!.parentElement! }), [])
   useEffect(() => liveWhileVisible(root.current!, (on) => {
     setLive(on)
     // only where there is a mouse: on a phone the list would move under the reader's thumb
@@ -90,10 +69,9 @@ export function ServicesAccordion() {
   }), [])
   useEffect(() => {
     if (!auto || !live) return
-    load((open + 1) % SERVICES.length)
     const t = window.setTimeout(() => show((open + 1) % SERVICES.length), STEP)
     return () => clearTimeout(t)
-  }, [auto, live, open, load, show])
+  }, [auto, live, open, show])
   useEffect(() => () => clearTimeout(intent.current), [])
 
   const pick = (i: number, row: HTMLElement) => {
@@ -112,7 +90,6 @@ export function ServicesAccordion() {
   }
   const hover = (i: number) => (e: RPointerEvent) => {
     if (e.pointerType !== 'mouse') return
-    load(i)
     clearTimeout(intent.current)
     if (i === open || more) return // an expanded card is being read: only a click closes it
     intent.current = window.setTimeout(() => show(i), 170)
@@ -126,19 +103,11 @@ export function ServicesAccordion() {
           <p className="shd__eyebrow en" data-rv="text"><i aria-hidden="true" />Services</p>
           <h2 className="sa__title" id="sa-title" data-rv="title">פתרונות דיגיטליים. <strong>בהתאמה מדויקת לעסק שלכם.</strong></h2>
           <p className="sa__text" data-rv="text">ממחקר ואפיון ועד לעיצוב, פיתוח והשקה. אנחנו יוצרים אתרים, מערכות ומוצרים דיגיטליים שנבנים סביב העסק, האנשים והדרך שבה הם עובדים.</p>
-          <figure className="sa__stage" data-rv="visual">
-            <div className="sa__object" ref={object}>
-              {SERVICES.map((s, i) => {
-                return <div key={s.key} className={`sa__art${i === open ? ' is-on' : ''}`} aria-hidden={i !== open}>{seen.has(i) && <Art k={s.key} />}</div>
-              })}
-            </div>
-            <figcaption>המחשה. הנתונים במסכים לדוגמה</figcaption>
-            {auto && (
-              <button type="button" className="sa__pause" onClick={stop} aria-label="עצירת המעבר האוטומטי בין השירותים">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
-              </button>
-            )}
-          </figure>
+          {auto && (
+            <button type="button" className="sa__pause" onClick={stop} aria-label="עצירת המעבר האוטומטי בין השירותים">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
+            </button>
+          )}
         </div>
 
         <ol className="sa__list" ref={list}>
