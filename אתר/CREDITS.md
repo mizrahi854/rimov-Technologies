@@ -21,6 +21,7 @@
 | רכיב | רישיון | הערה |
 |---|---|---|
 | Simple Icons (לוגואי הכלים בפס "Tools we use", `src/data/logos.ts`) | CC0 1.0 | https://simpleicons.org. הלוגואים שייכים לבעליהם ומוצגים כהפניה לטכנולוגיה בשימוש בלבד. |
+| לוגואים של WhatsApp, Instagram, Gmail, Google Calendar ו-Slack בהדמיית NEVO (`src/sections/home/nevo/ui.tsx`) | סימנים מסחריים של בעליהם | מוצגים בצבעי המקור, להמחשת אינטגרציות בלבד, ללא שיוך או חסות |
 | אייקוני ממשק | נבנו בעצמנו (SVG) | |
 
 ## תמונות ווידאו
