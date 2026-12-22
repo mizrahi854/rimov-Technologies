@@ -40,7 +40,7 @@ const ROUTES: { path: string; Page: PageComponent }[] = [
 export async function preloadRoute(pathname: string) {
   if (/^\/demo(\/|$)/.test(pathname)) return
   const p = pathname.replace(/(.)\/+$/, '$1')
-  if (p === '/') { await HomeRest.preload(); return }
+  if (p === '/') { void HomeRest.preload().catch(() => {}); return } // the first screen does not wait for what is below it
   const hit = ROUTES.find((r) => matchPath(r.path, p))
   await Promise.all([(hit?.Page ?? NotFound).preload(), NotFound.preload()])
 }

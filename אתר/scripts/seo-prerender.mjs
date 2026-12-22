@@ -112,7 +112,8 @@ function assets(module) {
   }
   if (module) { if (!manifest[module]) throw new Error(`seo-prerender: ${module} is not in the build`); walk(module) }
   const fresh = (f) => !template.includes(f)
-  return [...css].filter(fresh).map((f) => `<link rel="stylesheet" crossorigin href="/${f}">`).concat([...js].filter(fresh).map((f) => `<link rel="modulepreload" crossorigin href="/${f}">`)).join('\n    ')
+  const styles = [...css].filter(fresh).map((f) => `<link rel="stylesheet" crossorigin href="/${f}">`)
+  return { styles, scripts: [...js].filter(fresh).map((f) => `<link rel="modulepreload" crossorigin href="/${f}">`) }
 }
 
 function file({ path, title, description, noindex, robots = true, canonical = true, image = '/og/home.jpg', html = '', module, ld }) {
@@ -138,9 +139,12 @@ function file({ path, title, description, noindex, robots = true, canonical = tr
   else { swap(/\s*<meta property="og:url"[^>]*>/, '', 'og:url'); swap(/\s*<link rel="canonical"[^>]*>/, '', 'canonical') }
   // only the home page shows the sculpture: elsewhere the preload would be a wasted download
   if (path !== '/') swap(/\s*<link rel="preload" as="image"[^>]*>/, '', 'sculpture preload')
-  const add = [assets(module), ld && `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': ld }).replace(/</g, '\\u003c')}</script>`].filter(Boolean).join('\n    ')
+  // on the home page this is what is below the first screen: its styles come after the HTML and its code loads by itself,
+  // so neither holds back the opening
+  const own = assets(module), home = path === '/'
+  const add = [...(home ? [] : [...own.styles, ...own.scripts]), ld && `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': ld }).replace(/</g, '\\u003c')}</script>`].filter(Boolean).join('\n    ')
   if (add) swap(/<\/head>/, `  ${add}\n  </head>`, '</head>')
-  swap(/<div id="root"><\/div>/, `<div id="root">${html}</div>`, 'root')
+  swap(/<div id="root"><\/div>/, `<div id="root">${html}</div>${home ? own.styles.map((l) => `\n    ${l}`).join('') : ''}`, 'root')
   return out
 }
 async function save(name, text) {
