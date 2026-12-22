@@ -132,4 +132,32 @@ export async function renderFinal(jobId: string, c: Comp, scale: number, format:
   return json<{ url: string; path: string; bytes: number; width: number; height: number }>(res);
 }
 
+/** Shrinks a photo in the browser (long side 3200px, WebP) so it fits the request limit. */
+async function fitPhoto(file: File): Promise<File> {
+  let bmp: ImageBitmap;
+  try { bmp = await createImageBitmap(file); } catch { throw new StudioError('bad_image'); }
+  for (const [side, q] of [[3200, 0.92], [2800, 0.86], [2400, 0.8], [1800, 0.75]] as const) {
+    const k = Math.min(1, side / Math.max(bmp.width, bmp.height));
+    const cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.round(bmp.width * k));
+    cv.height = Math.max(1, Math.round(bmp.height * k));
+    cv.getContext('2d')!.drawImage(bmp, 0, 0, cv.width, cv.height);
+    const blob: Blob | null = await new Promise((res) => cv.toBlob(res, 'image/webp', q));
+    if (blob && blob.size <= 3_800_000) { bmp.close(); return new File([blob], 'template.webp', { type: 'image/webp' }); }
+  }
+  bmp.close();
+  throw new StudioError('too_large');
+}
+
+/** Saves a template made from the user's own photo; `quad` = the screen's four corners as 0..1 fractions (TL, TR, BR, BL). */
+export async function createCustomTemplate(photo: File, name: string, kind: 'phone' | 'laptop', quad: number[][]) {
+  const fd = new FormData();
+  fd.set('file', await fitPhoto(photo));
+  fd.set('name', name);
+  fd.set('kind', kind);
+  fd.set('quad', JSON.stringify(quad));
+  return fetch(`${API}/custom-template`, { method: 'POST', body: fd }).then((r) => json<{ template: TemplateMeta }>(r)).then((d) => d.template);
+}
+export const deleteCustomTemplate = (id: string) => fetch(`${API}/custom-template?id=${encodeURIComponent(id)}`, { method: 'DELETE' }).then((r) => json<{ ok: true }>(r));
+
 export const templatePreviewUrl = (id: string) => `${API}/template-preview?id=${encodeURIComponent(id)}`;

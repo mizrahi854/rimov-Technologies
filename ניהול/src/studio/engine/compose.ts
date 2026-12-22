@@ -2,7 +2,7 @@
 // @ts-nocheck — pixel/matrix hot loops index typed arrays directly; covered by tests/unit/studio-engine.test.ts
 import sharp from 'sharp';
 import { homographyFromPoints, applyHomography, type Pt } from './homography';
-import { getTemplate, rawAssets, type TemplateScreen } from './templates';
+import { getTemplate, rawAssets, type StudioTemplate, type TemplateScreen } from './templates';
 
 /**
  * Which part of a screenshot is shown on a device screen.
@@ -130,6 +130,11 @@ async function paintScreen(
   }
 }
 
+export interface TemplateAssets {
+  base: Buffer;
+  mattes: Buffer[];
+}
+
 /**
  * Builds a finished mockup: the device frame, lighting and shadows come from the template; every
  * screen is a real screenshot placed with a perspective transform and the screen's own mask.
@@ -137,10 +142,14 @@ async function paintScreen(
 export async function composeMockup(templateId: string, slots: SlotInput[], opts: ComposeOptions = {}): Promise<Buffer> {
   const tpl = getTemplate(templateId);
   if (!tpl) throw new Error('unknown template');
+  return composeWith(tpl, rawAssets(templateId), slots, opts);
+}
+
+/** Same, for a template that is not built in (the ones users make from their own photos). */
+export async function composeWith(tpl: StudioTemplate, assets: TemplateAssets, slots: SlotInput[], opts: ComposeOptions = {}): Promise<Buffer> {
   const scale = Math.min(5, Math.max(0.5, opts.scale ?? 3));
   const W = Math.round(tpl.width * scale);
   const H = Math.round(tpl.height * scale);
-  const assets = rawAssets(templateId);
 
   const { data } = await raw3(assets.base, W, H, scale > 1.2);
   const out = new Uint8ClampedArray(data);

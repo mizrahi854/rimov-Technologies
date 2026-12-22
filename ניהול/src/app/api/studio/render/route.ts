@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { clampCrop, composeMockup, type SlotInput } from '@/studio/engine/compose';
-import { getTemplate } from '@/studio/engine/templates';
+import { clampCrop, composeMockup, composeWith, type SlotInput } from '@/studio/engine/compose';
+import { rawAssets } from '@/studio/engine/templates';
+import { findTemplate, loadCustomAssets } from '@/studio/server/custom-templates';
 import { bad, studioUser, unauthorized } from '@/studio/server/auth';
 import { capturePath, isId, loadJob, newId } from '@/studio/server/job';
 import { getFile, mimeOf, putFile, urlsFor } from '@/studio/server/store';
@@ -8,6 +9,8 @@ import { getFile, mimeOf, putFile, urlsFor } from '@/studio/server/store';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
+
+const isBuiltIn = (id: string) => { try { return !!rawAssets(id); } catch { return false; } };
 
 interface Body {
   jobId?: string;
@@ -31,7 +34,7 @@ export async function POST(req: NextRequest) {
     return bad('invalid_body');
   }
   if (!isId(body.jobId)) return bad('invalid_job');
-  const tpl = getTemplate(String(body.templateId));
+  const tpl = await findTemplate(String(body.templateId));
   if (!tpl) return bad('invalid_template');
   const job = await loadJob(body.jobId);
   if (!job) return bad('invalid_job', 404);
@@ -47,18 +50,24 @@ export async function POST(req: NextRequest) {
     }
   }
 
+  // Built-in templates ship their assets; the ones users made are loaded from storage.
+  const build = async (scale: number, format: 'png' | 'webp', quality: number) =>
+    'custom' in tpl || !isBuiltIn(tpl.id)
+      ? composeWith(tpl, await loadCustomAssets(tpl.id), slots, { scale, format, quality })
+      : composeMockup(tpl.id, slots, { scale, format, quality });
+
   try {
     if (body.persist) {
       const format = body.format === 'webp' ? 'webp' : 'png';
       const scale = Math.min(5, Math.max(1, Number(body.scale) || 3));
-      const image = await composeMockup(tpl.id, slots, { scale, format, quality: 95 });
+      const image = await build(scale, format, 95);
       const path = `jobs/${job.id}/renders/${newId()}.${format}`;
       await putFile(path, image);
       const urls = await urlsFor([path]);
       return NextResponse.json({ url: urls[path], path, bytes: image.length, width: Math.round(tpl.width * scale), height: Math.round(tpl.height * scale), mime: mimeOf(path) });
     }
     const scale = Math.min(2.2, Math.max(0.8, Number(body.scale) || 1.5));
-    const image = await composeMockup(tpl.id, slots, { scale, format: 'webp', quality: 84 });
+    const image = await build(scale, 'webp', 84);
     return new NextResponse(new Uint8Array(image), { headers: { 'Content-Type': 'image/webp', 'Cache-Control': 'no-store' } });
   } catch (e) {
     console.error('[studio] render failed:', e instanceof Error ? e.message : e);

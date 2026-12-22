@@ -9,6 +9,7 @@ import { DEFAULT_CROP, deviceOf, errText, type Capture, type Comp, type JobDto, 
 import { makeZip, saveBlob } from '../_lib/zip';
 import { Editor } from './Editor';
 import { Library } from './Library';
+import { TemplateMaker } from './TemplateMaker';
 import { useMockupPreview } from './preview';
 
 const MAX_PICKS = 3;
@@ -42,6 +43,7 @@ export function StudioApp() {
   const [format, setFormat] = useState<'png' | 'webp'>('png');
   const [withOriginals, setWithOriginals] = useState(true);
   const [elapsed, setElapsed] = useState(0);
+  const [making, setMaking] = useState(false);
   const abort = useRef<AbortController | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -237,6 +239,7 @@ export function StudioApp() {
                 {phase === 'scanning' ? 'סורק…' : 'צלם והרכב'}
               </button>
               <p id="mk-url-help" className="mk-note">אפשר לצלם רק אתרים ציבוריים. כתובות פנימיות וכתובות IP פרטיות חסומות.</p>
+              <button type="button" className="mk-btn mk-btn--sm mk-btn--ghost" onClick={() => setMaking(true)}><Plus size={14} /> תבנית מהתמונה שלי</button>
               {error && <p className="mk-error" role="alert">{error}</p>}
             </form>
           </div>
@@ -389,10 +392,13 @@ export function StudioApp() {
         {busy && tab === 'library' && <p className="mk-note" role="status"><Loader2 size={14} className="mk-spin" /> {busy}</p>}
       </main>
 
+      {making && <TemplateMaker onClose={() => setMaking(false)} onCreated={(t) => { setTemplates((ts) => [...ts, t]); setMaking(false); }} />}
+
       {editingComp && (
         <Editor
           job={job}
           templates={templates}
+          onTemplates={setTemplates}
           comp={editingComp}
           onChange={patchComp}
           onClose={() => setEditing(null)}

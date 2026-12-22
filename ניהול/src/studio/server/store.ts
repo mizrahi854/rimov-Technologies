@@ -11,11 +11,12 @@ import { supabaseServer } from '@/server/supabase';
  * - Local development: .local-db/studio.
  * Layout:  jobs/<job>/job.json · jobs/<job>/captures/<id>.webp · jobs/<job>/overview-<device>.webp
  *          jobs/<job>/renders/<id>.<png|webp>
+ *          templates/<id>/meta.json · templates/<id>/base.webp   (templates users made from their own photos)
  */
 export const STUDIO_BUCKET = 'mockup-studio';
 const LOCAL_DIR = path.join(process.cwd(), '.local-db', 'studio');
 
-const SAFE = /^jobs\/[0-9a-f-]{36}\/(job\.json|overview-(desktop|mobile)\.webp|captures\/[0-9a-f-]{36}\.webp|renders\/[0-9a-f-]{36}\.(png|webp|jpg))$/;
+const SAFE = /^(jobs\/[0-9a-f-]{36}\/(job\.json|overview-(desktop|mobile)\.webp|captures\/[0-9a-f-]{36}\.webp|renders\/[0-9a-f-]{36}\.(png|webp|jpg))|templates\/[0-9a-f-]{36}\/(meta\.json|base\.webp))$/;
 export const isStudioPath = (p: string) => SAFE.test(p);
 const assertPath = (p: string) => {
   if (!isStudioPath(p)) throw new Error('bad path');
@@ -27,7 +28,7 @@ export const mimeOf = (p: string) => MIME[p.split('.').pop() ?? ''] ?? 'applicat
 // Small per-instance cache: previews re-read the same screenshots many times.
 const cache = new Map<string, Buffer>();
 function remember(p: string, b: Buffer) {
-  if (!/captures\//.test(p)) return;
+  if (!/captures\/|templates\//.test(p)) return;
   cache.set(p, b);
   if (cache.size > 24) cache.delete(cache.keys().next().value as string);
 }
@@ -126,4 +127,29 @@ export async function listJobIds(): Promise<{ id: string; at: number }[]> {
   const sb = await supabaseServer();
   const { data } = await sb.storage.from(STUDIO_BUCKET).list('jobs', { limit: 100, sortBy: { column: 'created_at', order: 'desc' } });
   return (data ?? []).filter((f) => /^[0-9a-f-]{36}$/.test(f.name)).map((f) => ({ id: f.name, at: Date.parse(f.created_at ?? '') || 0 })).slice(0, 30);
+}
+
+/** Ids of the templates users made from their own photos. */
+export async function listTemplateIds(): Promise<string[]> {
+  if (backendMode() === 'local') {
+    try {
+      return (await readdir(path.join(LOCAL_DIR, 'templates'))).filter((n) => /^[0-9a-f-]{36}$/.test(n));
+    } catch {
+      return [];
+    }
+  }
+  const sb = await supabaseServer();
+  const { data } = await sb.storage.from(STUDIO_BUCKET).list('templates', { limit: 200 });
+  return (data ?? []).map((f) => f.name).filter((n) => /^[0-9a-f-]{36}$/.test(n));
+}
+
+export async function removeTemplate(id: string) {
+  if (!/^[0-9a-f-]{36}$/.test(id)) return;
+  if (backendMode() === 'local') {
+    await rm(path.join(LOCAL_DIR, 'templates', id), { recursive: true, force: true });
+  } else {
+    const sb = await supabaseServer();
+    await sb.storage.from(STUDIO_BUCKET).remove([`templates/${id}/meta.json`, `templates/${id}/base.webp`]);
+  }
+  for (const k of [...cache.keys()]) if (k.includes(id)) cache.delete(k);
 }

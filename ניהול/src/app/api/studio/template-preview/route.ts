@@ -1,7 +1,8 @@
 import { type NextRequest } from 'next/server';
 import sharp from 'sharp';
-import { composeMockup } from '@/studio/engine/compose';
+import { composeMockup, composeWith } from '@/studio/engine/compose';
 import { getTemplate } from '@/studio/engine/templates';
+import { findTemplate, loadCustomAssets } from '@/studio/server/custom-templates';
 import { bad, studioUser, unauthorized } from '@/studio/server/auth';
 
 export const runtime = 'nodejs';
@@ -15,9 +16,12 @@ function placeholder(w: number, h: number) {
 
 export async function GET(req: NextRequest) {
   if (!(await studioUser())) return unauthorized();
-  const t = getTemplate(req.nextUrl.searchParams.get('id') ?? '');
+  const id = req.nextUrl.searchParams.get('id') ?? '';
+  const t = await findTemplate(id);
   if (!t) return bad('invalid_template', 404);
   const slots = await Promise.all(t.screens.map(async (s) => ({ screenId: s.id, image: await placeholder(s.kind === 'laptop' ? 1600 : 468, s.kind === 'laptop' ? 1000 : 1012) })));
-  const img = await composeMockup(t.id, slots, { scale: 1.2, format: 'webp', quality: 82 });
-  return new Response(new Uint8Array(img), { headers: { 'Content-Type': 'image/webp', 'Cache-Control': 'private, max-age=86400' } });
+  const img = getTemplate(t.id)
+    ? await composeMockup(t.id, slots, { scale: 1.2, format: 'webp', quality: 82 })
+    : await composeWith(t, await loadCustomAssets(t.id), slots, { scale: 1.2, format: 'webp', quality: 82 });
+  return new Response(new Uint8Array(img), { headers: { 'Content-Type': 'image/webp', 'Cache-Control': getTemplate(t.id) ? 'private, max-age=86400' : 'private, max-age=300' } });
 }

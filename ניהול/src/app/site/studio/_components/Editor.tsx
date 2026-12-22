@@ -1,21 +1,23 @@
 'use client';
 /* eslint-disable @next/next/no-img-element -- stored screenshots are signed/blob URLs; next/image does not apply */
 
-import { ArrowDownToLine, Crop as CropIcon, ImagePlus, Loader2, Repeat2, Upload, X } from 'lucide-react';
+import { ArrowDownToLine, Crop as CropIcon, ImagePlus, Loader2, Plus, Repeat2, Trash2, Upload, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { StudioError, templatePreviewUrl, uploadCapture } from '../_lib/api';
+import { StudioError, deleteCustomTemplate, templatePreviewUrl, uploadCapture } from '../_lib/api';
 import { switchTemplate } from '../_lib/compose-plan';
 import { DEFAULT_CROP, SCREEN_ASPECT, deviceOf, errText, type Capture, type Comp, type JobDto, type TemplateMeta } from '../_lib/types';
 import { CropTool } from './CropTool';
+import { TemplateMaker } from './TemplateMaker';
 import { useMockupPreview } from './preview';
 
 const KIND_LABEL = { laptop: 'מקבוק', phone: 'אייפון' } as const;
 
 export function Editor({
-  job, templates, comp, onChange, onClose, onJob, onDownload, busy,
+  job, templates, onTemplates, comp, onChange, onClose, onJob, onDownload, busy,
 }: {
   job: JobDto;
   templates: TemplateMeta[];
+  onTemplates: (update: (ts: TemplateMeta[]) => TemplateMeta[]) => void;
   comp: Comp;
   onChange: (c: Comp) => void;
   onClose: () => void;
@@ -27,12 +29,14 @@ export function Editor({
   const { url, loading, error } = useMockupPreview(job.id, comp, 160);
   const [pickFor, setPickFor] = useState<string | null>(null);
   const [cropFor, setCropFor] = useState<string | null>(null);
+  const [making, setMaking] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
+      if (making) return;
       if (pickFor) setPickFor(null);
       else onClose();
     };
@@ -43,7 +47,7 @@ export function Editor({
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = prev;
     };
-  }, [onClose, pickFor]);
+  }, [onClose, pickFor, making]);
 
   const setSlot = (screenId: string, patch: Partial<Comp['slots'][string]>) =>
     onChange({ ...comp, slots: { ...comp.slots, [screenId]: { ...comp.slots[screenId]!, ...patch } } });
@@ -76,17 +80,43 @@ export function Editor({
             <section>
               <h3>תבנית</h3>
               <div className="mk-tplstrip">
-                {templates.map((t) => (
-                  <button
-                    key={t.id}
-                    className="mk-tplthumb"
-                    aria-pressed={t.id === comp.templateId}
-                    onClick={() => onChange({ ...comp, templateId: t.id, slots: switchTemplate(job, tpl, t, comp.slots) })}
-                    title={t.name}
-                  >
-                    <img src={templatePreviewUrl(t.id)} alt={t.name} loading="lazy" />
-                  </button>
-                ))}
+                {templates.map((t) => {
+                  const btn = (
+                    <button
+                      key={t.id}
+                      className="mk-tplthumb"
+                      aria-pressed={t.id === comp.templateId}
+                      onClick={() => onChange({ ...comp, templateId: t.id, slots: switchTemplate(job, tpl, t, comp.slots) })}
+                      title={t.name}
+                    >
+                      <img src={templatePreviewUrl(t.id)} alt={t.name} loading="lazy" />
+                    </button>
+                  );
+                  if (!t.custom) return btn;
+                  return (
+                    <div key={t.id} className="mk-tplwrap">
+                      {btn}
+                      <button
+                        className="mk-tpldel"
+                        aria-label={`מחק את התבנית ${t.name}`}
+                        title="מחיקת התבנית"
+                        onClick={async () => {
+                          if (!window.confirm(`למחוק את התבנית "${t.name}"? לא ניתן לבטל.`)) return;
+                          try { await deleteCustomTemplate(t.id); } catch { return; }
+                          if (t.id === comp.templateId) {
+                            const first = templates.find((x) => x.id !== t.id)!;
+                            onChange({ ...comp, templateId: first.id, slots: switchTemplate(job, tpl, first, comp.slots) });
+                          }
+                          onTemplates((ts) => ts.filter((x) => x.id !== t.id));
+                        }}
+                      ><Trash2 size={12} /></button>
+                    </div>
+                  );
+                })}
+                <button className="mk-tplthumb mk-tplthumb--add" onClick={() => setMaking(true)}>
+                  <Plus size={16} />
+                  תבנית מהתמונה שלי
+                </button>
               </div>
             </section>
 
@@ -124,6 +154,17 @@ export function Editor({
           </aside>
         </div>
       </div>
+
+      {making && (
+        <TemplateMaker
+          onClose={() => setMaking(false)}
+          onCreated={(t) => {
+            onTemplates((ts) => [...ts, t]);
+            onChange({ ...comp, templateId: t.id, slots: switchTemplate(job, tpl, t, comp.slots) });
+            setMaking(false);
+          }}
+        />
+      )}
 
       {pickFor && (
         <Picker

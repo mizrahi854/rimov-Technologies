@@ -59,6 +59,8 @@ export interface TemplateMeta {
   width: number;
   height: number;
   screens: { id: string; kind: DeviceKind }[];
+  /** made by a user from their own photo (can be deleted) */
+  custom?: boolean;
 }
 
 export interface RecentJob {
@@ -92,6 +94,7 @@ export const ERRORS: Record<string, string> = {
   render_failed: 'ההרכבה נכשלה. נסה שוב.',
   too_large: 'הקובץ גדול מדי גם אחרי כיווץ. נסה צילום קטן יותר.',
   bad_image: 'הקובץ אינו תמונה נתמכת (JPG, PNG, WebP).',
+  bad_quad: 'ארבע הפינות לא יוצרות מסך תקין. סמן אותן שוב סביב המסך.',
   unauthorized: 'פג תוקף ההתחברות. רענן את הדף והתחבר מחדש.',
 };
 export const errText = (code: string) => ERRORS[code] ?? 'משהו השתבש. נסה שוב.';
