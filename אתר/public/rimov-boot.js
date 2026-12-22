@@ -10,6 +10,6 @@
     if (home || /^\/(websites|ecommerce|work)\/?$/.test(location.pathname)) h.style.setProperty('--boot', '#fff');
     if (home) h.classList.add('rv-boot--top'); // the opening screen comes over everything, the navbar included
     h.classList.add('rv-boot');
-    setTimeout(function () { h.classList.remove('rv-boot'); }, 4000);
+    setTimeout(function () { h.classList.remove('rv-boot', 'rv-boot--top'); }, 4000);
   } catch (e) { }
 })();

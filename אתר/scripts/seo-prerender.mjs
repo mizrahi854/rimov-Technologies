@@ -139,12 +139,16 @@ function file({ path, title, description, noindex, robots = true, canonical = tr
   else { swap(/\s*<meta property="og:url"[^>]*>/, '', 'og:url'); swap(/\s*<link rel="canonical"[^>]*>/, '', 'canonical') }
   // only the home page shows the sculpture: elsewhere the preload would be a wasted download
   if (path !== '/') swap(/\s*<link rel="preload" as="image"[^>]*>/, '', 'sculpture preload')
-  // on the home page this is what is below the first screen: its styles come after the HTML and its code loads by itself,
-  // so neither holds back the opening
+  // on the home page this is what is below the first screen: the app loads its code and styles by itself,
+  // so they do not hold back the opening. The link is for visitors without JavaScript
   const own = assets(module), home = path === '/'
   const add = [...(home ? [] : [...own.styles, ...own.scripts]), ld && `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': ld }).replace(/</g, '\\u003c')}</script>`].filter(Boolean).join('\n    ')
   if (add) swap(/<\/head>/, `  ${add}\n  </head>`, '</head>')
-  swap(/<div id="root"><\/div>/, `<div id="root">${html}</div>${home ? own.styles.map((l) => `\n    ${l}`).join('') : ''}`, 'root')
+  // data-raw marks this ready HTML (React's own has no such mark): index.html keeps what is below the opening out of the
+  // layout while the opening is covered, so its fonts do not compete with the first screen
+  const ready = home ? html.replace('<main ', '<main data-raw ') : html
+  if (home && ready === html) throw new Error('seo-prerender: the home page has no <main>')
+  swap(/<div id="root"><\/div>/, `<div id="root">${ready}</div>${home ? `\n    <noscript>${own.styles.join('')}</noscript>` : ''}`, 'root')
   return out
 }
 async function save(name, text) {

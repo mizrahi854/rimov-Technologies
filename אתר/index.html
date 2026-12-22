@@ -34,6 +34,7 @@
     <style>
       html.rv-boot body::before { content: ''; position: fixed; inset: 0; z-index: 90; background: var(--boot, #e9eaee); pointer-events: none; }
       html.rv-boot--top body::before { z-index: 190; }
+      html.rv-boot--top main[data-raw] section:not(.top), html.rv-boot--top main[data-raw] ~ * { display: none; }
     </style>
   </head>
   <body>
