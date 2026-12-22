@@ -40,7 +40,12 @@ const ROUTES: { path: string; Page: PageComponent }[] = [
 export async function preloadRoute(pathname: string) {
   if (/^\/demo(\/|$)/.test(pathname)) return
   const p = pathname.replace(/(.)\/+$/, '$1')
-  if (p === '/') { void HomeRest.preload().catch(() => {}); return } // the first screen does not wait for what is below it
+  if (p === '/') {
+    const rest = HomeRest.preload()
+    if (import.meta.env.SSR) await rest // the written HTML is the whole page
+    else rest.catch(() => {}) // in the browser the first screen does not wait for what is below it
+    return
+  }
   const hit = ROUTES.find((r) => matchPath(r.path, p))
   await Promise.all([(hit?.Page ?? NotFound).preload(), NotFound.preload()])
 }

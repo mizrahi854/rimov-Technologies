@@ -159,6 +159,7 @@ for (const p of pages) {
   const { html, head } = await render(p.path)
   const h1 = html.match(/<h1[\s>]/g)?.length ?? 0
   if (h1 !== 1) throw new Error(`${p.path}: ${h1} h1 elements in the HTML`)
+  if (/data-pending/.test(html)) throw new Error(`${p.path}: a part of the page is missing from the HTML`)
   if (!head.noindex) {
     for (const t of [head.title, head.description]) {
       if (titles.has(t)) throw new Error(`${p.path} and ${titles.get(t)} share a title or description`)
