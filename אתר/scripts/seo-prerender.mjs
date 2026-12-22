@@ -1,243 +1,177 @@
 /**
- * SEO + GEO step, runs after `vite build`.
- *
- * The site is a client-rendered SPA, so the HTML a crawler (or an AI engine that does not run JavaScript) receives
- * is an empty <div id="root">. This script gives every indexable route its own HTML file with:
- *   - a unique <title>, description, canonical and og:* tags,
- *   - JSON-LD (Organization / ProfessionalService, WebSite, BreadcrumbList, FAQPage on the home page),
- *   - the page's real copy inside <noscript>, taken from the same data files the React pages use,
- *   - an up-to-date sitemap.xml.
- *
- * The home page replaces dist/index.html; every other route is written to dist/_seo/<name>.html and vercel.json
- * rewrites the route to it. Nothing here invents facts: only values that already exist in src/config/site.ts and
- * src/data/*.ts are used (no address, business number or e-mail is published because none is confirmed).
+ * Runs after the two builds (browser + server). Writes every public address as a real HTML file:
+ *   - the page itself, rendered by the same React components the visitor gets (src/entry-server.tsx),
+ *   - its own title, description, robots, canonical and share tags: title/description/robots come from the page's own
+ *     usePageMeta call, so the file and the browser can never disagree,
+ *   - JSON-LD (@graph) built from src/config/site.ts and src/data/*, never from facts written here,
+ *   - sitemap.xml: exactly the pages that are indexable, with the day their content really changed.
+ * "Under construction" pages are written too, with noindex, and stay out of the sitemap by themselves.
  */
-import { readFile, writeFile, mkdir } from 'node:fs/promises'
+import { readFile, writeFile, mkdir, rm } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
-const ORIGIN = 'https://rimov-technologies.com'
-
-const { SERVICES, STEPS, PLANS, PROJECT_TYPES, FAQ } = await import(new URL('../src/data/home.ts', import.meta.url))
-const { PROJECTS } = await import(new URL('../src/data/projects.ts', import.meta.url))
-const { CASE_STUDIES } = await import(new URL('../src/data/case-studies.ts', import.meta.url))
-const { site } = await import(new URL('../src/config/site.ts', import.meta.url).href).catch(() => ({ site: { phone: '050-512-0820' } }))
-
-const PHONE_LOCAL = site.phone || '050-512-0820'
-const PHONE_INTL = '+972-' + PHONE_LOCAL.replace(/^0/, '').replace(/-/, '-')
+const { render, ORIGIN, CONTENT, CASE_STUDIES, PROJECTS, FAQ, SERVICES, site } = await import(pathToFileURL(join(root, 'node_modules/.rimov-ssr/entry-server.js')).href)
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-const list = (items) => `<ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul>`
+const abs = (p) => `${ORIGIN}${p}`
 
-/* ───────── shared structured data ───────── */
-const orgId = `${ORIGIN}/#organization`
+/* ───────── structured data: one organization, one website, both with a fixed @id ───────── */
+const ORG = `${ORIGIN}/#organization`, SITE = `${ORIGIN}/#website`
+const phone = '+972-' + site.phone.replace(/^0/, '')
+const logo = { '@type': 'ImageObject', '@id': `${ORIGIN}/#logo`, url: abs('/brand/rimov-logo.png'), contentUrl: abs('/brand/rimov-logo.png'), width: 1200, height: 1200, caption: site.name }
+const israel = { '@type': 'Country', name: 'Israel' }
 const organization = {
-  '@type': ['Organization', 'ProfessionalService'],
-  '@id': orgId,
-  name: 'RIMOV Technologies',
-  alternateName: ['רימוב', 'רימוב טכנולוגיות', 'RIMOV'],
-  url: `${ORIGIN}/`,
-  image: `${ORIGIN}/og-image.png`,
-  description:
-    'RIMOV Technologies (רימוב טכנולוגיות) היא סטודיו דיגיטלי ובית תוכנה: עיצוב ופיתוח אתרים, חנויות אונליין, מערכות CRM ואוטומציות בהתאמה אישית לעסקים.',
-  telephone: PHONE_INTL,
-  areaServed: { '@type': 'Country', name: 'Israel' },
-  availableLanguage: ['he'],
-  knowsAbout: ['עיצוב אתרים', 'פיתוח אתרים', 'חנויות אונליין', 'מערכות CRM', 'אוטומציות', 'אפליקציות ווב', 'UX/UI'],
-  hasOfferCatalog: {
-    '@type': 'OfferCatalog',
-    name: 'שירותי RIMOV Technologies',
-    itemListElement: SERVICES.map((s) => ({
-      '@type': 'Offer',
-      itemOffered: { '@type': 'Service', name: s.title, description: s.text, provider: { '@id': orgId } },
-    })),
-  },
+  '@type': 'Organization', '@id': ORG, name: site.name, alternateName: ['RIMOV', 'רימוב', 'רימוב טכנולוגיות'], url: abs('/'), logo, image: { '@id': logo['@id'] },
+  description: 'רימוב טכנולוגיות (RIMOV Technologies) היא סטודיו דיגיטלי ובית תוכנה ישראלי: עיצוב ופיתוח אתרים, מערכות CRM, אפליקציות ואוטומציות בהתאמה אישית לעסקים.',
+  telephone: phone,
+  contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: phone, url: site.whatsapp, areaServed: 'IL', availableLanguage: ['Hebrew'] },
+  sameAs: Object.values(site.social).filter(Boolean),
+  areaServed: israel,
+  knowsAbout: ['בניית אתרים', 'עיצוב UX/UI', 'מערכות CRM', 'פיתוח תוכנה', 'אפליקציות ווב', 'אוטומציות עסקיות'],
 }
-const website = {
-  '@type': 'WebSite',
-  '@id': `${ORIGIN}/#website`,
-  url: `${ORIGIN}/`,
-  name: 'RIMOV Technologies',
-  alternateName: ['רימוב', 'רימוב טכנולוגיות'],
-  inLanguage: 'he-IL',
-  publisher: { '@id': orgId },
-}
-const faqPage = {
-  '@type': 'FAQPage',
-  mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
-}
-const crumbs = (name, path) => ({
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'RIMOV Technologies', item: `${ORIGIN}/` },
-    { '@type': 'ListItem', position: 2, name, item: `${ORIGIN}${path}` },
-  ],
+/** On inner pages: the same entity, only what is needed to recognise it. */
+const orgShort = { '@type': 'Organization', '@id': ORG, name: site.name, alternateName: organization.alternateName, url: abs('/'), logo }
+const website = { '@type': 'WebSite', '@id': SITE, url: abs('/'), name: site.name, alternateName: ['RIMOV', 'רימוב', 'רימוב טכנולוגיות'], inLanguage: 'he-IL', publisher: { '@id': ORG } }
+const faqPage = (path, items) => ({ '@type': 'FAQPage', '@id': `${abs(path)}#faq`, inLanguage: 'he-IL', mainEntity: items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) })
+const crumbs = (path, trail) => ({
+  '@type': 'BreadcrumbList', '@id': `${abs(path)}#breadcrumb`,
+  itemListElement: [['דף הבית', '/'], ...trail].map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: abs(p) })),
 })
-
-/* ───────── page copy (mirrors the React pages; honest, no invented figures) ───────── */
-const contactBlock = `<h2>יצירת קשר</h2><p>אפשר להשאיר פרטים בטופס בתחתית האתר או להתקשר: <a href="tel:${PHONE_INTL.replace(/-/g, '')}">${esc(PHONE_LOCAL)}</a>.</p>`
-const nav = `<nav aria-label="ראשי"><a href="/">דף הבית</a> · <a href="/websites">אתרים</a> · <a href="/ecommerce">חנויות אונליין</a> · <a href="/systems">מערכות CRM</a> · <a href="/work">עבודות</a> · <a href="/privacy">מדיניות פרטיות</a> · <a href="/accessibility">הצהרת נגישות</a></nav>`
-const projectsHtml = list(
-  [PROJECTS.malachim, PROJECTS.tkhelet].map(
-    (p) => `<a href="${esc(p.url)}" rel="noopener">${esc(p.name)}</a> – ${esc(p.type)}. ${esc(p.summary)}`,
-  ),
-)
-
-const pages = [
+const service = (path, name, description) => ({ '@type': 'Service', '@id': `${abs(path)}#service`, name, serviceType: name, description, url: abs(path), provider: { '@id': ORG }, areaServed: israel })
+const graph = (path, head, { type = 'WebPage', full, trail, about, image, dates, extra = [] }) => [
+  full ? organization : orgShort,
+  website,
   {
-    path: '/',
-    file: null, // replaces dist/index.html
-    name: 'דף הבית',
-    title: 'RIMOV Technologies | רימוב – סטודיו דיגיטלי לאתרים ומערכות בהתאמה אישית',
-    description:
-      'רימוב (RIMOV Technologies) – סטודיו דיגיטלי ובית תוכנה: עיצוב ופיתוח אתרים, חנויות אונליין, מערכות CRM ואוטומציות בהתאמה אישית לעסק.',
-    schema: [organization, website, faqPage],
-    body: () => `
-<h1>רימוב (RIMOV Technologies): טכנולוגיה שנבנית סביב העסק שלכם</h1>
-<p>RIMOV Technologies, בעברית רימוב טכנולוגיות, היא סטודיו דיגיטלי ובית תוכנה ישראלי. אנחנו מעצבים ומפתחים אתרי אינטרנט, חנויות אונליין, מערכות CRM ומערכות ניהול, אפליקציות ואוטומציות בהתאמה אישית, משלב הרעיון ועד לפרטים הקטנים ביותר.</p>
-<h2>שירותים</h2>
-${SERVICES.map((s) => `<h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>${list(s.areas.map(esc))}`).join('')}
-<h2>עבודות נבחרות</h2>
-${projectsHtml}
-<p>בנוסף, בנינו מערכת דמו למשרד הנהלת חשבונות (לקוחות, משימות, מסמכים ויומן) עם נתוני דוגמה, כפרויקט קונספט.</p>
-<h2>תהליך העבודה</h2>
-<ol>${STEPS.map((s) => `<li><strong>${esc(s.title)}</strong>: ${esc(s.text)}</li>`).join('')}</ol>
-<h2>מסלולי עבודה: הפרויקט שלכם. הדרך שלכם.</h2>
-${PLANS.map((p) => `<h3>RIMOV ${esc(p.name)}: ${esc(p.model)}</h3><p>${esc(p.text)}</p>${PROJECT_TYPES.map((t) => `<h4>${esc(t.label)}</h4>${list(p.includes[t.key].map(esc))}`).join('')}${p.note ? `<p>${esc(p.note)}</p>` : ''}`).join('')}
-<h2>שאלות נפוצות</h2>
-${FAQ.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')}
-${contactBlock}
-${nav}`,
+    '@type': type, '@id': `${abs(path)}#webpage`, url: abs(path), name: head.title, description: head.description, inLanguage: 'he-IL', isPartOf: { '@id': SITE },
+    ...(about && { [type === 'WebPage' && path !== '/' ? 'mainEntity' : 'about']: { '@id': about } }),
+    ...(trail && { breadcrumb: { '@id': `${abs(path)}#breadcrumb` } }),
+    primaryImageOfPage: { '@type': 'ImageObject', url: abs(image), width: 1200, height: 630 },
+    ...dates,
   },
-  {
-    path: '/websites',
-    file: 'websites',
-    name: 'אתרי תדמית ודפי נחיתה',
-    title: 'אתרי תדמית ודפי נחיתה | רימוב – RIMOV Technologies',
-    description:
-      'עיצוב ופיתוח אתרי תדמית, דפי נחיתה ואתרי שירותים מותאמים לכל מסך, עם מבנה שמוביל לפנייה. רימוב – RIMOV Technologies.',
-    schema: [organization, crumbs('אתרי תדמית ודפי נחיתה', '/websites')],
-    body: () => `
-<h1>אתר שמציג את העסק שלכם כמו שמגיע לו</h1>
-<p>אתרי תדמית, דפי נחיתה ואתרי שירותים שמעוצבים סביב המותג שלכם ובנויים כדי שלקוחות יבינו מהר מה אתם מציעים ויפנו אליכם. כל אתר מותאם לנייד, לטאבלט ולמחשב.</p>
-<h2>אתרים שבנינו</h2>
-${projectsHtml}
-${contactBlock}
-${nav}`,
-  },
-  {
-    path: '/ecommerce',
-    file: 'ecommerce',
-    name: 'חנויות אונליין',
-    title: 'חנויות אונליין | רימוב – RIMOV Technologies',
-    description:
-      'עיצוב ופיתוח חנויות אונליין: קטלוג מסודר, עמודי מוצר, סל וקופה קצרים, ניהול הזמנות וחוויית קנייה מותאמת לנייד.',
-    schema: [organization, crumbs('חנויות אונליין', '/ecommerce')],
-    body: () => `
-<h1>חנות שמחברת בין חוויית קנייה למכירה פשוטה</h1>
-<p>${esc(SERVICES.find((s) => s.key === 'store').text)} עיצוב ופיתוח של קטלוג מסודר, עמודי מוצר, סל וקופה קצרים, ניהול הזמנות וחוויית קנייה מותאמת לנייד.</p>
-${contactBlock}
-${nav}`,
-  },
-  {
-    path: '/systems',
-    file: 'systems',
-    name: 'מערכות CRM ומערכות ניהול',
-    title: 'מערכות CRM ומערכות ניהול לאתרים | רימוב – RIMOV Technologies',
-    description:
-      'מערכות CRM, מערכות ניהול לאתרים וכלי תפעול שנבנים לפי הדרך שבה אתם עובדים. דמו חי עם נתוני דוגמה והסבר על מה נכנס למערכת.',
-    schema: [organization, crumbs('מערכות CRM ומערכות ניהול', '/systems')],
-    body: () => `
-<h1>מערכת אחת לכל העסק</h1>
-<p>${esc(SERVICES.find((s) => s.key === 'crm').text)}</p>
-<p>מערכות CRM (לידים, תיקי לקוח, משימות ומעקב אחרי הצעות) ומערכות ניהול לאתרים, שבהן בעל האתר מעדכן פרויקטים, שירותים, גלריות ותוכן בעצמו. אפשר לראות דמו חי עם נתוני דוגמה ב-<a href="/demo">rimov-technologies.com/demo</a>.</p>
-${contactBlock}
-${nav}`,
-  },
-  {
-    path: '/work',
-    file: 'work',
-    name: 'עבודות',
-    title: 'עבודות | רימוב – RIMOV Technologies',
-    description:
-      'פרויקטים שבנינו: מלאכים בדרכים – אתר לארגון סיוע בדרכים, ותכלת הנדסה – אתר לחברת בדק בית והנדסה.',
-    schema: [organization, crumbs('עבודות', '/work')],
-    body: () => `
-<h1>עבודות</h1>
-${projectsHtml}
-${contactBlock}
-${nav}`,
-  },
-  {
-    path: '/privacy',
-    file: 'privacy',
-    name: 'מדיניות פרטיות',
-    title: 'מדיניות פרטיות | רימוב – RIMOV Technologies',
-    description: 'איזה מידע אתר RIMOV Technologies אוסף, למה, היכן הוא נשמר ואיך אפשר לפנות אלינו בנושא.',
-    schema: [crumbs('מדיניות פרטיות', '/privacy')],
-    body: () => `<h1>מדיניות פרטיות</h1><p>איזה מידע אתר RIMOV Technologies אוסף, למה, היכן הוא נשמר ואיך אפשר לפנות אלינו בנושא.</p>${nav}`,
-  },
-  {
-    path: '/accessibility',
-    file: 'accessibility',
-    name: 'הצהרת נגישות',
-    title: 'הצהרת נגישות | רימוב – RIMOV Technologies',
-    description: 'מה עשינו כדי שאתר RIMOV Technologies יהיה נגיש, מה עוד לא מושלם, ואיך לפנות אלינו בנושא נגישות.',
-    schema: [crumbs('הצהרת נגישות', '/accessibility')],
-    body: () => `<h1>הצהרת נגישות</h1><p>מה עשינו כדי שאתר RIMOV Technologies יהיה נגיש, מה עוד לא מושלם, ואיך לפנות אלינו בנושא נגישות.</p>${nav}`,
-  },
+  ...(trail ? [crumbs(path, trail)] : []),
+  ...extra,
 ]
 
-/* one file per project page; projects added later in the admin are served by the app itself (vercel.json: /work/:slug) */
-const projectPages = CASE_STUDIES.filter((c) => ['yoska-klain', 'eshkar'].includes(c.slug)).map((c) => ({
-  path: `/work/${c.slug}`,
-  file: `work-${c.slug}`,
-  name: c.name,
-  title: `${c.name}: ${c.kind} | RIMOV Technologies`,
-  description: c.lead,
-  schema: [organization, crumbs(c.name, `/work/${c.slug}`)],
-  body: () => `<h1>${esc(c.name)}</h1><p>${esc(c.lead)}</p><h2>על הפרויקט</h2>${c.about.map((t) => `<p>${esc(t)}</p>`).join('')}<h2>מה בנינו</h2>${c.made.map((t) => `<p>${esc(t)}</p>`).join('')}${contactBlock}${nav}`,
-}))
-pages.push(...projectPages)
+/* ───────── pages ─────────
+   `updated`: the day the content of the page last changed. Change it together with the page. */
+const og = (path) => {
+  const f = `/og/${path === '/' ? 'home' : path.slice(1).replace(/\//g, '-')}.jpg`
+  return existsSync(join(root, 'public', f)) ? f : '/og/home.jpg'
+}
+const P = (path, module, updated, schema = () => ({})) => ({ path, module, updated, image: og(path), schema })
+const pages = [
+  P('/', 'src/sections/home/HomeRest.tsx', '2026-12-22', () => ({
+    full: true, about: ORG,
+    extra: [faqPage('/', FAQ), {
+      '@type': 'OfferCatalog', '@id': `${ORIGIN}/#services`, name: `שירותי ${site.name}`,
+      itemListElement: SERVICES.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.title, description: s.text, provider: { '@id': ORG }, areaServed: israel } })),
+    }],
+  })),
+  P('/systems', 'src/pages/Systems.tsx', '2026-12-19', (h) => ({ trail: [['מערכות', '/systems']], about: `${abs('/systems')}#service`, extra: [service('/systems', 'פיתוח מערכות ניהול ו-CRM', h.description)] })),
+  ...['/websites', '/ecommerce', '/work'].map((p) => P(p, 'src/pages/UnderConstruction.tsx', '2026-12-19')),
+  ...PROJECTS.map((w) => {
+    const c = CASE_STUDIES.find((x) => x.slug === w.slug), path = `/work/${w.slug}`
+    return P(path, 'src/pages/ProjectPage.tsx', c?.updated ?? '2026-12-22', (h) => ({
+      trail: [[w.name, path]], about: `${abs(path)}#project`,
+      extra: [{ '@type': 'CreativeWork', '@id': `${abs(path)}#project`, name: w.name, genre: c?.concept ? 'פרויקט קונספט' : w.kind, description: h.description, inLanguage: 'he-IL', url: abs(path), creator: { '@id': ORG }, ...(c?.screens[0] && { image: c.screens.filter((s) => !s.phone).map((s) => abs(`${s.base}.webp`)) }) }],
+    }))
+  }),
+  ...CONTENT.map((c) => P(c.path, 'src/pages/ContentPage.tsx', c.updated, () => {
+    const faq = c.faq.length ? [faqPage(c.path, c.faq)] : []
+    if (c.kind === 'about') return { type: 'AboutPage', full: true, trail: [[c.name, c.path]], about: ORG, extra: faq }
+    if (c.kind === 'service') return { trail: [[c.name, c.path]], about: `${abs(c.path)}#service`, extra: [service(c.path, c.name, c.description), ...faq] }
+    const dates = { datePublished: c.published, dateModified: c.updated }
+    return {
+      trail: [['מדריכים', '/guides'], [c.name, c.path]], about: `${abs(c.path)}#article`, dates,
+      extra: [{ '@type': 'Article', '@id': `${abs(c.path)}#article`, headline: c.h1, description: c.description, inLanguage: 'he-IL', ...dates, author: { '@id': ORG }, publisher: { '@id': ORG }, image: abs(og(c.path)), mainEntityOfPage: { '@id': `${abs(c.path)}#webpage` } }, ...faq],
+    }
+  })),
+  P('/guides', 'src/pages/Guides.tsx', '2026-12-22', () => ({ type: 'CollectionPage', trail: [['מדריכים', '/guides']] })),
+  P('/privacy', 'src/pages/Legal.tsx', '2026-12-16', () => ({ trail: [['מדיניות פרטיות', '/privacy']] })),
+  P('/accessibility', 'src/pages/Legal.tsx', '2026-12-16', () => ({ trail: [['הצהרת נגישות', '/accessibility']] })),
+]
 
-/* ───────── apply to the built template ───────── */
+/* ───────── files ───────── */
 const template = await readFile(join(dist, 'index.html'), 'utf8')
+const manifest = JSON.parse(await readFile(join(dist, '.vite/manifest.json'), 'utf8'))
 
-function render(p) {
-  const url = `${ORIGIN}${p.path}`
-  let html = template
-  const swap = (re, to, label) => {
-    if (!re.test(html)) throw new Error(`seo-prerender: template has no ${label}`)
-    html = html.replace(re, to)
+/** The style sheets and scripts of a code-split page, so its HTML is styled before any script runs. */
+function assets(module) {
+  const css = new Set(), js = new Set(), seen = new Set()
+  const walk = (k) => {
+    const e = manifest[k]
+    if (!e || seen.has(k)) return
+    seen.add(k)
+    e.imports?.forEach(walk)
+    e.css?.forEach((f) => css.add(f))
+    js.add(e.file)
   }
-  swap(/<title>[\s\S]*?<\/title>/, `<title>${esc(p.title)}</title>`, '<title>')
-  swap(/<meta name="description"[^>]*>/, `<meta name="description" content="${esc(p.description)}" />`, 'meta description')
-  swap(/<meta property="og:title"[^>]*>/, `<meta property="og:title" content="${esc(p.title)}" />`, 'og:title')
-  swap(/<meta property="og:description"[^>]*>/, `<meta property="og:description" content="${esc(p.description)}" />`, 'og:description')
-  swap(/<meta property="og:url"[^>]*>/, `<meta property="og:url" content="${url}" />`, 'og:url')
-  swap(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${url}" />`, 'canonical')
-  const ld = `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': p.schema }).replace(/</g, '\\u003c')}</script>`
-  swap(/<\/head>/, `${ld}\n  </head>`, '</head>')
-  swap(/<noscript>[\s\S]*?<\/noscript>/, `<noscript><main dir="rtl" lang="he" style="max-width:760px;margin:0 auto;padding:24px;font-family:sans-serif;line-height:1.6">${p.body()}</main></noscript>`, '<noscript>')
-  return html
+  if (module) { if (!manifest[module]) throw new Error(`seo-prerender: ${module} is not in the build`); walk(module) }
+  const fresh = (f) => !template.includes(f)
+  return [...css].filter(fresh).map((f) => `<link rel="stylesheet" crossorigin href="/${f}">`).concat([...js].filter(fresh).map((f) => `<link rel="modulepreload" crossorigin href="/${f}">`)).join('\n    ')
 }
 
+function file({ path, title, description, noindex, robots = true, canonical = true, image = '/og/home.jpg', html = '', module, ld }) {
+  let out = template
+  const swap = (re, to, label) => {
+    if (!re.test(out)) throw new Error(`seo-prerender: template has no ${label}`)
+    out = out.replace(re, () => to)
+  }
+  const meta = (attr, key, value) => swap(new RegExp(`<meta ${attr}="${key}"[^>]*>`), `<meta ${attr}="${key}" content="${esc(value)}" />`, key)
+  swap(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`, '<title>')
+  meta('name', 'description', description)
+  if (robots) meta('name', 'robots', noindex ? 'noindex' : 'index, follow, max-image-preview:large')
+  else swap(/\s*<meta name="robots"[^>]*>/, '', 'robots')
+  meta('property', 'og:title', title)
+  meta('property', 'og:description', description)
+  meta('property', 'og:image', abs(image))
+  meta('property', 'og:image:alt', title)
+  meta('name', 'twitter:title', title)
+  meta('name', 'twitter:description', description)
+  meta('name', 'twitter:image', abs(image))
+  if (path?.startsWith('/guides/')) meta('property', 'og:type', 'article')
+  if (canonical) { meta('property', 'og:url', abs(path)); swap(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${abs(path)}" />`, 'canonical') }
+  else { swap(/\s*<meta property="og:url"[^>]*>/, '', 'og:url'); swap(/\s*<link rel="canonical"[^>]*>/, '', 'canonical') }
+  // only the home page shows the sculpture: elsewhere the preload would be a wasted download
+  if (path !== '/') swap(/\s*<link rel="preload" as="image"[^>]*>/, '', 'sculpture preload')
+  const add = [assets(module), ld && `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': ld }).replace(/</g, '\\u003c')}</script>`].filter(Boolean).join('\n    ')
+  if (add) swap(/<\/head>/, `  ${add}\n  </head>`, '</head>')
+  swap(/<div id="root"><\/div>/, `<div id="root">${html}</div>`, 'root')
+  return out
+}
+async function save(name, text) {
+  const f = join(dist, name)
+  await mkdir(dirname(f), { recursive: true })
+  await writeFile(f, text)
+}
+
+const listed = []
+const titles = new Map()
 for (const p of pages) {
-  const out = p.file ? join(dist, '_seo', `${p.file}.html`) : join(dist, 'index.html')
-  await mkdir(dirname(out), { recursive: true })
-  await writeFile(out, render(p))
+  const { html, head } = await render(p.path)
+  const h1 = html.match(/<h1[\s>]/g)?.length ?? 0
+  if (h1 !== 1) throw new Error(`${p.path}: ${h1} h1 elements in the HTML`)
+  if (!head.noindex) {
+    for (const t of [head.title, head.description]) {
+      if (titles.has(t)) throw new Error(`${p.path} and ${titles.get(t)} share a title or description`)
+      titles.set(t, p.path)
+    }
+    listed.push(p)
+  }
+  await save(p.path === '/' ? 'index.html' : `${p.path.slice(1)}/index.html`, file({ ...head, path: p.path, image: p.image, html, module: p.module, ld: head.noindex ? undefined : graph(p.path, head, { image: p.image, ...p.schema(head) }) }))
 }
 
-/* sitemap.xml with the build date */
-const day = new Date().toISOString().slice(0, 10)
-await writeFile(
-  join(dist, 'sitemap.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages
-    .filter((p) => !['/websites', '/ecommerce', '/work'].includes(p.path)) // under construction: not offered to search engines
-    .map((p) => `  <url><loc>${ORIGIN}${p.path}</loc><lastmod>${day}</lastmod></url>`)
-    .join('\n')}\n</urlset>\n`,
-)
+// unknown addresses: a real 404 with its own words, not a copy of the home page
+const missing = await render('/404')
+await save('404.html', file({ ...missing.head, noindex: true, canonical: false, html: missing.html, module: 'src/pages/NotFound.tsx' }))
+// empty shells: the interactive demo (kept out of search) and projects published after this build (filled in the browser)
+await save('_shell/demo.html', file({ title: 'מערכת דמו | RIMOV Technologies', description: 'מערכת דמו עם נתוני דוגמה.', noindex: true, canonical: false }))
+await save('_shell/project.html', file({ title: 'פרויקט | רימוב – RIMOV Technologies', description: 'פרויקט של RIMOV Technologies.', robots: false, canonical: false }))
 
-console.log(`seo-prerender: ${pages.length} pages, sitemap ${day}`)
+await save('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.map((p) => `  <url><loc>${abs(p.path)}</loc><lastmod>${p.updated}</lastmod></url>`).join('\n')}\n</urlset>\n`)
+await rm(join(dist, '.vite'), { recursive: true, force: true })
+console.log(`seo-prerender: ${pages.length} pages, ${listed.length} in the sitemap`)

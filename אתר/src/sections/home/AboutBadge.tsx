@@ -299,10 +299,8 @@ export function AboutBadge() {
     })
   }, [d])
 
-  const wa = site.whatsapp || site.phone
-  const waHref = wa ? `https://wa.me/972${wa.replace(/\D/g, '').replace(/^0/, '')}` : ''
   const socials = [
-    { key: 'whatsapp', label: 'וואטסאפ', href: waHref, icon: <Logo k="whatsapp" /> },
+    { key: 'whatsapp', label: 'וואטסאפ', href: site.whatsapp, icon: <Logo k="whatsapp" /> },
     { key: 'instagram', label: 'אינסטגרם', href: site.social.instagram, icon: <Logo k="instagram" /> },
     { key: 'phone', label: `טלפון ${site.phone}`, href: site.phone ? `tel:${site.phone.replace(/\D/g, '')}` : '', icon: <Phone /> },
     { key: 'site', label: 'האתר', href: '/', icon: <Globe /> },

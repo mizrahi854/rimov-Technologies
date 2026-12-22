@@ -1,14 +1,9 @@
-import { useEffect } from 'react'
 import { usePageMeta } from '../lib/meta'
 import { PrimaryCta } from '../components/PageBits'
 
 /* Every page except the home page, privacy and accessibility is being rebuilt: one calm holding page. */
 export default function UnderConstruction() {
-  usePageMeta('האתר בבנייה | RIMOV Technologies', 'העמוד הזה בבנייה ויעלה בקרוב. עמוד הבית פתוח וזמין.')
-  useEffect(() => {
-    const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex'; document.head.appendChild(m)
-    return () => m.remove()
-  }, [])
+  usePageMeta('האתר בבנייה | RIMOV Technologies', 'העמוד הזה בבנייה ויעלה בקרוב. עמוד הבית פתוח וזמין.', { noindex: true })
   return (
     <section className="nf">
       <div className="wrap">

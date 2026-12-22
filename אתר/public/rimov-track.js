@@ -27,12 +27,16 @@
   function sget(k) { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function sset(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { } }
   function clean(v, n) { return String(v || '').replace(/[^A-Za-z0-9_.:+ -]/g, '').slice(0, n); }
+  /* כלי AI ששלחו את המבקר, לפי הדומיין או ה-UTM שהם מוסיפים בעצמם (ChatGPT). בלי זה Gemini נספר כגוגל והשאר כ"אתר מפנה" */
+  var AI = [[/(^|\.)(chatgpt\.com|chat\.openai\.com)$/i, 'chatgpt'], [/(^|\.)perplexity\.ai$/i, 'perplexity'], [/^gemini\.google\.com$/i, 'gemini'], [/^copilot\.(microsoft|cloud\.microsoft)(\.com)?$/i, 'copilot'], [/(^|\.)claude\.ai$/i, 'claude']];
+  function aiOf(h) { for (var i = 0; i < AI.length; i++) if (AI[i][0].test(h || '')) return AI[i][1]; return ''; }
   function origin() {
     if (sget('rimov_src') === '1') return { ref: sget('rimov_ref'), us: sget('rimov_us'), um: sget('rimov_um'), uc: sget('rimov_uc') };
     var host = ''; try { host = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) { }
     if (host === location.hostname) host = '';
     var q = new URLSearchParams(location.search);
     var o = { ref: host.slice(0, 100), us: clean(q.get('utm_source'), 60), um: clean(q.get('utm_medium'), 60), uc: clean(q.get('utm_campaign'), 80) };
+    var ai = aiOf(o.us) || (o.us ? '' : aiOf(host)); if (ai) { o.us = 'ai-' + ai; o.um = o.um || 'ai'; }
     sset('rimov_src', '1'); sset('rimov_ref', o.ref); sset('rimov_us', o.us); sset('rimov_um', o.um); sset('rimov_uc', o.uc);
     return o;
   }
@@ -135,9 +139,10 @@
     var i = ids(), o = origin(); a.sid = i.s; a.vid = i.v; a.referrer = o.ref; a.utm_source = o.us; a.utm_medium = o.um; a.utm_campaign = o.uc; return a;
   };
 
-  /* מעבר בין עמודים באפליקציות SPA */
-  ['pushState', 'replaceState'].forEach(function (m) { var o = history[m]; history[m] = function () { var r = o.apply(this, arguments); setTimeout(window.rimovTrackStart, 0); return r; }; });
-  addEventListener('popstate', function () { setTimeout(window.rimovTrackStart, 0); });
+  /* מעבר בין עמודים באפליקציות SPA. רק כשהנתיב השתנה: הנתב קורא ל-replaceState גם בטעינה, וזה ספר כל כניסה פעמיים */
+  function moved() { if (location.pathname !== pg.path) window.rimovTrackStart(); }
+  ['pushState', 'replaceState'].forEach(function (m) { var o = history[m]; history[m] = function () { var r = o.apply(this, arguments); setTimeout(moved, 0); return r; }; });
+  addEventListener('popstate', function () { setTimeout(moved, 0); });
   addEventListener('pagehide', leaving);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') leaving(); });
   if (document.readyState !== 'loading') window.rimovTrackStart(); else document.addEventListener('DOMContentLoaded', window.rimovTrackStart);

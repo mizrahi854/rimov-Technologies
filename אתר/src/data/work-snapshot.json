@@ -1,0 +1,54 @@
+{
+ "projects": [
+  {
+   "id": "c4a385d3-edfa-4dd7-94f6-cd688bcd15b7",
+   "featured": false,
+   "name": "יוסק׳ה קליין",
+   "blurb": "סיורים בחיפה וימי גיבוש לארגונים, לצוותים, למשפחות ולקבוצות. עם תוכן מעניין, תכנון מסודר ויוסק׳ה אחד שיודע להחזיק את היום. באתר: טופס יצירת קשר, כפתור וואטסאפ, גלריית תמונות.",
+   "kind": "אתר תדמית",
+   "year": "2026",
+   "url": "https://yoska-klain.vercel.app/",
+   "built": [
+    "עיצוב ממשק",
+    "פיתוח אתר",
+    "התאמה מלאה למובייל",
+    "טופס יצירת קשר",
+    "כפתור וואטסאפ",
+    "גלריית תמונות",
+    "הצהרת נגישות",
+    "מדיניות פרטיות"
+   ],
+   "shots": [
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/6dd3397c-0005-407d-b40f-94b265fc179e.png",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/4a6c6cf0-d196-4a5c-95cb-0d8578bcfb0c.png",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/97709e1a-172a-4541-9d9d-b9ac2942e076.png"
+   ],
+   "images": []
+  },
+  {
+   "id": "f08bca7e-bfe7-4008-ad55-4df0cf8031c1",
+   "featured": false,
+   "name": "אשכר נדל״ן",
+   "blurb": "אשכר נדל״ן — חברת יזמות ובנייה מאז 1994. מגורים, התחדשות עירונית ומבני ציבור בשרון ובמרכז. (פרויקט קונספט לתיק עבודות). באתר: טופס יצירת קשר, מפה ומיקום, גלריית תמונות.",
+   "kind": "אתר לחברת הנדסה ובנייה",
+   "year": "2026",
+   "url": "https://server-run-8e2e68.vercel.app/",
+   "built": [
+    "עיצוב ממשק",
+    "פיתוח אתר",
+    "התאמה מלאה למובייל",
+    "טופס יצירת קשר",
+    "מפה ומיקום",
+    "גלריית תמונות",
+    "הצהרת נגישות",
+    "מדיניות פרטיות"
+   ],
+   "shots": [
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/6503eb1b-4781-4eb2-bfae-dce1532eae74.png",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/6c6e239b-b1bc-45d5-90c4-7fb7ba908e7e.png",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/c2a1c227-7b92-4a72-9acb-0631c5ba039a.png"
+   ],
+   "images": []
+  }
+ ]
+}

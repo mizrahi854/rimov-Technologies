@@ -17,7 +17,9 @@ function Photo({ src, alt, eager, sizes }: { src: string; alt: string; eager?: b
   const [raw, setRaw] = useState(false)
   return raw
     ? <img src={src} alt={alt} />
-    : <img src={p.src} srcSet={p.srcSet} sizes={sizes} alt={alt} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} decoding="async" onError={() => p.fallback && setRaw(true)} />
+    : <img src={p.src} srcSet={p.srcSet} sizes={sizes} alt={alt} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : 'auto'} decoding="async" onError={() => p.fallback && setRaw(true)}
+        // the picture starts loading from the ready HTML: if it already failed by the time React arrives, onError will not fire
+        ref={(im) => { if (im && p.fallback && im.complete && im.currentSrc && !im.naturalWidth) setRaw(true) }} />
 }
 
 function Frame({ s, name }: { s: Screen; name: string }) {
@@ -49,7 +51,7 @@ function rows(list: Screen[]): Screen[][] {
 
 function Project({ p, next }: { p: Page; next?: Page }) {
   const root = useRef<HTMLDivElement>(null)
-  usePageMeta(`${p.name}: ${p.kind} | RIMOV Technologies`, p.lead)
+  usePageMeta(`${p.name}: ${p.concept ? `קונספט, ${p.kind}` : p.kind} | רימוב – RIMOV Technologies`, p.lead)
   useEffect(() => { requestAnimationFrame(() => ScrollTrigger.refresh()) }, [])
   useGsap(root, () => {
     const mm = gsap.matchMedia()
@@ -75,7 +77,7 @@ function Project({ p, next }: { p: Page; next?: Page }) {
       <section className="pj-hero" aria-labelledby="pj-name" data-noflow>
         <Arcs />
         <div className="wrap">
-          <nav className="pj-crumb" aria-label="מיקום באתר"><TLink to="/#work">פרויקטים</TLink><i aria-hidden="true">/</i><span>{p.kind}</span></nav>
+          <nav className="pj-crumb" aria-label="מיקום באתר"><TLink to="/#work">פרויקטים</TLink><i aria-hidden="true">/</i>{/אתר/.test(p.kind) ? <TLink to="/services/brand-websites">{p.kind}</TLink> : <span>{p.kind}</span>}</nav>
           <div className="pj-top">
             <div>
               <h1 className="pj-name" id="pj-name"><span>{p.name}</span></h1>
@@ -146,9 +148,8 @@ function Project({ p, next }: { p: Page; next?: Page }) {
 /** /work/<slug>: every project published in the admin has one. */
 export default function ProjectPage() {
   const { slug } = useParams()
-  const list = useProjectPages()
-  if (!list) return <div className="pj-wait" data-pending role="status"><span className="sr-only">הפרויקט נטען</span></div>
+  const { list, sure } = useProjectPages()
   const i = list.findIndex((p) => p.slug === slug)
-  if (i < 0) return <NotFound />
+  if (i < 0) return sure ? <NotFound /> : <div className="pj-wait" data-pending role="status"><span className="sr-only">הפרויקט נטען</span></div>
   return <Project key={slug} p={list[i]} next={list.length > 1 ? list[(i + 1) % list.length] : undefined} />
 }

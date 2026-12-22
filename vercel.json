@@ -4,15 +4,37 @@
   "installCommand": "npm ci --prefix אתר",
   "buildCommand": "npm run build --prefix אתר",
   "outputDirectory": "אתר/dist",
+  "trailingSlash": false,
   "images": {
-    "sizes": [480, 640, 960, 1280],
-    "qualities": [78],
-    "formats": ["image/avif", "image/webp"],
+    "sizes": [
+      480,
+      640,
+      960,
+      1280
+    ],
+    "qualities": [
+      78
+    ],
+    "formats": [
+      "image/avif",
+      "image/webp"
+    ],
     "minimumCacheTTL": 2592000,
     "remotePatterns": [
-      { "protocol": "https", "hostname": "txbzonrjsdmcpenzxddk.supabase.co", "pathname": "/storage/v1/object/public/site-media/**" }
+      {
+        "protocol": "https",
+        "hostname": "txbzonrjsdmcpenzxddk.supabase.co",
+        "pathname": "/storage/v1/object/public/site-media/**"
+      }
     ]
   },
+  "redirects": [
+    {
+      "source": "/og-image.png",
+      "destination": "/og/home.jpg",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/app",
@@ -23,52 +45,16 @@
       "destination": "https://rimov-app.vercel.app/app/:path*"
     },
     {
-      "source": "/",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/systems",
-      "destination": "/_seo/systems.html"
-    },
-    {
-      "source": "/websites",
-      "destination": "/_seo/websites.html"
-    },
-    {
-      "source": "/ecommerce",
-      "destination": "/_seo/ecommerce.html"
-    },
-    {
-      "source": "/work",
-      "destination": "/_seo/work.html"
-    },
-    {
-      "source": "/work/yoska-klain",
-      "destination": "/_seo/work-yoska-klain.html"
-    },
-    {
-      "source": "/work/eshkar",
-      "destination": "/_seo/work-eshkar.html"
-    },
-    {
       "source": "/work/:slug",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/privacy",
-      "destination": "/_seo/privacy.html"
-    },
-    {
-      "source": "/accessibility",
-      "destination": "/_seo/accessibility.html"
+      "destination": "/_shell/project.html"
     },
     {
       "source": "/demo",
-      "destination": "/index.html"
+      "destination": "/_shell/demo.html"
     },
     {
       "source": "/demo/:path*",
-      "destination": "/index.html"
+      "destination": "/_shell/demo.html"
     }
   ],
   "headers": [
@@ -98,6 +84,51 @@
         {
           "key": "Permissions-Policy",
           "value": "camera=(), microphone=(), geolocation=(), payment=()"
+        }
+      ]
+    },
+    {
+      "source": "/app",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/app/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/demo",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/demo/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/_shell/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
         }
       ]
     }

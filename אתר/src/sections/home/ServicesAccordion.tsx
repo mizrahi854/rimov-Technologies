@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react'
-import { scrollToHash } from '../../components/Transition'
+import { scrollToHash, TLink } from '../../components/Transition'
+import { SERVICE_LINK } from '../../data/content-links'
 import { LiquidCta } from '../../components/LiquidCta'
 import { prefersReducedMotion } from '../../lib/gsap'
 import { queueRefresh } from '../../lib/reveal'
@@ -126,7 +127,7 @@ export function ServicesAccordion() {
                 </h3>
                 <div className="sa__panel" id={`sa-p-${s.key}`} role="region" aria-labelledby={`sa-h-${s.key}`} inert={!on}>
                   <div className="sa__lead">
-                    <p>{s.text}</p>
+                    <p>{s.text}{SERVICE_LINK[s.key] && <> <TLink to={SERVICE_LINK[s.key]!.to} className="sa__page">{SERVICE_LINK[s.key]!.label}</TLink></>}</p>
                     <ul className="sa__tags">
                       {s.areas.slice(0, SERVICE_LEAD).map((a, k) => <li key={a} style={{ ['--i' as string]: k } as CSSProperties}>{a}</li>)}
                     </ul>

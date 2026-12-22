@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type Matter from 'matter-js'
 import { TLink } from '../../components/Transition'
 import { site } from '../../config/site'
+import { SERVICE_PAGES } from '../../data/content-links'
 import { PLANS, PROJECT_TYPES, type PlanKey, type ProjectType } from '../../data/home'
 
 /*
@@ -389,7 +390,7 @@ export function SaraFooter() {
               <label className="wide"><span className="sw-sr">{plan ? 'מה אתם צריכים? (לא חובה)' : 'על מה תרצו לדבר (לא חובה)'}</span><input name="what" placeholder={plan ? 'מה אתם צריכים? (לא חובה)' : 'על מה תרצו לדבר? (לא חובה)'} /></label>
               <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', insetInlineStart: '-9999px', width: 1, height: 1, opacity: 0 }} />
               <p className="f-msg" aria-live="polite">{msg}</p>
-              <p className="f-note">{wa ? 'הפרטים נשלחים אלינו בוואטסאפ, רק כדי לחזור אליכם. מסירתם מרצון.' : 'הפרטים נשמרים במערכת שלנו ומשמשים רק כדי לחזור אליכם. מסירתם מרצון. '}<TLink to="/privacy">מדיניות פרטיות</TLink></p>
+              <p className="f-note">{!site.contactEndpoint && wa ? 'הפרטים נשלחים אלינו בוואטסאפ, רק כדי לחזור אליכם. מסירתם מרצון. ' : 'הפרטים נשמרים במערכת שלנו ומשמשים רק כדי לחזור אליכם. מסירתם מרצון. '}<TLink to="/privacy">מדיניות פרטיות</TLink></p>
               <button type="submit" hidden />
             </form>
           </div>
@@ -423,6 +424,13 @@ export function SaraFooter() {
               <TLink to="/work"><span className="row">לכל הפרויקטים <i aria-hidden="true">{ARR}</i></span><small>אתרי תדמית, חנויות ומערכות</small></TLink>
             </div>
           </div>
+          <nav className="f-more" aria-label="שירותים ומדריכים">
+            <TLink to="/about">מי אנחנו</TLink>
+            {SERVICE_PAGES.map((s) => <TLink key={s.path} to={s.path}>{s.name}</TLink>)}
+            <TLink to="/guides">מדריכים</TLink>
+            {site.social.instagram && <a href={site.social.instagram} target="_blank" rel="me noopener noreferrer">אינסטגרם</a>}
+            {site.social.tiktok && <a href={site.social.tiktok} target="_blank" rel="me noopener noreferrer">טיקטוק</a>}
+          </nav>
           <div className="f-play">
             <p className="f-word" aria-hidden="true"><span className="w">RIMOV</span></p>
           </div>
@@ -432,7 +440,7 @@ export function SaraFooter() {
           <div className="f-right"><ul><li>© {new Date().getFullYear()} RIMOV Technologies</li></ul></div>
           <div className="f-left"><ul><li><TLink to="/privacy">מדיניות פרטיות</TLink></li><li><TLink to="/accessibility">הצהרת נגישות</TLink></li><li><button type="button" className="f-cookie" data-cookie-open>העדפות עוגיות</button></li></ul></div>
         </div>
-        <p className="foot__made"><span>עיצוב ופיתוח על ידי</span><a href="https://rimov-technologies.vercel.app/" target="_blank" rel="noopener" aria-label="לאתר של מעצבי ומפתחי האתר, RIMOV Technologies"><img src="/assets/brand/rimov-credit-white.webp" width="640" height="204" alt="" loading="lazy" /></a></p>
+        <p className="foot__made"><span>עיצוב ופיתוח על ידי</span><a href="https://rimov-technologies.com/" aria-label="לאתר של מעצבי ומפתחי האתר, RIMOV Technologies"><img src="/assets/brand/rimov-credit-white.webp" width="640" height="204" alt="" loading="lazy" /></a></p>
       </footer>
     </div>
   )

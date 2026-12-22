@@ -6,6 +6,8 @@
 export type Screen = { base: string; caption: string; phone?: boolean }
 export type CaseStudy = {
   slug: string
+  /** the day this text or its screens last changed (sitemap lastmod) */
+  updated?: string
   /** as written in the admin; matched without spaces */
   name: string
   kind: string
@@ -22,6 +24,7 @@ const W = '/media/work/'
 export const CASE_STUDIES: CaseStudy[] = [
   {
     slug: 'yoska-klain',
+    updated: '2026-12-19',
     name: 'יוסק׳ה קליין',
     kind: 'אתר תדמית',
     lead: 'אתר לסיורים בחיפה ולימי גיבוש, שעוזר לכל קבוצה למצוא את היום שמתאים לה.',
@@ -46,6 +49,7 @@ export const CASE_STUDIES: CaseStudy[] = [
   },
   {
     slug: 'eshkar',
+    updated: '2026-12-19',
     name: 'אשכר נדל״ן',
     kind: 'אתר לחברת הנדסה ובנייה',
     concept: true,

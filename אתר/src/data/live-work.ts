@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { WORK, type WorkItem } from './home'
 import { PROJECTS, WORK_SLOTS } from './projects'
 import { caseOf, slugOf, type CaseStudy } from './case-studies'
+import snapshot from './work-snapshot.json'
 
 /**
  * Projects come from the admin (ניהול האתר → פרויקטים) through /app/api/site/work: name, description, type, year,
@@ -19,6 +20,15 @@ const firstSentence = (s: string) => (s.match(/^.*?[.!?](\s|$)/)?.[0] ?? s).trim
 const abs = (u: string) => (!u ? '' : /^https?:\/\//.test(u) ? u : `https://${u}`)
 /** Back to front (left, right, centre) from up to three images; '' = an empty sheet. */
 const three = (s: string[]): [string, string, string] => [s[1] ?? s[0] ?? '', s[2] ?? s[0] ?? '', s[0] ?? '']
+
+/**
+ * The published projects as they were when the site was built (scripts/work-snapshot.mjs). Pages are written into the
+ * HTML from it and start from it in the browser, so a project page never depends on the admin's API to exist: a search
+ * engine that could not reach the API used to get "page not found" + noindex here.
+ */
+const SNAPSHOT = snapshot.projects as LiveProject[]
+/** False while the live answer says the same as what is already on the screen. */
+const changed = (l: LiveProject[] | null): l is LiveProject[] => !!l && JSON.stringify(l) !== JSON.stringify(SNAPSHOT)
 
 let cache: Promise<LiveProject[] | null> | null = null
 function load() {
@@ -44,7 +54,8 @@ export function useLiveProjects(): LiveProject[] | null {
  * The admin uploads full-size PNGs (over 1 MB each). On Vercel they go through its image optimizer (see "images" in
  * the root vercel.json), which serves AVIF/WebP at the size the folder needs; anywhere else the original is used.
  */
-const OPTIMIZE = import.meta.env?.PROD && typeof location !== 'undefined' && !/^(localhost|127\.|\[::1\])/.test(location.host)
+// (at build time there is no location: the HTML is written for the real site)
+const OPTIMIZE = import.meta.env?.PROD && (import.meta.env.SSR || !/^(localhost|127\.|\[::1\])/.test(location.host))
 const REMOTE = /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/site-media\//
 export function photo(src: string): { src: string; srcSet?: string; fallback?: string } {
   if (!OPTIMIZE || !REMOTE.test(src)) return { src }
@@ -52,12 +63,12 @@ export function photo(src: string): { src: string; srcSet?: string; fallback?: s
   return { src: at(960), srcSet: [480, 640, 960, 1280].map((w) => `${at(w)} ${w}w`).join(', '), fallback: src }
 }
 
-/** Home page projects: undefined while the admin is still answering, so nothing is shown and then swapped. */
+/** Home page projects: from the build's snapshot at once, then the admin's if something changed since. */
 export function useHomeWork(): WorkItem[] | undefined {
-  const [work, setWork] = useState<WorkItem[]>()
+  const [work, setWork] = useState<WorkItem[]>(() => homeWork(SNAPSHOT))
   useEffect(() => {
     let on = true
-    load().then((l) => on && setWork(homeWork(l)))
+    load().then((l) => { if (on && changed(l)) setWork(homeWork(l)) })
     return () => { on = false }
   }, [])
   return work
@@ -140,13 +151,16 @@ function projectPages(live: LiveProject[] | null): ProjectPage[] {
   })
 }
 
-/** undefined while the admin is still answering. */
-export function useProjectPages(): ProjectPage[] | undefined {
-  const [list, setList] = useState<ProjectPage[]>()
+/**
+ * The project pages: the build's snapshot at once, then the admin's list if it changed. `sure` = the admin has answered,
+ * so an address that is still missing really does not exist (it may have been published after the last build).
+ */
+export function useProjectPages(): { list: ProjectPage[]; sure: boolean } {
+  const [state, setState] = useState(() => ({ list: projectPages(SNAPSHOT), sure: false }))
   useEffect(() => {
     let on = true
-    load().then((l) => on && setList(projectPages(l)))
+    load().then((l) => { if (on) setState((s) => ({ list: changed(l) ? projectPages(l) : s.list, sure: true })) })
     return () => { on = false }
   }, [])
-  return list
+  return state
 }

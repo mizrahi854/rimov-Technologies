@@ -93,7 +93,7 @@ export function Plans() {
   const deck = useRef<HTMLUListElement>(null)
   const landing = useRef(0)
   useEffect(() => () => clearTimeout(landing.current), [])
-  const [swipe, setSwipe] = useState(() => matchMedia(SWIPE).matches)
+  const [swipe, setSwipe] = useState(() => typeof matchMedia !== 'undefined' && matchMedia(SWIPE).matches)
   useEffect(() => liveWhileVisible(root.current!), [])
   useEffect(() => {
     const on = (e: Event) => setType((e as CustomEvent<ProjectType>).detail)

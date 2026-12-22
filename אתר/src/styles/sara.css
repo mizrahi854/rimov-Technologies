@@ -259,3 +259,7 @@
   .sw .f-go{grid-column:1 / -1;justify-self:center;width:88px;margin-top:-6px}
   .sw .f-cta-note .f-form{margin-top:16px;gap:8px}
 }
+/* services, guides and profiles: one quiet row above the pills */
+.sw .f-more { display: flex; flex-wrap: wrap; gap: 0 clamp(18px, 2vw, 32px); margin: clamp(24px, 3vw, 44px) clamp(24px, 4.2vw, 68px) 0; padding-top: 14px; border-top: 1px solid rgb(var(--ink-rgb) / .12); }
+.sw .f-more a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; opacity: .68; transition: opacity .25s; }
+.sw .f-more a:hover, .sw .f-more a:focus-visible { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }

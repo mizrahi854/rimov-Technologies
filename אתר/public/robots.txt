@@ -1,47 +1,35 @@
+# RIMOV Technologies · https://rimov-technologies.com
+#
+# /app is the private management area. /app/api/site/work is open on purpose: the public project pages read their data
+# from it, and a search engine that can't fetch it does not see the same page a visitor sees.
+# /demo and the management area also answer with "X-Robots-Tag: noindex". /demo is not blocked here, because a crawler
+# has to be able to open a page in order to read its noindex.
+
 User-agent: *
 Allow: /
+Allow: /app/api/site/work
 Disallow: /app
-Disallow: /demo
 Disallow: /api/
-Disallow: /_seo/
 
-# AI search and assistants: public marketing pages are open to them
-User-agent: GPTBot
-Allow: /
-Disallow: /app
-Disallow: /demo
-Disallow: /api/
-Disallow: /_seo/
-
+# Search and answers in AI products (the pages are shown and linked, not used for training)
 User-agent: OAI-SearchBot
-Allow: /
-Disallow: /app
-Disallow: /demo
-Disallow: /api/
-Disallow: /_seo/
-
 User-agent: ChatGPT-User
-Allow: /
-Disallow: /app
-Disallow: /demo
-Disallow: /api/
-Disallow: /_seo/
-
-User-agent: ClaudeBot
-Allow: /
-Disallow: /app
-Disallow: /demo
-Disallow: /api/
-Disallow: /_seo/
-
 User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
 Allow: /
+Allow: /app/api/site/work
 Disallow: /app
-Disallow: /demo
 Disallow: /api/
-Disallow: /_seo/
 
+# Model training: a separate decision. Allowed until now, and left as it was.
+User-agent: GPTBot
+User-agent: ClaudeBot
 User-agent: Google-Extended
 Allow: /
+Allow: /app/api/site/work
+Disallow: /app
+Disallow: /api/
 
 Sitemap: https://rimov-technologies.com/sitemap.xml

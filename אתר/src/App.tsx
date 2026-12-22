@@ -1,5 +1,6 @@
 import { lazy, Suspense, useLayoutEffect, useRef } from 'react'
-import { Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
+import { page, type PageComponent } from './lib/page'
+import { matchPath, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { ScrollTrigger } from './lib/gsap'
 import { initReveals, queueRefresh } from './lib/reveal'
 import { NavBar } from './components/NavBar'
@@ -7,16 +8,42 @@ import { Intro } from './components/Intro'
 import { initFlow } from './lib/flow'
 import { SaraFooter } from './sections/sara/SaraFooter'
 import { TransitionProvider, scrollToHash } from './components/Transition'
-import { Home } from './pages/Home'
+import { Home, HomeRest } from './pages/Home'
 import { A11yFab } from './components/A11yFab'
 
-const UnderConstruction = lazy(() => import('./pages/UnderConstruction'))
-const Systems = lazy(() => import('./pages/Systems'))
-const ProjectPage = lazy(() => import('./pages/ProjectPage'))
-const NotFound = lazy(() => import('./pages/NotFound'))
-const Privacy = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Privacy })))
-const Accessibility = lazy(() => import('./pages/Legal').then((m) => ({ default: m.Accessibility })))
+const UnderConstruction = page(() => import('./pages/UnderConstruction'))
+const Systems = page(() => import('./pages/Systems'))
+const ProjectPage = page(() => import('./pages/ProjectPage'))
+const NotFound = page(() => import('./pages/NotFound'))
+const ContentPage = page(() => import('./pages/ContentPage'))
+const Guides = page(() => import('./pages/Guides'))
+const Privacy = page(() => import('./pages/Legal').then((m) => ({ default: m.Privacy })))
+const Accessibility = page(() => import('./pages/Legal').then((m) => ({ default: m.Accessibility })))
 const DemoApp = lazy(() => import('./demo/DemoApp'))
+
+/** The page behind an address: used by the router below, by the first load (main.tsx) and by the build (entry-server.tsx). */
+const ROUTES: { path: string; Page: PageComponent }[] = [
+  { path: '/systems', Page: Systems },
+  { path: '/websites', Page: UnderConstruction },
+  { path: '/ecommerce', Page: UnderConstruction },
+  { path: '/work', Page: UnderConstruction },
+  { path: '/work/:slug', Page: ProjectPage },
+  { path: '/about', Page: ContentPage },
+  { path: '/services/:slug', Page: ContentPage },
+  { path: '/guides', Page: Guides },
+  { path: '/guides/:slug', Page: ContentPage },
+  { path: '/privacy', Page: Privacy },
+  { path: '/accessibility', Page: Accessibility },
+]
+
+/** Loads the code of one address before it is rendered. A project or content page may turn out not to exist. */
+export async function preloadRoute(pathname: string) {
+  if (/^\/demo(\/|$)/.test(pathname)) return
+  const p = pathname.replace(/(.)\/+$/, '$1')
+  if (p === '/') { await HomeRest.preload(); return }
+  const hit = ROUTES.find((r) => matchPath(r.path, p))
+  await Promise.all([(hit?.Page ?? NotFound).preload(), NotFound.preload()])
+}
 
 function RouteEffects({ main }: { main: React.RefObject<HTMLElement | null> }) {
   const { pathname, hash } = useLocation()
@@ -92,13 +119,7 @@ export function App() {
         <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/systems" element={<Systems />} />
-            <Route path="/websites" element={<UnderConstruction />} />
-            <Route path="/ecommerce" element={<UnderConstruction />} />
-            <Route path="/work" element={<UnderConstruction />} />
-            <Route path="/work/:slug" element={<ProjectPage />} />
-            <Route path="/privacy" element={<Privacy />} />
-            <Route path="/accessibility" element={<Accessibility />} />
+            {ROUTES.map(({ path, Page }) => <Route key={path} path={path} element={<Page />} />)}
             <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>

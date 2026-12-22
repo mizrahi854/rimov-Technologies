@@ -3,18 +3,18 @@ import react from '@vitejs/plugin-react'
 
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}
 
-/** The two Hebrew font files the first screen is set in are requested with the page, not after the CSS is parsed. */
+/** The font files the first screen is set in (two Hebrew ones and the wordmark under the logo) are requested with the page, not after the CSS is parsed. */
 const preloadFonts: Plugin = {
   name: 'rimov-preload-fonts',
   transformIndexHtml: {
     order: 'post',
     handler: (_html, ctx) => Object.keys(ctx.bundle ?? {})
-      .filter((f) => /(rubik-hebrew-wght|heebo-hebrew-400)[^/]*\.woff2$/.test(f))
+      .filter((f) => /(rubik-hebrew-wght|heebo-hebrew-400|michroma-latin-400)[^/]*\.woff2$/.test(f))
       .map((f) => ({ tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: `/${f}`, crossorigin: '' }, injectTo: 'head' as const })),
   },
 }
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react(), preloadFonts],
   define: {
     // Client-stories templates are a design placeholder: shown locally and on preview deployments,
@@ -23,9 +23,12 @@ export default defineConfig({
   },
   // local only: the published projects (public, read-only), so the home page shows the same work as the live site
   server: { proxy: { '/app/api/site': { target: 'https://rimov-technologies.com', changeOrigin: true } } },
+  // the server bundle (src/entry-server.tsx) only runs during the build, to write the pages' HTML
+  ssr: { noExternal: true },
   build: {
     target: 'es2020',
-    rollupOptions: {
+    manifest: !isSsrBuild,
+    rollupOptions: isSsrBuild ? {} : {
       output: {
         manualChunks(id) {
           if (id.includes('node_modules/gsap')) return 'gsap'
@@ -34,4 +37,4 @@ export default defineConfig({
       },
     },
   },
-})
+}))
