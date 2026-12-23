@@ -28,7 +28,7 @@ const israel = { '@type': 'Country', name: 'Israel' }
 const organization = {
   '@type': 'Organization', '@id': ORG, name: site.nameHe, alternateName: NAMES, url: abs('/'), logo, image: { '@id': logo['@id'] },
   description: 'רימוב טכנולוגיות (RIMOV Technologies) היא סטודיו דיגיטלי ובית תוכנה ישראלי: בניית אתרים וחנויות אינטרנטיות, מערכות CRM ו-SaaS, אפליקציות, מערכות לקביעת תורים ואוטומציות בהתאמה אישית לעסקים.',
-  disambiguatingDescription: 'סטודיו דיגיטלי ובית תוכנה בישראל. לא קשור לחברות בשם רימון (Rimon) או למותג Rimowa.',
+  disambiguatingDescription: 'רימוב הוא שם של חברת תוכנה ובניית אתרים בישראל, ולא תעתיק של המילה האנגלית remove. לא קשור לעסקים בשם Remove או רימון (Rimon), ל-Rimo Technologies, ל-RVM מערכות או למותג Rimowa.',
   telephone: phone,
   contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: phone, url: site.whatsapp, areaServed: 'IL', availableLanguage: ['he'] },
   sameAs: Object.values(site.social).filter(Boolean),
