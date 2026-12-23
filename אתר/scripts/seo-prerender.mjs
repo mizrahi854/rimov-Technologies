@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
-const { render, ORIGIN, CONTENT, CASE_STUDIES, PROJECTS, FAQ, SERVICES, site } = await import(pathToFileURL(join(root, 'node_modules/.rimov-ssr/entry-server.js')).href)
+const { render, ORIGIN, CONTENT, CASE_STUDIES, PROJECTS, FAQ, SERVICES, SERVICE_LINK, STEPS, site } = await import(pathToFileURL(join(root, 'node_modules/.rimov-ssr/entry-server.js')).href)
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const abs = (p) => `${ORIGIN}${p}`
@@ -23,19 +23,21 @@ const abs = (p) => `${ORIGIN}${p}`
 const ORG = `${ORIGIN}/#organization`, SITE = `${ORIGIN}/#website`
 const phone = '+972-' + site.phone.replace(/^0/, '')
 const logo = { '@type': 'ImageObject', '@id': `${ORIGIN}/#logo`, url: abs('/brand/rimov-logo.png'), contentUrl: abs('/brand/rimov-logo.png'), width: 1200, height: 1200, caption: site.name }
+const NAMES = ['רימוב', 'RIMOV Technologies', 'RIMOV', 'רימוב טכנולוגיה']
 const israel = { '@type': 'Country', name: 'Israel' }
 const organization = {
-  '@type': 'Organization', '@id': ORG, name: site.name, alternateName: ['RIMOV', 'רימוב', 'רימוב טכנולוגיות'], url: abs('/'), logo, image: { '@id': logo['@id'] },
-  description: 'רימוב טכנולוגיות (RIMOV Technologies) היא סטודיו דיגיטלי ובית תוכנה ישראלי: עיצוב ופיתוח אתרים, מערכות CRM, אפליקציות ואוטומציות בהתאמה אישית לעסקים.',
+  '@type': 'Organization', '@id': ORG, name: site.nameHe, alternateName: NAMES, url: abs('/'), logo, image: { '@id': logo['@id'] },
+  description: 'רימוב טכנולוגיות (RIMOV Technologies) היא סטודיו דיגיטלי ובית תוכנה ישראלי: בניית אתרים וחנויות אינטרנטיות, מערכות CRM ו-SaaS, אפליקציות, מערכות לקביעת תורים ואוטומציות בהתאמה אישית לעסקים.',
+  disambiguatingDescription: 'סטודיו דיגיטלי ובית תוכנה בישראל. לא קשור לחברות בשם רימון (Rimon) או למותג Rimowa.',
   telephone: phone,
-  contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: phone, url: site.whatsapp, areaServed: 'IL', availableLanguage: ['Hebrew'] },
+  contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: phone, url: site.whatsapp, areaServed: 'IL', availableLanguage: ['he'] },
   sameAs: Object.values(site.social).filter(Boolean),
   areaServed: israel,
-  knowsAbout: ['בניית אתרים', 'עיצוב UX/UI', 'מערכות CRM', 'פיתוח תוכנה', 'אפליקציות ווב', 'אוטומציות עסקיות'],
+  knowsAbout: ['בניית אתרים', 'פיתוח אתרים', 'בניית חנויות אונליין', 'מערכות CRM', 'פיתוח אפליקציות', 'מערכות SaaS', 'אפיון חוויית משתמש UI/UX', 'מערכות קביעת תורים', 'פיתוח תוכנה', 'אוטומציות עסקיות'],
 }
 /** On inner pages: the same entity, only what is needed to recognise it. */
-const orgShort = { '@type': 'Organization', '@id': ORG, name: site.name, alternateName: organization.alternateName, url: abs('/'), logo }
-const website = { '@type': 'WebSite', '@id': SITE, url: abs('/'), name: site.name, alternateName: ['RIMOV', 'רימוב', 'רימוב טכנולוגיות'], inLanguage: 'he-IL', publisher: { '@id': ORG } }
+const orgShort = { '@type': 'Organization', '@id': ORG, name: site.nameHe, alternateName: NAMES, url: abs('/'), logo }
+const website = { '@type': 'WebSite', '@id': SITE, url: abs('/'), name: site.nameHe, alternateName: NAMES, inLanguage: 'he-IL', publisher: { '@id': ORG } }
 const faqPage = (path, items) => ({ '@type': 'FAQPage', '@id': `${abs(path)}#faq`, inLanguage: 'he-IL', mainEntity: items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) })
 const crumbs = (path, trail) => ({
   '@type': 'BreadcrumbList', '@id': `${abs(path)}#breadcrumb`,
@@ -64,11 +66,11 @@ const og = (path) => {
 }
 const P = (path, module, updated, schema = () => ({})) => ({ path, module, updated, image: og(path), schema })
 const pages = [
-  P('/', 'src/sections/home/HomeRest.tsx', '2026-12-22', () => ({
+  P('/', 'src/sections/home/HomeRest.tsx', '2026-12-23', () => ({
     full: true, about: ORG,
     extra: [faqPage('/', FAQ), {
-      '@type': 'OfferCatalog', '@id': `${ORIGIN}/#services`, name: `שירותי ${site.name}`,
-      itemListElement: SERVICES.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.title, description: s.text, provider: { '@id': ORG }, areaServed: israel } })),
+      '@type': 'OfferCatalog', '@id': `${ORIGIN}/#services`, name: `שירותי ${site.nameHe}`,
+      itemListElement: SERVICES.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.title, description: s.text, ...(SERVICE_LINK[s.key] && { url: abs(SERVICE_LINK[s.key].to) }), provider: { '@id': ORG }, areaServed: israel } })),
     }],
   })),
   P('/systems', 'src/pages/Systems.tsx', '2026-12-19', (h) => ({ trail: [['מערכות', '/systems']], about: `${abs('/systems')}#service`, extra: [service('/systems', 'פיתוח מערכות ניהול ו-CRM', h.description)] })),
@@ -179,8 +181,34 @@ const missing = await render('/404')
 await save('404.html', file({ ...missing.head, noindex: true, canonical: false, html: missing.html, module: 'src/pages/NotFound.tsx' }))
 // empty shells: the interactive demo (kept out of search) and projects published after this build (filled in the browser)
 await save('_shell/demo.html', file({ title: 'מערכת דמו | RIMOV Technologies', description: 'מערכת דמו עם נתוני דוגמה.', noindex: true, canonical: false }))
-await save('_shell/project.html', file({ title: 'פרויקט | רימוב – RIMOV Technologies', description: 'פרויקט של RIMOV Technologies.', robots: false, canonical: false }))
+await save('_shell/project.html', file({ title: 'פרויקט | רימוב טכנולוגיות', description: 'פרויקט של RIMOV Technologies.', robots: false, canonical: false }))
 
-await save('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.map((p) => `  <url><loc>${abs(p.path)}</loc><lastmod>${p.updated}</lastmod></url>`).join('\n')}\n</urlset>\n`)
+// changefreq and priority: Google ignores both, other engines may read them
+const weight = (p) => (p === '/' ? '1.0' : /^\/(about|systems|services\/)/.test(p) ? '0.9' : /^\/(privacy|accessibility)/.test(p) ? '0.2' : '0.7')
+await save('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.map((p) => `  <url><loc>${abs(p.path)}</loc><lastmod>${p.updated}</lastmod><changefreq>${p.path === '/' ? 'weekly' : 'monthly'}</changefreq><priority>${weight(p.path)}</priority></url>`).join('\n')}\n</urlset>\n`)
+
+/* ───────── llms-full.txt: the words of the site as plain text, from the same data as the pages ───────── */
+const md = (b) => [
+  `### ${b.h}`,
+  ...(b.table ? [`| ${b.table.head.map((h) => h || ' ').join(' | ')} |\n|${b.table.head.map(() => '---').join('|')}|\n${b.table.rows.map((r) => `| ${r.join(' | ')} |`).join('\n')}`] : []),
+  ...(b.list ? [b.list.map((t) => `- ${t}`).join('\n')] : []),
+  ...(b.steps ? [b.steps.map((s, i) => `${i + 1}. ${s.t}: ${s.d}`).join('\n')] : []),
+  ...(b.p ?? []),
+]
+const qa = (items) => items.flatMap((f) => [`**${f.q}**`, f.a])
+await save('llms-full.txt', [
+  (await readFile(join(root, 'public/llms.txt'), 'utf8')).trim(),
+  '# התוכן המלא של האתר',
+  '## השירותים', ...SERVICES.map((s) => `- ${s.title}: ${s.text}`),
+  '## תהליך העבודה', STEPS.map((s, i) => `${i + 1}. ${s.title}: ${s.text}`).join('\n'),
+  '## שאלות נפוצות', ...qa(FAQ),
+  ...CONTENT.flatMap((c) => [`## ${c.h1}`, `כתובת: ${abs(c.path)} · עודכן: ${c.updated}`, c.lead, ...c.sections.flatMap(md), ...(c.faq.length ? ['### שאלות נפוצות', ...qa(c.faq)] : [])]),
+  '## פרויקטים',
+  ...PROJECTS.flatMap((w) => { const c = CASE_STUDIES.find((x) => x.slug === w.slug); return [`### ${w.name} (${c?.concept ? 'פרויקט קונספט, לא לקוח' : w.kind})`, `כתובת: ${abs(`/work/${w.slug}`)}`, ...(c ? [c.lead, ...c.about, ...c.made] : [w.blurb])] }),
+].join('\n\n') + '\n')
+// a page that is published but missing from the short list would stay unknown to whoever reads only that file
+const short = await readFile(join(root, 'public/llms.txt'), 'utf8')
+for (const c of CONTENT) if (!short.includes(abs(c.path))) throw new Error(`public/llms.txt does not list ${c.path}`)
+
 await rm(join(dist, '.vite'), { recursive: true, force: true })
 console.log(`seo-prerender: ${pages.length} pages, ${listed.length} in the sitemap`)

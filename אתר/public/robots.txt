@@ -11,6 +11,15 @@ Allow: /app/api/site/work
 Disallow: /app
 Disallow: /api/
 
+# Search engines (same rules as above, named so there is no doubt)
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Applebot
+Allow: /
+Allow: /app/api/site/work
+Disallow: /app
+Disallow: /api/
+
 # Search and answers in AI products (the pages are shown and linked, not used for training)
 User-agent: OAI-SearchBot
 User-agent: ChatGPT-User
@@ -23,10 +32,11 @@ Allow: /app/api/site/work
 Disallow: /app
 Disallow: /api/
 
-# Model training: a separate decision. Allowed until now, and left as it was.
+# Model training: allowed, by the owner's decision (2026-12-23)
 User-agent: GPTBot
 User-agent: ClaudeBot
 User-agent: Google-Extended
+User-agent: Applebot-Extended
 Allow: /
 Allow: /app/api/site/work
 Disallow: /app

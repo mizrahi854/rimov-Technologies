@@ -208,8 +208,8 @@ export function RobotConnected() {
                 <span className="rb2__floor" />
                 <div className="rb2__tilt">
                   <div className="rb2__breathe">
-                    <img className="rb2__lines" src="/media/systems/robot-lines.webp" alt="" width={1086} height={1448} loading="lazy" decoding="async" />
-                    <img className="rb2__robot" src="/media/systems/robot.webp" srcSet="/media/systems/robot-640.webp 640w, /media/systems/robot.webp 1086w" sizes="(max-width: 760px) 340px, 520px" alt="" width={1086} height={1448} loading="lazy" decoding="async" />
+                    <img className="rb2__lines" src="/media/systems/robot-lines.webp" alt="איור קווי של הרובוט של רימוב" width={1086} height={1448} loading="lazy" decoding="async" />
+                    <img className="rb2__robot" src="/media/systems/robot.webp" srcSet="/media/systems/robot-640.webp 640w, /media/systems/robot.webp 1086w" sizes="(max-width: 760px) 340px, 520px" alt="הרובוט של רימוב, המחשה למערכות מחוברות" width={1086} height={1448} loading="lazy" decoding="async" />
                     <span className="rb2__rim" />
                     <span className="rb2__emblem"><RMark /></span>
                   </div>

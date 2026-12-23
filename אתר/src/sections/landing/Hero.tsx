@@ -49,8 +49,8 @@ export function Hero() {
     <section className="lh" id="top" ref={root} aria-labelledby="hero-title">
       <div className="lh__rings" aria-hidden="true"><i /><i /><i /></div>
       <div className="lh__copy">
-        <p className="lh__eyebrow en">RIMOV Technologies <i aria-hidden="true">/</i> Digital studio</p>
         <h1 id="hero-title" className="lh__title">
+          <span className="lh__eyebrow en"><span className="lh__he">רימוב טכנולוגיות</span> <i aria-hidden="true">/</i> <span dir="ltr">RIMOV Technologies</span></span>
           <span className="lh__line"><span>טכנולוגיה שנבנית</span></span>
           <span className="lh__line lh__line--heavy"><span>סביב העסק שלכם.</span></span>
         </h1>
@@ -77,7 +77,7 @@ export function Hero() {
           <div className="lh__spin">
             <picture>
               <source srcSet="/media/brand/sculpture.avif" type="image/avif" />
-              <img src="/media/brand/sculpture.webp" alt="" width={696} height={716} fetchPriority="high" decoding="async" />
+              <img src="/media/brand/sculpture.webp" alt="פסל תלת־ממד מופשט, הסמל של רימוב טכנולוגיות" width={696} height={716} fetchPriority="high" decoding="async" />
             </picture>
           </div>
         </div>

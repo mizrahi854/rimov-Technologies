@@ -4,7 +4,8 @@ import { App, preloadRoute } from './App'
 import { head, ORIGIN, type Head } from './lib/meta'
 import { CONTENT } from './data/content'
 import { CASE_STUDIES, slugOf } from './data/case-studies'
-import { FAQ, SERVICES } from './data/home'
+import { FAQ, SERVICES, STEPS } from './data/home'
+import { SERVICE_LINK } from './data/content-links'
 import { site } from './config/site'
 import snapshot from './data/work-snapshot.json'
 
@@ -17,5 +18,5 @@ export async function render(path: string): Promise<{ html: string; head: Head }
   return { html, head: head.current }
 }
 
-export { ORIGIN, CONTENT, CASE_STUDIES, FAQ, SERVICES, site }
+export { ORIGIN, CONTENT, CASE_STUDIES, FAQ, SERVICES, SERVICE_LINK, STEPS, site }
 export const PROJECTS = snapshot.projects.map((p) => ({ ...p, slug: slugOf(p) }))

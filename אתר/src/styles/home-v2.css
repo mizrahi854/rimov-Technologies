@@ -32,8 +32,9 @@
 /* hero additions (structure unchanged): eyebrow line */
 .lh__eyebrow {
   font-size: 12px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--foreground-secondary);
-  margin-bottom: 22px; display: inline-flex; align-items: center; gap: 12px;
+  margin: 0 auto 22px; width: fit-content; display: flex; align-items: center; gap: 12px; line-height: 1.5;
 }
+.lh__he { font-family: var(--f-head); font-size: 15px; letter-spacing: 0; }
 .lh__eyebrow i { font-style: normal; color: var(--brand-accent); }
 .home2 .pill--orange:hover { background: #ff7d26; }
 

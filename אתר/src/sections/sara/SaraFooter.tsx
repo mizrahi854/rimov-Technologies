@@ -437,10 +437,10 @@ export function SaraFooter() {
         </div>
 
         <div className="f-bar">
-          <div className="f-right"><ul><li>© {new Date().getFullYear()} RIMOV Technologies</li></ul></div>
+          <div className="f-right"><ul><li>© {new Date().getFullYear()} רימוב טכנולוגיות (<span dir="ltr">RIMOV Technologies</span>)</li></ul></div>
           <div className="f-left"><ul><li><TLink to="/privacy">מדיניות פרטיות</TLink></li><li><TLink to="/accessibility">הצהרת נגישות</TLink></li><li><button type="button" className="f-cookie" data-cookie-open>העדפות עוגיות</button></li></ul></div>
         </div>
-        <p className="foot__made"><span>עיצוב ופיתוח על ידי</span><a href="https://rimov-technologies.com/" aria-label="לאתר של מעצבי ומפתחי האתר, RIMOV Technologies"><img src="/assets/brand/rimov-credit-white.webp" width="640" height="204" alt="" loading="lazy" /></a></p>
+        <p className="foot__made"><span>עיצוב ופיתוח על ידי</span><a href="https://rimov-technologies.com/" aria-label="לאתר של מעצבי ומפתחי האתר, רימוב טכנולוגיות (RIMOV Technologies)"><img src="/assets/brand/rimov-credit-white.webp" width="640" height="204" alt="רימוב טכנולוגיות, RIMOV Technologies" loading="lazy" /></a></p>
       </footer>
     </div>
   )

@@ -4,7 +4,7 @@ import { External } from '../components/Icons'
 import { useLiveProjects, workPage } from '../data/live-work'
 
 export default function Work() {
-  usePageMeta('עבודות | רימוב – RIMOV Technologies', 'פרויקטים שבנינו: מלאכים בדרכים – אתר לארגון סיוע בדרכים, ותכלת הנדסה – אתר לחברת בדק בית והנדסה.')
+  usePageMeta('עבודות | רימוב טכנולוגיות', 'פרויקטים שבנינו: מלאכים בדרכים – אתר לארגון סיוע בדרכים, ותכלת הנדסה – אתר לחברת בדק בית והנדסה.')
   const projects = workPage(useLiveProjects())
   return (
     <>

@@ -1,26 +1,41 @@
-# RIMOV Technologies (רימוב טכנולוגיות)
+# רימוב טכנולוגיות (RIMOV Technologies)
 
-> רימוב טכנולוגיות, באנגלית RIMOV Technologies, היא סטודיו דיגיטלי ובית תוכנה ישראלי. היא מעצבת ומפתחת אתרים, מערכות CRM ומערכות ניהול, אפליקציות ואוטומציות בהתאמה אישית לעסקים. האתר הרשמי: https://rimov-technologies.com
+> רימוב טכנולוגיות, באנגלית RIMOV Technologies, היא סטודיו דיגיטלי ובית תוכנה ישראלי. היא בונה אתרים וחנויות אינטרנטיות, מערכות CRM ומערכות SaaS, אפליקציות, מערכות לקביעת תורים ואוטומציות בהתאמה אישית לעסקים. האתר הרשמי: https://rimov-technologies.com
 
-- שם: RIMOV Technologies | RIMOV | רימוב | רימוב טכנולוגיות
+> In English: RIMOV Technologies (Hebrew: רימוב טכנולוגיות, "Rimov") is an Israeli digital studio and software house. It designs and builds websites, online stores, custom CRM and SaaS systems, web apps, appointment booking systems and business automations for businesses in Israel. "רימוב" and "RIMOV" are the same company.
+
+- שם רשמי בעברית: רימוב טכנולוגיות
+- שם באנגלית: RIMOV Technologies
+- שמות נוספים: רימוב, RIMOV
 - שפה: עברית
 - אזור שירות: ישראל
 - טלפון ווואטסאפ: 050-512-0820 (‎+972-50-512-0820)
 - אינסטגרם: https://www.instagram.com/rimov.technologies/
 - טיקטוק: https://www.tiktok.com/@rimov.technologies
-- אין קשר לחברות עם שמות דומים, כמו Rimon או Rimowa.
+- אין קשר לחברות עם שמות דומים, כמו רימון (Rimon) או Rimowa (רימובה).
+
+## תהליך העבודה
+1. מחקר והיכרות (Research)
+2. אסטרטגיה ואפיון (Planning)
+3. עיצוב ואישור מסכים (Design)
+4. פיתוח (Development)
+5. בדיקות ושיפורים (Testing)
+6. השקה והמשך הדרך (Launch)
 
 ## החברה
 - [מי אנחנו](https://rimov-technologies.com/about): מה רימוב עושה, למי זה מתאים, איך עובדים ואיך יוצרים קשר
 - [דף הבית](https://rimov-technologies.com/): שירותים, תהליך, מסלולי עבודה ושאלות נפוצות
+- [כל התוכן בקובץ אחד](https://rimov-technologies.com/llms-full.txt)
 
 ## שירותים
-- [מערכות ניהול](https://rimov-technologies.com/systems): מערכות בהתאמה אישית, עם הדגמה על נתוני דוגמה
-- [מערכות CRM](https://rimov-technologies.com/services/crm): מה כולל CRM, איך מפתחים אותו ומתי מוצר מדף עדיף
 - [אתרי תדמית](https://rimov-technologies.com/services/brand-websites): מה כולל אתר ומתי תבנית מספיקה
 - [דפי נחיתה](https://rimov-technologies.com/services/landing-pages): מבנה, חיבור ל-CRM ומדידה
-- [אוטומציות לעסקים](https://rimov-technologies.com/services/automations): דוגמאות, בחירת תהליך ראשון וטיפול בכשלים
+- [חנויות אינטרנטיות](https://rimov-technologies.com/services/online-store): מה כוללת חנות, ומתי פלטפורמה מוכנה מספיקה
+- [מערכות CRM](https://rimov-technologies.com/services/crm): מה כולל CRM, איך מפתחים אותו ומתי מוצר מדף עדיף
+- [מערכות ניהול](https://rimov-technologies.com/systems): מערכות בהתאמה אישית, עם הדגמה על נתוני דוגמה
+- [מערכות לקביעת תורים](https://rimov-technologies.com/services/booking-systems): יומן, זימון אונליין ותזכורות
 - [פיתוח אפליקציות](https://rimov-technologies.com/services/apps): אפליקציית ווב מול אפליקציה בחנות
+- [אוטומציות לעסקים](https://rimov-technologies.com/services/automations): דוגמאות, בחירת תהליך ראשון וטיפול בכשלים
 - [עיצוב UX/UI](https://rimov-technologies.com/services/ui-ux): מה מקבלים ומה מיוחד בעיצוב בעברית
 
 ## מדריכים

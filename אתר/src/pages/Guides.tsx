@@ -7,7 +7,7 @@ import '../styles/content.css'
 
 /** /guides: every guide with its direct answer, so the list is useful before anything is opened. */
 export default function Guides() {
-  usePageMeta('מדריכים: בניית אתרים, CRM ופיתוח תוכנה לעסקים | רימוב – RIMOV Technologies', 'מדריכים קצרים לבעלי עסקים: מה קובע את המחיר של אתר, איך בוחרים חברה, מתי CRM מותאם עדיף על מערכת מדף ואיך נראה תהליך פיתוח.')
+  usePageMeta('מדריכים: בניית אתרים, CRM ופיתוח תוכנה לעסקים | רימוב טכנולוגיות', 'מדריכים קצרים לבעלי עסקים: מה קובע את המחיר של אתר, איך בוחרים חברה, מתי CRM מותאם עדיף על מערכת מדף ואיך נראה תהליך פיתוח.')
   return (
     <div className="st ct">
       <header className="ct-hero" data-noflow>

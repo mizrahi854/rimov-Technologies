@@ -5,6 +5,8 @@
  */
 export const site = {
   name: 'RIMOV Technologies',
+  /** The Hebrew name: what people in Israel type, and the main name in the structured data. */
+  nameHe: 'רימוב טכנולוגיות',
   url: 'https://rimov-technologies.com',
   /** Lead form → /api/lead (Vercel function) → Supabase RPC site_public_lead → CRM "leads" screen. */
   contactEndpoint: import.meta.env?.VITE_CONTACT_ENDPOINT ?? '/api/lead',

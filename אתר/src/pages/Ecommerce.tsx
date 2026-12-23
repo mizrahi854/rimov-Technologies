@@ -27,7 +27,7 @@ const FAQ: QA[] = [
 ]
 
 export default function Ecommerce() {
-  usePageMeta('חנויות אונליין | רימוב – RIMOV Technologies', 'עיצוב ופיתוח חנויות אונליין: קטלוג מסודר, עמודי מוצר, סל וקופה קצרים, ניהול הזמנות וחוויית קנייה מותאמת לנייד.')
+  usePageMeta('חנויות אונליין | רימוב טכנולוגיות', 'עיצוב ופיתוח חנויות אונליין: קטלוג מסודר, עמודי מוצר, סל וקופה קצרים, ניהול הזמנות וחוויית קנייה מותאמת לנייד.')
   return (
     <>
       <section className="ph ph--store" aria-labelledby="ph-title">
