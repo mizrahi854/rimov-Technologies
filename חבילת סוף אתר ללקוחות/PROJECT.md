@@ -1,7 +1,7 @@
 # פרטי הפרויקט (למלא לפני שמתחילים; מה שנשאר ריק — Claude ישאל)
 
 - עסק ודומיין: [BUSINESS_NAME], [SITE_URL]
-- קרדיט בנייה: קישור ל-https://rimov-technologies.vercel.app/ (קבוע; הלוגו ב-`credit/`)
+- קרדיט בנייה: קישור ל-https://rimov-technologies.com/ (קבוע; הלוגו ב-`credit/`)
 - כתבות: content/articles/ | כתובת באתר: [/articles]
 - יעד הטפסים: [FORM_DESTINATION]
 - רכז/ת נגישות: [ACCESSIBILITY_CONTACT]

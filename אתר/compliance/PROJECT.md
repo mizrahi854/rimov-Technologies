@@ -2,7 +2,7 @@
 
 - עסק ודומיין: RIMOV Technologies, https://rimov-technologies.com
 - סטטוס עסקי: הבעלים אינו רשום כעוסק או כחברה כרגע. **אין מספר עוסק/ח.פ. ואין כתובת פיזית — לא מפורסמים באתר.**
-- קרדיט בנייה: מותקן בפוטר (קישור ל-https://rimov-technologies.vercel.app/)
+- קרדיט בנייה: מותקן בפוטר (קישור ל-https://rimov-technologies.com/)
 - כתבות: אין תוכן מאושר. אזור הכתבות לא קיים בתפריט ולא ב-sitemap.
 - יעד הטפסים: מערכת ה-CRM/ניהול האתר של RIMOV (Supabase `rimov`, טבלת `site_leads`, דרך `/api/lead` → RPC `site_public_lead`).
 - רכז נגישות + איש קשר לפרטיות: ינאי, מנכ"ל ומייסד. טלפון 050-512-0820. אימייל: משתנה הסביבה `VITE_CONTACT_EMAIL` (לא נשמר בקוד).
