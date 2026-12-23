@@ -64,7 +64,7 @@ function BusinessForm({ b }: { b: Business }) {
           <Field label="אימייל" optional>{(a) => <Input {...a} value={f.email} onChange={up('email')} dir="ltr" type="email" />}</Field>
           <Field label="טלפון" optional>{(a) => <Input {...a} value={f.phone} onChange={up('phone')} dir="ltr" inputMode="tel" />}</Field>
           <Field label="כתובת" optional>{(a) => <Input {...a} value={f.address} onChange={up('address')} maxLength={200} />}</Field>
-          <Field label="אתר" optional>{(a) => <Input {...a} value={f.website} onChange={up('website')} dir="ltr" placeholder="https://rimov-technologies.vercel.app" />}</Field>
+          <Field label="אתר" optional>{(a) => <Input {...a} value={f.website} onChange={up('website')} dir="ltr" placeholder="https://rimov-technologies.com" />}</Field>
         </div>
       </section>
 

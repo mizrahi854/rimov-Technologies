@@ -18,7 +18,7 @@ npm run typecheck && npm run build
 אין צורך ב־service-role key.
 
 ## פריסה (חי)
-- **כתובת:** https://rimov-technologies.vercel.app/app. האתר הציבורי נשאר ב־`/`, וכל מה שמתחת ל־`/app` מנותב למערכת הזו.
+- **כתובת:** https://rimov-technologies.com/app. האתר הציבורי נשאר ב־`/`, וכל מה שמתחת ל־`/app` מנותב למערכת הזו.
 - **Vercel:** פרויקט `rimov-app` בחשבון RIMOV (coredigital). הפריסה נעשית מהתיקייה הזו עם `vercel deploy --prod`. ב־`next.config.ts` מוגדר `basePath: '/app'`.
 - **הניתוב:** בקובץ `vercel.json` שבשורש הריפו של האתר מוגדרים שני rewrites של `/app` אל `rimov-app.vercel.app/app`, לפני כלל ה־SPA. מערכת חדשה (`/app/crm` וכו') נכנסת לפרויקט הזה ולא דורשת שינוי באתר.
 - **Supabase:** פרויקט `rimov` (eu-central-1, תוכנית חינמית). שתי ה־migrations הורצו, וה־bucket `ref-media` נוצר.

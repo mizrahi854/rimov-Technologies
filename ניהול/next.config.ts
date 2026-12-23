@@ -22,7 +22,7 @@ const nextConfig: NextConfig = {
   basePath: BASE_PATH,
   // Reached through the public site's /app rewrite: allow form actions from that domain.
   experimental: {
-    serverActions: { allowedOrigins: ['rimov-technologies.vercel.app', 'rimov-app.vercel.app'] },
+    serverActions: { allowedOrigins: ['rimov-technologies.com', 'www.rimov-technologies.com', 'rimov-app.vercel.app'] },
     // Keep visited pages in the phone's memory for a while: switching back to a tab
     // is instant instead of a network round trip. Every write clears it (see mutate()).
     staleTimes: { dynamic: 120, static: 300 },

@@ -93,7 +93,7 @@ export function PageEditor({ initial }: { initial: SiteDoc<PageDoc> }) {
                 <SchemaForm fields={SEO_FIELDS} value={draft.seo as unknown as Data} onChange={(v) => setDraft({ ...draft, seo: v as PageDoc['seo'] })} />
                 <div className="note--box" aria-label="כך זה ייראה בגוגל">
                   <p style={{ color: '#1a0dab', fontSize: 17, lineHeight: 1.3 }}>{draft.seo.title || draft.title}</p>
-                  <p style={{ color: '#006621', fontSize: 13, direction: 'ltr', textAlign: 'right' }}>rimov-technologies.vercel.app{draft.path === '/' ? '' : draft.path}</p>
+                  <p style={{ color: '#006621', fontSize: 13, direction: 'ltr', textAlign: 'right' }}>rimov-technologies.com{draft.path === '/' ? '' : draft.path}</p>
                   <p style={{ color: '#545454', fontSize: 13.5, lineHeight: 1.5 }}>{draft.seo.description.slice(0, 155) || 'אין תיאור. גוגל יבחר טקסט מהעמוד.'}</p>
                 </div>
                 <p className="note">כשמשנים כתובת של עמוד, מוסיפים הפניה מהכתובת הישנה ב<Link href="/site/settings?tab=redirects">הגדרות האתר</Link>.</p>

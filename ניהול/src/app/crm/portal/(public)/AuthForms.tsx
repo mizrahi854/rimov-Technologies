@@ -18,7 +18,7 @@ export function AuthShell({ title, sub, children, foot }: { title: string; sub?:
           {children}
           {foot ? <div className="auth__links">{foot}</div> : null}
         </div>
-        <p className="small faint" style={{ textAlign: 'center' }}>פורטל הלקוחות של RIMOV Technologies · <a className="link" href="https://rimov-technologies.vercel.app">rimov-technologies.vercel.app</a></p>
+        <p className="small faint" style={{ textAlign: 'center' }}>פורטל הלקוחות של RIMOV Technologies · <a className="link" href="https://rimov-technologies.com">rimov-technologies.com</a></p>
       </div>
     </main>
   );
