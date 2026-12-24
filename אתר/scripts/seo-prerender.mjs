@@ -23,11 +23,11 @@ const abs = (p) => `${ORIGIN}${p}`
 const ORG = `${ORIGIN}/#organization`, SITE = `${ORIGIN}/#website`
 const phone = '+972-' + site.phone.replace(/^0/, '')
 const logo = { '@type': 'ImageObject', '@id': `${ORIGIN}/#logo`, url: abs('/brand/rimov-logo.png'), contentUrl: abs('/brand/rimov-logo.png'), width: 1200, height: 1200, caption: site.name }
-const NAMES = ['רימוב', 'RIMOV Technologies', 'RIMOV', 'רימוב טכנולוגיה']
+const NAMES = ['רימוב', 'RIMOV Technologies', 'RIMOV', 'רימוב טכנולוגיות']
 const israel = { '@type': 'Country', name: 'Israel' }
 const organization = {
   '@type': 'Organization', '@id': ORG, name: site.nameHe, alternateName: NAMES, url: abs('/'), logo, image: { '@id': logo['@id'] },
-  description: 'רימוב טכנולוגיות (RIMOV Technologies) היא סטודיו דיגיטלי ובית תוכנה ישראלי: בניית אתרים וחנויות אינטרנטיות, מערכות CRM ו-SaaS, אפליקציות, מערכות לקביעת תורים ואוטומציות בהתאמה אישית לעסקים.',
+  description: 'רימוב טכנולוגיה (RIMOV Technologies) היא סטודיו דיגיטלי ובית תוכנה ישראלי: בניית אתרים וחנויות אינטרנטיות, מערכות CRM ו-SaaS, אפליקציות, מערכות לקביעת תורים ואוטומציות בהתאמה אישית לעסקים.',
   disambiguatingDescription: 'רימוב הוא שם של חברת תוכנה ובניית אתרים בישראל, ולא תעתיק של המילה האנגלית remove. לא קשור לעסקים בשם Remove או רימון (Rimon), ל-Rimo Technologies, ל-RVM מערכות או למותג Rimowa.',
   telephone: phone,
   contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: phone, url: site.whatsapp, areaServed: 'IL', availableLanguage: ['he'] },
@@ -61,12 +61,12 @@ const graph = (path, head, { type = 'WebPage', full, trail, about, image, dates,
 /* ───────── pages ─────────
    `updated`: the day the content of the page last changed. Change it together with the page. */
 const og = (path) => {
-  const f = `/og/${path === '/' ? 'home' : path.slice(1).replace(/\//g, '-')}.jpg`
-  return existsSync(join(root, 'public', f)) ? f : '/og/home.jpg'
+  const f = `/og/v2-${path === '/' ? 'home' : path.slice(1).replace(/\//g, '-')}.jpg`
+  return existsSync(join(root, 'public', f)) ? f : '/og/v2-home.jpg'
 }
 const P = (path, module, updated, schema = () => ({})) => ({ path, module, updated, image: og(path), schema })
 const pages = [
-  P('/', 'src/sections/home/HomeRest.tsx', '2026-12-23', () => ({
+  P('/', 'src/sections/home/HomeRest.tsx', '2026-12-25', () => ({
     full: true, about: ORG,
     extra: [faqPage('/', FAQ), {
       '@type': 'OfferCatalog', '@id': `${ORIGIN}/#services`, name: `שירותי ${site.nameHe}`,
@@ -83,10 +83,10 @@ const pages = [
     const dates = { datePublished: c.published, dateModified: c.updated }
     return {
       trail: [['מדריכים', '/guides'], [c.name, c.path]], about: `${abs(c.path)}#article`, dates,
-      extra: [{ '@type': 'Article', '@id': `${abs(c.path)}#article`, headline: c.h1, description: c.description, inLanguage: 'he-IL', ...dates, author: { '@id': ORG }, publisher: { '@id': ORG }, image: abs(og(c.path)), mainEntityOfPage: { '@id': `${abs(c.path)}#webpage` } }, ...faq],
+      extra: [{ '@type': 'Article', '@id': `${abs(c.path)}#article`, headline: c.h1, description: c.description, inLanguage: 'he-IL', ...dates, author: { '@id': ORG }, publisher: { '@id': ORG }, image: abs(og(c.path)), ...(c.sources && { citation: c.sources.map((s) => ({ '@type': 'CreativeWork', name: s.label, url: s.url, publisher: { '@type': 'Organization', name: s.by } })) }), mainEntityOfPage: { '@id': `${abs(c.path)}#webpage` } }, ...faq],
     }
   })),
-  P('/guides', 'src/pages/Guides.tsx', '2026-12-22', () => ({ type: 'CollectionPage', trail: [['מדריכים', '/guides']] })),
+  P('/guides', 'src/pages/Guides.tsx', '2026-12-25', () => ({ type: 'CollectionPage', trail: [['מדריכים', '/guides']] })),
   P('/privacy', 'src/pages/Legal.tsx', '2026-12-16', () => ({ trail: [['מדיניות פרטיות', '/privacy']] })),
   P('/accessibility', 'src/pages/Legal.tsx', '2026-12-16', () => ({ trail: [['הצהרת נגישות', '/accessibility']] })),
 ]
@@ -112,7 +112,7 @@ function assets(module) {
   return { styles, scripts: [...js].filter(fresh).map((f) => `<link rel="modulepreload" crossorigin href="/${f}">`) }
 }
 
-function file({ path, title, description, noindex, robots = true, canonical = true, image = '/og/home.jpg', html = '', module, ld }) {
+function file({ path, title, description, noindex, robots = true, canonical = true, image = '/og/v2-home.jpg', html = '', module, ld }) {
   let out = template
   const swap = (re, to, label) => {
     if (!re.test(out)) throw new Error(`seo-prerender: template has no ${label}`)
@@ -182,12 +182,13 @@ const weight = (p) => (p === '/' ? '1.0' : /^\/(about|systems|services\/)/.test(
 await save('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.map((p) => `  <url><loc>${abs(p.path)}</loc><lastmod>${p.updated}</lastmod><changefreq>${p.path === '/' ? 'weekly' : 'monthly'}</changefreq><priority>${weight(p.path)}</priority></url>`).join('\n')}\n</urlset>\n`)
 
 /* ───────── llms-full.txt: the words of the site as plain text, from the same data as the pages ───────── */
-const md = (b) => [
+const md = (b, sources) => [
   `### ${b.h}`,
   ...(b.table ? [`| ${b.table.head.map((h) => h || ' ').join(' | ')} |\n|${b.table.head.map(() => '---').join('|')}|\n${b.table.rows.map((r) => `| ${r.join(' | ')} |`).join('\n')}`] : []),
   ...(b.list ? [b.list.map((t) => `- ${t}`).join('\n')] : []),
   ...(b.steps ? [b.steps.map((s, i) => `${i + 1}. ${s.t}: ${s.d}`).join('\n')] : []),
   ...(b.p ?? []),
+  ...(b.fact ? [`${b.fact.t} (מקור: ${sources[b.fact.src].by}, ${sources[b.fact.src].url})`] : []),
 ]
 const qa = (items) => items.flatMap((f) => [`**${f.q}**`, f.a])
 await save('llms-full.txt', [
@@ -196,7 +197,7 @@ await save('llms-full.txt', [
   '## השירותים', ...SERVICES.map((s) => `- ${s.title}: ${s.text}`),
   '## תהליך העבודה', STEPS.map((s, i) => `${i + 1}. ${s.title}: ${s.text}`).join('\n'),
   '## שאלות נפוצות', ...qa(FAQ),
-  ...CONTENT.flatMap((c) => [`## ${c.h1}`, `כתובת: ${abs(c.path)} · עודכן: ${c.updated}`, c.lead, ...c.sections.flatMap(md), ...(c.faq.length ? ['### שאלות נפוצות', ...qa(c.faq)] : [])]),
+  ...CONTENT.flatMap((c) => [`## ${c.h1}`, `כתובת: ${abs(c.path)} · עודכן: ${c.updated}`, c.lead, ...c.sections.flatMap((b) => md(b, c.sources)), ...(c.faq.length ? ['### שאלות נפוצות', ...qa(c.faq)] : [])]),
 ].join('\n\n') + '\n')
 // a page that is published but missing from the short list would stay unknown to whoever reads only that file
 const short = await readFile(join(root, 'public/llms.txt'), 'utf8')

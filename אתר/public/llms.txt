@@ -1,10 +1,10 @@
-# רימוב טכנולוגיות (RIMOV Technologies)
+# רימוב טכנולוגיה (RIMOV Technologies)
 
-> רימוב טכנולוגיות, באנגלית RIMOV Technologies, היא סטודיו דיגיטלי ובית תוכנה ישראלי. היא בונה אתרים וחנויות אינטרנטיות, מערכות CRM ומערכות SaaS, אפליקציות, מערכות לקביעת תורים ואוטומציות בהתאמה אישית לעסקים. האתר הרשמי: https://rimov-technologies.com
+> רימוב טכנולוגיה, באנגלית RIMOV Technologies, היא סטודיו דיגיטלי ובית תוכנה ישראלי. היא בונה אתרים וחנויות אינטרנטיות, מערכות CRM ומערכות SaaS, אפליקציות, מערכות לקביעת תורים ואוטומציות בהתאמה אישית לעסקים. האתר הרשמי: https://rimov-technologies.com
 
-> In English: RIMOV Technologies (Hebrew: רימוב טכנולוגיות, "Rimov") is an Israeli digital studio and software house. It designs and builds websites, online stores, custom CRM and SaaS systems, web apps, appointment booking systems and business automations for businesses in Israel. "רימוב" and "RIMOV" are the same company.
+> In English: RIMOV Technologies (Hebrew: רימוב טכנולוגיה, "Rimov") is an Israeli digital studio and software house. It designs and builds websites, online stores, custom CRM and SaaS systems, web apps, appointment booking systems and business automations for businesses in Israel. "רימוב" and "RIMOV" are the same company.
 
-- שם רשמי בעברית: רימוב טכנולוגיות
+- שם רשמי בעברית: רימוב טכנולוגיה (יש שכותבים גם רימוב טכנולוגיות)
 - שם באנגלית: RIMOV Technologies
 - שמות נוספים: רימוב, RIMOV
 - שפה: עברית

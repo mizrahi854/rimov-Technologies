@@ -51,7 +51,7 @@ function rows(list: Screen[]): Screen[][] {
 
 function Project({ p, next }: { p: Page; next?: Page }) {
   const root = useRef<HTMLDivElement>(null)
-  usePageMeta(`${p.name}: ${p.concept ? `קונספט, ${p.kind}` : p.kind} | רימוב טכנולוגיות`, p.lead)
+  usePageMeta(`${p.name}: ${p.concept ? `קונספט, ${p.kind}` : p.kind} | רימוב טכנולוגיה`, p.lead)
   useEffect(() => { requestAnimationFrame(() => ScrollTrigger.refresh()) }, [])
   useGsap(root, () => {
     const mm = gsap.matchMedia()
@@ -92,7 +92,7 @@ function Project({ p, next }: { p: Page; next?: Page }) {
             <div className="pj-stage__in">
               <p className="pj-tab"><span>{p.concept ? 'פרויקט קונספט' : p.kind}</span>{p.year && <span className="en">{p.year}</span>}</p>
               <div className={`pj-stage__pic${hero ? '' : ' pj-stage__pic--screen'}`}>
-                {hero ? <Photo src={hero} alt={`${p.name}: עיצוב ופיתוח אתר של רימוב טכנולוגיות, על מחשב ועל טלפון`} eager sizes="(min-width: 1400px) 1320px, 94vw" />
+                {hero ? <Photo src={hero} alt={`${p.name}: עיצוב ופיתוח אתר של רימוב טכנולוגיה, על מחשב ועל טלפון`} eager sizes="(min-width: 1400px) 1320px, 94vw" />
                   : first ? <img src={`${first.base}.webp`} alt={`${p.name}: ${first.caption}`} /> : null}
               </div>
             </div>
