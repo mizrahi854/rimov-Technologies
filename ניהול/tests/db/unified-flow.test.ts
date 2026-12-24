@@ -108,3 +108,29 @@ describe('finishing a project', () => {
     expect(await code(rpc(OTHER, 'crm_project_finish', { p_id: p.id, p_revision: p.revision }))).not.toBe('ok');
   });
 });
+
+describe('phone notification for a new lead', () => {
+  const sub = { p_endpoint: 'https://web.push.apple.com/test-device', p_p256dh: 'B'.repeat(87), p_auth: 'a'.repeat(22), p_label: 'אייפון' };
+  const waiting = async () => (await db.query<{ token: string }>("select token from public.push_outbox where kind = 'lead' and claimed_at is null")).rows;
+  it('queues website leads only, and only when a device is connected', async () => {
+    await rpc(anon, 'site_public_lead', { p_data: { source: 'contact', contactName: 'לפני חיבור', phone: '0500000001' } });
+    expect(await waiting()).toHaveLength(0);
+    expect(await code(rpc(OTHER, 'push_save', sub))).toBe('42501');
+    expect(await code(rpc(OWNER, 'push_save', { ...sub, p_endpoint: 'https://127.0.0.1/x' }))).toBe('23514');
+    await rpc(OWNER, 'push_save', sub);
+    await rpc(OWNER, 'site_lead_create', { p_data: { contactName: 'ידני', phone: '0500000002' } });
+    expect(await waiting()).toHaveLength(0);
+    await rpc(anon, 'site_public_lead', { p_data: { source: 'contact', contactName: 'נועה', phone: '0500000003', message: 'צריכה אתר' } });
+    expect(await waiting()).toHaveLength(1);
+  });
+  it('hands out a token once and forgets devices that disconnected', async () => {
+    const [{ token }] = await waiting() as [{ token: string }];
+    expect(await rpc(anon, 'push_claim', { p_token: 'f'.repeat(32) })).toBeNull();
+    const c = await rpc(anon, 'push_claim', { p_token: token });
+    expect([c.name, c.message, c.subs.length]).toEqual(['נועה', 'צריכה אתר', 1]);
+    expect(await rpc(anon, 'push_claim', { p_token: token })).toBeNull();
+    await rpc(anon, 'push_finish', { p_token: token, p_sent: 0, p_dead: [sub.p_endpoint] });
+    expect(await rpc(OWNER, 'push_known', { p_endpoint: sub.p_endpoint })).toBe(false);
+    for (const fn of ['push_retry', 'push_test']) expect(await code(rpc(anon, fn))).not.toBe('ok');
+  });
+});

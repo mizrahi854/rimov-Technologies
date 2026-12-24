@@ -94,7 +94,9 @@ export type AnonFn =
   | 'crm_brief_public_get'
   | 'crm_brief_public_submit'
   | 'crm_review_public_get'
-  | 'crm_review_public_submit';
+  | 'crm_review_public_submit'
+  | 'push_claim'
+  | 'push_finish';
 export async function anonRpc<T>(fn: AnonFn, args: RpcArgs = {}): Promise<T> {
   try {
     if (backendMode() === 'local') return await localRpc<T>(await localDb(), { role: 'anon' }, fn, args);
