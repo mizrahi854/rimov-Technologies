@@ -1,21 +1,42 @@
-/* A page that is still being built: white, one thin word in the middle, a quiet corner that moves. */
-.soon { position: relative; min-height: 100svh; display: flex; flex-direction: column; align-items: center; overflow: hidden; background: #fff; padding: 120px 24px 40px; }
-.soon__mid { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; animation: soonIn 1.1s var(--ease-out) both; }
-.soon .soon__word { font: 300 clamp(76px, 12vw, 168px)/1 var(--f-he); letter-spacing: .1em; margin: 0 -.1em 0 0; color: var(--ink); }
-.soon__sub { font: 400 15px/1.8 var(--f-he); letter-spacing: .22em; color: var(--muted); margin: 22px 0 0; max-width: 34ch; text-wrap: balance; }
-.soon__home { display: inline-flex; align-items: center; min-height: 44px; margin-top: 40px; font: 500 15px/1 var(--f-he); color: var(--ink); text-decoration: underline; text-underline-offset: 8px; text-decoration-color: var(--lime); text-decoration-thickness: 1.5px; }
-.soon__social { position: relative; z-index: 1; display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; }
-.soon__social a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font: 400 14px/1 var(--f-he); color: var(--muted); transition: color .2s var(--ease-out); }
-.soon__social a:hover, .soon__social a:focus-visible { color: var(--lime-ink); }
-.soon__mark { position: absolute; right: clamp(-60px, 5vw, 110px); bottom: clamp(70px, 9vh, 130px); width: clamp(180px, 22vw, 300px); aspect-ratio: 1; pointer-events: none; }
-.soon__mark svg { width: 100%; height: 100%; fill: #ff5500; opacity: .07; filter: blur(2px); animation: soonTurn 48s linear infinite; }
-.soon__mark i { position: absolute; top: calc(50% - 7px); left: calc(50% - 7px); width: 14px; height: 14px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 34px 12px rgba(255, 85, 0, .18); animation: soonDrift 7s ease-in-out infinite; }
-@keyframes soonTurn { to { transform: rotate(360deg); } }
-@keyframes soonDrift { 0%, 100% { transform: translate(0, 0); } 33% { transform: translate(-34px, -18px); } 66% { transform: translate(14px, 28px); } }
-@keyframes soonIn { from { opacity: 0; transform: translateY(14px); } }
+/* A page that is still being built: white with a warm wash, a corrected headline and a few sparkles. */
+.soon { position: relative; min-height: 100svh; display: flex; align-items: center; justify-content: center; overflow: hidden; isolation: isolate; padding: 140px 24px 80px;
+  background: radial-gradient(55% 70% at 0% 100%, rgba(255, 85, 0, .22), transparent 70%), radial-gradient(45% 60% at 100% 8%, rgba(255, 140, 60, .16), transparent 70%), #fff; }
+.soon__mid { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; animation: soonIn .9s var(--ease-out) both; }
+.soon__chip { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 32px; padding: 10px 18px; font: 700 17px/1 var(--f-he); color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 20px -12px rgba(120, 45, 0, .35); }
+.soon__chip svg { width: 15px; height: 15px; fill: var(--lime); }
+.soon .soon__title { position: relative; font: 800 clamp(40px, 6.4vw, 88px)/1.15 var(--f-he); letter-spacing: -.025em; color: var(--ink); margin: 0; }
+.soon__ticks { position: absolute; top: -.35em; right: -.7em; width: .55em; height: .55em; fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.soon__swap { position: relative; display: table; margin: 0 auto; padding-bottom: .75em; }
+.soon__swap del { position: relative; display: inline-block; text-decoration: none; color: var(--faint); }
+.soon__swap del::after { content: ''; position: absolute; right: -.12em; left: -.12em; top: 54%; height: .09em; border-radius: 99px; background: var(--ink); transform: rotate(-2deg); transform-origin: right; animation: soonStrike .6s .7s var(--ease-out) both; }
+.soon__swap ins { position: absolute; bottom: -.05em; left: -1.1em; text-decoration: none; white-space: nowrap; font-size: .56em; color: var(--lime-deep); transform: rotate(-4deg); animation: soonIn .6s 1.5s var(--ease-out) both; }
+.soon__arrow { position: absolute; left: -.55em; top: .55em; width: .55em; height: .55em; fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; animation: soonIn .5s 1.2s both; }
+.soon__text { font: 400 18px/1.75 var(--f-he); color: var(--muted); max-width: 46ch; margin: 34px 0 32px; text-wrap: balance; }
+.soon__cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.soon__btn { display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; font: 600 16px/1 var(--f-he); color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 12px; transition: transform .2s var(--ease-out), border-color .2s var(--ease-out); }
+.soon__btn--main { color: #fff; background: linear-gradient(100deg, var(--lime-deep), #ff7a33); border-color: transparent; color: var(--ink); }
+.soon__btn:hover { transform: translateY(-2px); border-color: var(--ink); }
+.soon__social { display: flex; gap: 10px; list-style: none; margin: 40px 0 0; padding: 0; }
+.soon__social a { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #fff; color: var(--ink); box-shadow: 0 8px 22px -14px rgba(120, 45, 0, .45); transition: transform .2s var(--ease-out), color .2s; }
+.soon__social a:hover { transform: translateY(-3px); color: var(--lime-deep); }
+.soon__social svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.soon__sparks { position: absolute; inset: 0; pointer-events: none; }
+.soon__spark { position: absolute; fill: var(--lime); animation: soonTwinkle 3.2s ease-in-out infinite; }
+.soon__spark--1 { width: 34px; top: 24%; right: 13%; }
+.soon__spark--2 { width: 16px; top: 33%; right: 18%; animation-delay: -1.1s; }
+.soon__spark--3 { width: 28px; top: 62%; left: 14%; animation-delay: -.6s; }
+.soon__spark--4 { width: 13px; top: 56%; left: 19%; animation-delay: -2s; }
+.soon__spark--5 { width: 22px; bottom: 14%; right: 24%; animation-delay: -1.6s; }
+.soon__spark--6 { width: 14px; top: 22%; left: 24%; animation-delay: -2.5s; }
+@keyframes soonTwinkle { 0%, 100% { transform: scale(1) rotate(0); opacity: 1; } 50% { transform: scale(.6) rotate(45deg); opacity: .45; } }
+@keyframes soonStrike { from { transform: rotate(-2deg) scaleX(0); } }
+@keyframes soonIn { from { opacity: 0; translate: 0 12px; } }
 @media (max-width: 640px) {
-  .soon__mark { right: -40px; bottom: 90px; }
+  .soon__spark--1 { top: 14%; right: 8%; }
+  .soon__spark--2 { top: 18%; right: 20%; }
+  .soon__spark--3 { top: 82%; left: 7%; }
+  .soon__spark--4, .soon__spark--6 { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .soon__mid, .soon__mark svg, .soon__mark i { animation: none; }
+  .soon__mid, .soon__swap ins, .soon__arrow, .soon__swap del::after, .soon__spark { animation: none; }
 }
