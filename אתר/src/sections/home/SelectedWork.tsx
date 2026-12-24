@@ -9,7 +9,7 @@ import { SectionHead } from './SectionHead'
 import { type WorkItem } from '../../data/home'
 import { photo, useHomeWork } from '../../data/live-work'
 
-function Project({ p }: { p: WorkItem }) {
+export function Project({ p }: { p: WorkItem }) {
   const sheets = [0, 1, 2].map((k): Sheet => (p.shots[k]
     // the admin's mockups are wide scenes: frame the devices, not the empty table beside them
     ? { ...photo(p.shots[k]), pos: p.wide ? (k === 2 ? '40% 50%' : '50% 50%') : undefined }
@@ -65,7 +65,7 @@ export function SelectedWork() {
       ScrollTrigger.addEventListener('refreshInit', fit)
       gsap.timeline({
         defaults: { ease: 'none' },
-        scrollTrigger: { trigger: sec, start: () => `top ${top()}px`, end: () => `+=${length()}`, scrub: 0.6, invalidateOnRefresh: true },
+        scrollTrigger: { trigger: sec, start: () => `top ${top()}px`, end: () => `+=${length()}`, scrub: 0.4, invalidateOnRefresh: true },
       })
         .to({}, { duration: HOLD })
         .fromTo(q('.sw2__rail'), { x: 0 }, { x: () => travel(), duration: 1 })

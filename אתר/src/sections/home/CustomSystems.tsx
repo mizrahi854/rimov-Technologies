@@ -46,7 +46,7 @@ export function CustomSystems() {
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       gsap.fromTo(box.current!, { scale: 0.9, yPercent: 7, opacity: 0.55 }, {
         scale: 1, yPercent: 0, opacity: 1, ease: 'none', transformOrigin: '50% 0%',
-        scrollTrigger: { trigger: box.current!, start: 'top 96%', end: 'top 42%', scrub: 0.6 },
+        scrollTrigger: { trigger: box.current!, start: 'top 96%', end: 'top 42%', scrub: 0.4 },
       })
     })
   }, [])

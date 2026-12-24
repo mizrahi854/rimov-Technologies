@@ -131,7 +131,7 @@ export function StudioApp() {
       const target = tpl.screens.find((s) => deviceOf(s.kind) === withCapture.device);
       if (target) slots[target.id] = { captureId: withCapture.id, crop: { ...DEFAULT_CROP } };
     }
-    const c = newComp(tpl.id, slots);
+    const c = newComp(tpl, slots);
     setComps((cs) => [...cs, c]);
     setEditing(c.id);
   };
@@ -251,7 +251,7 @@ export function StudioApp() {
               <div className="mk-rail">
                 {templates.map((t, i) => (
                   <figure key={t.id} className="mk-rail__item" style={{ ['--i' as string]: i }}>
-                    <img src={templatePreviewUrl(t.id)} alt={t.name} loading={i < 3 ? 'eager' : 'lazy'} />
+                    <img src={templatePreviewUrl(t.id)} alt={t.name} loading={i < 3 ? 'eager' : 'lazy'} data-tall={t.height > t.width || undefined} />
                     <figcaption>{t.name}</figcaption>
                   </figure>
                 ))}
@@ -440,7 +440,7 @@ function CompCard({
   return (
     <article className="mk-card" data-selected={comp.selected}>
       <button className="mk-card__media" onClick={onEdit} aria-label={`ערוך הדמיה ${index}: ${name}`}>
-        {img && <img src={img} alt={`הדמיה ${index}: ${name}`} />}
+        {img && <img src={img} alt={`הדמיה ${index}: ${name}`} onLoad={(e) => e.currentTarget.toggleAttribute('data-tall', e.currentTarget.naturalHeight > e.currentTarget.naturalWidth)} />}
         {(loading || !img) && !error && <span className="mk-card__load"><Loader2 size={20} className="mk-spin" /></span>}
         {error && <span className="mk-card__load">שגיאה בהרכבה</span>}
       </button>

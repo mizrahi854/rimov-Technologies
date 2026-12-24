@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { clampCrop } from '@/studio/engine/compose';
+import { clampCrop, isHex } from '@/studio/engine/compose';
 import { getTemplate } from '@/studio/engine/templates';
 import { bad, studioUser, unauthorized } from '@/studio/server/auth';
 import { isId, jobDto, loadJob, saveJob, type SavedComposition } from '@/studio/server/job';
@@ -34,7 +34,7 @@ export async function PUT(req: NextRequest) {
     if (!isId(c.id) || !getTemplate(String(c.templateId))) return [];
     const slots: SavedComposition['slots'] = {};
     for (const [k, v] of Object.entries(c.slots ?? {})) if (known.has(v?.captureId)) slots[k.slice(0, 20)] = { captureId: v.captureId, crop: clampCrop(v.crop) };
-    return [{ id: c.id, templateId: c.templateId, slots, selected: !!c.selected }];
+    return [{ id: c.id, templateId: c.templateId, slots, selected: !!c.selected, ...(isHex(c.background) ? { background: c.background } : {}) }];
   });
   await saveJob(job);
   return NextResponse.json({ ok: true });

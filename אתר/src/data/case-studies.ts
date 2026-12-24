@@ -16,6 +16,8 @@ export type CaseStudy = {
   about: string[]
   made: string[]
   screens: Screen[]
+  /** colours taken from the site itself, for the plates behind its pictures: the hand, the browser, the phone */
+  plates?: [string, string, string]
 }
 
 const P = '/media/projects/'
@@ -46,6 +48,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       { base: `${P}yoska-5`, caption: 'גלריה מהשטח' },
       { base: `${P}yoska-m3`, caption: 'תכנון יום פרטי', phone: true },
     ],
+    plates: ['#f5b83d', '#bfe3ea', '#24345f'],
   },
   {
     slug: 'eshkar',
@@ -71,6 +74,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       { base: `${P}eshkar-4`, caption: 'הסיפור של החברה' },
       { base: `${P}eshkar-m3`, caption: 'אודות בנייד', phone: true },
     ],
+    plates: ['#d8c3a5', '#e9e2d8', '#2b2e34'],
   },
   {
     slug: 'malachim',

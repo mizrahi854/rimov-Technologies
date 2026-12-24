@@ -15,7 +15,7 @@ import '../styles/navbar.css'
 
 export const NAV = [
   { label: 'בית', to: '/', key: 'home' },
-  { label: 'עבודות', to: '/#work', key: 'work' },
+  { label: 'עבודות', to: '/work', key: 'work' },
   { label: 'שירותים', to: '/#services', key: 'services' },
   { label: 'מערכות', to: '/systems', key: 'systems' },
   { label: 'אודות', to: '/#about', key: 'about' },
@@ -117,7 +117,7 @@ export function NavBar() {
   const hrefOf = (to: string) => (to === '#contact' ? contactHref : to)
 
   return (
-    <header className={`nbw${scrolled ? ' is-scrolled' : ''}${open ? ' is-open' : ''}`}>
+    <header className={`nbw${scrolled ? ' is-scrolled' : ''}${open ? ' is-open' : ''}${pathname === '/systems' && !scrolled && !open ? ' nbw--light' : ''}`}>
       <div className="nb on-dark">
         <div className="nb__row">
           {/* zone 1 · brand */}

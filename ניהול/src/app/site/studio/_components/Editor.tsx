@@ -5,10 +5,13 @@ import { ArrowDownToLine, Crop as CropIcon, ImagePlus, Loader2, Plus, Repeat2, T
 import { useEffect, useRef, useState } from 'react';
 import { StudioError, deleteCustomTemplate, templatePreviewUrl, uploadCapture } from '../_lib/api';
 import { switchTemplate } from '../_lib/compose-plan';
-import { DEFAULT_CROP, SCREEN_ASPECT, deviceOf, errText, type Capture, type Comp, type JobDto, type TemplateMeta } from '../_lib/types';
+import { DEFAULT_CROP, GREY, SCREEN_ASPECT, deviceOf, errText, type Capture, type Comp, type JobDto, type TemplateMeta } from '../_lib/types';
 import { CropTool } from './CropTool';
 import { TemplateMaker } from './TemplateMaker';
 import { useMockupPreview } from './preview';
+
+/** Plates that suit most sites; the first choice is always the site's own colour. */
+const PLATES = ['#f5b83d', '#ff5a1f', '#d8c3a5', '#2458e6', '#cdc1ff', '#1f6b4f', '#24345f', '#1b1b1f'];
 
 const KIND_LABEL = { laptop: 'מקבוק', phone: 'אייפון' } as const;
 
@@ -89,7 +92,7 @@ export function Editor({
                       onClick={() => onChange({ ...comp, templateId: t.id, slots: switchTemplate(job, tpl, t, comp.slots) })}
                       title={t.name}
                     >
-                      <img src={templatePreviewUrl(t.id)} alt={t.name} loading="lazy" />
+                      <img src={templatePreviewUrl(t.id)} alt={t.name} loading="lazy" data-tall={t.height > t.width || undefined} />
                     </button>
                   );
                   if (!t.custom) return btn;
@@ -119,6 +122,23 @@ export function Editor({
                 </button>
               </div>
             </section>
+
+            {tpl.plate && (
+              <section>
+                <h3>צבע רקע</h3>
+                <div className="mk-plates">
+                  <button className="mk-btn mk-btn--sm mk-btn--ghost" aria-pressed={!comp.background} onClick={() => onChange({ ...comp, background: undefined })}>בצבע האתר</button>
+                  <button className="mk-btn mk-btn--sm mk-btn--ghost" aria-pressed={comp.background === GREY} onClick={() => onChange({ ...comp, background: GREY })}>אפור רגיל</button>
+                  {PLATES.map((c) => (
+                    <button key={c} className="mk-plate" style={{ background: c }} aria-label={`רקע ${c}`} aria-pressed={comp.background === c} onClick={() => onChange({ ...comp, background: c })} />
+                  ))}
+                  <label className="mk-plate mk-plate--own" title="צבע אחר">
+                    <Plus size={14} aria-hidden />
+                    <input type="color" aria-label="צבע רקע אחר" value={comp.background ?? '#f5b83d'} onChange={(e) => onChange({ ...comp, background: e.target.value })} />
+                  </label>
+                </div>
+              </section>
+            )}
 
             <section>
               <h3>מסכים</h3>

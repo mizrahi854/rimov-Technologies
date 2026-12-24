@@ -36,7 +36,6 @@
 }
 .lh__he { font-family: var(--f-head); font-size: 15px; letter-spacing: 0; }
 .lh__eyebrow i { font-style: normal; color: var(--brand-accent); }
-.home2 .pill--orange:hover { background: #ff7d26; }
 
 /* ───────── Shared section frame & heading ───────── */
 .h2s { position: relative; padding-block: var(--sec); }
@@ -107,10 +106,8 @@
 .rb2__spark {
   position: absolute; top: 0; left: 0; z-index: 0; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; pointer-events: none;
   background: #ffd3b0; box-shadow: 0 0 0 2px rgba(255, 104, 0, .35), 0 0 12px 3px rgba(255, 104, 0, .55);
-  offset-anchor: 50% 50%; offset-rotate: 0deg; offset-distance: 0%; opacity: 0; transition: opacity .6s;
+  offset-anchor: 50% 50%; offset-rotate: 0deg; offset-distance: 0%; opacity: 0;
 }
-.rb2__stage.is-live .rb2__spark { opacity: 1; animation: rb2-run 3.8s cubic-bezier(.45, 0, .55, 1) infinite; }
-@keyframes rb2-run { 0% { offset-distance: 0%; } 100% { offset-distance: 100%; } }
 .rb2__figbox { position: absolute; inset: 0; z-index: 1; display: flex; justify-content: center; align-items: flex-end; pointer-events: none; }
 .rb2__fig { position: relative; height: 86%; aspect-ratio: 1086 / 1448; perspective: 1200px; }
 .rb2__spot {
@@ -122,8 +119,6 @@
 .rb2__floor { position: absolute; left: -20%; right: -20%; bottom: -2%; height: 12%; z-index: 0; background: radial-gradient(closest-side, rgba(255, 255, 255, .07), transparent); }
 .rb2__tilt { position: relative; z-index: 1; width: 100%; height: 100%; transform-style: preserve-3d; }
 .rb2__breathe { position: absolute; inset: 0; transform-origin: 50% 100%; }
-.rb2__stage.is-live .rb2__breathe { animation: rb2-breathe 6.5s ease-in-out infinite; }
-@keyframes rb2-breathe { 50% { transform: translateY(-6px) scale(1.008); } }
 .rb2__lines, .rb2__robot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
 .rb2__robot { -webkit-mask: linear-gradient(180deg, #000 78%, transparent); mask: linear-gradient(180deg, #000 78%, transparent); }
 .rb2__lines { -webkit-mask: linear-gradient(180deg, #000 74%, transparent); mask: linear-gradient(180deg, #000 74%, transparent); }
@@ -160,13 +155,11 @@
 .cs3__ring {
   position: absolute; left: 50%; top: 0; width: var(--w); height: var(--h); margin-left: calc(var(--w) / -2);
   transform-style: preserve-3d; transform: translateZ(calc(var(--R) * -1)) rotateY(0deg);
-  animation: cs3-spin 190s linear infinite paused;
+  animation: cs3-spin 1ms linear both; animation-timeline: --cs;
 }
-.cs3.is-live .cs3__ring { animation-play-state: running; }
-.cs3__row--1 .cs3__ring { animation-direction: reverse; animation-duration: 220s; }
-.cs3__row--2 .cs3__ring { animation-duration: 170s; }
-.cs3.is-live .cs3__drum:hover .cs3__ring { animation-play-state: paused; }
-@keyframes cs3-spin { from { transform: translateZ(calc(var(--R) * -1)) rotateY(0deg); } to { transform: translateZ(calc(var(--R) * -1)) rotateY(-360deg); } }
+.cs3 { view-timeline: --cs; }
+.cs3__row--1 .cs3__ring { animation-direction: reverse; }
+@keyframes cs3-spin { from { transform: translateZ(calc(var(--R) * -1)) rotateY(0deg); } to { transform: translateZ(calc(var(--R) * -1)) rotateY(-95deg); } }
 .cs3__cell { position: absolute; inset: 0; transform: rotateY(calc(var(--i) * 360deg / var(--per))) translateZ(var(--R)); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .cs3__card { display: block; width: 100%; height: 100%; border-radius: 14px; overflow: hidden; box-shadow: 0 16px 30px -16px rgba(17, 17, 17, .45); transition: transform .35s var(--ease-out); }
 .cs3__card:hover { transform: translateZ(18px); }
@@ -272,3 +265,7 @@
   .rb2__spark { display: none; }
 }
 
+
+/* pictures here move with the scroll: without this the browser "corrects" the position after every move and the page scrolls by itself */
+.home2 { overflow-anchor: none; }
+.rb2 { view-timeline: --rb; }

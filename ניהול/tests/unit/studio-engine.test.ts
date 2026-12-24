@@ -69,4 +69,31 @@ describe('composeMockup', () => {
       expect(c[2]).toBeLessThan(60);
     }
   }, 120000);
+
+  it('puts a cut-out frame on the chosen colour, or on the colour of the site', async () => {
+    const red = await sharp({ create: { width: 390, height: 844, channels: 3, background: '#d02020' } }).png().toBuffer();
+    const corner = async (background?: string) => {
+      const png = await composeMockup('hand-tall', [{ screenId: 'phone', image: red }], { scale: 0.5, background });
+      return [...(await sharp(png).extract({ left: 380, top: 250, width: 1, height: 1 }).removeAlpha().raw().toBuffer())];
+    };
+    const [r, g, b] = await corner('#2040c0');
+    expect(b!).toBeGreaterThan(r! + 60);
+    expect(g!).toBeLessThan(b!);
+    const auto = await corner();
+    expect(auto[0]!).toBeGreaterThan(auto[2]! + 60);
+  }, 60000);
+
+  it('has the three studio frames, on grey or on the colour of the site', async () => {
+    const blue = await sharp({ create: { width: 800, height: 1000, channels: 3, background: '#2050e0' } }).png().toBuffer();
+    for (const [id, screenId] of [['studio-laptop', 'laptop'], ['studio-tilt', 'laptop'], ['studio-hand', 'phone']] as const) {
+      const top = async (background?: string) => {
+        const png = await composeMockup(id, [{ screenId, image: blue }], { scale: 0.5, background });
+        return [...(await sharp(png).extract({ left: 6, top: 6, width: 1, height: 1 }).removeAlpha().raw().toBuffer())] as number[];
+      };
+      const grey = await top('#c9cacd');
+      expect(Math.max(...grey) - Math.min(...grey)).toBeLessThan(12);
+      const site = await top();
+      expect(site[2]!).toBeGreaterThan(site[0]! + 15);
+    }
+  }, 60000);
 });

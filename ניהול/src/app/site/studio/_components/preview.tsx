@@ -22,7 +22,7 @@ async function slot<T>(fn: () => Promise<T>): Promise<T> {
 export function useMockupPreview(jobId: string, comp: Comp | null, debounce = 280) {
   const [state, setState] = useState<{ url: string | null; loading: boolean; error: boolean }>({ url: null, loading: !!comp, error: false });
   const urlRef = useRef<string | null>(null);
-  const key = comp ? JSON.stringify([comp.templateId, comp.slots]) : '';
+  const key = comp ? JSON.stringify([comp.templateId, comp.slots, comp.background]) : '';
 
   useEffect(() => {
     if (!comp) return;

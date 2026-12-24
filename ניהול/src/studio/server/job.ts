@@ -23,6 +23,8 @@ export interface SavedComposition {
   templateId: string;
   slots: Record<string, { captureId: string; crop: Crop }>;
   selected: boolean;
+  /** plate colour for cut-out templates; missing = taken from the site */
+  background?: string;
 }
 
 export interface JobFile {

@@ -30,7 +30,8 @@ export default function NevoStage() {
       const time = tlRef.current?.time() ?? 0
       width = w
       ctx?.revert()
-      const mode = modeFor(w)
+      // a frame that is scaled to the height of the screen says which layout it wants
+      const mode = (getComputedStyle(stage).getPropertyValue('--nv-mode').trim() || modeFor(w)) as ReturnType<typeof modeFor>
       stage.dataset.mode = mode
       stage.style.setProperty('--u', `${w / SPACE[mode]}px`)
       ctx = gsap.context(() => {

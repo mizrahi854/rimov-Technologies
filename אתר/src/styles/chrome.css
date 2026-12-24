@@ -46,11 +46,6 @@ html.is-intro .intro { pointer-events: auto; }
 .intro__bar { position: relative; width: min(46vw, 300px); height: 4px; border-radius: 4px; background: rgba(16,16,16,.12); overflow: hidden; }
 .intro__bar i { position: absolute; inset: 0; border-radius: 4px; background: #101010; transform-origin: left; transform: scaleX(0); }
 
-/* ───────── Scroll dynamics (FORME fog, ELEMENT blinds) ───────── */
-.blinds { position: absolute; left: 0; right: 0; top: -100vh; height: 100vh; z-index: 30; display: grid; grid-template-columns: repeat(8, 1fr); pointer-events: none; }
-.blinds i { display: block; background: inherit; background: var(--blind, #030303); transform-origin: 50% 0; transform: scaleY(0); margin-inline-end: -1px; }
-.fw { transition: none; }
-
 /* ───────── Hero curtain (ELEMENT) ───────── */
 #main > *:not(.pin-spacer):not(.hs) { position: relative; z-index: 1; }
 .xband { background: var(--paper, #f7f6f2); overflow: hidden; padding: clamp(40px, 6vw, 90px) 0 0; border-radius: 28px 28px 0 0; }

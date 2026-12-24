@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
-const { render, ORIGIN, CONTENT, FAQ, SERVICES, SERVICE_LINK, STEPS, site } = await import(pathToFileURL(join(root, 'node_modules/.rimov-ssr/entry-server.js')).href)
+const { render, ORIGIN, CONTENT, PROJECTS, FAQ, SERVICES, SERVICE_LINK, STEPS, site } = await import(pathToFileURL(join(root, 'node_modules/.rimov-ssr/entry-server.js')).href)
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const abs = (p) => `${ORIGIN}${p}`
@@ -74,8 +74,11 @@ const pages = [
     }],
   })),
   // while they are being built, these pages are holding pages with noindex and stay out of the sitemap.
-  // Project pages (/work/<slug>) are not written at all: the shell below serves them, with noindex.
-  ...['/systems', '/websites', '/ecommerce', '/work'].map((p) => P(p, 'src/pages/Soon.tsx', '2026-12-24')),
+  ...['/websites', '/ecommerce'].map((p) => P(p, 'src/pages/Soon.tsx', '2026-12-24')),
+  P('/systems', 'src/pages/SystemsPage.tsx', '2026-12-24', () => ({ trail: [['מערכות', '/systems']] })),
+  P('/work', 'src/pages/Work.tsx', '2026-12-24', () => ({ type: 'CollectionPage', trail: [['עבודות', '/work']] })),
+  // the projects published when the site was built; one published later is served by the shell below until the next build
+  ...PROJECTS.map((w) => P(`/work/${w.slug}`, 'src/pages/ProjectPage.tsx', '2026-12-24', () => ({ trail: [['עבודות', '/work'], [w.name, `/work/${w.slug}`]] }))),
   ...CONTENT.map((c) => P(c.path, 'src/pages/ContentPage.tsx', c.updated, () => {
     const faq = c.faq.length ? [faqPage(c.path, c.faq)] : []
     if (c.kind === 'about') return { type: 'AboutPage', full: true, trail: [[c.name, c.path]], about: ORG, extra: faq }

@@ -29,3 +29,8 @@
 @container (max-width: 1179px) { .nvs__stage { aspect-ratio: 860 / 900; } }
 @container (max-width: 679px) { .nvs__stage { aspect-ratio: 390 / 930; } .nvs__acts { flex-direction: column; gap: 12px; } .nvs__acts > * { width: min(100%, 320px); justify-content: center; } }
 @media (prefers-reduced-motion: reduce) { .nvs__acts { transition: none; translate: none; } }
+
+/* The demo's frame on /systems: as large as the screen allows, in the layout that suits it (read by NevoStage through --nv-mode). */
+.nv-fit { --nv-mode: desk; position: relative; width: min(100%, 1680px, calc((100svh - 92px) * 1.75)); margin-inline: auto; aspect-ratio: 1400 / 800; }
+@media (max-width: 999px) { .nv-fit { --nv-mode: tab; width: min(100%, calc((100svh - 90px) * .9555)); aspect-ratio: 860 / 900; } }
+@media (max-width: 679px) { .nv-fit { --nv-mode: phone; width: min(100%, calc((100svh - 84px) * .46)); aspect-ratio: 390 / 930; } }

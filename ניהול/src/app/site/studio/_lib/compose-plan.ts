@@ -1,4 +1,4 @@
-import { DEFAULT_CROP, deviceOf, type Capture, type Comp, type DeviceKind, type JobDto, type Section, type TemplateMeta } from './types';
+import { DEFAULT_CROP, GREY, deviceOf, type Capture, type Comp, type DeviceKind, type JobDto, type Section, type TemplateMeta } from './types';
 
 const rid = () => crypto.randomUUID();
 
@@ -42,7 +42,7 @@ export function autoCompositions(job: JobDto, templates: TemplateMeta[]): Comp[]
     const slots = fillSlots(job, tpl, {}, used);
     if (Object.keys(slots).length !== tpl.screens.length) continue;
     Object.values(slots).forEach((s) => used.add(s.captureId));
-    out.push({ id: rid(), templateId: tpl.id, slots, selected: false });
+    out.push({ id: rid(), templateId: tpl.id, slots, selected: false, ...(tpl.grey ? { background: GREY } : {}) });
   }
   return out;
 }
@@ -62,4 +62,4 @@ export function switchTemplate(job: JobDto, from: TemplateMeta, to: TemplateMeta
   return fillSlots(job, to, next);
 }
 
-export const newComp = (templateId: string, slots: Comp['slots']): Comp => ({ id: rid(), templateId, slots, selected: false });
+export const newComp = (tpl: TemplateMeta, slots: Comp['slots']): Comp => ({ id: rid(), templateId: tpl.id, slots, selected: false, ...(tpl.grey ? { background: GREY } : {}) });

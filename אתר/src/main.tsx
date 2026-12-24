@@ -11,6 +11,7 @@ import './styles/crm.css'
 import './styles/sara.css'
 import './styles/pages.css'
 import './styles/a11y.css'
+import './styles/mobile.css'
 import { App, preloadRoute } from './App'
 
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual'

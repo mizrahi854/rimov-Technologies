@@ -19,7 +19,7 @@ export function Faq({ items = HOME_FAQ, title = 'שאלות נפוצות', id = 
       <div className="wrap faq__grid">
         <div className="faq__side">
           <span className="eyebrow" data-rv="text">FAQ</span>
-          <h2 className="h-2" id={`${uid}-t`} data-scramble>{title}</h2>
+          <h2 className="h-2" id={`${uid}-t`}>{title}</h2>
           <p className="lead" data-rv="text">לא מצאתם תשובה? כתבו לנו בטופס למטה ונחזור אליכם.</p>
         </div>
         <div className="faq__list" data-rv-group>

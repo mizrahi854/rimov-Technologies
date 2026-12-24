@@ -52,10 +52,10 @@ export function useLiveProjects(): LiveProject[] | null {
 
 /**
  * The admin uploads full-size PNGs (over 1 MB each). On Vercel they go through its image optimizer (see "images" in
- * the root vercel.json), which serves AVIF/WebP at the size the folder needs; anywhere else the original is used.
+ * the root vercel.json), which serves AVIF/WebP at the size the folder needs. Locally vite.config.ts passes the same
+ * addresses to the live site, so what is seen here weighs what it will weigh there.
  */
-// (at build time there is no location: the HTML is written for the real site)
-const OPTIMIZE = import.meta.env?.PROD && (import.meta.env.SSR || !/^(localhost|127\.|\[::1\])/.test(location.host))
+const OPTIMIZE = !!import.meta.env
 const REMOTE = /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/site-media\//
 export function photo(src: string): { src: string; srcSet?: string; fallback?: string } {
   if (!OPTIMIZE || !REMOTE.test(src)) return { src }
@@ -134,7 +134,7 @@ export function workPage(live: LiveProject[] | null): WorkPageProject[] {
 /** One project page: the admin's text and images, with the longer explanation and site screens when there are any. */
 export type ProjectPage = {
   slug: string; name: string; kind: string; year: string; url: string; lead: string; concept: boolean
-  built: string[]; about: string[]; made: string[]; photos: string[]; screens: CaseStudy['screens']
+  built: string[]; about: string[]; made: string[]; photos: string[]; screens: CaseStudy['screens']; plates: [string, string, string]
 }
 
 function projectPages(live: LiveProject[] | null): ProjectPage[] {
@@ -146,7 +146,7 @@ function projectPages(live: LiveProject[] | null): ProjectPage[] {
       slug: slugOf(p), name: p.name, kind: p.kind || c?.kind || '', year: p.year, url: abs(p.url),
       lead: c?.lead ?? firstSentence(p.blurb), concept: c?.concept ?? /קונספט/.test(p.blurb),
       built: p.built, about: c?.about ?? (p.blurb ? [p.blurb] : []), made: c?.made ?? [],
-      photos: [...new Set([...p.shots, ...p.images])], screens: c?.screens ?? [],
+      photos: [...new Set([...p.shots, ...p.images])], screens: c?.screens ?? [], plates: c?.plates ?? ['#ff7a35', '#dcdde3', '#1b1b1f'],
     }
   })
 }
@@ -163,4 +163,11 @@ export function useProjectPages(): { list: ProjectPage[]; sure: boolean } {
     return () => { on = false }
   }, [])
   return state
+}
+
+/** The same project as a folder (home page and /work). Without mockups it shows the captured screens. */
+export function folderOf(p: ProjectPage, i: number): WorkItem {
+  const wide = p.photos.length > 0
+  const shots = wide ? p.photos : p.screens.filter((s) => !s.phone).map((s) => `${s.base}-sm.webp`)
+  return { id: p.slug, name: p.name, blurb: p.lead, kind: p.kind, year: p.year || undefined, concept: p.concept, shots: three(shots), shotsAlt: `מסכים מתוך ${p.name}`, href: `/work/${p.slug}`, wide, tint: TINTS[i % TINTS.length] }
 }

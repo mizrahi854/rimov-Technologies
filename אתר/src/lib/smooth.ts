@@ -2,20 +2,20 @@ import Lenis from 'lenis'
 import { gsap, ScrollTrigger, prefersReducedMotion } from './gsap'
 
 /*
-  Smooth scrolling as on saraweizman.co.il (smooth-scroll.js, SW_TRY.scrollMode = "float"):
-  Lenis lerp .075, wheel ×.9, each wheel step clamped and limited to ~0.7 viewport ahead.
+  Smooth but quick: the page answers the wheel at once and settles within about a quarter of a second. Each wheel step is
+  clamped and limited to one viewport ahead, so a hard flick cannot run through a whole scene.
 */
 const expo = (t: number) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t))
 
 export function startSmoothScroll() {
   if (prefersReducedMotion()) return () => {}
   const lenis: Lenis = new Lenis({
-    lerp: 0.13, wheelMultiplier: 1.1, smoothWheel: true, syncTouch: false, touchMultiplier: 1.5,
-    anchors: { offset: 0, duration: 1.6, easing: expo },
+    lerp: 0.17, wheelMultiplier: 1.25, smoothWheel: true, syncTouch: false, touchMultiplier: 1.5,
+    anchors: { offset: 0, duration: 1.1, easing: expo },
     virtualScroll: (d) => {
       if (!d.event || d.event.type !== 'wheel') return true
-      d.deltaY = Math.max(-120, Math.min(120, d.deltaY))
-      const ahead = lenis.targetScroll - lenis.animatedScroll, cap = innerHeight * 0.7
+      d.deltaY = Math.max(-140, Math.min(140, d.deltaY))
+      const ahead = lenis.targetScroll - lenis.animatedScroll, cap = innerHeight
       if (Math.sign(d.deltaY) === Math.sign(ahead)) d.deltaY *= Math.max(0, 1 - Math.abs(ahead) / cap)
       return true
     },

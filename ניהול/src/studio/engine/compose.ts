@@ -2,6 +2,7 @@
 // @ts-nocheck — pixel/matrix hot loops index typed arrays directly; covered by tests/unit/studio-engine.test.ts
 import sharp from 'sharp';
 import { homographyFromPoints, applyHomography, type Pt } from './homography';
+import { plateColor, plateSvg } from './plate';
 import { getTemplate, rawAssets, type StudioTemplate, type TemplateScreen } from './templates';
 
 /**
@@ -27,6 +28,8 @@ export interface ComposeOptions {
   scale?: number;
   format?: 'png' | 'webp' | 'jpeg';
   quality?: number;
+  /** Colour behind a cut-out frame (#rrggbb). Without it the colour is taken from the first screenshot. */
+  background?: string;
 }
 
 export function clampCrop(c?: Partial<Crop>): Crop {
@@ -52,6 +55,8 @@ export function cropWindow(iw: number, ih: number, aspect: number, crop: Crop) {
   const top = Math.round((ih - h) * crop.y);
   return { left, top, width: Math.max(1, Math.min(iw - left, Math.round(w))), height: Math.max(1, Math.min(ih - top, Math.round(h))) };
 }
+
+export const isHex = (v: unknown): v is string => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
 
 const dist = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
@@ -151,7 +156,13 @@ export async function composeWith(tpl: StudioTemplate, assets: TemplateAssets, s
   const W = Math.round(tpl.width * scale);
   const H = Math.round(tpl.height * scale);
 
-  const { data } = await raw3(assets.base, W, H, scale > 1.2);
+  let base = assets.base;
+  if (tpl.plate) {
+    const color = isHex(opts.background) ? opts.background : slots[0] ? await plateColor(slots[0].image) : '#e4e5ea';
+    const frame = await sharp(assets.base).resize(W, H, { fit: 'fill', kernel: 'lanczos3' }).png().toBuffer();
+    base = await sharp(Buffer.from(plateSvg(W, H, color, tpl.plate))).composite([{ input: frame }]).png().toBuffer();
+  }
+  const { data } = await raw3(base, W, H, scale > 1.2);
   const out = new Uint8ClampedArray(data);
 
   for (let i = 0; i < tpl.screens.length; i++) {

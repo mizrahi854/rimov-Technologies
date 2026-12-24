@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { GlassDefs, GlassObject } from './GlassObjects'
 import { STEPS } from '../../data/home'
 import { RMark } from '../../components/RMark'
@@ -14,7 +14,7 @@ import { prefersReducedMotion } from '../../lib/gsap'
   so a phone gets the same line and the same motion, just narrower. The line leaves through the bottom into About.
   Reduced motion: the whole line is drawn and every step is lit.
 */
-export function ProcessTimeline() {
+export function ProcessTimeline({ steps = STEPS, title = <>מרעיון להשקה,<br />צעד אחר צעד.</>, text = 'צוות אחד מהשיחה הראשונה ועד יום ההשקה. שלבים ברורים, בלי הפתעות.' }: { steps?: typeof STEPS; title?: ReactNode; text?: string }) {
   const root = useRef<HTMLElement>(null)
   const svg = useRef<SVGSVGElement>(null)
   const [d, setD] = useState('')
@@ -97,15 +97,15 @@ export function ProcessTimeline() {
       <div className="wrap pp-wrap">
         <header className="pp-head-copy">
           <p className="pp-eyebrow en" data-rv="text"><RMark />Process</p>
-          <h2 className="pp-title" id="pp-title" data-rv="title">מרעיון להשקה,<br />צעד אחר צעד.</h2>
-          <p className="pp-sub" data-rv="text">צוות אחד מהשיחה הראשונה ועד יום ההשקה. שלבים ברורים, בלי הפתעות.</p>
+          <h2 className="pp-title" id="pp-title" data-rv="title">{title}</h2>
+          <p className="pp-sub" data-rv="text">{text}</p>
           <a className="pp-link" href="#contact" onClick={(e) => { e.preventDefault(); scrollToHash('#contact') }} data-rv="text">
             בואו נתחיל לעבוד<ArrowLeft />
           </a>
         </header>
 
         <ol className="pp-steps">
-          {STEPS.map((s, i) => (
+          {steps.map((s, i) => (
             <li key={s.key} className={`pp-step pp-step--${i + 1}`}>
               <span className="pp-ico"><GlassObject k={s.key} /></span>
               <div className="pp-txt">

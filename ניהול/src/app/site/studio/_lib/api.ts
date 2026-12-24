@@ -119,6 +119,7 @@ const payload = (jobId: string, c: Comp) => ({
   jobId,
   templateId: c.templateId,
   slots: Object.entries(c.slots).map(([screenId, s]) => ({ screenId, captureId: s.captureId, crop: s.crop })),
+  background: c.background,
 });
 
 export async function renderPreview(jobId: string, c: Comp, signal?: AbortSignal): Promise<Blob> {
