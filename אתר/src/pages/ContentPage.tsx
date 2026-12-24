@@ -5,8 +5,7 @@ import { gsap } from '../lib/gsap'
 import { useGsap } from '../lib/useGsap'
 import { TLink } from '../components/Transition'
 import { StudioBtn } from '../components/Studio'
-import { Crumbs, minutes } from '../components/ContentBits'
-import { GuideCover, coverMotion } from '../components/GuideCover'
+import { Crumbs, minutes, Pic } from '../components/ContentBits'
 import { ArrowLeft, ArrowUpLeft, Chat, Check, Plus } from '../components/Icons'
 import { contentOf, CONTENT, type Art, type Block, type ContentPage as Page } from '../data/content'
 import { SERVICE_PAGES } from '../data/content-links'
@@ -60,20 +59,16 @@ function Fact({ b, p }: { b: Block; p: Page }) {
   if (!b.fact || !s) return null
   return (
     <aside className="pg-fact" data-rv="text">
-      <span className="pg-fact__ic" aria-hidden="true"><Check /></span>
-      <div>
-        <p>{b.fact.t}</p>
+      <p>{b.fact.t}</p>
         <a href={s.url} target="_blank" rel="noopener noreferrer">מקור: {s.by}<ArrowUpLeft /><span className="sr-only"> (נפתח בלשונית חדשה)</span></a>
-      </div>
     </aside>
   )
 }
 
-function Section({ b, p, n }: { b: Block; p: Page; n: number }) {
+function Section({ b, p }: { b: Block; p: Page }) {
   return (
     <section className={`pg-sec${b.steps ? ' pg-sec--steps' : ''}`} id={b.id} aria-labelledby={`${b.id}-h`}>
       <header className="pg-sec__h">
-        {p.kind === 'guide' && <span className="pg-sec__n en" aria-hidden="true">{n}</span>}
         <h2 id={`${b.id}-h`} data-rv="title">{b.h}</h2>
       </header>
       <div className="pg-sec__b">
@@ -87,6 +82,7 @@ function Section({ b, p, n }: { b: Block; p: Page; n: number }) {
         )}
         {b.p?.map((t) => <p className="pg-p" key={t} data-rv="text">{t}</p>)}
         <Fact b={b} p={p} />
+        {b.photo && <Pic p={b.photo} sizes="(min-width: 1100px) 760px, 94vw" />}
         {b.links && <p className="pg-links">{b.links.map((l) => <TLink key={l.to} to={l.to}>{l.label}<ArrowLeft /></TLink>)}</p>}
       </div>
     </section>
@@ -143,7 +139,7 @@ function Service({ p }: { p: Page }) {
         </div>
         {p.art && <Stage art={p.art} />}
       </header>
-      <div className="wrap pg-body">{p.sections.map((b, i) => <Section key={b.id} b={b} p={p} n={i + 1} />)}<Faq p={p} /></div>
+      <div className="wrap pg-body">{p.sections.map((b) => <Section key={b.id} b={b} p={p} />)}<Faq p={p} /></div>
     </>
   )
 }
@@ -152,26 +148,25 @@ function Guide({ p }: { p: Page }) {
   const toc = [...p.sections.map((s) => ({ id: s.id, h: s.h })), { id: 'faq', h: 'שאלות נפוצות' }]
   return (
     <>
-      <header className="wrap pg-hero pg-hero--guide">
-        <div className="pg-hero__t">
-          <Crumbs trail={{ to: '/guides', label: 'מדריכים' }} name={p.name} />
-          <Title p={p} />
-          <ul className="pg-meta">
-            <li>{minutes(p)} דקות קריאה</li>
-            {p.sources && <li><a href="#sources">{p.sources.length} מקורות</a></li>}
-            {p.checked && <li>נבדק ב־<time dateTime={p.checked}>{day(p.checked)}</time></li>}
-          </ul>
-        </div>
-        <GuideCover path={p.path} />
+      <header className="wrap pg-art">
+        <Crumbs trail={{ to: '/guides', label: 'מדריכים' }} name={p.name} />
+        <Title p={p} />
+        <ul className="pg-meta">
+          <li>צוות רימוב טכנולוגיה</li>
+          {p.checked && <li>נבדק ב־<time dateTime={p.checked}>{day(p.checked)}</time></li>}
+          <li>{minutes(p)} דקות קריאה</li>
+          {p.sources && <li><a href="#sources">{p.sources.length} מקורות</a></li>}
+        </ul>
       </header>
-      <div className="wrap pg-answer"><h2>התשובה הקצרה</h2><p>{p.lead}</p></div>
+      {p.photo && <div className="wrap pg-cover"><Pic p={p.photo} sizes="(min-width: 1400px) 1320px, 94vw" eager /></div>}
       <div className="wrap pg-read">
         <nav className="pg-toc" aria-labelledby="pg-toc-h">
           <p id="pg-toc-h">במדריך הזה</p>
           <ol>{toc.map((t) => <li key={t.id}><a href={`#${t.id}`}>{t.h}</a></li>)}</ol>
         </nav>
         <div className="pg-body">
-          {p.sections.map((b, i) => <Section key={b.id} b={b} p={p} n={i + 1} />)}
+          <p className="pg-answer">{p.lead}</p>
+          {p.sections.map((b) => <Section key={b.id} b={b} p={p} />)}
           <Faq p={p} />
           {p.sources && (
             <section className="pg-src" id="sources" aria-labelledby="src-h">
@@ -218,7 +213,7 @@ function About({ p }: { p: Page }) {
         </div>
       </section>
       <div className="wrap pg-body">
-        {p.sections.map((b, i) => <Section key={b.id} b={b} p={p} n={i + 1} />)}
+        {p.sections.map((b) => <Section key={b.id} b={b} p={p} />)}
         <Faq p={p} />
         <section className="pg-sec" aria-labelledby="reach-h">
           <header className="pg-sec__h"><h2 id="reach-h" data-rv="title">איך מדברים איתנו</h2></header>
@@ -242,8 +237,8 @@ function Content({ p }: { p: Page }) {
   useGsap(root, () => {
     gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
       const q = gsap.utils.selector(root)
-      gsap.from(q('.pg-hero__t > *'), { y: 26, opacity: 0, duration: 0.8, stagger: 0.07, ease: 'power4.out' })
-      coverMotion(root.current!)
+      gsap.from(q('.pg-hero__t > *, .pg-art > *'), { y: 26, opacity: 0, duration: 0.8, stagger: 0.07, ease: 'power4.out' })
+      q('.pg-cover img').forEach((e) => gsap.fromTo(e, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: e.parentElement!, start: 'top bottom', end: 'bottom top', scrub: 0.4 } }))
       // the picture leaves a little slower than the page, the line between the steps is drawn by the scroll
       q('.pg-hero .pg-stage__img, .pg-hero .pg-work__phone, .pg-sculpt').forEach((e) => gsap.to(e, { y: -46, ease: 'none', scrollTrigger: { trigger: q('.pg-hero')[0], start: 'top top', end: 'bottom top', scrub: 0.5 } }))
       q('.pg-steps').forEach((s) => gsap.fromTo(s.querySelector('.pg-steps__rail i'), { '--p': 0 }, { '--p': 1, ease: 'none', scrollTrigger: { trigger: s, start: 'top 78%', end: 'bottom 60%', scrub: 0.4 } }))

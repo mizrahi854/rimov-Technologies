@@ -36,22 +36,13 @@ await writeFile(join(pub, 'favicon.ico'), Buffer.concat([dir, ...imgs]))
 
 /*
   Share images (WhatsApp, Facebook, LinkedIn): the logo and a short title on white, an object on a vivid ground beside them.
-  The guides' covers are taken from the running site, so they are always the same drawing:
-    SITE=http://localhost:5181 (npm run dev)
+  The guides show their photograph.
 */
-const site = process.env.SITE || 'http://localhost:5181'
 const data = async (f) => `data:image/webp;base64,${(await readFile(join(pub, f))).toString('base64')}`
-const covers = {}
-await p.setViewportSize({ width: 1400, height: 900 })
-await p.goto(`${site}/guides`)
-await p.waitForSelector('.pg-shelf .gc')
-for (const g of CONTENT.filter((c) => c.kind === 'guide')) covers[g.path] = await p.locator(`.pg-shelf a[href="${g.path}"] .gc svg`).evaluate((e) => { e.querySelectorAll('[data-lift]').forEach((x) => { x.removeAttribute('transform'); x.removeAttribute('style') }); return e.outerHTML })
-
-const OR = 'linear-gradient(140deg,#ff7a35,#f04a06 48%,#d63804)', VI = 'linear-gradient(140deg,#a48cff,#7350f2 60%,#5a39d6)', BK = 'linear-gradient(140deg,#3a3c43,#141518 46%,#000)', SI = 'linear-gradient(140deg,#eceef2,#cfd2d9 60%,#dfe1e6)'
-const ground = { '/guides/website-cost': OR, '/guides/how-to-choose-web-company': VI, '/guides/custom-crm-vs-off-the-shelf': BK, '/guides/custom-software-process': SI }
+const OR = 'linear-gradient(140deg,#ff7a35,#f04a06 48%,#d63804)', VI = 'linear-gradient(140deg,#a48cff,#7350f2 60%,#5a39d6)', BK = 'linear-gradient(140deg,#3a3c43,#141518 46%,#000)'
 const work = async (wide, phone) => `<div class="w"><img src="${await data(wide)}"><img src="${await data(phone)}"></div>`
 const object = async (c) => {
-  if (c.kind === 'guide') return [ground[c.path], covers[c.path]]
+  if (c.kind === 'guide') return ['#111', `<img class="photo" src="${await data(c.photo.src + '.webp')}">`]
   const a = c.art
   if (!a) return [null, `<img class="sc" src="${await data('/media/brand/sculpture.webp')}">`]
   if (a.kind === 'work') return [BK, await work(a.wide, a.phone)]
@@ -66,7 +57,6 @@ const shots = [
   ['work-eshkar', 'פרויקט קונספט', 'אשכר נדל״ן', CONTENT.find((c) => c.path === '/services/ui-ux')],
   ...CONTENT.map((c) => (c.kind === 'about' ? ['about', 'מעצבים ומפתחים', 'באותו מקום', c] : [c.path.slice(1).replace(/\//g, '-'), c.h1.slice(0, -c.strong.length).trim(), c.strong, c])),
 ]
-await p.goto('about:blank')
 await p.setViewportSize({ width: 1200, height: 630 })
 for (const [name, light, strong, from] of shots) {
   const [bg, art] = await object(from)
@@ -78,7 +68,7 @@ for (const [name, light, strong, from] of shots) {
     h1{font-size:${long > 21 ? 54 : long > 15 ? 62 : 72}px;line-height:1.06;font-weight:300;letter-spacing:-.03em;text-wrap:balance}
     strong{display:block;font-weight:750}
     .o{position:absolute;left:28px;top:28px;bottom:28px;width:530px;border-radius:40px;display:grid;place-items:center;overflow:hidden;${bg ? `background:radial-gradient(90% 70% at 18% 0,rgba(255,255,255,.34),transparent 60%),${bg}` : 'overflow:visible'}}
-    .o svg{width:560px;height:auto}
+    .photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     .device{height:560px;filter:drop-shadow(0 30px 26px rgba(90,20,0,.45))}
     .wide{width:490px;filter:drop-shadow(0 30px 30px rgba(30,12,110,.5))}
     .panel{width:470px;border-radius:16px;box-shadow:0 34px 50px -16px rgba(90,20,0,.65)}
