@@ -1,0 +1,17 @@
+/* A page that is still being built: one big word, a quiet progress line, and a way back. */
+.soon { min-height: 100svh; display: flex; align-items: center; padding: 200px 0 120px; }
+.soon__in { max-width: 760px; }
+.soon__label { font: 600 15px/1 var(--f-he); letter-spacing: .02em; color: var(--lime-ink); margin: 0 0 20px; }
+.soon__word { font: 800 clamp(104px, 20vw, 260px)/.88 var(--f-he); letter-spacing: -.045em; color: var(--ink); margin: 0; }
+.soon__bar { position: relative; display: block; width: min(440px, 82vw); height: 4px; margin: 40px 0 44px; background: var(--line); border-radius: 4px; overflow: hidden; }
+.soon__bar i { position: absolute; top: 0; left: 0; width: 36%; height: 100%; background: var(--lime); border-radius: inherit; animation: soonRun 2.6s cubic-bezier(.65, 0, .35, 1) infinite alternate; }
+@keyframes soonRun { from { transform: translateX(0); } to { transform: translateX(178%); } }
+.soon__title { font: 700 clamp(26px, 3.2vw, 40px)/1.2 var(--f-he); color: var(--ink); margin: 0 0 16px; }
+.soon__text { font: 400 18px/1.75 var(--f-he); color: var(--muted); max-width: 52ch; margin: 0 0 40px; }
+.soon__cta { display: flex; flex-wrap: wrap; gap: 16px; }
+@media (prefers-reduced-motion: reduce) {
+  .soon__bar i { animation: none; transform: translateX(120%); }
+}
+@media (max-width: 640px) {
+  .soon { padding: 150px 0 96px; }
+}

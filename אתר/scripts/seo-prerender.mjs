@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
-const { render, ORIGIN, CONTENT, CASE_STUDIES, PROJECTS, FAQ, SERVICES, SERVICE_LINK, STEPS, site } = await import(pathToFileURL(join(root, 'node_modules/.rimov-ssr/entry-server.js')).href)
+const { render, ORIGIN, CONTENT, FAQ, SERVICES, SERVICE_LINK, STEPS, site } = await import(pathToFileURL(join(root, 'node_modules/.rimov-ssr/entry-server.js')).href)
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const abs = (p) => `${ORIGIN}${p}`
@@ -73,15 +73,9 @@ const pages = [
       itemListElement: SERVICES.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.title, description: s.text, ...(SERVICE_LINK[s.key] && { url: abs(SERVICE_LINK[s.key].to) }), provider: { '@id': ORG }, areaServed: israel } })),
     }],
   })),
-  P('/systems', 'src/pages/Systems.tsx', '2026-12-19', (h) => ({ trail: [['מערכות', '/systems']], about: `${abs('/systems')}#service`, extra: [service('/systems', 'פיתוח מערכות ניהול ו-CRM', h.description)] })),
-  ...['/websites', '/ecommerce', '/work'].map((p) => P(p, 'src/pages/UnderConstruction.tsx', '2026-12-19')),
-  ...PROJECTS.map((w) => {
-    const c = CASE_STUDIES.find((x) => x.slug === w.slug), path = `/work/${w.slug}`
-    return P(path, 'src/pages/ProjectPage.tsx', c?.updated ?? '2026-12-22', (h) => ({
-      trail: [[w.name, path]], about: `${abs(path)}#project`,
-      extra: [{ '@type': 'CreativeWork', '@id': `${abs(path)}#project`, name: w.name, genre: c?.concept ? 'פרויקט קונספט' : w.kind, description: h.description, inLanguage: 'he-IL', url: abs(path), creator: { '@id': ORG }, ...(c?.screens[0] && { image: c.screens.filter((s) => !s.phone).map((s) => abs(`${s.base}.webp`)) }) }],
-    }))
-  }),
+  // while they are being built, these pages are holding pages with noindex and stay out of the sitemap.
+  // Project pages (/work/<slug>) are not written at all: the shell below serves them, with noindex.
+  ...['/systems', '/websites', '/ecommerce', '/work'].map((p) => P(p, 'src/pages/Soon.tsx', '2026-12-24')),
   ...CONTENT.map((c) => P(c.path, 'src/pages/ContentPage.tsx', c.updated, () => {
     const faq = c.faq.length ? [faqPage(c.path, c.faq)] : []
     if (c.kind === 'about') return { type: 'AboutPage', full: true, trail: [[c.name, c.path]], about: ORG, extra: faq }
@@ -181,7 +175,7 @@ const missing = await render('/404')
 await save('404.html', file({ ...missing.head, noindex: true, canonical: false, html: missing.html, module: 'src/pages/NotFound.tsx' }))
 // empty shells: the interactive demo (kept out of search) and projects published after this build (filled in the browser)
 await save('_shell/demo.html', file({ title: 'מערכת דמו | RIMOV Technologies', description: 'מערכת דמו עם נתוני דוגמה.', noindex: true, canonical: false }))
-await save('_shell/project.html', file({ title: 'פרויקט | רימוב טכנולוגיות', description: 'פרויקט של RIMOV Technologies.', robots: false, canonical: false }))
+await save('_shell/project.html', file({ title: 'פרויקט בבנייה | רימוב – RIMOV Technologies', description: 'העמוד הזה בבנייה ויעלה בקרוב.', noindex: true, canonical: false }))
 
 // changefreq and priority: Google ignores both, other engines may read them
 const weight = (p) => (p === '/' ? '1.0' : /^\/(about|systems|services\/)/.test(p) ? '0.9' : /^\/(privacy|accessibility)/.test(p) ? '0.2' : '0.7')
@@ -203,8 +197,6 @@ await save('llms-full.txt', [
   '## תהליך העבודה', STEPS.map((s, i) => `${i + 1}. ${s.title}: ${s.text}`).join('\n'),
   '## שאלות נפוצות', ...qa(FAQ),
   ...CONTENT.flatMap((c) => [`## ${c.h1}`, `כתובת: ${abs(c.path)} · עודכן: ${c.updated}`, c.lead, ...c.sections.flatMap(md), ...(c.faq.length ? ['### שאלות נפוצות', ...qa(c.faq)] : [])]),
-  '## פרויקטים',
-  ...PROJECTS.flatMap((w) => { const c = CASE_STUDIES.find((x) => x.slug === w.slug); return [`### ${w.name} (${c?.concept ? 'פרויקט קונספט, לא לקוח' : w.kind})`, `כתובת: ${abs(`/work/${w.slug}`)}`, ...(c ? [c.lead, ...c.about, ...c.made] : [w.blurb])] }),
 ].join('\n\n') + '\n')
 // a page that is published but missing from the short list would stay unknown to whoever reads only that file
 const short = await readFile(join(root, 'public/llms.txt'), 'utf8')

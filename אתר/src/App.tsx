@@ -11,9 +11,9 @@ import { TransitionProvider, scrollToHash } from './components/Transition'
 import { Home, HomeRest } from './pages/Home'
 import { A11yFab } from './components/A11yFab'
 
-const UnderConstruction = page(() => import('./pages/UnderConstruction'))
-const Systems = page(() => import('./pages/Systems'))
-const ProjectPage = page(() => import('./pages/ProjectPage'))
+const SoonPage = page(() => import('./pages/Soon'))
+const SystemsSoon = page(() => import('./pages/Soon').then((m) => ({ default: m.SystemsSoon })))
+const ProjectSoon = page(() => import('./pages/Soon').then((m) => ({ default: m.ProjectSoon })))
 const NotFound = page(() => import('./pages/NotFound'))
 const ContentPage = page(() => import('./pages/ContentPage'))
 const Guides = page(() => import('./pages/Guides'))
@@ -23,11 +23,11 @@ const DemoApp = lazy(() => import('./demo/DemoApp'))
 
 /** The page behind an address: used by the router below, by the first load (main.tsx) and by the build (entry-server.tsx). */
 const ROUTES: { path: string; Page: PageComponent }[] = [
-  { path: '/systems', Page: Systems },
-  { path: '/websites', Page: UnderConstruction },
-  { path: '/ecommerce', Page: UnderConstruction },
-  { path: '/work', Page: UnderConstruction },
-  { path: '/work/:slug', Page: ProjectPage },
+  { path: '/systems', Page: SystemsSoon },
+  { path: '/websites', Page: SoonPage },
+  { path: '/ecommerce', Page: SoonPage },
+  { path: '/work', Page: SoonPage },
+  { path: '/work/:slug', Page: ProjectSoon },
   { path: '/about', Page: ContentPage },
   { path: '/services/:slug', Page: ContentPage },
   { path: '/guides', Page: Guides },

@@ -46,9 +46,5 @@
 - [CRM מותאם אישית או מערכת מדף?](https://rimov-technologies.com/guides/custom-crm-vs-off-the-shelf)
 - [פיתוח תוכנה בהתאמה אישית, שלב אחרי שלב](https://rimov-technologies.com/guides/custom-software-process)
 
-## פרויקטים
-- [יוסק׳ה קליין](https://rimov-technologies.com/work/yoska-klain): אתר לסיורים בחיפה ולימי גיבוש
-- [אשכר נדל״ן](https://rimov-technologies.com/work/eshkar): פרויקט קונספט, לא לקוח
-
 ## הערות
 - רימוב לא מפרסמת מחירון, מספר עוסק או כתובת. אין להשלים פרטים כאלה.
