@@ -1,17 +1,21 @@
-/* A page that is still being built: one big word, a quiet progress line, and a way back. */
-.soon { min-height: 100svh; display: flex; align-items: center; padding: 200px 0 120px; }
-.soon__in { max-width: 760px; }
-.soon__label { font: 600 15px/1 var(--f-he); letter-spacing: .02em; color: var(--lime-ink); margin: 0 0 20px; }
-.soon__word { font: 800 clamp(104px, 20vw, 260px)/.88 var(--f-he); letter-spacing: -.045em; color: var(--ink); margin: 0; }
-.soon__bar { position: relative; display: block; width: min(440px, 82vw); height: 4px; margin: 40px 0 44px; background: var(--line); border-radius: 4px; overflow: hidden; }
-.soon__bar i { position: absolute; top: 0; left: 0; width: 36%; height: 100%; background: var(--lime); border-radius: inherit; animation: soonRun 2.6s cubic-bezier(.65, 0, .35, 1) infinite alternate; }
-@keyframes soonRun { from { transform: translateX(0); } to { transform: translateX(178%); } }
-.soon__title { font: 700 clamp(26px, 3.2vw, 40px)/1.2 var(--f-he); color: var(--ink); margin: 0 0 16px; }
-.soon__text { font: 400 18px/1.75 var(--f-he); color: var(--muted); max-width: 52ch; margin: 0 0 40px; }
-.soon__cta { display: flex; flex-wrap: wrap; gap: 16px; }
-@media (prefers-reduced-motion: reduce) {
-  .soon__bar i { animation: none; transform: translateX(120%); }
-}
+/* A page that is still being built: white, one thin word in the middle, a quiet corner that moves. */
+.soon { position: relative; min-height: 100svh; display: flex; flex-direction: column; align-items: center; overflow: hidden; background: #fff; padding: 120px 24px 40px; }
+.soon__mid { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; animation: soonIn 1.1s var(--ease-out) both; }
+.soon .soon__word { font: 300 clamp(76px, 12vw, 168px)/1 var(--f-he); letter-spacing: .1em; margin: 0 -.1em 0 0; color: var(--ink); }
+.soon__sub { font: 400 15px/1.8 var(--f-he); letter-spacing: .22em; color: var(--muted); margin: 22px 0 0; max-width: 34ch; text-wrap: balance; }
+.soon__home { display: inline-flex; align-items: center; min-height: 44px; margin-top: 40px; font: 500 15px/1 var(--f-he); color: var(--ink); text-decoration: underline; text-underline-offset: 8px; text-decoration-color: var(--lime); text-decoration-thickness: 1.5px; }
+.soon__social { position: relative; z-index: 1; display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.soon__social a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font: 400 14px/1 var(--f-he); color: var(--muted); transition: color .2s var(--ease-out); }
+.soon__social a:hover, .soon__social a:focus-visible { color: var(--lime-ink); }
+.soon__mark { position: absolute; right: clamp(-60px, 5vw, 110px); bottom: clamp(70px, 9vh, 130px); width: clamp(180px, 22vw, 300px); aspect-ratio: 1; pointer-events: none; }
+.soon__mark svg { width: 100%; height: 100%; fill: #ff5500; opacity: .07; filter: blur(2px); animation: soonTurn 48s linear infinite; }
+.soon__mark i { position: absolute; top: calc(50% - 7px); left: calc(50% - 7px); width: 14px; height: 14px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 34px 12px rgba(255, 85, 0, .18); animation: soonDrift 7s ease-in-out infinite; }
+@keyframes soonTurn { to { transform: rotate(360deg); } }
+@keyframes soonDrift { 0%, 100% { transform: translate(0, 0); } 33% { transform: translate(-34px, -18px); } 66% { transform: translate(14px, 28px); } }
+@keyframes soonIn { from { opacity: 0; transform: translateY(14px); } }
 @media (max-width: 640px) {
-  .soon { padding: 150px 0 96px; }
+  .soon__mark { right: -40px; bottom: 90px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .soon__mid, .soon__mark svg, .soon__mark i { animation: none; }
 }
