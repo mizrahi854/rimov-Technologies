@@ -2,7 +2,7 @@
 
 import type { ActionResult } from '@/lib/types';
 import {
-  isDay, type AnalyticsSettings, type Behavior, type Filters, type Funnel, type Live, type Options, type Overview, type PageDetail, type PageRow, type Report, type Sources,
+  isDay, type AnalyticsSettings, type Behavior, type Devices, type Filters, type Funnel, type Live, type Options, type Overview, type PageDetail, type PageRow, type Report, type Sources,
 } from '@/lib/site/analytics';
 import { DbError, rpc } from '@/server/session';
 
@@ -33,6 +33,13 @@ function filt(f: Filters) {
 const args = (f: Filters) => ({ ...range(f), ...filt(f) });
 
 export async function analyticsOverview(f: Filters) { return run(() => rpc<Overview>('analytics_overview', args(f))); }
+export async function analyticsDevices(f: Filters) { return run(() => rpc<Devices>('analytics_devices', args(f))); }
+export async function markDevice(id: string, excluded: boolean, label: string | null = null, auto = false) {
+  return run(() => {
+    if (!/^[\w-]{8,64}$/.test(id)) throw new DbError('invalid');
+    return rpc('analytics_device_mark', { p_visitor: id, p_excluded: !!excluded, p_label: label ? txt(label, 60) : null, p_auto: !!auto });
+  });
+}
 export async function analyticsLive() { return run(() => rpc<Live>('analytics_live', { p_limit: 40 })); }
 export async function analyticsPages(f: Filters) { return run(() => rpc<PageRow[]>('analytics_pages', args(f))); }
 export async function analyticsPageDetail(path: string, f: Filters) {

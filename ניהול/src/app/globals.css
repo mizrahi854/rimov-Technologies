@@ -860,3 +860,16 @@ textarea.input[dir='ltr'], input.input[dir='ltr'] { text-align: left; }
 @media (prefers-contrast: more) {
   :root { --hair: rgba(0, 0, 0, 0.45); --graphite: #3e3f45; --glass-bg: rgba(255, 255, 255, 0.92); }
 }
+
+/* Home of the systems: same paper, black and orange as inside */
+body:has(.hub) { background: #f7f7f4; background-image: none; }
+.hub { max-width: 860px; }
+.hub .tile { background: #fff; border: 1px solid #e6e5e0; border-radius: 22px; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+.hub .tile::before { display: none; }
+.hub .tile--active:hover { transform: translateY(-3px); }
+.hub .tile--active:active { transform: scale(0.98); }
+.hub .tile[href$='/crm'] { background: #ff6800; border-color: #ff6800; color: #101010; }
+.hub .tile[href$='/site'] { background: #101010; border-color: #101010; color: #fff; }
+.hub .tile[href$='/site'] .tile__soon { color: #c9c8c3; }
+.hub .tile--soon { opacity: 0.7; }
+@media (prefers-reduced-motion: reduce) { .hub .tile { transition: none; } .hub .tile--active:hover { transform: none; } }

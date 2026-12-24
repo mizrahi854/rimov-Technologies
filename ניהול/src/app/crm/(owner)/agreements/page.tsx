@@ -20,7 +20,7 @@ export default async function AgreementsPage() {
 
       {list === null ? <div className="agalert" role="alert">הרשימה לא נטענה. ייתכן שהמיגרציה של ההסכמים עוד לא הופעלה על מסד הנתונים.</div> : null}
       {list && list.length === 0 ? (
-        <section className="agcard"><p className="agcard__lead">עדיין אין הסכמים. ההסכם הראשון ייווצר עם הנוסח של Rentus, ואפשר לערוך אותו לפני שמשתפים.</p></section>
+        <section className="agcard"><p className="agcard__lead">עוד אין הסכמים. בוחרים סוג פרויקט והנוסח כבר מוכן.</p></section>
       ) : null}
       {list && list.length > 0 ? (
         <ul className="aglist" aria-label="רשימת הסכמים">

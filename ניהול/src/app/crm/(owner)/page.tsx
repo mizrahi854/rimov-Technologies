@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpLeft } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ASSET_KIND, HEALTH, PAYER, date, dateShort, ils, relDay, time } from '@/lib/crm/format';
@@ -9,7 +9,8 @@ import { load } from '../_lib/load';
 export const metadata: Metadata = { title: 'היום' };
 export const dynamic = 'force-dynamic';
 
-function Section({ title, tone, count, children, more, className = '' }: { title: string; tone?: 'err' | 'warn' | 'lime'; count?: number; children: React.ReactNode; more?: { href: string; label: string }; className?: string }) {
+function Section({ title, tone, count, children, more, className = '', hide }: { title: string; tone?: 'err' | 'warn' | 'lime'; count?: number; children: React.ReactNode; more?: { href: string; label: string }; className?: string; hide?: boolean }) {
+  if (hide) return null;
   return (
     <section className={`card ${className}`} aria-labelledby={`s-${title}`}>
       <div className="card__head">
@@ -43,17 +44,18 @@ export default async function TodayPage() {
         <div className="stack" style={{ gap: 6 }}>
           <span className="eyebrow">{hello} · {new Date().toLocaleDateString('he-IL', { timeZone: 'Asia/Jerusalem', weekday: 'long', day: 'numeric', month: 'long' })}</span>
           <h1>
-            {nothing ? <>אין פעולות דחופות. <em>יום שקט</em></>
-              : urgent ? <>יש <em>{urgent === 1 ? 'דבר דחוף אחד' : `${urgent} דברים דחופים`}</em>{calls ? ` ועוד ${calls} לחזור אליהם` : ''}</>
-              : <>היום: <em>{calls} לחזור אליהם</em>, {d.today.tasks.length} משימות</>}
+            {urgent ? (urgent === 1 ? 'דבר אחד דחוף היום' : `${urgent} דברים דחופים היום`)
+              : d.newLeads.length ? (d.newLeads.length === 1 ? 'ליד חדש מחכה לשיחה' : `${d.newLeads.length} לידים חדשים מחכים לשיחה`)
+              : calls ? (calls === 1 ? 'שיחה אחת להחזיר היום' : `${calls} שיחות להחזיר היום`)
+              : nothing ? 'הכול מטופל' : 'אין משהו דחוף'}
           </h1>
         </div>
-        <div className="kpis" aria-label="סיכום">
-          <Link href="/crm/tasks?view=overdue" className={`kpi kpi--hero${d.overdue.length ? ' kpi--alert' : ''}`}><b>{d.overdue.length}</b><span>באיחור</span><ArrowUpLeft aria-hidden /></Link>
-          <Link href="/crm/tasks?view=today" className="kpi"><b>{calls}</b><span>לחזור היום</span><ArrowUpLeft aria-hidden /></Link>
-          <Link href="/crm/projects" className={`kpi${d.stuck.length ? ' kpi--alert' : ''}`}><b>{d.stuck.length}</b><span>פרויקטים תקועים</span><ArrowUpLeft aria-hidden /></Link>
-          <Link href="/crm/finance" className={`kpi${d.money.late.length ? ' kpi--alert' : ''}`}><b className="num">{ils(d.money.late.reduce((s, c) => s + c.balanceAgorot, 0))}</b><span>חובות באיחור</span><ArrowUpLeft aria-hidden /></Link>
-        </div>
+        <nav className="pipe pipe--4" aria-label="סיכום">
+          <Link href="/crm/leads" data-hot={d.newLeads.length > 0}><b>{d.newLeads.length}</b><span>לידים חדשים</span></Link>
+          <Link href="/crm/tasks?view=today" data-hot={calls > 0}><b>{calls}</b><span>לחזור היום</span></Link>
+          <Link href="/crm/tasks?view=overdue" data-hot={d.overdue.length > 0}><b>{d.overdue.length}</b><span>באיחור</span></Link>
+          <Link href="/crm/finance" data-hot={d.money.late.length > 0}><b className="num">{ils(d.money.late.reduce((s, c) => s + c.balanceAgorot, 0))}</b><span>חובות באיחור</span></Link>
+        </nav>
       </div>
 
       <div className="dash">
@@ -71,7 +73,7 @@ export default async function TodayPage() {
           </Section>
         ) : null}
 
-        <Section title="באיחור" tone="err" count={d.overdue.length} more={{ href: '/crm/tasks?view=overdue', label: 'כל המשימות' }}>
+        <Section title="באיחור" hide={!d.overdue.length} tone="err" count={d.overdue.length} more={{ href: '/crm/tasks?view=overdue', label: 'כל המשימות' }}>
           {d.overdue.length ? <div className="list">{d.overdue.slice(0, 8).map((t) => (
             <div key={t.id} className="li">
               <TaskCheck id={t.id} done={false} title={t.title} />
@@ -81,7 +83,7 @@ export default async function TodayPage() {
             </div>))}</div> : ok('אין משימות באיחור.')}
         </Section>
 
-        <Section title="לחזור היום" tone="lime" count={calls} more={{ href: '/crm/tasks?view=today', label: 'היום' }}>
+        <Section title="לחזור היום" hide={!calls} tone="lime" count={calls} more={{ href: '/crm/tasks?view=today', label: 'היום' }}>
           {calls ? <div className="list">
             {d.today.reminders.map((r) => (
               <div key={r.id} className="li">
@@ -91,7 +93,7 @@ export default async function TodayPage() {
               </div>
             ))}
             {d.today.leadCalls.map((l) => (
-              <Link key={l.id} href={`/site/leads/${l.id}`} className="li">
+              <Link key={l.id} href={`/crm/leads?open=${l.id}`} className="li">
                 <span className="li__main"><span className="li__title">{l.name}</span><span className="li__sub">ליד · {l.nextAction ?? 'לחזור'} · {relDay(l.at)} {time(l.at)}</span></span>
                 <span className="bdg bdg--line">ליד</span>
               </Link>
@@ -99,7 +101,7 @@ export default async function TodayPage() {
           </div> : ok('אין שיחות או תזכורות להיום.')}
         </Section>
 
-        <Section title="פרויקטים תקועים" tone="warn" count={d.stuck.length} more={{ href: '/crm/projects', label: 'קנבן' }}>
+        <Section title="פרויקטים תקועים" hide={!d.stuck.length} tone="warn" count={d.stuck.length} more={{ href: '/crm/projects', label: 'קנבן' }}>
           {d.stuck.length ? <div className="list">{d.stuck.map((p) => (
             <Link key={p.id} href={`/crm/projects/${p.id}`} className="li">
               <span className="li__main"><span className="li__title">{p.title} · {p.clientName}</span>
@@ -108,20 +110,20 @@ export default async function TodayPage() {
             </Link>))}</div> : ok('כל הפרויקטים מתקדמים.')}
         </Section>
 
-        <Section title="לידים חדשים" count={d.newLeads.length} more={{ href: '/site/leads?filter=new', label: 'בניהול האתר' }}>
+        <Section title="לידים חדשים" hide={!d.newLeads.length && !d.wonNotConverted.length} count={d.newLeads.length} more={{ href: '/crm/leads', label: 'לכל הלידים' }}>
           {d.newLeads.length ? <div className="list">{d.newLeads.map((l) => (
-            <Link key={l.id} href={`/site/leads/${l.id}`} className="li">
+            <Link key={l.id} href={`/crm/leads?open=${l.id}`} className="li">
               <span className="li__main"><span className="li__title">{l.name}</span><span className="li__sub">{relDay(l.createdAt)}{l.message ? ` · ${l.message}` : ''}</span></span>
               <span className="bdg bdg--lime">חדש</span>
             </Link>))}</div> : ok('אין לידים שלא טופלו.')}
           {d.wonNotConverted.length ? (
             <div className="card__body" style={{ borderTop: '1px solid var(--c-line)' }}>
-              <p className="small">{d.wonNotConverted.length} לידים שנסגרו עוד לא הומרו ללקוח: {d.wonNotConverted.slice(0, 3).map((l, i) => (
-                <span key={l.id}>{i ? ', ' : ''}<Link className="link" href={`/site/leads/${l.id}`}>{l.name}</Link></span>))}</p>
+              <p className="small">{d.wonNotConverted.length} לידים שנסגרו מחכים לתיק לקוח: {d.wonNotConverted.slice(0, 3).map((l, i) => (
+                <span key={l.id}>{i ? ', ' : ''}<Link className="link" href={`/crm/leads?open=${l.id}`}>{l.name}</Link></span>))}</p>
             </div>) : null}
         </Section>
 
-        <Section title="כסף" tone={d.money.late.length ? 'err' : undefined} count={d.money.late.length + d.money.dueSoon.length} more={{ href: '/crm/finance', label: 'כספים' }}>
+        <Section title="כסף" hide={!d.money.late.length && !d.money.dueSoon.length} tone={d.money.late.length ? 'err' : undefined} count={d.money.late.length + d.money.dueSoon.length} more={{ href: '/crm/finance', label: 'כספים' }}>
           {d.money.late.length || d.money.dueSoon.length ? <div className="list">
             {[...d.money.late, ...d.money.dueSoon].map((c) => (
               <Link key={c.id} href={`/crm/finance?charge=${c.id}`} className="li">
@@ -132,7 +134,7 @@ export default async function TodayPage() {
           </div> : ok('אין חיובים באיחור או קרובים.')}
         </Section>
 
-        <Section title="חידושים ב־30 יום" tone={d.renewals.some((a) => (a.daysLeft ?? 99) <= 7) ? 'err' : undefined} count={d.renewals.length}>
+        <Section title="חידושים ב־30 יום" hide={!d.renewals.length && !d.missingRenewalDates} tone={d.renewals.some((a) => (a.daysLeft ?? 99) <= 7) ? 'err' : undefined} count={d.renewals.length}>
           {d.renewals.length ? <div className="list">{d.renewals.map((a) => (
             <Link key={a.id} href={`/crm/sites/${a.siteId}`} className="li">
               <span className="li__main"><span className="li__title">{ASSET_KIND[a.kind]} · <bdi dir="ltr">{a.label}</bdi></span>
@@ -142,7 +144,7 @@ export default async function TodayPage() {
           {d.missingRenewalDates ? <p className="small muted" style={{ padding: '0 24px 16px' }}>ל־{d.missingRenewalDates} נכסים אין תאריך חידוש. נדרש תאריך.</p> : null}
         </Section>
 
-        <Section title="תחזוקה: שבוע בלי עדכון" count={d.maintenance.length} more={{ href: '/crm/sites', label: 'אתרים' }}>
+        <Section title="תחזוקה: שבוע בלי עדכון" hide={!d.maintenance.length} count={d.maintenance.length} more={{ href: '/crm/sites', label: 'אתרים' }}>
           {d.maintenance.length ? <div className="list">{d.maintenance.map((s) => (
             <Link key={s.id} href={`/crm/sites/${s.id}`} className="li">
               <span className="li__main"><span className="li__title">{s.name}</span><span className="li__sub">{s.clientName} · {s.daysSinceUpdate} ימים מהעדכון האחרון</span></span>
@@ -163,7 +165,6 @@ export default async function TodayPage() {
           </Section>
         ) : null}
       </div>
-      <p className="small faint" style={{ marginTop: 16 }}>עודכן {time(d.generatedAt)}. חישובי ״היום״ ו״באיחור״ לפי שעון ישראל.</p>
     </>
   );
 }

@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "rimov-site", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "אתר", "run", "dev", "--", "--port", "5180", "--strictPort"], "port": 5180 }
+    { "name": "rimov-site", "runtimeExecutable": "npm", "runtimeArgs": ["--prefix", "אתר", "run", "dev", "--", "--port", "5180", "--strictPort"], "port": 5180 },
+    { "name": "rimov-app-local", "runtimeExecutable": "sh", "runtimeArgs": ["-c", "cd ניהול && RIMOV_LOCAL_DB=1 RIMOV_LOCAL_USERS=dev@rimov.test:local-dev-only npx next dev --port 3100"], "port": 3100 }
   ]
 }

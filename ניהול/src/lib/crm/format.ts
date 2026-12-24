@@ -93,6 +93,9 @@ export const ASSET_KIND: Record<string, string> = { domain: 'דומיין', host
 export const PAYER: Record<string, string> = { studio: 'RIMOV', client: 'הלקוח', unknown: 'לא ידוע' };
 
 /** wa.me needs digits only. */
-export function waLink(e164: string | null) {
-  return e164 ? `https://wa.me/${e164.replace(/[^0-9]/g, '')}` : null;
+/** Accepts +972…, 972… and local 05… numbers. */
+export function waLink(phone: string | null) {
+  const d = (phone ?? '').replace(/[^0-9]/g, '');
+  if (d.length < 8) return null;
+  return `https://wa.me/${d.startsWith('00') ? d.slice(2) : d.startsWith('0') ? `972${d.slice(1)}` : d}`;
 }

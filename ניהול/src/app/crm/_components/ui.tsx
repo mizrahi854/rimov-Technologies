@@ -67,14 +67,14 @@ export function useAction() {
 }
 
 /* ── Buttons ── */
-type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'lime' | 'line' | 'ghost' | 'danger'; size?: 'sm'; busy?: boolean; icon?: boolean; block?: boolean };
+type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'dark' | 'lime' | 'line' | 'ghost' | 'danger'; size?: 'sm' | 'big'; busy?: boolean; icon?: boolean; block?: boolean };
 export function Button({ variant = 'line', size, busy, icon, block, className = '', children, disabled, ...rest }: BtnProps) {
   return (
     <button
       {...rest}
       disabled={disabled || busy}
       aria-busy={busy || undefined}
-      className={`cb cb--${variant}${size ? ' cb--sm' : ''}${icon ? ' cb--icon' : ''}${block ? ' cb--block' : ''} ${className}`}
+      className={`cb cb--${variant}${size ? ` cb--${size}` : ''}${icon ? ' cb--icon' : ''}${block ? ' cb--block' : ''} ${className}`}
     >
       {busy ? <span className="cb__spin" aria-hidden /> : null}
       {children}

@@ -1,8 +1,12 @@
 import type { Metadata } from 'next';
 import { Rubik } from 'next/font/google';
+import type { NavCounts } from '@/app/crm/flow-actions';
+import { RimovShell } from '@/components/shell/RimovShell';
 import { requireInternal } from '@/server/guard';
+import { rpc } from '@/server/session';
 import { getMe } from './actions';
-import { AdminShell } from './_components/AdminShell';
+import '@/app/crm/crm.css';
+import '@/app/crm/studio.css';
 import './admin.css';
 import './studio.css';
 import '@/components/site/site-public.css';
@@ -27,9 +31,13 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </div>
     );
   }
+  const owner = await rpc<{ role: string } | null>('crm_me').catch(() => null);
+  const counts = owner ? await rpc<NavCounts>('crm_nav_counts').catch(() => null) : null;
   return (
     <div className={rubik.variable}>
-      <AdminShell me={me.data}>{children}</AdminShell>
+      <RimovShell me={{ owner: !!owner, role: me.data.role, name: me.data.name || me.data.email }} counts={counts}>
+        <div className="adm"><main className="adm__main" id="main">{children}</main></div>
+      </RimovShell>
     </div>
   );
 }

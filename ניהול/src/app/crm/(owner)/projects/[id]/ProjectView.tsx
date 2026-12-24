@@ -6,12 +6,15 @@ import { useState } from 'react';
 import { PROJECT_KIND, PROJECT_STATUS, STAGE_STATUS, TASK_STATUS, date, dateShort, dateTime, ils, parseIls, relDay, time } from '@/lib/crm/format';
 import type { Approval, Charge, FileRow, ProjectDetail, Stage } from '@/lib/crm/types';
 import { createApproval, moveProject, saveCharge, updateProject, updateStage } from '../../../actions';
+import { approveOffline, finishProject } from '../../../flow-actions';
+import type { ProjectKit } from '@/lib/crm/flow';
+import { ProjectDoors, ReviewAsk, type DoorAgreement } from '../../../_components/ProjectDoors';
 import { TaskCheck } from '../../../_components/bits';
 import { FileItem, Uploader, fileUrl } from '../../../_components/files';
 import { NewTaskButton, TaskDialog } from '../../../_components/forms';
 import { Alert, Button, Dialog, Empty, Field, Input, Select, Textarea, useAction } from '../../../_components/ui';
 
-export function ProjectView({ project: p, approvals, files, charges }: { project: ProjectDetail; approvals: Approval[]; files: FileRow[]; charges: Charge[] }) {
+export function ProjectView({ project: p, kit, agreement, approvals, files, charges }: { project: ProjectDetail; kit: ProjectKit; agreement: DoorAgreement | null; approvals: Approval[]; files: FileRow[]; charges: Charge[] }) {
   const { run, pending } = useAction();
   const [edit, setEdit] = useState(false);
   const [wait, setWait] = useState(false);
@@ -40,6 +43,8 @@ export function ProjectView({ project: p, approvals, files, charges }: { project
 
   const advance = () => next && run(() => moveProject(p.id, p.revision, next.key), { ok: `עבר ל${next.label}` });
 
+  const finish = () => run(() => finishProject(p.id, p.revision), { ok: 'הפרויקט הסתיים' });
+
   return (
     <>
       <nav className="crumbs" aria-label="פירורי לחם"><Link href="/crm/projects">פרויקטים</Link><span aria-hidden>/</span><Link href={`/crm/clients/${p.clientId}`}>{p.clientName}</Link></nav>
@@ -53,9 +58,22 @@ export function ProjectView({ project: p, approvals, files, charges }: { project
           <Button variant="ghost" onClick={() => setEdit(true)}><Pencil aria-hidden />עריכה</Button>
           <Button variant="line" busy={pending} onClick={() => run(() => updateProject(p.id, p.revision, { published: !p.publishedAt }), { ok: p.publishedAt ? 'הוסתר מהפורטל' : 'שותף בפורטל' })}>
             {p.publishedAt ? <><EyeOff aria-hidden />הסתר מהלקוח</> : <><Eye aria-hidden />שתף בפורטל</>}</Button>
-          {!closed && next ? <Button variant="primary" busy={pending} onClick={advance}><Check aria-hidden />סיום {cur?.label} ← {next.label}</Button> : null}
         </div>
       </div>
+
+      {p.status === 'done' ? <ReviewAsk project={p} kit={kit} /> : null}
+      <ProjectDoors project={p} kit={kit} charges={charges} agreement={agreement} onMoney={() => (charges.length ? document.getElementById('money')?.scrollIntoView({ behavior: 'smooth', block: 'start' }) : setMilestone(true))} />
+      {!closed ? (
+        <section className="road" aria-label="איפה הפרויקט עומד">
+          <div>
+            <b>{cur ? `עכשיו: ${cur.label}` : 'כל השלבים הושלמו'}</b> <span className="muted">{next ? `אחר כך: ${next.label}` : ''}</span>
+            {p.status !== 'waiting_client' && !shownBlockers.length ? <> <button type="button" className="link road__wait" onClick={() => setWait(true)}>מחכים ללקוח?</button></> : null}
+            <div className="road__bar" aria-hidden>{p.stages.map((s) => <i key={s.id} data-s={s.status} />)}</div>
+          </div>
+          {next ? <Button variant="dark" busy={pending} onClick={advance}><Check aria-hidden />סיימנו, לשלב הבא</Button>
+            : <Button variant="primary" busy={pending} onClick={finish}><Check aria-hidden />הפרויקט הסתיים</Button>}
+        </section>
+      ) : null}
 
       {!closed ? (
         shownBlockers.length ? (
@@ -65,12 +83,10 @@ export function ProjectView({ project: p, approvals, files, charges }: { project
                 {p.status === 'waiting_client'
                   ? <Button size="sm" variant="line" busy={pending} onClick={() => run(() => updateProject(p.id, p.revision, { status: 'active' }), { ok: 'חזר לעבודה' })}>קיבלנו · חזרה לעבודה</Button>
                   : <Button size="sm" variant="line" onClick={() => setWait(true)}><Clock aria-hidden />מחכה ללקוח</Button>}
+                {cur?.needsApproval && latestApproval(cur.id)?.state !== 'approved' ? <Button size="sm" variant="dark" busy={pending} onClick={() => run(() => approveOffline(cur.id), { ok: 'נרשם שהלקוח אישר' })}><Check aria-hidden />הלקוח אישר בטלפון או בוואטסאפ</Button> : null}
                 {cur?.needsApproval ? <Button size="sm" variant="line" onClick={() => setApprovalFor(cur)}><Send aria-hidden />שליחת גרסה לאישור</Button> : null}
               </div></div></div>
-        ) : (
-          <div className="alert alert--ok" style={{ marginBottom: 16 }}><Check aria-hidden /><div>אין חסמים פתוחים{next ? ` · אפשר לעבור ל${next.label}` : ''}.
-            {p.status !== 'waiting_client' ? <> <button className="link" style={{ background: 'none', border: 0, font: 'inherit', cursor: 'pointer' }} onClick={() => setWait(true)}>סימון ״מחכה ללקוח״</button></> : null}</div></div>
-        )
+        ) : null
       ) : null}
 
       <div className="split">
@@ -102,7 +118,7 @@ export function ProjectView({ project: p, approvals, files, charges }: { project
               </div>))}</div> : <Empty title="עוד לא נשלחו גרסאות">גרסה נשלחת מתוך שלב שמסומן ״אישור לקוח״. כל אישור נשמר עם מי, מתי ואיזה קובץ.</Empty>}
           </section>
 
-          <section className="card">
+          <section className="card" id="money" style={{ scrollMarginTop: 20 }}>
             <div className="card__head"><h2 className="h3">אבני דרך לתשלום</h2><span className="end"><Button size="sm" variant="ghost" onClick={() => setMilestone(true)}><Plus aria-hidden />אבן דרך</Button></span></div>
             {charges.length ? <div className="list">{charges.map((c) => (
               <Link key={c.id} href={`/crm/finance?charge=${c.id}`} className="li"><span className="li__main"><span className="li__title">{c.title}</span><span className="li__sub">לתשלום {dateShort(c.dueOn)}{c.paidAgorot ? ` · שולם ${ils(c.paidAgorot)}` : ''}</span></span>
@@ -156,7 +172,7 @@ export function ProjectView({ project: p, approvals, files, charges }: { project
               <h2 className="h3">סגירת פרויקט</h2>
               <p className="small muted">סיום דורש שכל שלבי החובה הושלמו או דולגו עם סיבה.</p>
               <div className="row">
-                <Button size="sm" variant="primary" busy={pending} onClick={() => run(() => updateProject(p.id, p.revision, { status: 'done' }), { ok: 'הפרויקט הושלם' })}>סימון כהושלם</Button>
+                <Button size="sm" variant="primary" busy={pending} onClick={finish}>סימון כהושלם</Button>
                 <Button size="sm" variant="danger" disabled={pending} onClick={() => { if (confirm('לבטל את הפרויקט? הנתונים נשמרים.')) void run(() => updateProject(p.id, p.revision, { status: 'cancelled' }), { ok: 'הפרויקט בוטל' }); }}>ביטול פרויקט</Button>
               </div>
             </section>

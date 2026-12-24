@@ -8,6 +8,8 @@ const STATUS_COLOR: Record<string, string> = {
   contacted: '#b9cdf3',
   discovery: '#cdbbf2',
   proposal: '#ffd29e',
+  thinking: '#cfcdc6',
+  waiting: '#ffb27a',
   won: '#9fdcb5',
   irrelevant: '#d3d5d9',
 };

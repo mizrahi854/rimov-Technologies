@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { canonicalJson, ContentError, DEFAULT_CONTENT, parseContent } from '@/lib/agreements/content';
 import { fmtDate, fmtDateTime } from '@/lib/agreements/format';
 import { hashContent, hashToken, newToken, TOKEN_SHAPE } from '@/lib/agreements/hash';
+import { agreementFor, hasBlanks, KIND_NAME } from '@/lib/agreements/templates';
 import { badgeKind, badgeText, pdfFileName } from '@/lib/agreements/types';
 import { parseSignature } from '@/server/agreements/data';
 
@@ -91,6 +92,18 @@ describe('signature input', () => {
   });
 });
 
+describe('ready templates', () => {
+  it('fills every kind from the project and never guesses a price', () => {
+    for (const k of Object.keys(KIND_NAME)) {
+      expect(() => parseContent(agreementFor(k, {}))).not.toThrow();
+      expect(hasBlanks(agreementFor(k, {}))).toBe(true);
+    }
+    const c = agreementFor('shop', { client: 'לקוח', project: 'חנות', priceAgorot: 450000, dueOn: '2027-02-01' });
+    expect(c.services.total.price).toBe('4,500 ₪');
+    expect(c.parties.rows[1]!.value).toBe('לקוח');
+  });
+});
+
 describe('formatting and labels', () => {
   it('formats in Asia/Jerusalem', () => {
     expect(fmtDate('2026-12-07T22:30:00Z')).toBe('08.12.2026');
@@ -99,11 +112,11 @@ describe('formatting and labels', () => {
   it('badge variants', () => {
     expect(badgeText(badgeKind('pending', {}))).toBe('ממתין לחתימות');
     expect(badgeText(badgeKind('pending', { client: 1 }))).toBe('נחתם חלקית — ממתין לחתימת ינאי');
-    expect(badgeText(badgeKind('pending', { provider: 1 }))).toBe('נחתם חלקית — ממתין לחתימת גלעד');
+    expect(badgeText(badgeKind('pending', { provider: 1 }))).toBe('נחתם חלקית — ממתין לחתימת הלקוח');
     expect(badgeText(badgeKind('completed', { client: 1, provider: 1 }))).toBe('נחתם במלואו');
     expect(badgeText(badgeKind('superseded', {}))).toBe('הוחלף בגרסה חדשה');
   });
   it('names the file as required', () => {
-    expect(pdfFileName('RM-4B48F2', 2)).toBe('RIMOV-Rentus-Agreement-v2-RM-4B48F2.pdf');
+    expect(pdfFileName('RM-4B48F2', 2)).toBe('RIMOV-Agreement-v2-RM-4B48F2.pdf');
   });
 });

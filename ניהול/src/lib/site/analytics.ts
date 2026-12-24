@@ -208,3 +208,7 @@ export function avatarColor(s: string) {
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
   return AV[h % AV.length]!;
 }
+
+/** Unique devices: a browser that was already seen is never counted again as new. */
+export interface DeviceRow { id: string; firstAt: string; lastAt: string; entries: number; pages: number; device: string | null; channel: string | null; lead: boolean; contacts: number; excluded: boolean; label: string | null }
+export interface Devices { devices: number; fresh: number; back: number; allTime: number; excluded: number; byType: { device: string | null; n: number }[]; series: { day: string; n: number }[]; rows: DeviceRow[] }

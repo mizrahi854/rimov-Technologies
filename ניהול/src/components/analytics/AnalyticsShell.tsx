@@ -1,12 +1,11 @@
 'use client';
 
-import { Activity, Moon, RefreshCw, Sun } from 'lucide-react';
+import { Moon, RefreshCw, Sun } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useTransition } from 'react';
-import { Wordmark } from '@/components/Wordmark';
 import {
-  channelLabel, DEVICE_LABEL, filtersToQuery, pageName, presetRange, RANGE_PRESETS, shiftDay, todayIL, VIEWS,
+  channelLabel, DEVICE_LABEL, filtersToQuery, pageName, presetRange, RANGE_PRESETS, todayIL, VIEWS,
   type Filters, type Options, type ViewId,
 } from '@/lib/site/analytics';
 
@@ -44,14 +43,12 @@ export function AnalyticsShell({ view, filters, options, active, extra, children
     <div className="an" data-theme={theme}>
       <header className="an-head">
         <div className="an-head__brand">
-          <Wordmark className="an-head__logo" />
           <div>
-            <h1>אנליטיקה</h1>
-            <p>מה קורה באתר באמת: מי הגיע, מאיפה, על מה לחצו ומה הפך לפנייה. הכול ממדידה פנימית של RIMOV, בלי ספק חיצוני.</p>
+            <h1>מי נכנס לאתר</h1>
           </div>
         </div>
         <div className="an-head__tools">
-          <span className={`an-live${active ? ' is-on' : ''}`} aria-live="polite"><i aria-hidden />{active ? `${active} גולשים פעילים עכשיו` : 'אין גולשים פעילים כרגע'}</span>
+          <span className={`an-live${active ? ' is-on' : ''}`} aria-live="polite"><i aria-hidden />{active ? active === 1 ? 'אחד באתר עכשיו' : `${active} באתר עכשיו` : 'אין אף אחד באתר כרגע'}</span>
           <button type="button" className="an-iconbtn" onClick={() => start(() => router.refresh())} aria-label="רענון נתונים" title="רענון">
             <RefreshCw size={17} strokeWidth={1.6} className={pending ? 'an-spin' : ''} aria-hidden />
           </button>
@@ -74,9 +71,11 @@ export function AnalyticsShell({ view, filters, options, active, extra, children
               <button key={p.id} type="button" className={p.id === activePreset ? 'is-on' : ''} aria-pressed={p.id === activePreset} onClick={() => go(presetRange(p.days))}>{p.label}</button>
             ))}
           </div>
+          <details className="an-more" open={!!(filters.channel || filters.campaign || filters.landing || filters.device || activePreset === 'custom')}>
+            <summary>עוד סינון</summary>
+            <div>
           <label className="an-field">מ־<input type="date" value={filters.from} max={filters.to} onChange={(e) => e.target.value && go({ from: e.target.value })} aria-label="מתאריך" /></label>
           <label className="an-field">עד<input type="date" value={filters.to} min={filters.from} max={today} onChange={(e) => e.target.value && go({ to: e.target.value > today ? today : e.target.value })} aria-label="עד תאריך" /></label>
-          <span className="an-bar__sp" />
           <label className="an-field">מקור
             <select value={filters.channel ?? ''} onChange={(e) => go({ channel: e.target.value })} aria-label="סינון לפי מקור">
               <option value="">הכול</option>
@@ -101,6 +100,8 @@ export function AnalyticsShell({ view, filters, options, active, extra, children
               {Object.entries(DEVICE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
           </label>
+            </div>
+          </details>
           {(filters.channel || filters.campaign || filters.landing || filters.device) && (
             <button type="button" className="an-btn an-btn--line" onClick={() => go({ channel: '', campaign: '', landing: '', device: '' })}>ניקוי סינון</button>
           )}
@@ -108,7 +109,6 @@ export function AnalyticsShell({ view, filters, options, active, extra, children
       )}
 
       <div className={pending ? 'an-pending' : ''}>{children}</div>
-      <p className="an-note" style={{ textAlign: 'center' }}><Activity size={13} aria-hidden style={{ verticalAlign: '-2px' }} /> טווח: {filters.from} עד {filters.to} · {days} ימים · השוואה לתקופה הקודמת: {shiftDay(filters.from, -days)} עד {shiftDay(filters.from, -1)}</p>
     </div>
   );
 }

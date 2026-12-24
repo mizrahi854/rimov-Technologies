@@ -28,18 +28,19 @@ const KIND_LABEL: Record<string, string> = {
   note: 'הערה', call: 'שיחה', meeting: 'פגישה', call_opened: 'נפתח חיוג', whatsapp_opened: 'נפתח וואטסאפ', email_opened: 'נפתח מייל',
   lead_created: 'ליד נכנס', lead_note: 'הערה בליד', lead_status: 'סטטוס ליד', lead_contact: 'שיחה (ליד)', lead_next: 'תזכורת ליד', lead_owner: 'אחראי ליד', lead_edit: 'עריכת ליד',
 };
-const LEAD_STATUS: Record<string, string> = { new: 'חדש', contacted: 'נוצר קשר', discovery: 'בירור צרכים', proposal: 'הצעה', won: 'נסגר', irrelevant: 'לא רלוונטי' };
+const LEAD_STATUS: Record<string, string> = { new: 'חדש', contacted: 'נוצר קשר', discovery: 'בירור צרכים', proposal: 'הצעה', thinking: 'חושבים על זה', waiting: 'בהמתנה', won: 'נסגר', irrelevant: 'לא רלוונטי' };
 
+const SOURCE: Record<string, string> = { contact: 'הטופס באתר', service: 'עמוד שירות', quiz: 'השאלון באתר', manual: 'הוספה ידנית' };
 function entryText(e: TimelineEntry) {
   if (e.kind === 'lead_status' && e.body) return `${LEAD_STATUS[String(e.body.from)] ?? e.body.from} ← ${LEAD_STATUS[String(e.body.to)] ?? e.body.to}`;
-  if (e.kind === 'lead_created' && e.body) return `ליד חדש ממקור ${String(e.body.source ?? '')}`;
+  if (e.kind === 'lead_created' && e.body) return `ליד חדש מ${SOURCE[String(e.body.source ?? '')] ?? 'האתר'}`;
   if (e.kind === 'lead_next' && e.body) return `${String(e.body.action ?? 'תזכורת')}${e.body.at ? ` · ${dateTime(String(e.body.at))}` : ''}`;
   if (e.kind.endsWith('_opened')) return `${KIND_LABEL[e.kind]}${e.note ? ` · ${e.note}` : ''}`;
   return e.note ?? KIND_LABEL[e.kind] ?? '';
 }
 
-export function ClientView({ client: c, files, portal, docs, charges, sites, initialTab }: {
-  client: ClientDetail; files: FileRow[]; portal: PortalRow[]; docs: DocumentRow[]; charges: Charge[]; sites: Site[]; initialTab?: string;
+export function ClientView({ client: c, files, portal, docs, charges, sites, initialTab, welcome }: {
+  client: ClientDetail; files: FileRow[]; portal: PortalRow[]; docs: DocumentRow[]; charges: Charge[]; sites: Site[]; initialTab?: string; welcome?: boolean;
 }) {
   const [now] = useState(() => Date.now());
   const [tab, setTab] = useState<Tab>((['activity', 'projects', 'tasks', 'money', 'files', 'portal'] as Tab[]).includes(initialTab as Tab) ? (initialTab as Tab) : 'activity');
@@ -69,7 +70,7 @@ export function ClientView({ client: c, files, portal, docs, charges, sites, ini
           </p>
           {/* What is open with this client, at a glance */}
           <div className="ch__open" aria-label="מה פתוח מול הלקוח">
-            <span className="bdg">{openProjects.length} פרויקטים פתוחים</span>
+            
             {c.tasks.length ? <span className={`bdg ${c.tasks.some((t) => t.overdue) ? 'bdg--err' : ''}`}>{c.tasks.length} משימות{c.tasks.some((t) => t.overdue) ? ' · יש באיחור' : ''}</span> : null}
             {waitingOnClient.length ? <span className="bdg bdg--warn">{waitingOnClient.length} מחכות ללקוח</span> : null}
             {balance > 0 ? <span className={`bdg ${late.length ? 'bdg--err' : 'bdg--line'}`}>יתרה <span className="num">{ils(balance)}</span>{late.length ? ' · באיחור' : ''}</span> : null}
@@ -82,6 +83,23 @@ export function ClientView({ client: c, files, portal, docs, charges, sites, ini
           <Button variant="line" icon onClick={() => setMore(true)} aria-label="עוד פעולות"><MoreHorizontal aria-hidden /></Button>
         </div>
       </header>
+
+      {/* Projects first: this is what the file is for */}
+      {openProjects.length ? (
+        <div className="cprojects">
+          {openProjects.map((p) => (
+            <Link key={p.id} href={`/crm/projects/${p.id}`} className="cproject">
+              <b>{p.title}</b><span>{p.currentStage?.label ?? PROJECT_STATUS[p.status]}</span>
+              <i aria-hidden style={{ '--p': `${p.stageCount ? Math.round((p.stagesDone / p.stageCount) * 100) : 0}%` } as React.CSSProperties} /><ArrowLeft size={20} aria-hidden />
+            </Link>))}
+          <NewProjectButton clientId={c.id} variant="line" />
+        </div>
+      ) : (
+        <section className="review">
+          <div><h2>{welcome ? 'התיק מוכן. עכשיו פותחים פרויקט' : 'אין פרויקט פתוח'}</h2><p>שאלון, הסכם, הדמיות וכספים מחכים בתוך הפרויקט.</p></div>
+          <NewProjectButton clientId={c.id} variant="dark" size="big" />
+        </section>
+      )}
 
       <div style={{ marginBottom: 16 }}>
         <Tabs<Tab> label="אזורי הלקוח" value={tab} onChange={setTab} items={[
@@ -111,7 +129,7 @@ export function ClientView({ client: c, files, portal, docs, charges, sites, ini
                           <p className="tl__note">{entryText(e)}</p>
                           <p className="tl__meta"><span>{KIND_LABEL[e.kind] ?? (e.source === 'portal' ? 'מהפורטל' : e.source === 'lead' ? 'מהליד' : '')}</span>
                             <time dateTime={e.at}>{relDay(e.at)} {time(e.at)}</time>{e.by ? <bdi>{e.by}</bdi> : null}
-                            {e.leadId ? <Link className="link" href={`/site/leads/${e.leadId}`}>לליד</Link> : null}</p>
+                            {e.leadId ? <Link className="link" href={`/crm/leads?open=${e.leadId}`}>לליד</Link> : null}</p>
                         </div>
                       </li>
                     );
@@ -142,7 +160,7 @@ export function ClientView({ client: c, files, portal, docs, charges, sites, ini
               <section className="card">
                 <div className="card__head"><h2 className="h3">הליד המקורי</h2></div>
                 <div className="list">{c.leads.map((l) => (
-                  <Link key={l.leadId} href={`/site/leads/${l.leadId}`} className="li"><span className="li__main"><span className="li__title">ליד מ־{l.source} · {LEAD_STATUS[l.status] ?? l.status}</span>
+                  <Link key={l.leadId} href={`/site/leads/${l.leadId}`} className="li"><span className="li__main"><span className="li__title">הגיע מ{SOURCE[l.source] ?? 'האתר'} · {LEAD_STATUS[l.status] ?? l.status}</span>
                     <span className="li__sub">הומר {relDay(l.convertedAt)}{l.hasQuiz ? ' · כולל שאלון' : ''}{l.nextAction ? ` · פתוח במקור: ${l.nextAction}` : ''}</span></span><ArrowLeft size={16} aria-hidden /></Link>))}</div>
               </section>
             ) : null}

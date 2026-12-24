@@ -198,3 +198,4 @@
 .agp--crm .agbar__in { max-width: none; padding-inline: 0; }
 .agp--crm .agbar__logo { display: none; }
 .agp--crm .agsplit__side { top: calc(var(--head-h, 64px) + 12px); }
+.aged__todo { margin-inline-start: 10px; padding: 3px 8px; border-radius: 7px; background: #ffe5d3; color: #8a3000; font-size: 13px; font-weight: 600; }

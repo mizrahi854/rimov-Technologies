@@ -107,14 +107,13 @@ export function Donut({ rows, total, label }: { rows: { label: string; n: number
   const C = 2 * Math.PI * R;
   const nonzero = rows.filter((r) => r.n > 0);
   const sum = nonzero.reduce((a, r) => a + r.n, 0) || 1;
-  let acc = 0;
+  const before = (i: number) => (nonzero.slice(0, i).reduce((a, r) => a + r.n, 0) / sum) * C;
   return (
     <svg className="an-donut" viewBox="0 0 132 132" role="img" aria-label={`${fmt(total)} ${label}`}>
       <circle cx="66" cy="66" r={R} fill="none" stroke="var(--a-grid)" strokeWidth="14" />
-      {nonzero.map((r) => {
+      {nonzero.map((r, i) => {
         const len = (r.n / sum) * C;
-        const off = acc;
-        acc += len;
+        const off = before(i);
         return <circle key={r.label} cx="66" cy="66" r={R} fill="none" stroke={r.color} strokeWidth="14" strokeDasharray={`${Math.max(0, len - 3)} ${C}`} strokeDashoffset={-off} transform="rotate(-90 66 66)" strokeLinecap="round" />;
       })}
       <text x="66" y="64" textAnchor="middle" className="an-donut__n">{fmt(total)}</text>

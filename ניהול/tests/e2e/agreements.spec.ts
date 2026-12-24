@@ -181,7 +181,7 @@ test('4. one PDF, identical bytes for admin and Gilad; Hebrew, last table, foote
   const dl = await admin.request.get(`${BASE}/api/admin/agreements/${state.id}/pdf?dl=1`);
   expect(dl.status()).toBe(200);
   expect(dl.headers()['content-type']).toBe('application/pdf');
-  expect(dl.headers()['content-disposition']).toContain(`RIMOV-Rentus-Agreement-v1-${state.publicId}.pdf`);
+  expect(dl.headers()['content-disposition']).toContain(`RIMOV-Agreement-v1-${state.publicId}.pdf`);
   const a = Buffer.from(await dl.body());
   const ctx = await browser.newContext({ ...info.project.use });
   const c = await ctx.request.get(`${BASE}/agreement/sign/${state.token}/pdf?dl=1`);
