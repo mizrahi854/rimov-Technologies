@@ -14,8 +14,8 @@ if (typeof location !== 'undefined' && location.pathname === '/') void loadRest(
 */
 export function Home() {
   usePageMeta(
-    'רימוב טכנולוגיות (RIMOV Technologies) | בניית אתרים, אפליקציות ומערכות CRM',
-    'רימוב טכנולוגיות (RIMOV Technologies) היא סטודיו דיגיטלי ובית תוכנה: בניית אתרים וחנויות אינטרנטיות, מערכות CRM, אפליקציות ומערכות לקביעת תורים לעסקים.',
+    'רימוב טכנולוגיה (RIMOV Technologies) | בניית אתרים, אפליקציות ומערכות CRM',
+    'רימוב טכנולוגיה (RIMOV Technologies) היא סטודיו דיגיטלי ובית תוכנה: בניית אתרים וחנויות אינטרנטיות, מערכות CRM, אפליקציות ומערכות לקביעת תורים לעסקים.',
   )
   return (
     <div className="home home2">

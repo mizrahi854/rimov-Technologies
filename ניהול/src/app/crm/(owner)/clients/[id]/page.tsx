@@ -7,9 +7,9 @@ import { ClientView } from './ClientView';
 export const metadata: Metadata = { title: 'לקוח' };
 export const dynamic = 'force-dynamic';
 
-export default async function ClientPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
+export default async function ClientPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; welcome?: string }> }) {
   const { id } = await params;
-  const { tab } = await searchParams;
+  const { tab, welcome } = await searchParams;
   if (!/^[0-9a-f-]{36}$/.test(id)) return <div className="alert alert--err">הקישור לא תקין</div>;
   const [c, files, accounts, docs, fin, sites] = await Promise.all([
     load<ClientDetail>('crm_client_get', { p_id: id }, { notFoundOn404: true }),
@@ -34,6 +34,7 @@ export default async function ClientPage({ params, searchParams }: { params: Pro
       charges={charges}
       sites={sites.ok ? sites.data.filter((s) => s.clientId === id) : []}
       initialTab={tab}
+      welcome={welcome === '1'}
     />
       <AgreementsPanel clientId={id} />
     </>

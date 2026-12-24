@@ -4,10 +4,12 @@ import { can, SOURCE_LABEL, STATUS_LABEL, STATUSES, type Dashboard } from '@/lib
 import { ago, dueState, initial, when } from './format';
 
 const STATUS_COLOR: Record<string, string> = {
-  new: '#ff6800',
+  new: '#f5685a',
   contacted: '#b9cdf3',
   discovery: '#cdbbf2',
   proposal: '#ffd29e',
+  thinking: '#cdc9d4',
+  waiting: '#fbb0a5',
   won: '#9fdcb5',
   irrelevant: '#d3d5d9',
 };
@@ -34,7 +36,7 @@ function Donut({ data }: { data: Partial<Record<string, number>> }) {
               strokeDasharray={`${Math.max(0, len - 2)} ${C}`} strokeDashoffset={-offsets[i]!} transform="rotate(-90 66 66)" strokeLinecap="butt" />
           );
         })}
-        <text x="66" y="62" textAnchor="middle" fontSize="30" fontWeight="300" fill="#101010" style={{ fontVariantNumeric: 'tabular-nums' }}>{total}</text>
+        <text x="66" y="62" textAnchor="middle" fontSize="30" fontWeight="300" fill="#232127" style={{ fontVariantNumeric: 'tabular-nums' }}>{total}</text>
         <text x="66" y="82" textAnchor="middle" fontSize="12" fill="#62646b">פניות</text>
       </svg>
       <ul className="donut__legend">

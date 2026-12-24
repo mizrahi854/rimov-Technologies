@@ -90,7 +90,13 @@ export type AnonFn =
   | 'agreement_pdf_claim_token'
   | 'agreement_pdf_fetch_token'
   | 'agreement_pdf_store'
-  | 'agreement_pdf_fail';
+  | 'agreement_pdf_fail'
+  | 'crm_brief_public_get'
+  | 'crm_brief_public_submit'
+  | 'crm_review_public_get'
+  | 'crm_review_public_submit'
+  | 'push_claim'
+  | 'push_finish';
 export async function anonRpc<T>(fn: AnonFn, args: RpcArgs = {}): Promise<T> {
   try {
     if (backendMode() === 'local') return await localRpc<T>(await localDb(), { role: 'anon' }, fn, args);

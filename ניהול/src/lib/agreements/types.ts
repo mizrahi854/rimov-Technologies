@@ -107,12 +107,12 @@ export function badgeText(kind: BadgeKind): string {
   switch (kind) {
     case 'completed': return 'נחתם במלואו';
     case 'partial-client': return 'נחתם חלקית — ממתין לחתימת ינאי';
-    case 'partial-provider': return 'נחתם חלקית — ממתין לחתימת גלעד';
+    case 'partial-provider': return 'נחתם חלקית — ממתין לחתימת הלקוח';
     case 'superseded': return 'הוחלף בגרסה חדשה';
     default: return 'ממתין לחתימות';
   }
 }
 
 export function pdfFileName(publicId: string, version: number) {
-  return `RIMOV-Rentus-Agreement-v${version}-${publicId}.pdf`;
+  return `RIMOV-Agreement-v${version}-${publicId}.pdf`;
 }

@@ -7,6 +7,7 @@ import {
   NotebookPen, PencilLine, Phone, PhoneCall, RotateCcw, Sparkles, UserRound,
 } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { Sheet, Toast, useToast } from '@/app/references/_components/ui';
 import { BASE_PATH } from '@/config/base-path';
@@ -16,7 +17,7 @@ import { SOURCE_LABEL, STATUS_LABEL, type LeadDetail, type LeadStatus } from '@/
 import { addLeadNote, createDemoLink, getLead, revokeDemoLink, updateLead } from '../actions';
 import { ago, dateTime, dueState, fromLocalInput, initial, preset, toLocalInput, when } from './format';
 
-const PIPE: LeadStatus[] = ['new', 'contacted', 'discovery', 'proposal', 'won'];
+const PIPE: LeadStatus[] = ['new', 'contacted', 'discovery', 'proposal', 'thinking', 'waiting', 'won'];
 
 /** Israeli mobile → international digits for wa.me. */
 function waNumber(phone: string) {
@@ -37,6 +38,7 @@ const EVENT_TEXT: Record<string, (b: Record<string, unknown>) => string> = {
 };
 
 export function LeadCard({ initial: start, capabilities, templates, crm }: { initial: LeadDetail; capabilities: Capability[]; templates: { id: string; name: string }[]; crm?: { link: { clientId: string; clientName: string; convertedAt: string } | null; isOwner: boolean } }) {
+  const router = useRouter();
   const [lead, setLead] = useState(start);
   const [pending, run] = useTransition();
   const { toast, show, hide } = useToast();
@@ -101,7 +103,7 @@ export function LeadCard({ initial: start, capabilities, templates, crm }: { ini
                 <button key={s} type="button" disabled={pending}
                   className={`${lead.status === s ? 'is-current' : i < pipeIndex ? 'is-done' : ''}`}
                   aria-pressed={lead.status === s}
-                  onClick={() => lead.status !== s && apply(updateLead(lead.id, { status: s }), `הסטטוס עודכן: ${STATUS_LABEL[s]}`)}>
+                  onClick={() => s === 'won' && crm?.isOwner && !crm.link ? router.push(`/crm/leads?open=${lead.id}`) : lead.status !== s && apply(updateLead(lead.id, { status: s }), `הסטטוס עודכן: ${STATUS_LABEL[s]}`)}>
                   {i < pipeIndex && <Check size={13} aria-hidden style={{ marginInlineEnd: 4, verticalAlign: '-2px' }} />}
                   {STATUS_LABEL[s]}
                 </button>

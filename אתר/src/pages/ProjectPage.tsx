@@ -70,7 +70,7 @@ function useTall(photos: string[]) {
 function Cards({ p }: { p: Page }) {
   const phone = p.screens.find((s) => s.phone), wide = p.screens.filter((s) => !s.phone)
   const tall = useTall(p.photos)
-  const alt = `${p.name}: עיצוב ופיתוח של רימוב טכנולוגיות`
+  const alt = `${p.name}: עיצוב ופיתוח של רימוב טכנולוגיה`
   if (tall.length >= 3) return <ul className="px-cards" aria-label="תמונות מהפרויקט">{tall.slice(0, 3).map((src) => <li key={src} className="px-c"><Photo src={src} alt={alt} eager sizes="(min-width: 900px) 420px, 94vw" /></li>)}</ul>
   if (!phone || !wide[0]) return <ul className="px-cards px-cards--ph" aria-label="תמונות מהפרויקט">{p.photos.slice(0, 1).map((src) => <li key={src}><Photo src={src} alt={alt} eager sizes="(min-width: 1400px) 1320px, 94vw" /></li>)}</ul>
   return (
@@ -84,7 +84,7 @@ function Cards({ p }: { p: Page }) {
 
 function Project({ p, next }: { p: Page; next?: Page }) {
   const root = useRef<HTMLDivElement>(null)
-  usePageMeta(`${p.name}: ${p.concept ? `קונספט, ${p.kind}` : p.kind} | רימוב טכנולוגיות`, p.lead)
+  usePageMeta(`${p.name}: ${p.concept ? `קונספט, ${p.kind}` : p.kind} | רימוב טכנולוגיה`, p.lead)
   useEffect(() => { requestAnimationFrame(() => ScrollTrigger.refresh()) }, [])
   useGsap(root, () => {
     const mm = gsap.matchMedia()

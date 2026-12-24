@@ -19,7 +19,8 @@ export const can = {
   analytics: (r: SiteRole) => r === 'admin' || r === 'sales',
 };
 
-export type LeadStatus = 'new' | 'contacted' | 'discovery' | 'proposal' | 'won' | 'irrelevant';
+export type LeadStatus = 'new' | 'contacted' | 'discovery' | 'proposal' | 'thinking' | 'waiting' | 'won' | 'irrelevant';
+export type LeadTemp = 'hot' | 'warm' | 'cold';
 export type LeadSource = 'contact' | 'service' | 'quiz' | 'manual';
 
 export const STATUSES: { id: LeadStatus; label: string }[] = [
@@ -27,6 +28,8 @@ export const STATUSES: { id: LeadStatus; label: string }[] = [
   { id: 'contacted', label: 'נוצר קשר' },
   { id: 'discovery', label: 'בטיפול' },
   { id: 'proposal', label: 'הצעת מחיר' },
+  { id: 'thinking', label: 'חושבים על זה' },
+  { id: 'waiting', label: 'בהמתנה' },
   { id: 'won', label: 'נסגר בהצלחה' },
   { id: 'irrelevant', label: 'לא רלוונטי' },
 ];
@@ -55,6 +58,7 @@ export interface Lead {
   quizVersion: number | null;
   demoToken: string | null;
   status: LeadStatus;
+  temp?: LeadTemp | null;
   ownerId: string | null;
   ownerEmail: string | null;
   nextAction: string | null;

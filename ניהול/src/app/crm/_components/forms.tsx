@@ -145,10 +145,10 @@ export function ProjectDialog({ open, onClose, clients, clientId }: { open: bool
   );
 }
 
-export function NewProjectButton({ clients, clientId, variant = 'primary' }: { clients?: { id: string; name: string }[]; clientId?: string; variant?: 'primary' | 'line' }) {
+export function NewProjectButton({ clients, clientId, variant = 'primary', size }: { clients?: { id: string; name: string }[]; clientId?: string; variant?: 'primary' | 'line' | 'dark'; size?: 'big' }) {
   const [open, setOpen] = useState(false);
   return <>
-    <Button variant={variant} onClick={() => setOpen(true)}><Plus aria-hidden />פרויקט חדש</Button>
+    <Button variant={variant} size={size} onClick={() => setOpen(true)}><Plus aria-hidden />פרויקט חדש</Button>
     <ProjectDialog open={open} onClose={() => setOpen(false)} clients={clients} clientId={clientId} />
   </>;
 }

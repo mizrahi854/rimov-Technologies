@@ -318,8 +318,10 @@ describe('money and documents', () => {
     const a = await rpc(OWNER, 'crm_finance', { p_year: null });
     const b = await rpc(OWNER, 'crm_finance', { p_year: null });
     const count = (x: { charges: { retainerId: string | null }[] }) => x.charges.filter((c) => c.retainerId).length;
-    expect(count(a)).toBe(3); // Sep, Oct, Nov 2026
-    expect(count(b)).toBe(3);
+    const [y, m] = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jerusalem' }).split('-').map(Number);
+    const months = (y! - 2026) * 12 + m! - 8; // one a month since Sep 2026
+    expect(count(a)).toBe(months);
+    expect(count(b)).toBe(months);
     expect(a.charges.find((c: { periodMonth: string }) => c.periodMonth === '2026-09-01').dueOn).toBe('2026-09-30');
   });
 

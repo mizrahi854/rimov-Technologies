@@ -34,6 +34,15 @@ export function ReminderButtons({ id }: { id: string }) {
   );
 }
 
+/** The round "done" circle of the day list, for a task or a reminder. */
+export function DoneCircle({ id, kind, title }: { id: string; kind: 'task' | 'reminder'; title: string }) {
+  const { run, pending } = useAction();
+  return (
+    <button type="button" className="done" disabled={pending} aria-label={`בוצע: ${title}`}
+      onClick={() => (kind === 'task' ? run(() => setTaskStatus(id, 'done'), { ok: 'בוצע' }) : run(() => reminderAct(id, 'done'), { ok: 'בוצע' }))}><Check size={17} strokeWidth={2.4} aria-hidden /></button>
+  );
+}
+
 /**
  * WhatsApp / call / mail. Opening the link is logged separately from a call summary (PRD C02):
  * the mark says "פתחתי חיוג", the summary is what was agreed.

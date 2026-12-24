@@ -1,7 +1,7 @@
 'use client';
 
 import {
-  ArrowDownRight, ArrowUpRight, BarChart3, Clock3, Eye, FileCheck2, Inbox, Info, Mail, MessageCircle, MousePointerClick, Phone, Target, Users, UsersRound, Minus,
+  ArrowDownRight, ArrowUpRight, BarChart3, Clock3, Eye, Inbox, Info, Mail, MessageCircle, MousePointerClick, Phone, Target, Users, Minus,
   FileText, Sparkles, FolderOpen, PenLine, Rocket, Link2,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -56,7 +56,7 @@ const FEED_ICON: Record<string, { Icon: typeof Eye; bg: string }> = {
   form_view: { Icon: FileText, bg: '#e9eaec' },
   form_start: { Icon: PenLine, bg: '#ffeccf' },
   form_abandon: { Icon: PenLine, bg: '#ffd9c7' },
-  lead: { Icon: Rocket, bg: '#ff6800' },
+  lead: { Icon: Rocket, bg: '#f5685a' },
 };
 
 function eventLine(e: LiveEvent) {
@@ -96,14 +96,17 @@ function Feed({ initial }: { initial: Live | null }) {
   );
 }
 
-export function OverviewView({ data, live }: { data: Overview; live: Live | null }) {
+export function OverviewView({ data, live, devices, newDevices }: { newDevices: { day: string; n: number }[]; data: Overview; live: Live | null; devices: React.ReactNode }) {
   const { cur, prev, series } = data;
   const [metric, setMetric] = useState<'visitors' | 'pageviews'>('visitors');
   const sp = useMemo(() => ({
     visitors: series.map((s) => s.visitors), sessions: series.map((s) => s.sessions), pageviews: series.map((s) => s.pageviews),
     leads: series.map((s) => s.leads), contacts: series.map((s) => s.contacts),
   }), [series]);
-  const points = useMemo(() => series.map((s) => ({ day: s.day, a: metric === 'visitors' ? s.visitors : s.pageviews, b: metric === 'visitors' ? s.sessions : s.visitors, marks: s.leads })), [series, metric]);
+  const points = useMemo(() => {
+    const first = new Map(newDevices.map((x) => [x.day, x.n]));
+    return series.map((s) => ({ day: s.day, a: metric === 'visitors' ? first.get(s.day) ?? 0 : s.pageviews, b: s.sessions, marks: s.leads }));
+  }, [series, metric, newDevices]);
   const noSessions = cur.sessions === 0;
   const consent = data.consent;
   const consentTotal = consent.accept + consent.reject;
@@ -121,39 +124,27 @@ export function OverviewView({ data, live }: { data: Overview; live: Live | null
         </section>
       )}
 
-      <Kpi hero label="מבקרים ייחודיים" Icon={Users} value={fmt(cur.visitors)} cur={cur.visitors} prev={prev.visitors} spark={sp.visitors} />
-      <Kpi label="ביקורים באתר" Icon={UsersRound} value={fmt(cur.sessions)} cur={cur.sessions} prev={prev.sessions} spark={sp.sessions} />
-      <Kpi label="צפיות בעמודים" Icon={Eye} value={fmt(cur.pageviews)} cur={cur.pageviews} prev={prev.pageviews} spark={sp.pageviews} />
-      <Kpi label="משך ביקור ממוצע" Icon={Clock3} value={cur.avgDurationS ? fmtDur(cur.avgDurationS).replace(/ (שנ׳|דק׳)/, '') : '—'} unit={cur.avgDurationS ? (cur.avgDurationS < 60 ? 'שנ׳' : 'דק׳') : ''} cur={cur.avgDurationS} prev={prev.avgDurationS} />
+      {devices}
 
-      <Kpi label="פניות חדשות" Icon={Inbox} value={fmt(cur.leads)} cur={cur.leads} prev={prev.leads} spark={sp.leads} foot="כל הפניות שנכנסו" href="/site/leads?f=all" />
-      <Kpi label="טפסים שהתקבלו" Icon={FileCheck2} value={fmt(cur.convertedSessions)} cur={cur.convertedSessions} prev={prev.convertedSessions} foot="מגולשים שנמדדו" />
-      <Kpi label="לחיצות לוואטסאפ" Icon={MessageCircle} value={fmt(cur.whatsapp)} cur={cur.whatsapp} prev={prev.whatsapp} foot="לא בהכרח פנייה" />
-      <Kpi label="לחיצות לטלפון" Icon={Phone} value={fmt(cur.phone)} cur={cur.phone} prev={prev.phone} foot="לא בהכרח שיחה" />
-
-      <Kpi label="שיעור המרה" Icon={Target} value={cur.sessions ? String(cur.conversionRate) : '—'} unit={cur.sessions ? '%' : ''} cur={cur.conversionRate} prev={prev.conversionRate} foot="ביקורים שהשאירו פרטים" />
-      <div className="an-kpi an-c6">
-        <span className="an-kpi__label"><UsersRound strokeWidth={1.6} aria-hidden />מבקרים חדשים וחוזרים</span>
-        <span className="an-kpi__value">{fmt(cur.newVisitors)}<small>חדשים</small> <span style={{ opacity: .35 }}>/</span> {fmt(cur.returningVisitors)}<small>חוזרים</small></span>
-        <span className="an-hbars__track" aria-hidden><span style={{ display: 'block', height: '100%', width: `${pct(cur.newVisitors, cur.newVisitors + cur.returningVisitors)}%`, background: 'var(--a-acc)', borderRadius: 99 }} /></span>
-        <span className="an-kpi__foot"><span>{cur.newVisitors + cur.returningVisitors ? `${pct(cur.newVisitors, cur.newVisitors + cur.returningVisitors)}% חדשים` : 'אין עדיין מדידות'} · בתקופה הקודמת {fmt(prev.newVisitors)} חדשים, {fmt(prev.returningVisitors)} חוזרים</span></span>
-      </div>
-      <Kpi label="לחיצות למייל" Icon={Mail} value={fmt(cur.email)} cur={cur.email} prev={prev.email} foot="לא בהכרח פנייה" />
+      <Kpi label="השאירו פרטים" Icon={Inbox} value={fmt(cur.leads)} cur={cur.leads} prev={prev.leads} spark={sp.leads} foot="פניות שנכנסו" href="/crm/leads" />
+      <Kpi label="לחצו על וואטסאפ" Icon={MessageCircle} value={fmt(cur.whatsapp)} cur={cur.whatsapp} prev={prev.whatsapp} />
+      <Kpi label="לחצו על טלפון" Icon={Phone} value={fmt(cur.phone)} cur={cur.phone} prev={prev.phone} />
+      <Kpi label="זמן ממוצע באתר" Icon={Clock3} value={cur.avgDurationS ? fmtDur(cur.avgDurationS).replace(/ (שנ׳|דק׳)/, '') : '—'} unit={cur.avgDurationS ? (cur.avgDurationS < 60 ? 'שנ׳' : 'דק׳') : ''} cur={cur.avgDurationS} prev={prev.avgDurationS} />
 
       <section className="an-card an-c8" aria-label="פעילות לאורך זמן">
         <h2>
           פעילות לאורך זמן
           <span className="an-seg" role="group" aria-label="מדד בגרף">
-            <button type="button" className={metric === 'visitors' ? 'is-on' : ''} onClick={() => setMetric('visitors')}>מבקרים</button>
+            <button type="button" className={metric === 'visitors' ? 'is-on' : ''} onClick={() => setMetric('visitors')}>מכשירים חדשים</button>
             <button type="button" className={metric === 'pageviews' ? 'is-on' : ''} onClick={() => setMetric('pageviews')}>צפיות</button>
           </span>
         </h2>
         {noSessions && data.hasData ? <p className="an-empty-line">אין מדידות בטווח שנבחר. אפשר להרחיב את הטווח.</p> : (
           <>
-            <AreaChart points={points} aLabel={metric === 'visitors' ? 'מבקרים ייחודיים' : 'צפיות בעמודים'} bLabel={metric === 'visitors' ? 'ביקורים' : 'מבקרים ייחודיים'} markLabel="פניות" />
+            <AreaChart points={points} aLabel={metric === 'visitors' ? 'מכשירים חדשים' : 'צפיות בעמודים'} bLabel={'כל הכניסות'} markLabel="פניות" />
             <div className="an-legend" style={{ marginTop: 8 }}>
-              <span><i style={{ background: 'var(--a-line1)' }} />{metric === 'visitors' ? 'מבקרים ייחודיים' : 'צפיות בעמודים'}</span>
-              <span><i style={{ background: 'var(--a-line2)' }} />{metric === 'visitors' ? 'ביקורים' : 'מבקרים ייחודיים'}</span>
+              <span><i style={{ background: 'var(--a-line1)' }} />{metric === 'visitors' ? 'מכשירים חדשים' : 'צפיות בעמודים'}</span>
+              <span><i style={{ background: 'var(--a-line2)' }} />{'כל הכניסות'}</span>
               <span><i className="dot" style={{ background: 'var(--a-acc)', boxShadow: '0 0 0 2px var(--a-card), 0 0 0 3px rgba(18,20,17,.25)' }} />יום עם פנייה</span>
             </div>
           </>

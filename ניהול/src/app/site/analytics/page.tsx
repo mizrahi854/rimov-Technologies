@@ -6,6 +6,7 @@ import {
 import { can } from '@/lib/site/types';
 import { AnalyticsShell } from '@/components/analytics/AnalyticsShell';
 import { BehaviorView } from '@/components/analytics/BehaviorView';
+import { DevicesPanel } from '@/components/analytics/DevicesPanel';
 import { FunnelView } from '@/components/analytics/FunnelView';
 import { OverviewView } from '@/components/analytics/OverviewView';
 import { PageDetailView, PagesView } from '@/components/analytics/PagesView';
@@ -14,7 +15,7 @@ import { SettingsView } from '@/components/analytics/SettingsView';
 import { SourcesView } from '@/components/analytics/SourcesView';
 import { getMe } from '../actions';
 import {
-  analyticsBehavior, analyticsFunnel, analyticsLive, analyticsOptions, analyticsOverview, analyticsPageDetail, analyticsPages, analyticsReport, analyticsSettings, analyticsSources,
+  analyticsBehavior, analyticsDevices, analyticsFunnel, analyticsLive, analyticsOptions, analyticsOverview, analyticsPageDetail, analyticsPages, analyticsReport, analyticsSettings, analyticsSources,
 } from './actions';
 
 export const metadata: Metadata = { title: 'אנליטיקה' };
@@ -73,8 +74,8 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
       break;
     }
     default: {
-      const r = await analyticsOverview(filters);
-      body = r.ok ? <OverviewView data={r.data} live={live} /> : <Err text={r.error} />;
+      const [r, dv] = await Promise.all([analyticsOverview(filters), analyticsDevices(filters)]);
+      body = r.ok && dv.ok ? <OverviewView data={r.data} live={live} newDevices={dv.data.series} devices={<DevicesPanel d={dv.data} admin={me.data.role === 'admin'} />} /> : <Err text={(!r.ok && r.error) || (!dv.ok && dv.error) || ''} />;
     }
   }
 

@@ -1,0 +1,89 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import type { BriefQuestion, CrmLead, ProjectKit, Automation } from '@/lib/crm/flow';
+import type { ProjectDetail } from '@/lib/crm/types';
+import type { Lead, LeadStatus, LeadTemp } from '@/lib/site/types';
+import { DbError, rpc } from '@/server/session';
+import { int, mutate, run, text, uuid, uuidOrNull } from './_lib/run';
+
+export interface NavCounts { newLeads: number; latestLeadAt: string | null; today: number; portalPending: number }
+
+export async function navCounts() {
+  return run(() => rpc<NavCounts>('crm_nav_counts'));
+}
+
+// ─── Leads ───
+
+const STATUS: LeadStatus[] = ['new', 'contacted', 'thinking', 'waiting', 'discovery', 'proposal', 'won', 'irrelevant'];
+
+export async function listCrmLeads() {
+  return run(() => rpc<CrmLead[]>('crm_leads'));
+}
+export async function setLeadStatus(id: string, status: LeadStatus) {
+  return mutate(() => {
+    if (!STATUS.includes(status) || status === 'won') throw new DbError('invalid');
+    return rpc<Lead>('site_lead_update', { p_id: uuid(id), p_patch: { status } });
+  });
+}
+export async function setLeadTemp(id: string, temp: LeadTemp | null) {
+  return mutate(() => rpc<Lead>('site_lead_temp', { p_id: uuid(id), p_temp: temp ?? '' }));
+}
+export async function setLeadNext(id: string, action: string, at: string) {
+  return mutate(() => rpc<Lead>('site_lead_update', { p_id: uuid(id), p_patch: { nextAction: text(action, 200), nextActionAt: text(at, 40) } }));
+}
+export async function logLeadCall(id: string, note: string) {
+  return mutate(() => rpc<Lead>('site_lead_note', { p_id: uuid(id), p_kind: 'contact', p_text: text(note, 4000) }));
+}
+export async function addLead(data: { contactName: string; businessName: string; phone: string; message: string; sourceDetail: string }) {
+  return mutate(() => {
+    if (!data.phone.trim()) throw new DbError('invalid', 'phone');
+    return rpc<Lead>('site_lead_create', { p_data: {
+      contactName: text(data.contactName, 120), businessName: text(data.businessName, 120), phone: text(data.phone, 40), message: text(data.message, 2000), sourceDetail: text(data.sourceDetail, 120) } });
+  });
+}
+/** Marks the lead as closed and opens the client file. When a similar client exists, asks instead of merging. */
+export async function closeLead(id: string, clientId: string | null = null, forceNew = false) {
+  const r = await mutate(() => rpc<{ clientId?: string; created?: boolean; already?: boolean; needs?: 'choice' | 'name'; candidates?: { id: string; name: string }[] }>(
+    'crm_lead_close', { p_lead: uuid(id), p_client: uuidOrNull(clientId), p_force_new: !!forceNew }));
+  if (r.ok) revalidatePath('/site', 'layout');
+  return r;
+}
+
+// ─── Project kit ───
+
+export async function finishProject(id: string, revision: number) {
+  return mutate(() => rpc<ProjectDetail>('crm_project_finish', { p_id: uuid(id), p_revision: int(revision) }));
+}
+export async function approveOffline(stageId: string) {
+  return mutate(() => rpc<ProjectDetail>('crm_stage_approve_offline', { p_stage: uuid(stageId) }));
+}
+export async function saveBrief(projectId: string, questions: BriefQuestion[]) {
+  return mutate(() => {
+    if (!Array.isArray(questions) || !questions.length || questions.length > 60) throw new DbError('invalid');
+    const clean = questions.map((q) => ({ id: text(q.id, 40), label: text(q.label, 300).trim(), hint: text(q.hint ?? '', 300).trim(), group: text(q.group ?? '', 80).trim(), long: !!q.long }));
+    if (clean.some((q) => !q.label || !q.id) || new Set(clean.map((q) => q.id)).size !== clean.length) throw new DbError('invalid');
+    return rpc<ProjectKit>('crm_brief_save', { p_project: uuid(projectId), p_questions: clean });
+  });
+}
+export async function markBriefSent(projectId: string) {
+  return mutate(() => rpc<ProjectKit>('crm_brief_sent', { p_project: uuid(projectId) }));
+}
+export async function saveMockups(projectId: string, siteUrl: string, images: string[], itemId: string | null) {
+  return mutate(() => {
+    if (!Array.isArray(images) || images.length > 12) throw new DbError('invalid');
+    return rpc<ProjectKit>('crm_mockups_save', { p_project: uuid(projectId), p_site_url: text(siteUrl, 400), p_mockups: images.map((s) => ({ src: text(s, 300) })), p_item: uuidOrNull(itemId) });
+  });
+}
+export async function askReview(projectId: string, sent: boolean) {
+  return mutate(() => rpc<ProjectKit>('crm_review_ask', { p_project: uuid(projectId), p_sent: !!sent }));
+}
+
+// ─── Automations ───
+
+export async function setAutomation(key: string, enabled: boolean, days: number) {
+  return mutate(() => {
+    if (!/^[a-z_]{3,40}$/.test(key) || !Number.isInteger(days) || days < 0 || days > 90) throw new DbError('invalid');
+    return rpc<Automation[]>('crm_automation_set', { p_key: key, p_enabled: !!enabled, p_days: days });
+  });
+}

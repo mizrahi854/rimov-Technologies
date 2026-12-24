@@ -37,7 +37,7 @@ function Group({ id, eyebrow, title, text, list, from }: { id: string; eyebrow: 
 /** /work: every project published in the admin, client work first and concepts after it, clearly apart. */
 export default function Work() {
   const { list } = useProjectPages()
-  usePageMeta('העבודות שלנו: אתרים ומערכות שבנינו | רימוב טכנולוגיות', `פרויקטים של רימוב טכנולוגיות: ${list.map((p) => p.name).join(', ')}. עיצוב ופיתוח של אתרים ומערכות, עם מסכים מתוך כל פרויקט.`)
+  usePageMeta('העבודות שלנו: אתרים ומערכות שבנינו | רימוב טכנולוגיה', `פרויקטים של רימוב טכנולוגיה: ${list.map((p) => p.name).join(', ')}. עיצוב ופיתוח של אתרים ומערכות, עם מסכים מתוך כל פרויקט.`)
   const real = list.filter((p) => !p.concept), concepts = list.filter((p) => p.concept)
   const pile = list.flatMap((p) => p.screens.filter((x) => !x.phone).slice(0, 2).map((x) => `${x.base}-sm.webp`)).slice(0, 3)
   const root = useRef<HTMLDivElement>(null)

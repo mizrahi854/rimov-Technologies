@@ -67,14 +67,14 @@ export function useAction() {
 }
 
 /* ── Buttons ── */
-type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'lime' | 'line' | 'ghost' | 'danger'; size?: 'sm'; busy?: boolean; icon?: boolean; block?: boolean };
+type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'dark' | 'lime' | 'line' | 'ghost' | 'danger'; size?: 'sm' | 'big'; busy?: boolean; icon?: boolean; block?: boolean };
 export function Button({ variant = 'line', size, busy, icon, block, className = '', children, disabled, ...rest }: BtnProps) {
   return (
     <button
       {...rest}
       disabled={disabled || busy}
       aria-busy={busy || undefined}
-      className={`cb cb--${variant}${size ? ' cb--sm' : ''}${icon ? ' cb--icon' : ''}${block ? ' cb--block' : ''} ${className}`}
+      className={`cb cb--${variant}${size ? ` cb--${size}` : ''}${icon ? ' cb--icon' : ''}${block ? ' cb--block' : ''} ${className}`}
     >
       {busy ? <span className="cb__spin" aria-hidden /> : null}
       {children}
@@ -126,7 +126,7 @@ export function useIsClient() {
 }
 
 /* ── Dialog: focus kept inside, Escape closes, focus returns. Bottom sheet on phones. ── */
-export function Dialog({ open, onClose, title, children, footer, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
+export function Dialog({ open, onClose, title, children, footer, wide, drawer }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; wide?: boolean; drawer?: boolean }) {
   const panel = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLElement | null>(null);
   const titleId = useId();
@@ -161,7 +161,7 @@ export function Dialog({ open, onClose, title, children, footer, wide }: { open:
   if (!open || !mounted) return null;
   return createPortal(
     <div className="crm dlg-root" style={{ minHeight: 0, background: 'transparent' }}>
-      <div className="dlg">
+      <div className={`dlg${drawer ? ' dlg--drawer' : ''}`}>
         <div className="dlg__scrim" onClick={onClose} />
         <div ref={panel} className={`dlg__panel${wide ? ' dlg__panel--wide' : ''}`} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
           <div className="dlg__head">

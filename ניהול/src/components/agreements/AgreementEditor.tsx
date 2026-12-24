@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useId, useState } from 'react';
 import { BASE_PATH } from '@/config/base-path';
 import type { AgreementContent } from '@/lib/agreements/content';
+import { hasBlanks } from '@/lib/agreements/templates';
 import type { AgreementTemplate, CrmPick } from '@/server/agreements/data';
 import { CopyLink } from './CopyLink';
 
@@ -64,7 +65,12 @@ export function AgreementEditor({ mode, id, initial, inviteEmail, expiresInDays,
 
   const edit = (fn: (d: AgreementContent) => void) => setC((prev) => { const d = structuredClone(prev); fn(d); return d; });
 
+  // sections that arrived with something to fill in stay open from the start
+  const [todo] = useState(() => { const b = (v: unknown) => mode === 'create' && JSON.stringify(v).includes('[להשלים'); return { parties: b(initial.parties), body: b(initial.body), services: b(initial.services) }; });
+  const blanks = hasBlanks(c);
+  const left = (JSON.stringify(c).match(/\[להשלים/g) ?? []).length;
   const save = async () => {
+    if (blanks) { setError('נשארו מקומות שמסומנים [להשלים]. ממלאים אותם ואז יוצרים את ההסכם.'); return; }
     setBusy(true);
     setError('');
     try {
@@ -114,7 +120,7 @@ export function AgreementEditor({ mode, id, initial, inviteEmail, expiresInDays,
 
       {mode === 'create' ? (
         <fieldset className="aged__group">
-          <legend>תבנית וקישור ל־CRM</legend>
+          <legend>סוג ההסכם והלקוח</legend>
           <div className="aged__grid">
             {templates.length ? (
               <F label="תבנית">
@@ -153,7 +159,7 @@ export function AgreementEditor({ mode, id, initial, inviteEmail, expiresInDays,
         <F label="כותרת משנה"><T v={c.subtitle} on={(v) => edit((d) => { d.subtitle = v; })} /></F>
       </Group>
 
-      <Group title="פרטי ההתקשרות">
+      <Group title="פרטי ההתקשרות" todo={todo.parties}>
         <F label="כותרת הקטע"><T v={c.parties.heading} on={(v) => edit((d) => { d.parties.heading = v; })} /></F>
         {c.parties.rows.map((r, i) => (
           <div className="aged__rowedit" key={i}>
@@ -165,7 +171,7 @@ export function AgreementEditor({ mode, id, initial, inviteEmail, expiresInDays,
         <Add onClick={() => edit((d) => { d.parties.rows.push({ label: '', value: '' }); })} label="הוספת שורה" />
       </Group>
 
-      <Group title="סעיפים">
+      <Group title="סעיפים" todo={todo.body}>
         <F label="כותרת הקטע"><T v={c.body.heading} on={(v) => edit((d) => { d.body.heading = v; })} /></F>
         {c.body.items.map((t, i) => (
           <div className="aged__rowedit aged__rowedit--wide" key={i}>
@@ -189,7 +195,7 @@ export function AgreementEditor({ mode, id, initial, inviteEmail, expiresInDays,
         </div>
       </Group>
 
-      <Group title="שירותים ותמחור (הטבלה האחרונה במסמך)">
+      <Group title="שירותים ותמחור (הטבלה האחרונה במסמך)" todo={todo.services}>
         <F label="כותרת הקטע"><T v={c.services.heading} on={(v) => edit((d) => { d.services.heading = v; })} /></F>
         <div className="aged__grid aged__grid--3">
           {c.services.columns.map((col, i) => (
@@ -221,8 +227,9 @@ export function AgreementEditor({ mode, id, initial, inviteEmail, expiresInDays,
       {error ? <p className="agalert" role="alert">{error}</p> : null}
       {note ? <p className="agalert agalert--ok" role="status">{note}</p> : null}
       <div className="aged__save">
-        <button type="button" className="agb agb--ghost agb--block" onClick={saveAsTemplate} disabled={busy}>שמירת הנוסח כתבנית</button>
-        <button type="button" className="agb agb--solid agb--block" onClick={save} disabled={busy} data-testid="save-agreement">
+        {blanks ? <p className="aged__left">{left === 1 ? 'נשאר מקום אחד להשלים' : `נשארו ${left} מקומות להשלים`}</p> : null}
+        <button type="button" className="agb agb--ghost" onClick={saveAsTemplate} disabled={busy}>שמירת הנוסח כתבנית</button>
+        <button type="button" className="agb agb--solid aged__go" onClick={save} disabled={busy} data-testid="save-agreement">
           {busy ? 'שומר…' : mode === 'create' ? 'יצירת הסכם וקישור ללקוח' : hasSignatures ? 'שמירה כגרסה חדשה' : 'שמירת שינויים'}
         </button>
       </div>
@@ -230,10 +237,10 @@ export function AgreementEditor({ mode, id, initial, inviteEmail, expiresInDays,
   );
 }
 
-function Group({ title, children }: { title: string; children: React.ReactNode }) {
+function Group({ title, todo, children }: { title: string; todo?: boolean; children: React.ReactNode }) {
   return (
-    <details className="aged__group aged__group--fold">
-      <summary>{title}</summary>
+    <details className="aged__group aged__group--fold" open={todo || undefined}>
+      <summary>{title}{todo ? <span className="aged__todo">להשלים</span> : null}</summary>
       <div className="aged__body">{children}</div>
     </details>
   );

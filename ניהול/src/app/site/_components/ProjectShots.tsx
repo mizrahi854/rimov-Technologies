@@ -122,7 +122,7 @@ export function ProjectShots({ draft, onChange, notify }: { draft: Data; onChang
   );
 }
 
-function Generator({ url, room, onDone }: { url: string; room: number; onDone: (paths: string[]) => void }) {
+export function Generator({ url, room, onDone }: { url: string; room: number; onDone: (paths: string[]) => void }) {
   const [phase, setPhase] = useState<'scan' | 'pick' | 'save'>('scan');
   const [log, setLog] = useState('מתחיל…');
   const [error, setError] = useState('');
