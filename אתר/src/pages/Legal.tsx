@@ -40,7 +40,7 @@ function Shell({ eyebrow, title, intro, toc, children }: { eyebrow: string; titl
 const phoneHref = `tel:${site.phone.replace(/\D/g, '')}`
 
 export function Privacy() {
-  usePageMeta('מדיניות פרטיות | רימוב טכנולוגיות', 'איזה מידע אתר RIMOV Technologies אוסף, למה, היכן הוא נשמר ואיך אפשר לפנות אלינו בנושא.')
+  usePageMeta('מדיניות פרטיות | רימוב טכנולוגיה', 'איזה מידע אתר RIMOV Technologies אוסף, למה, היכן הוא נשמר ואיך אפשר לפנות אלינו בנושא.')
   return (
     <Shell
       eyebrow="Privacy policy"
@@ -182,7 +182,7 @@ export function Privacy() {
 }
 
 export function Accessibility() {
-  usePageMeta('הצהרת נגישות | רימוב טכנולוגיות', 'מה עשינו כדי שאתר RIMOV Technologies יהיה נגיש, מה עוד לא מושלם, ואיך לפנות אלינו בנושא נגישות.')
+  usePageMeta('הצהרת נגישות | רימוב טכנולוגיה', 'מה עשינו כדי שאתר RIMOV Technologies יהיה נגיש, מה עוד לא מושלם, ואיך לפנות אלינו בנושא נגישות.')
   return (
     <Shell
       eyebrow="Accessibility statement"
