@@ -2,24 +2,24 @@
    Loaded after crm.css. The frame itself (menu, phone bar) lives in components/shell. */
 
 .crm {
-  --c-bg: #f7f7f4;
+  --c-bg: #f3f1f6;
   --c-surface: #ffffff;
-  --c-sunk: #f7f7f4;
-  --c-ink: #101010;
-  --c-muted: #5f5f5b;
-  --c-faint: #74736e;
-  --c-line: #e6e5e0;
-  --c-line-2: #d6d4cd;
-  --c-dark: #101010;
-  --c-lime: #ff6800;
-  --c-lime-ink: #101010;
+  --c-sunk: #f3f1f6;
+  --c-ink: #232127;
+  --c-muted: #625f69;
+  --c-faint: #716e79;
+  --c-line: #e6e3eb;
+  --c-line-2: #d5d1dc;
+  --c-dark: #232127;
+  --c-lime: #f5685a;
+  --c-lime-ink: #232127;
   --c-ok: #147a45; --c-ok-bg: #dcf3e5;
-  --c-warn: #8a3000; --c-warn-bg: #ffe5d3;
+  --c-warn: #9a2e26; --c-warn-bg: #fddfda;
   --r-btn: 14px; --r-field: 12px; --r-card: 22px; --r-sheet: 24px;
   --shadow-card: none;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
-body:has(.crm) { background: #f7f7f4; }
+body:has(.crm) { background: #f3f1f6; }
 
 .cs__content { max-width: 1400px; padding-top: 14px; }
 
@@ -27,12 +27,12 @@ body:has(.crm) { background: #f7f7f4; }
 .crm .card { border-color: var(--c-line); box-shadow: var(--shadow-card); }
 .crm .card__head { border-bottom: 0; padding-block: 20px 8px; }
 .crm .card__head .dot { width: 9px; height: 9px; }
-.crm .li { border-top-color: #eeede8; }
+.crm .li { border-top-color: #ece9f0; }
 .crm a.li:hover, .crm button.li:hover { background: var(--c-sunk); }
 .crm .tbl th { background: var(--c-sunk); border-bottom: 0; padding-block: 12px; }
 .crm .tbl th:first-child { border-start-start-radius: 14px; border-end-start-radius: 14px; }
 .crm .tbl th:last-child { border-start-end-radius: 14px; border-end-end-radius: 14px; }
-.crm .tbl td { padding-block: 16px; border-bottom-color: #eeede8; }
+.crm .tbl td { padding-block: 16px; border-bottom-color: #ece9f0; }
 .crm .tbl tbody tr:hover { background: var(--c-sunk); }
 
 .crm .cb--sm { padding-inline: 14px; }
@@ -56,7 +56,7 @@ body:has(.crm) { background: #f7f7f4; }
 .crm .kpi > svg { position: absolute; top: 14px; inset-inline-end: 14px; width: 34px; height: 34px; padding: 8px; box-sizing: border-box; border-radius: 50%; border: 1px solid var(--c-line-2); transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 .crm a.kpi:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(18, 20, 17, 0.05), 0 24px 36px -20px rgba(18, 20, 17, 0.3); }
 .crm a.kpi:hover > svg { transform: rotate(-45deg); }
-.crm .kpi--hero { background: #101010; border-color: transparent; color: #fff; }
+.crm .kpi--hero { background: #232127; border-color: transparent; color: #fff; }
 .crm .kpi--hero span { color: rgba(255, 255, 255, 0.78); }
 .crm .kpi--hero b { color: var(--c-lime); }
 .crm .kpi--hero > svg { background: #fff; color: var(--c-ink); border-color: transparent; }
@@ -96,11 +96,11 @@ body:has(.crm) { background: #f7f7f4; }
 .crm .cb--sm { min-height: 40px; font-size: 15px; border-radius: 11px; }
 .crm .cb:active:not(:disabled) { transform: scale(0.98); }
 .crm .cb--primary:not(:disabled), .crm .cb--lime:not(:disabled) { background: var(--c-lime); border-color: var(--c-lime); color: var(--c-ink); font-weight: 600; }
-.crm .cb--primary:not(:disabled):hover, .crm .cb--lime:not(:disabled):hover { background: #ff7a1f; border-color: #ff7a1f; }
+.crm .cb--primary:not(:disabled):hover, .crm .cb--lime:not(:disabled):hover { background: #ff8373; border-color: #ff8373; }
 .crm .cb--dark:not(:disabled) { background: var(--c-ink); border-color: var(--c-ink); color: #fff; }
 .crm .cb--dark:not(:disabled):hover { background: #2b2b2a; }
 .crm .cb--big { min-height: 58px; font: 600 19px var(--f-display); padding-inline: 26px; }
-.crm .bdg--lime { background: #ffe5d3; color: #8a3000; border-color: transparent; }
+.crm .bdg--lime { background: #fddfda; color: #9a2e26; border-color: transparent; }
 .crm .bdg--ink { background: var(--c-ink); color: #fff; }
 .crm h1, .crm .h1 { font-size: clamp(30px, 3.6vw, 44px); line-height: 1.1; text-wrap: balance; }
 .crm h1 em { font-style: normal; color: inherit; background: none; box-shadow: none; }
@@ -115,6 +115,6 @@ body:has(.crm) { background: #f7f7f4; }
 .crm .agp--crm .aged__save .agb--ghost { background: #ffffff1f; border-color: transparent; color: #fff; }
 .crm .agp--crm .aged__save .aged__go { flex: 1 1 260px; }
 .crm .agp--crm .agb--solid { min-height: 58px; background: var(--c-lime); border-color: var(--c-lime); color: var(--c-ink); font: 600 18px var(--f-display); }
-.crm .agp--crm .agb--solid:hover:not(:disabled) { background: #ff7a1f; }
+.crm .agp--crm .agb--solid:hover:not(:disabled) { background: #ff8373; }
 @media (max-width: 899px) { .crm .agp--crm .aged__save { bottom: calc(100px + env(safe-area-inset-bottom)); } .crm .agp--crm .aged__save .aged__left { flex-basis: 100%; } .crm .agp--crm .aged__save .agb--ghost { display: none; } }
 @media (max-width: 767px) { .crm .li__title { white-space: normal; } }

@@ -71,7 +71,7 @@ export function ProjectView({ project: p, kit, agreement, approvals, files, char
             <div className="road__bar" aria-hidden>{p.stages.map((s) => <i key={s.id} data-s={s.status} />)}</div>
           </div>
           {next ? <Button variant="dark" busy={pending} onClick={advance}><Check aria-hidden />סיימנו, לשלב הבא</Button>
-            : <Button variant="primary" busy={pending} onClick={finish}><Check aria-hidden />הפרויקט הסתיים</Button>}
+            : <Button variant="lime" busy={pending} onClick={finish}><Check aria-hidden />הפרויקט הסתיים</Button>}
         </section>
       ) : null}
 

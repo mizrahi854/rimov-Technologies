@@ -56,7 +56,7 @@ const FEED_ICON: Record<string, { Icon: typeof Eye; bg: string }> = {
   form_view: { Icon: FileText, bg: '#e9eaec' },
   form_start: { Icon: PenLine, bg: '#ffeccf' },
   form_abandon: { Icon: PenLine, bg: '#ffd9c7' },
-  lead: { Icon: Rocket, bg: '#ff6800' },
+  lead: { Icon: Rocket, bg: '#f5685a' },
 };
 
 function eventLine(e: LiveEvent) {
