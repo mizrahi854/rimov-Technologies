@@ -1,6 +1,6 @@
 'use client';
 
-import { Inbox, Menu, Search, X } from 'lucide-react';
+import { Bell, Inbox, LayoutGrid, Menu, Search, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
@@ -9,7 +9,6 @@ import { Palette } from '@/app/crm/_components/Palette';
 import { ToastProvider } from '@/app/crm/_components/ui';
 import { Wordmark } from '@/components/Wordmark';
 import { areasFor, isActive, type NavArea, type NavItem, type NavMe } from './nav';
-import { useLens } from './useLens';
 import './shell.css';
 import './glass.css';
 
@@ -31,7 +30,13 @@ function useBlob(ref: RefObject<HTMLElement | null>, key: string) {
   return blob;
 }
 
-/** One frame: a floating glass bar with the areas of work, the pages of the open area under it, and a glass tab bar on the phone. */
+const hello = () => {
+  const h = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', hour: 'numeric', hourCycle: 'h23' }).format(new Date()));
+  return h < 5 ? 'לילה טוב' : h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : h < 21 ? 'ערב טוב' : 'לילה טוב';
+};
+const first1 = (name: string) => (name.includes('@') ? '' : `, ${name.split(' ')[0]}`);
+
+/** One frame: a slim black rail with the areas of work, the pages of the open area in the header, and a tab bar on the phone. */
 export function RimovShell({ me, counts: first, children }: { me: NavMe; counts: NavCounts | null; children: React.ReactNode }) {
   const path = usePathname();
   const areas = areasFor(me);
@@ -83,17 +88,13 @@ export function RimovShell({ me, counts: first, children }: { me: NavMe; counts:
     return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey); };
   }, [sheet]);
 
-  const top = useRef<HTMLElement>(null);
   const bar = useRef<HTMLElement>(null);
-  const topBlob = useBlob(top, path);
   const sub = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = sub.current, on = el?.querySelector<HTMLElement>('[aria-current="page"]');
     if (el && on && el.scrollWidth > el.clientWidth) el.scrollLeft += on.getBoundingClientRect().left + on.offsetWidth / 2 - el.getBoundingClientRect().left - el.clientWidth / 2;
   }, [path]);
   const barBlob = useBlob(bar, `${path}${sheet}`);
-  useLens(top, 'rs-lens-top');
-  useLens(bar, 'rs-lens-bar');
 
   const n = (it: NavItem) => (it.count && counts ? counts[it.count] : 0);
   const areaN = (a: NavArea) => a.items.reduce((s, i) => s + n(i), 0);
@@ -102,21 +103,41 @@ export function RimovShell({ me, counts: first, children }: { me: NavMe; counts:
   return (
     <ToastProvider>
       <div className="rs">
+        <aside className="rs__side">
+          <div className="rs__rail">
+            <Link className="rs__mark" href="/" aria-label="RIMOV · כל המערכות"><Wordmark /></Link>
+            <nav aria-label="תפריט ראשי">
+              {main.includes(area!) ? <i className="rs__dot" aria-hidden style={{ transform: `translateY(calc(${main.indexOf(area!)} * (100% + 6px)))` }} /> : null}
+              {main.map((a) => (
+                <Link key={a.id} className="rs__ico" href={a.items[0]!.href} data-on={a === area} aria-current={a === area ? 'true' : undefined}>
+                  <a.Icon size={20} strokeWidth={1.8} aria-hidden /><span>{a.label}</span>
+                  {areaN(a) > 0 ? <b className="rs__count">{areaN(a)}</b> : null}
+                </Link>
+              ))}
+            </nav>
+            <div className="rs__foot">
+              <Link className="rs__ico" href="/"><LayoutGrid size={20} strokeWidth={1.8} aria-hidden /><span>כל המערכות</span></Link>
+            </div>
+          </div>
+        </aside>
+
+        <div className="rs__col">
         <header className="rs__top">
           <Link className="rs__logo" href="/" aria-label="RIMOV · כל המערכות"><Wordmark /></Link>
-          <nav className="rs__nav lg" ref={top} aria-label="תפריט ראשי">
-            {topBlob ? <span className="rs__blob" aria-hidden style={{ transform: `translateX(${topBlob.x}px)`, width: topBlob.w }} /> : null}
-            {main.map((a) => (
-              <Link key={a.id} href={a.items[0]!.href} data-on={a === area} aria-current={a === area ? 'true' : undefined}>
-                <a.Icon size={18} strokeWidth={1.8} aria-hidden /><span>{a.label}</span>
-                {areaN(a) > 0 ? <b className="rs__count">{areaN(a)}</b> : null}
-              </Link>
-            ))}
-          </nav>
+          {area && area.items.length > 1 ? (
+            <nav className="rs__sub" ref={sub} aria-label={area.label}>
+              {area.items.map((it) => (
+                <Link key={it.href} href={it.href} aria-current={current === it ? 'page' : undefined}><it.Icon size={17} strokeWidth={1.8} aria-hidden />{it.label}{n(it) > 0 ? <b className="rs__count">{n(it)}</b> : null}</Link>
+              ))}
+            </nav>
+          ) : path === '/crm' ? (
+            <div className="rs__hi" suppressHydrationWarning><small suppressHydrationWarning>{new Date().toLocaleDateString('he-IL', { timeZone: 'Asia/Jerusalem', weekday: 'long', day: 'numeric', month: 'long' })}</small><b suppressHydrationWarning>{hello()}{first1(me.name)}</b></div>
+          ) : null}
           <div className="rs__tools">
-            {me.owner ? <button type="button" className="rs__search lg" onClick={() => setPalette(true)} aria-label="חיפוש"><Search size={18} aria-hidden /><span>חיפוש</span><kbd>⌘K</kbd></button> : null}
+            {me.owner ? <button type="button" className="rs__search" data-small={(area?.items.length ?? 0) > 5} onClick={() => setPalette(true)} aria-label="חיפוש"><Search size={18} aria-hidden /><span>חיפוש לקוח, ליד או פרויקט</span><kbd>⌘K</kbd></button> : null}
+            {me.owner ? <Link className="rs__tool" href="/crm/leads" aria-label={counts?.newLeads ? `${counts.newLeads} לידים חדשים` : 'לידים'}><Bell size={20} strokeWidth={1.8} aria-hidden />{counts?.newLeads ? <i aria-hidden /> : null}</Link> : null}
             {tools.map((a) => (
-              <Link key={a.id} className="rs__tool lg" href={a.items[0]!.href} data-on={a === area} aria-label={a.label} title={a.label}><a.Icon size={19} strokeWidth={1.8} aria-hidden />{areaN(a) > 0 ? <b className="rs__count">{areaN(a)}</b> : null}</Link>
+              <Link key={a.id} className="rs__tool" href={a.items[0]!.href} data-on={a === area} aria-label={a.label} title={a.label}><a.Icon size={20} strokeWidth={1.8} aria-hidden />{areaN(a) > 0 ? <i aria-hidden /> : null}</Link>
             ))}
             <span className="rs__me" title={me.name} aria-hidden>{me.name.slice(0, 1).toUpperCase()}</span>
           </div>
@@ -130,17 +151,11 @@ export function RimovShell({ me, counts: first, children }: { me: NavMe; counts:
           </div>
         ) : null}
         <div className="rs__main">
-          {area && area.items.length > 1 ? (
-            <nav className="rs__sub" ref={sub} aria-label={area.label}>
-              {area.items.map((it) => (
-                <Link key={it.href} href={it.href} aria-current={current === it ? 'page' : undefined}><it.Icon size={17} strokeWidth={1.8} aria-hidden />{it.label}{n(it) > 0 ? <b className="rs__count">{n(it)}</b> : null}</Link>
-              ))}
-            </nav>
-          ) : null}
           {children}
         </div>
+        </div>
 
-        <nav className="rs__bar lg" ref={bar} aria-label="ניווט מהיר">
+        <nav className="rs__bar" ref={bar} aria-label="ניווט מהיר">
           {barBlob ? <span className="rs__blob" aria-hidden style={{ transform: `translateX(${barBlob.x}px)`, width: barBlob.w }} /> : null}
           {tabs.map((a) => (
             <Link key={a.id} href={a.items[0]!.href} data-on={!sheet && area === a} aria-current={area === a ? 'true' : undefined}>

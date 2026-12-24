@@ -10,12 +10,12 @@ export const dynamic = 'force-dynamic';
 export default async function OwnerLayout({ children }: { children: React.ReactNode }) {
   await requireInternal('/crm');
   let me: { id: string; email: string; role: string } | null = null;
-  let site: { role: SiteRole } | null = null;
+  let site: { role: SiteRole; name?: string | null } | null = null;
   let counts: NavCounts | null = null;
   let error: string | null = null;
   try {
     me = await rpc('crm_me');
-    if (me) [site, counts] = await Promise.all([rpc<{ role: SiteRole } | null>('site_me'), rpc<NavCounts>('crm_nav_counts')]);
+    if (me) [site, counts] = await Promise.all([rpc<{ role: SiteRole; name?: string | null } | null>('site_me'), rpc<NavCounts>('crm_nav_counts')]);
   } catch {
     error = 'ה־CRM עדיין לא זמין בסביבה הזו (חסרה הגדרת מסד הנתונים).';
   }
@@ -35,7 +35,7 @@ export default async function OwnerLayout({ children }: { children: React.ReactN
     );
   }
   return (
-    <RimovShell me={{ owner: true, role: site?.role ?? null, name: me.email }} counts={counts}>
+    <RimovShell me={{ owner: true, role: site?.role ?? null, name: site?.name || me.email }} counts={counts}>
       <main className="cs__content" id="main">{children}</main>
     </RimovShell>
   );

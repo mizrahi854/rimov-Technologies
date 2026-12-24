@@ -13,11 +13,11 @@ import { addLead, closeLead, logLeadCall, setLeadNext, setLeadStatus, setLeadTem
 const CLOSED: LeadStatus[] = ['won', 'irrelevant'];
 const OPEN_GROUPS = LEAD_GROUPS.filter((g) => !CLOSED.includes(g.status));
 
-export function LeadsBoard({ leads, openId }: { leads: CrmLead[]; openId: string | null }) {
+export function LeadsBoard({ leads, openId, add }: { leads: CrmLead[]; openId: string | null; add: boolean }) {
   const [filter, setFilter] = useState<LeadStatus | 'all'>('all');
   const [q, setQ] = useState('');
   const [open, setOpen] = useState<string | null>(openId);
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(add);
   const [folded, setFolded] = useState<Record<string, boolean>>({ won: true, irrelevant: true });
   const [now] = useState(() => Date.now());
 
