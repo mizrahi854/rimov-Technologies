@@ -66,7 +66,7 @@ export function LeadsBoard({ leads, openId }: { leads: CrmLead[]; openId: string
               <button type="button" className="lgroup__head" aria-expanded={!shut} onClick={() => setFolded((f) => ({ ...f, [g.status]: !f[g.status] }))}>
                 <h2>{g.label}</h2><b>{rows.length}</b><small>{g.hint}</small><ChevronDown size={18} aria-hidden />
               </button>
-              {!shut ? <ul>{rows.map((l) => <Row key={l.id} l={l} now={now} onOpen={() => setOpen(l.id)} />)}</ul> : null}
+              {!shut ? <ul>{rows.map((l, i) => <Row key={l.id} l={l} next={g.status === 'new' && i === 0} now={now} onOpen={() => setOpen(l.id)} />)}</ul> : null}
             </section>
           );
         })}
@@ -83,7 +83,7 @@ function TempChip({ temp }: { temp?: string | null }) {
   return t ? <span className="temp" data-temp={t.id}>{t.label}</span> : null;
 }
 
-function Row({ l, now, onOpen }: { l: CrmLead; now: number; onOpen: () => void }) {
+function Row({ l, now, next, onOpen }: { l: CrmLead; next: boolean; now: number; onOpen: () => void }) {
   const wa = waLink(l.phone);
   const late = !!l.nextActionAt && Date.parse(l.nextActionAt) < now && !CLOSED.includes(l.status);
   const line = l.lastNote?.text || l.message;
@@ -98,7 +98,7 @@ function Row({ l, now, onOpen }: { l: CrmLead; now: number; onOpen: () => void }
         {l.clientId ? <Link className="cb cb--line cb--sm" href={`/crm/clients/${l.clientId}`}>תיק לקוח<ArrowLeft aria-hidden /></Link> : (
           <>
             {wa ? <a className="cb cb--line cb--icon" href={wa} target="_blank" rel="noopener noreferrer" aria-label={`וואטסאפ ל${leadName(l)}`}><MessageCircle aria-hidden /></a> : null}
-            {l.phone ? <a className={`cb cb--${l.status === 'new' ? 'primary' : 'dark'}`} href={`tel:${l.phone}`} onClick={onOpen} aria-label={`חיוג ל${leadName(l)}`}><Phone aria-hidden /><span>חיוג</span></a> : null}
+            {l.phone ? <a className={`cb cb--${next ? 'lime' : 'line'}`} href={`tel:${l.phone}`} onClick={onOpen} aria-label={`חיוג ל${leadName(l)}`}><Phone aria-hidden /><span>חיוג</span></a> : null}
           </>
         )}
       </span>
@@ -122,7 +122,7 @@ function LeadDialog({ l, onClose }: { l: CrmLead; onClose: () => void }) {
   };
 
   return (
-    <Dialog open onClose={onClose} title={name} footer={
+    <Dialog drawer open onClose={onClose} title={name} footer={
       l.clientId ? <Link className="cb cb--primary cb--big cb--block" href={`/crm/clients/${l.clientId}`}><UserRoundCheck aria-hidden />לתיק הלקוח</Link>
         : pick ? null
         : <Button variant="primary" size="big" block busy={pending} onClick={() => close()}><FolderPlus aria-hidden />{l.status === 'won' ? 'לפתוח תיק לקוח' : 'הליד נסגר, לפתוח תיק לקוח'}</Button>

@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { ASSET_KIND, HEALTH, PAYER, date, dateShort, ils, relDay, time } from '@/lib/crm/format';
 import type { Dashboard } from '@/lib/crm/types';
 import { ReminderButtons, TaskCheck } from '../_components/bits';
+import { PushCard } from '@/components/push/PushCard';
+import { pushKey } from '@/server/push';
 import { load } from '../_lib/load';
 
 export const metadata: Metadata = { title: 'היום' };
@@ -57,6 +59,7 @@ export default async function TodayPage() {
           <Link href="/crm/finance" data-hot={d.money.late.length > 0}><b className="num">{ils(d.money.late.reduce((s, c) => s + c.balanceAgorot, 0))}</b><span>חובות באיחור</span></Link>
         </nav>
       </div>
+      <PushCard publicKey={pushKey()} compact />
 
       <div className="dash">
         {d.sitesDown.length ? (

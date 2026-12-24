@@ -193,7 +193,7 @@
 /* ── Inside the CRM shell: no own canvas, no own brand bar ── */
 .agp--crm { min-height: 0; background: transparent; padding-bottom: 0; font-family: inherit; }
 .agp--crm .agmain { padding-inline: 0; padding-top: 0; max-width: none; }
-.agp--crm .agmain--wide { max-width: 900px; margin-inline: 0; }
+.agp--crm .agmain--wide { max-width: none; margin-inline: 0; }
 .agp--crm .agbar { position: static; background: transparent; border: 0; padding-top: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .agp--crm .agbar__in { max-width: none; padding-inline: 0; }
 .agp--crm .agbar__logo { display: none; }

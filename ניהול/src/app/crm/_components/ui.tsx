@@ -126,7 +126,7 @@ export function useIsClient() {
 }
 
 /* ── Dialog: focus kept inside, Escape closes, focus returns. Bottom sheet on phones. ── */
-export function Dialog({ open, onClose, title, children, footer, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
+export function Dialog({ open, onClose, title, children, footer, wide, drawer }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode; wide?: boolean; drawer?: boolean }) {
   const panel = useRef<HTMLDivElement>(null);
   const back = useRef<HTMLElement | null>(null);
   const titleId = useId();
@@ -161,7 +161,7 @@ export function Dialog({ open, onClose, title, children, footer, wide }: { open:
   if (!open || !mounted) return null;
   return createPortal(
     <div className="crm dlg-root" style={{ minHeight: 0, background: 'transparent' }}>
-      <div className="dlg">
+      <div className={`dlg${drawer ? ' dlg--drawer' : ''}`}>
         <div className="dlg__scrim" onClick={onClose} />
         <div ref={panel} className={`dlg__panel${wide ? ' dlg__panel--wide' : ''}`} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
           <div className="dlg__head">

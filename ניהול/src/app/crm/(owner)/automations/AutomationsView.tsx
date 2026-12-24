@@ -5,11 +5,12 @@ import { AUTOMATIONS, type Automation } from '@/lib/crm/flow';
 import { useAction } from '../../_components/ui';
 import { setAutomation } from '../../flow-actions';
 
-export function AutomationsView({ list }: { list: Automation[] }) {
+export function AutomationsView({ list, push }: { list: Automation[]; push: React.ReactNode }) {
   const { run, pending } = useAction();
   return (
     <>
       <div className="fl-head"><h1>דברים שקורים לבד</h1></div>
+      {push}
       <ul className="autos">
         {AUTOMATIONS.map((a) => {
           const s = list.find((x) => x.key === a.key);

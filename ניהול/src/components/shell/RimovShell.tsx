@@ -1,36 +1,51 @@
 'use client';
 
-import { ChevronDown, Inbox, Menu, PanelRightClose, PanelRightOpen, Search, X } from 'lucide-react';
+import { Inbox, Menu, Search, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { navCounts, type NavCounts } from '@/app/crm/flow-actions';
 import { Palette } from '@/app/crm/_components/Palette';
 import { ToastProvider } from '@/app/crm/_components/ui';
 import { Wordmark } from '@/components/Wordmark';
-import { isActive, navFor, type NavItem, type NavMe } from './nav';
+import { areasFor, isActive, type NavArea, type NavItem, type NavMe } from './nav';
+import { useLens } from './useLens';
 import './shell.css';
+import './glass.css';
 
-/** The one frame around everything: black menu grouped by the order of work, ⌘K, and a tab bar on the phone. */
+/** Measures the active pill so one highlight can slide between them. */
+function useBlob(ref: RefObject<HTMLElement | null>, key: string) {
+  const [blob, setBlob] = useState<{ x: number; w: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const place = () => {
+      const on = el.querySelector<HTMLElement>('[data-on="true"]');
+      setBlob(on ? { x: on.offsetLeft, w: on.offsetWidth } : null);
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref, key]);
+  return blob;
+}
+
+/** One frame: a floating glass bar with the areas of work, the pages of the open area under it, and a glass tab bar on the phone. */
 export function RimovShell({ me, counts: first, children }: { me: NavMe; counts: NavCounts | null; children: React.ReactNode }) {
   const path = usePathname();
-  const groups = navFor(me);
-  const flat = groups.flatMap((g) => g.items);
+  const areas = areasFor(me);
+  const main = areas.filter((a) => !a.tool);
+  const tools = areas.filter((a) => a.tool);
+  const flat = areas.flatMap((a) => a.items);
   const current = [...flat].sort((a, b) => b.href.length - a.href.length).find((i) => isActive(path, i));
-  const [rail, setRail] = useState(false);
-  const [open, setOpen] = useState<Record<string, boolean>>({});
+  const area = areas.find((a) => a.items.includes(current!)) ?? null;
   const [sheet, setSheet] = useState(false);
   const [palette, setPalette] = useState(false);
   const [live, setLive] = useState<NavCounts | null>(null);
   const [alert, setAlert] = useState(false);
   const seen = useRef(first?.latestLeadAt ?? null);
   const counts = live ?? first;
-
-  useEffect(() => {
-    const t = window.setTimeout(() => setRail(localStorage.getItem('rs-rail') === '1'), 0);
-    return () => window.clearTimeout(t);
-  }, []);
-  const toggleRail = () => setRail((v) => { localStorage.setItem('rs-rail', v ? '0' : '1'); return !v; });
 
   const [lastPath, setLastPath] = useState(path);
   if (lastPath !== path) { setLastPath(path); setSheet(false); setLive(null); }
@@ -68,92 +83,79 @@ export function RimovShell({ me, counts: first, children }: { me: NavMe; counts:
     return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey); };
   }, [sheet]);
 
-  // Sliding highlight on the phone bar
+  const top = useRef<HTMLElement>(null);
   const bar = useRef<HTMLElement>(null);
-  const [blob, setBlob] = useState<{ x: number; w: number } | null>(null);
-  useLayoutEffect(() => {
-    const place = () => {
-      const el = bar.current?.querySelector<HTMLElement>('[data-on="true"]');
-      setBlob(el ? { x: el.offsetLeft, w: el.offsetWidth } : null);
-    };
-    place();
-    window.addEventListener('resize', place);
-    return () => window.removeEventListener('resize', place);
-  }, [path, sheet]);
+  const topBlob = useBlob(top, path);
+  const sub = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = sub.current, on = el?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (el && on && el.scrollWidth > el.clientWidth) el.scrollLeft += on.getBoundingClientRect().left + on.offsetWidth / 2 - el.getBoundingClientRect().left - el.clientWidth / 2;
+  }, [path]);
+  const barBlob = useBlob(bar, `${path}${sheet}`);
+  useLens(top, 'rs-lens-top');
+  useLens(bar, 'rs-lens-bar');
 
-  const tabs = (me.owner ? ['/crm', '/crm/leads', '/crm/clients', '/crm/projects'] : ['/site', '/site/leads', '/site/analytics', '/site/projects'])
-    .map((h) => flat.find((i) => i.href === h)).filter((i): i is NavItem => !!i);
   const n = (it: NavItem) => (it.count && counts ? counts[it.count] : 0);
-  const link = (it: NavItem) => (
-    <Link key={it.href} href={it.href} className="rs__item" title={rail ? it.label : undefined} aria-current={current === it ? 'page' : undefined}>
-      <it.Icon size={19} strokeWidth={1.8} aria-hidden />
-      <span>{it.label}</span>
-      {n(it) > 0 ? <b className="rs__count">{n(it)}</b> : null}
-    </Link>
-  );
+  const areaN = (a: NavArea) => a.items.reduce((s, i) => s + n(i), 0);
+  const tabs = (me.owner ? ['today', 'leads', 'clients', 'projects'] : ['leads', 'site', 'edit']).map((id) => main.find((a) => a.id === id)).filter((a): a is NavArea => !!a);
 
   return (
     <ToastProvider>
-      <div className="rs" data-rail={rail}>
-        <aside className="rs__side" aria-label="תפריט ראשי">
-          <div className="rs__brand">
-            <Link href="/" aria-label="RIMOV · כל המערכות"><Wordmark /></Link>
-            <button type="button" onClick={toggleRail} aria-pressed={rail} aria-label={rail ? 'הרחבת התפריט' : 'כיווץ התפריט'}>
-              {rail ? <PanelRightOpen size={17} aria-hidden /> : <PanelRightClose size={17} aria-hidden />}
-            </button>
-          </div>
-          {me.owner ? (
-            <button type="button" className="rs__search" onClick={() => setPalette(true)} aria-label="חיפוש">
-              <Search size={17} aria-hidden /><span>חיפוש</span><kbd>⌘K</kbd>
-            </button>
-          ) : null}
-          <nav className="rs__nav">
-            {groups.map((g) => {
-              const shown = !g.fold || (open[g.id] ?? (!!current && g.items.includes(current)));
-              return (
-                <div key={g.id} className="rs__group">
-                  {g.fold
-                    ? <button type="button" className="rs__label rs__label--btn" aria-expanded={shown} onClick={() => setOpen((o) => ({ ...o, [g.id]: !shown }))}><span>{g.label}</span><ChevronDown size={15} aria-hidden /></button>
-                    : <span className="rs__label"><span>{g.label}</span></span>}
-                  <div className="rs__fold" data-open={shown} inert={!shown}><div>{g.items.map(link)}</div></div>
-                </div>
-              );
-            })}
+      <div className="rs">
+        <header className="rs__top">
+          <Link className="rs__logo" href="/" aria-label="RIMOV · כל המערכות"><Wordmark /></Link>
+          <nav className="rs__nav lg" ref={top} aria-label="תפריט ראשי">
+            {topBlob ? <span className="rs__blob" aria-hidden style={{ transform: `translateX(${topBlob.x}px)`, width: topBlob.w }} /> : null}
+            {main.map((a) => (
+              <Link key={a.id} href={a.items[0]!.href} data-on={a === area} aria-current={a === area ? 'true' : undefined}>
+                <a.Icon size={18} strokeWidth={1.8} aria-hidden /><span>{a.label}</span>
+                {areaN(a) > 0 ? <b className="rs__count">{areaN(a)}</b> : null}
+              </Link>
+            ))}
           </nav>
-          <div className="rs__me"><i aria-hidden>{me.name.slice(0, 1).toUpperCase()}</i><bdi>{me.name}</bdi></div>
-        </aside>
+          <div className="rs__tools">
+            {me.owner ? <button type="button" className="rs__search lg" onClick={() => setPalette(true)} aria-label="חיפוש"><Search size={18} aria-hidden /><span>חיפוש</span><kbd>⌘K</kbd></button> : null}
+            {tools.map((a) => (
+              <Link key={a.id} className="rs__tool lg" href={a.items[0]!.href} data-on={a === area} aria-label={a.label} title={a.label}><a.Icon size={19} strokeWidth={1.8} aria-hidden />{areaN(a) > 0 ? <b className="rs__count">{areaN(a)}</b> : null}</Link>
+            ))}
+            <span className="rs__me" title={me.name} aria-hidden>{me.name.slice(0, 1).toUpperCase()}</span>
+          </div>
+        </header>
 
+        {alert ? (
+          <div className="rs__alert" role="status">
+            <Inbox size={20} aria-hidden /><b>נכנס ליד חדש</b>
+            <Link href="/crm/leads" onClick={() => setAlert(false)}>לפתוח</Link>
+            <button type="button" onClick={() => setAlert(false)} aria-label="סגירה"><X size={18} aria-hidden /></button>
+          </div>
+        ) : null}
         <div className="rs__main">
-          <header className="rs__top">
-            <Link href="/" aria-label="RIMOV · כל המערכות"><Wordmark /></Link>
-            {me.owner ? <button type="button" onClick={() => setPalette(true)} aria-label="חיפוש"><Search size={20} aria-hidden /></button> : null}
-          </header>
-          {alert ? (
-            <div className="rs__alert" role="status">
-              <Inbox size={20} aria-hidden /><b>נכנס ליד חדש</b>
-              <Link href="/crm/leads" onClick={() => setAlert(false)}>לפתוח</Link>
-              <button type="button" onClick={() => setAlert(false)} aria-label="סגירה"><X size={18} aria-hidden /></button>
-            </div>
+          {area && area.items.length > 1 ? (
+            <nav className="rs__sub" ref={sub} aria-label={area.label}>
+              {area.items.map((it) => (
+                <Link key={it.href} href={it.href} aria-current={current === it ? 'page' : undefined}><it.Icon size={17} strokeWidth={1.8} aria-hidden />{it.label}{n(it) > 0 ? <b className="rs__count">{n(it)}</b> : null}</Link>
+              ))}
+            </nav>
           ) : null}
           {children}
         </div>
 
-        <nav className="rs__bar" ref={bar} aria-label="ניווט מהיר">
-          {blob ? <span className="rs__blob" aria-hidden style={{ transform: `translateX(${blob.x}px)`, width: blob.w }} /> : null}
-          {tabs.map((it) => (
-            <Link key={it.href} href={it.href} data-on={!sheet && current === it} aria-current={current === it ? 'page' : undefined}>
-              <it.Icon size={21} strokeWidth={1.8} aria-hidden /><span>{it.label}</span>
-              {n(it) > 0 ? <b className="rs__count">{n(it)}</b> : null}
+        <nav className="rs__bar lg" ref={bar} aria-label="ניווט מהיר">
+          {barBlob ? <span className="rs__blob" aria-hidden style={{ transform: `translateX(${barBlob.x}px)`, width: barBlob.w }} /> : null}
+          {tabs.map((a) => (
+            <Link key={a.id} href={a.items[0]!.href} data-on={!sheet && area === a} aria-current={area === a ? 'true' : undefined}>
+              <a.Icon size={22} strokeWidth={1.8} aria-hidden /><span>{a.label}</span>
+              {areaN(a) > 0 ? <b className="rs__count">{areaN(a)}</b> : null}
             </Link>
           ))}
-          <button type="button" data-on={sheet || !tabs.includes(current!)} onClick={() => setSheet((s) => !s)} aria-expanded={sheet}><Menu size={21} strokeWidth={1.8} aria-hidden /><span>עוד</span></button>
+          <button type="button" data-on={sheet || !area || !tabs.includes(area)} onClick={() => setSheet((s) => !s)} aria-expanded={sheet}><Menu size={22} strokeWidth={1.8} aria-hidden /><span>עוד</span></button>
         </nav>
 
         {sheet ? (
           <div className="rs__sheet" role="dialog" aria-modal="true" aria-label="כל המסכים">
-            {groups.map((g) => (
-              <section key={g.id}><h2>{g.label}</h2><div>{g.items.map((it) => (
-                <Link key={it.href} href={it.href} onClick={() => setSheet(false)} aria-current={current === it ? 'page' : undefined}><it.Icon size={22} strokeWidth={1.7} aria-hidden /><span>{it.label}</span>{n(it) > 0 ? <b className="rs__count">{n(it)}</b> : null}</Link>
+            {areas.filter((a) => a.items.length > 1).map((a) => (
+              <section key={a.id}><h2>{a.label}</h2><div>{a.items.map((it) => (
+                <Link key={it.href} href={it.href} onClick={() => setSheet(false)} aria-current={current === it ? 'page' : undefined}><i><it.Icon size={20} strokeWidth={1.8} aria-hidden /></i><span>{it.label}</span>{n(it) > 0 ? <b className="rs__count">{n(it)}</b> : null}</Link>
               ))}</div></section>
             ))}
           </div>

@@ -11,7 +11,7 @@ import './admin.css';
 import './studio.css';
 import '@/components/site/site-public.css';
 
-const rubik = Rubik({ subsets: ['hebrew', 'latin'], weight: ['500', '600', '700'], variable: '--f-rubik', display: 'swap' });
+const rubik = Rubik({ subsets: ['hebrew', 'latin'], weight: ['400', '500', '600', '700'], variable: '--f-rubik', display: 'swap' });
 
 export const metadata: Metadata = { title: { default: 'ניהול האתר', template: '%s · ניהול האתר' } };
 

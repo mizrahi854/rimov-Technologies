@@ -63,7 +63,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
             <div className="list">
               {list.map((c) => (
                 <Link key={c.id} href={`/crm/clients/${c.id}`} className="li">
-                  <span className="ch__avatar" aria-hidden style={{ width: 40, height: 40, fontSize: 16, borderRadius: 10 }}>{c.name.trim().charAt(0)}</span>
+                  <span className="ch__avatar" aria-hidden style={{ width: 40, height: 40, fontSize: 16, borderRadius: '50%' }}>{c.name.trim().charAt(0)}</span>
                   <span className="li__main">
                     <span className="li__title">{c.name}</span>
                     <span className="li__sub">
