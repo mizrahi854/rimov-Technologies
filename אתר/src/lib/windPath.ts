@@ -93,11 +93,18 @@ export function driveLine(opts: {
 }) {
   const { trigger, path, strokes, head, at = 0.62, range, onLen, reduced } = opts
   const total = path.getTotalLength()
+  // asking the browser for a point on a long path is slow, so it is asked once and the frames only interpolate
+  const spots: Pt[] = []
+  const pointAt = (len: number) => {
+    if (!spots.length) return path.getPointAtLength(Math.max(0.01, len))
+    const f = Math.max(0, Math.min(1, len / total)) * (spots.length - 1), i = Math.min(spots.length - 2, Math.floor(f)), k = f - i
+    return { x: spots[i].x + (spots[i + 1].x - spots[i].x) * k, y: spots[i].y + (spots[i + 1].y - spots[i].y) * k }
+  }
   strokes.forEach((s) => { s.style.strokeDasharray = `${total} ${total + 2}` })
   const set = (len: number) => {
     strokes.forEach((s) => { s.style.strokeDashoffset = String(total - len) })
     if (head) {
-      const p = path.getPointAtLength(Math.max(0.01, len))
+      const p = pointAt(len)
       head.setAttribute('transform', `translate(${p.x} ${p.y})`)
       head.style.opacity = len > 4 && len < total - 2 ? '1' : '0'
     }
@@ -106,14 +113,14 @@ export function driveLine(opts: {
   if (reduced) { set(total); return () => {} }
 
   // table: for a target depth y (px from the top of the path box), how much of the line reaches it
-  const N = Math.max(200, Math.round(total / 6))
+  const N = Math.max(160, Math.round(total / 14))
   const lens: number[] = [], depth: number[] = []
   let maxY = -Infinity
   for (let i = 0; i <= N; i++) {
     const l = (total * i) / N
-    const y = path.getPointAtLength(l).y
-    maxY = Math.max(maxY, y)
-    lens.push(l); depth.push(maxY)
+    const p = path.getPointAtLength(l)
+    maxY = Math.max(maxY, p.y)
+    lens.push(l); depth.push(maxY); spots.push({ x: p.x, y: p.y })
   }
   const lenAtDepth = (y: number) => {
     if (y <= depth[0]) return 0
@@ -137,10 +144,12 @@ export function driveLine(opts: {
   }
   const st = { kill: () => {} }
   const on = () => update()
-  addEventListener('scroll', on, { passive: true })
+  // off screen it does not listen at all
+  const io = new IntersectionObserver(([e]) => { removeEventListener('scroll', on); if (e.isIntersecting) addEventListener('scroll', on, { passive: true }); on() }, { rootMargin: '30% 0px' })
+  io.observe(box)
   addEventListener('resize', on)
   update()
-  st.kill = () => { removeEventListener('scroll', on); removeEventListener('resize', on); gsap.killTweensOf(state) }
+  st.kill = () => { io.disconnect(); removeEventListener('scroll', on); removeEventListener('resize', on); gsap.killTweensOf(state) }
   void trigger
   return st.kill
 }

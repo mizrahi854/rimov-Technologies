@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useParams } from 'react-router-dom'
 import { usePageMeta } from '../lib/meta'
 import { gsap, ScrollTrigger } from '../lib/gsap'
+import { isTouch, scrub } from '../lib/film'
 import { useGsap } from '../lib/useGsap'
 import { TLink } from '../components/Transition'
 import { ArrowLeft, External } from '../components/Icons'
@@ -95,12 +96,12 @@ function Project({ p, next }: { p: Page; next?: Page }) {
       // the cards come up one after the other, and the device in each one keeps travelling through its frame
       const wide = innerWidth > 800
       const cards = q('.px-cards > li') as HTMLElement[]
-      if (wide) gsap.fromTo(cards, { y: (i) => [40, 110, 180][i] ?? 0 }, { y: 0, ease: 'none', scrollTrigger: { trigger: q('.px-cards')[0], start: 'top bottom', end: 'top 34%', scrub: 0.35 } })
-      cards.forEach((el, i) => {
+      if (wide) gsap.fromTo(cards, { y: (i) => [40, 110, 180][i] ?? 0 }, { y: 0, ease: 'none', scrollTrigger: { trigger: q('.px-cards')[0], start: 'top bottom', end: 'top 34%', scrub: scrub() } })
+      if (!isTouch()) cards.forEach((el, i) => {
         const dev = el.querySelector('.px-c > div')
         if (!dev) return
         const [a, b] = [[{ yPercent: 8, xPercent: -1, scale: 1.05 }, { yPercent: -5, xPercent: -1, scale: 1.05 }], [{ yPercent: 12, rotate: -9, scale: .9 }, { yPercent: -6, rotate: 5, scale: 1.04 }], [{ yPercent: 13, rotate: 3 }, { yPercent: 0, rotate: -2 }]][i]
-        gsap.fromTo(dev, a, { ...b, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: 0.35 } })
+        gsap.fromTo(dev, a, { ...b, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: scrub() } })
       })
     })
   }, [p.slug])

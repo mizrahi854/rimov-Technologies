@@ -3,6 +3,7 @@ import { ArrowLeft } from '../../components/Icons'
 import { LiquidCta } from '../../components/LiquidCta'
 import { TLink, scrollToHash } from '../../components/Transition'
 import { gsap } from '../../lib/gsap'
+import { film } from '../../lib/film'
 import { useGsap } from '../../lib/useGsap'
 import '../../styles/nevo-section.css'
 
@@ -11,8 +12,7 @@ const NevoStage = lazy(() => import('./nevo/NevoStage'))
 /*
   Custom business systems, shown by NEVO: a demo product that works in front of the visitor.
   The stage (markup, styles, timeline) is its own chunk, fetched when the section is about one screen away;
-  its height is reserved in CSS so nothing below it moves. As the visitor scrolls, the demo opens up gradually
-  (scale and rise, scrubbed to the scroll, no pinning). The buttons appear once the demo has been on screen for a while.
+  its height is reserved in CSS so nothing below it moves. It rises once, when it is first seen. The buttons appear once the demo has been on screen for a while.
 */
 export function CustomSystems() {
   const box = useRef<HTMLDivElement>(null)
@@ -23,7 +23,10 @@ export function CustomSystems() {
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); io.disconnect() } }, { rootMargin: '900px 0px' })
     io.observe(box.current!)
-    return () => io.disconnect()
+    // or sooner, in a quiet moment after the page is up: building it takes a while, and that must not happen mid-scroll
+    const idle = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 1))
+    const t = window.setTimeout(() => idle(() => setNear(true)), 1400)
+    return () => { io.disconnect(); clearTimeout(t) }
   }, [])
 
   // the call to action waits until the demo has had a few seconds of the screen; a visitor who scrolls straight to
@@ -44,10 +47,7 @@ export function CustomSystems() {
   useGsap(box, () => {
     const mm = gsap.matchMedia()
     mm.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.fromTo(box.current!, { scale: 0.9, yPercent: 7, opacity: 0.55 }, {
-        scale: 1, yPercent: 0, opacity: 1, ease: 'none', transformOrigin: '50% 0%',
-        scrollTrigger: { trigger: box.current!, start: 'top 96%', end: 'top 42%', scrub: 0.4 },
-      })
+      return film(box.current!, (tl) => { tl.from(box.current!, { scale: 0.94, y: 70, opacity: 0, transformOrigin: '50% 0%', duration: 1, ease: 'expo.out', clearProps: 'transform,opacity' }) }, { at: 0.08 })
     })
   }, [])
 

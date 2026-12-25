@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { gsap, MQ_DESKTOP, MQ_MOBILE } from '../../lib/gsap'
+import { scrub } from '../../lib/film'
 import { useGsap } from '../../lib/useGsap'
 import { RMark } from '../../components/RMark'
 
@@ -123,7 +124,7 @@ export function RobotConnected({ title, text }: { title?: ReactNode; text?: stri
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: {
-          trigger: q('.rb2__track')[0], start: 'top 70%', end: 'bottom bottom', scrub: 0.4, invalidateOnRefresh: true,
+          trigger: q('.rb2__track')[0], start: 'top 70%', end: 'bottom bottom', scrub: scrub(), invalidateOnRefresh: true,
           onUpdate: (s) => st.classList.toggle('is-live', s.progress > 0.9),
         },
       })
@@ -158,7 +159,7 @@ export function RobotConnected({ title, text }: { title?: ReactNode; text?: stri
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: {
-          trigger: q('.rb2__track')[0], start: 'top 60%', end: 'bottom bottom', scrub: 0.4, invalidateOnRefresh: true,
+          trigger: q('.rb2__track')[0], start: 'top 60%', end: 'bottom bottom', scrub: scrub(), invalidateOnRefresh: true,
           onUpdate: (s) => st.classList.toggle('is-live', s.progress > 0.9),
         },
       })

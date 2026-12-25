@@ -1,3 +1,4 @@
+import { Lap } from '../../components/Lap'
 import { useLayoutEffect, useEffect } from 'react'
 import { scrollScenes } from './scrollScenes'
 import { SelectedWork } from './SelectedWork'
@@ -27,16 +28,16 @@ export default function HomeRest() {
   return (
     <>
       <LiquidFilter />
-      <SelectedWork />
-      <ServicesAccordion />
-      <RobotConnected />
-      <CustomSystems />
-      <div className="y"><Everyone /></div>
-      <ProcessTimeline />
-      <AboutBadge />
-      <Reviews />
-      <Plans />
-      <FaqGlass />
+      <Lap><SelectedWork /></Lap>
+      <Lap exit="iris" to="#050505"><ServicesAccordion /></Lap>
+      <Lap exit="steps" to="#fff"><RobotConnected /></Lap>
+      <Lap><CustomSystems /></Lap>
+      <Lap exit="slant" to="#1d1e21"><div className="y"><Everyone /></div></Lap>
+      {/* the orange line runs from the process into About, so these two stay one piece */}
+      <Lap><ProcessTimeline /><AboutBadge /></Lap>
+      <Lap><Reviews /></Lap>
+      <Lap><Plans /></Lap>
+      <Lap exit="arc" to="#0f0f0f"><FaqGlass /></Lap>
     </>
   )
 }

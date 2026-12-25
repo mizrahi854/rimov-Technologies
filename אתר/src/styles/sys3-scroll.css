@@ -8,7 +8,7 @@
 /* 1. opening: every size below is measured on the 1344px mockup (1vw = 13.44px) */
 .op { isolation: isolate; perspective: 1600px; }
 .op-sky { position: absolute; inset: 0 0 auto; z-index: -1; height: max(100svh, 620px); overflow: clip; background: #e4e6eb; -webkit-mask: linear-gradient(#000 90%, transparent); mask: linear-gradient(#000 90%, transparent); }
-.op-sky :is(i, b) { position: absolute; inset: 0; transform-origin: 78% 42%; will-change: transform; }
+.op-sky :is(i, b) { position: absolute; inset: 0; transform-origin: 78% 42%; }
 .op-sky b { background: url(/media/systems/open.webp) 50% 0 / cover no-repeat; }
 .op-copy { --u: clamp(.8px, min(100vw / 1344, 100svh / 756), 1.5px); display: flex; flex-direction: column; align-items: center; height: max(81svh, 520px); padding-top: calc(158 * var(--u)); text-align: center; }
 .op-chip { display: flex; align-items: center; gap: 7px; min-height: calc(25 * var(--u)); padding: 2px 10px; border-radius: 7px; font-size: max(13px, calc(13 * var(--u))); font-weight: 500; color: #c93f00; background: rgba(255, 255, 255, .86); box-shadow: 0 1px 2px rgba(20, 20, 30, .06), 0 6px 14px -6px rgba(20, 20, 30, .2); }
@@ -16,12 +16,14 @@
 .op-h { margin-top: calc(18 * var(--u)); font-family: var(--f-head); font-size: calc(65.5 * var(--u)); line-height: calc(75 * var(--u)); letter-spacing: -.028em; font-weight: 600; color: #17191f; }
 .op-h > span { position: relative; display: block; width: max-content; margin-inline: auto; } .op-h > span > i { display: block; font-style: normal; } .op-h > span { clip-path: inset(-12% -60vw -2% -60vw); } .op-h > span + span { clip-path: none; }
 /* the pill and its three tiles, measured on the mockup: --k is one mockup pixel */
-.op-pill { --k: var(--u); position: absolute; right: calc(100% + 16 * var(--u)); top: calc(11 * var(--u)); width: calc(169 * var(--k)); height: calc(54 * var(--k)); border-radius: 99px; background: linear-gradient(#c9281a, #ea2f1b 48%, #ff3b20 86%); box-shadow: 0 calc(4 * var(--k)) calc(14 * var(--k)) rgba(255, 64, 32, .34), 0 calc(20 * var(--k)) calc(44 * var(--k)) calc(4 * var(--k)) rgba(255, 78, 44, .36); font-style: normal; }
-.op-t { --s: 44; position: absolute; left: calc((var(--x) - var(--s) / 2) * var(--k)); top: calc((var(--y) - var(--s) / 2) * var(--k)); width: calc(var(--s) * var(--k)); height: calc(var(--s) * var(--k)); rotate: var(--r); }
-.op-t > span { position: absolute; inset: 0; border-radius: calc(5.5 * var(--k)); background: linear-gradient(160deg, #fff, #f8f8fb); box-shadow: 0 calc(7 * var(--k)) calc(13 * var(--k)) calc(-4 * var(--k)) rgba(90, 16, 4, .36), 0 calc(1 * var(--k)) calc(2 * var(--k)) rgba(90, 16, 4, .12); }
-.op-t svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; rotate: calc(var(--r) * -1); }
-.op-t--0 { --x: 65; --y: 6; --r: 32deg; } .op-t--1 { --s: 42; --x: 115; --y: 46; --r: -14.5deg; } .op-t--2 { --s: 36; --x: 66; --y: 81; --r: 15.5deg; }
-.op-t--0 > span { background: linear-gradient(135deg, rgba(222, 220, 222, .62), rgba(240, 240, 243, .93) 62%, #fafafc); -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px); box-shadow: inset 0 0 0 max(1px, calc(.8 * var(--k))) rgba(255, 255, 255, .8), 0 calc(8 * var(--k)) calc(14 * var(--k)) calc(-4 * var(--k)) rgba(90, 16, 4, .34); }
+.op-pill { --k: var(--u); position: absolute; right: calc(100% + 16 * var(--u)); top: calc(11 * var(--u)); width: calc(172 * var(--k)); height: calc(54 * var(--k)); font-style: normal; }
+.op-tray { position: absolute; inset: 0; border-radius: 99px; text-decoration: none; background: linear-gradient(#c9281a, #ea2f1b 48%, #ff3b20 86%); box-shadow: inset 0 calc(3 * var(--k)) calc(7 * var(--k)) rgba(110, 12, 0, .5), 0 calc(4 * var(--k)) calc(14 * var(--k)) rgba(255, 64, 32, .34), 0 calc(20 * var(--k)) calc(44 * var(--k)) calc(4 * var(--k)) rgba(255, 78, 44, .36); }
+/* the tools lie in the tray and lean on each other; each one stands on its own floor */
+.op-t { position: absolute; left: calc((9 + var(--i) * 37.500) * var(--k)); bottom: calc(9 * var(--k)); width: calc(43 * var(--k)); height: calc(43 * var(--k)); rotate: var(--r); }
+.op-t:nth-of-type(2n) { bottom: calc(14 * var(--k)); z-index: 1; }
+.op-t > span { position: absolute; inset: 0; }
+.op-t .y-app { width: 100%; height: 100%; border-radius: 26%; box-shadow: inset 0 0 0 max(.5px, calc(.6 * var(--k))) rgba(20, 20, 30, .08), inset 0 calc(1.500 * var(--k)) 0 rgba(255, 255, 255, .75), 0 calc(8 * var(--k)) calc(12 * var(--k)) calc(-4 * var(--k)) rgba(80, 10, 0, .55), 0 calc(1.500 * var(--k)) calc(3 * var(--k)) rgba(80, 10, 0, .22); }
+.op-t .y-app svg { width: 70%; height: 70%; }
 .op-p { max-width: calc(368 * var(--u)); margin: calc(26 * var(--u)) 0 calc(22 * var(--u)); font-size: max(16px, calc(14.6 * var(--u))); line-height: 1.45; color: #3e414b; text-wrap: balance; }
 .op-copy .y-btns { gap: calc(14 * var(--u)); } .op-copy .y-btn { min-height: max(44px, calc(40 * var(--u))); min-width: 0; padding-inline: calc(17 * var(--u)); font-size: max(15px, calc(13.8 * var(--u))); }
 .op-more { display: grid; justify-items: center; gap: 5px; margin-top: auto; padding-bottom: calc(15 * var(--u)); font-size: 13.5px; color: #5b5e68; } .op-more svg { rotate: -90deg; color: #ff5a1f; font-size: 15px; }
@@ -31,9 +33,9 @@
 @media (max-width: 999px) { .op-win.nv-fit { width: min(100% - 24px, calc((100svh - 146px) * .9555)); } .op-copy { --u: calc(100vw / 1040); padding-top: 150px; } .op-sky b { background-size: auto max(100%, 840px); background-position: 84% 0; } .op-p { max-width: 480px; } }
 @media (max-width: 679px) {
   .op-copy { height: auto; min-height: calc(84svh + 20px); padding: 104px 20px 0; } .op-win.nv-fit { width: min(100% - 16px, calc((100svh - 130px) * .4193)); } .op-sky b { background: url(/media/systems/open-sm.webp) calc(100% + 150px) -14px / 1180px auto no-repeat; }
-  .op-h { margin-top: 20px; font-size: clamp(33px, 10.4vw, 50px); line-height: 1.12; } .op-pill { position: relative; right: auto; top: auto; display: block; --k: .8px; margin: 26px auto 14px; }
+  .op-h { margin-top: 20px; font-size: clamp(33px, 10.4vw, 50px); line-height: 1.12; } .op-pill { position: relative; right: auto; top: auto; display: block; --k: 1.12px; margin: 30px auto 16px; }
   
-  .op-t--2 { --x: 22; --y: 48; } .op-p { max-width: 350px; margin: 24px 0 20px; font-size: 16.5px; } .op-copy .y-btns { width: 100%; max-width: 340px; } .op-copy .y-btn { width: 100%; min-height: 50px; font-size: 17px; } .op-more { margin-top: 16px; padding-bottom: 14px; }
+  .op-p { max-width: 350px; margin: 24px 0 20px; font-size: 16.5px; } .op-copy .y-btns { width: 100%; max-width: 340px; } .op-copy .y-btn { width: 100%; min-height: 50px; font-size: 17px; } .op-more { margin-top: 16px; padding-bottom: 14px; }
 }
 
 /* 2. what we build */

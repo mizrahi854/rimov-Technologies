@@ -1,5 +1,5 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
-import { App, Hd, I, R, Stage, Typed, useScroll, type AppName } from './kit'
+import { App, count, Hd, I, R, rise, Stage, Typed, useScroll, type AppName } from './kit'
 import { FACES } from './Top'
 
 /* ═════════ 7. One payment patched into five tools, against a stopwatch ═════════ */
@@ -27,18 +27,17 @@ export function Payment() {
     addEventListener('resize', fit)
     return () => removeEventListener('resize', fit)
   }, [])
-  useScroll(root, (reel, $) => {
+  useScroll(root, (reel, $, film) => {
     const wide = innerWidth > 999, track = $('.y-track')[0]
     if (wide) reel(track, 'top 100%', 'top 6%').from($('.y-pc--main'), { x: -260, rotate: -5, duration: 1 }, 0).from($('.y-pc--watch'), { y: 260, rotate: 12, duration: 1 }, 0.1).from($('.y-pc--s'), { y: (i) => 160 + i * 70, rotate: (i) => (i - 1) * 6, duration: 1, stagger: 0.06 }, 0.1)
       .fromTo($('.y-rule span'), { opacity: 0.12 }, { opacity: 1, duration: 0.14, stagger: 0.05, ease: 'none' }, 0.6)
-    else $('.y-pc').forEach((c) => reel(c, 'top 98%', 'top 66%').from(c, { y: 70, duration: 1 }))
+    else $('.y-pc').forEach((c) => film(c, (tl) => { tl.from(c, { y: 60, opacity: 0, duration: 0.8, ease: 'expo.out', clearProps: 'transform,opacity' }) }, { at: 0.08 }))
 
     // the watch and the cables share one clock, and the scroll is that clock
     const sum = $('.y-sum b')[0], sec = $<SVGTextElement>('.y-sec')[0], count = $('.y-done b')[0]
     const v = { m: 0, s: 0 }, len = 3.4, run = 0.7
     const when = (s: number) => run + (s / 2.8) * len
-    const main = wide ? reel(track, 'top 24%', 'bottom 106%') : reel($('.y-pay__board')[0], 'top 82%', 'bottom 72%')
-    main.fromTo(v, { m: 0 }, { m: 4800, duration: 0.7, ease: 'none', onUpdate: () => { sum.textContent = `₪${Math.round(v.m).toLocaleString('en-US')}` } }, 0)
+    const play = (main: gsap.core.Timeline) => { main.fromTo(v, { m: 0 }, { m: 4800, duration: 0.7, ease: 'none', onUpdate: () => { sum.textContent = `₪${Math.round(v.m).toLocaleString('en-US')}` } }, 0)
       .fromTo(v, { s: 0 }, { s: 2.8, duration: len, ease: 'none', onUpdate: () => { sec.textContent = v.s.toFixed(1); count.textContent = String(PATCH.filter((p) => v.s >= p.at - 0.02).length) } }, run)
       .fromTo($('.y-arc'), { strokeDashoffset: RING }, { strokeDashoffset: RING * (1 - 2.8 / 3), duration: len, ease: 'none' }, run)
       .fromTo($('.y-hand7'), { rotate: 0, svgOrigin: '210 268' }, { rotate: angle(2.8), duration: len, ease: 'none' }, run)
@@ -47,7 +46,10 @@ export function Payment() {
         .fromTo($(`.y-plug--${i}`), { attr: { r: 14 }, opacity: 0 }, { attr: { r: 20 }, opacity: 0.7, duration: 0.25 }, when(p.at) - 0.05)
         .fromTo($(`.y-res--${i}`), { opacity: 0.16, x: 16 }, { opacity: 1, x: 0, duration: 0.35 }, when(p.at))
         .fromTo($(`.y-stop--${i}`), { scale: 0 }, { scale: 1, duration: 0.35, ease: 'back.out(2.4)' }, when(p.at))
-    })
+    }) }
+    // on the wide board the scroll is the clock; on a phone nothing holds still, so the same scene plays by itself
+    if (wide) play(reel(track, 'top 24%', 'bottom 106%'))
+    else film($('.y-pay__board')[0], (tl) => { play(tl); tl.timeScale(1.35) }, { at: 0.35 })
   })
   return (
     <section className="y-pay" ref={root} aria-labelledby="y-pay-t">
@@ -130,22 +132,22 @@ export function Payment() {
 
 export function Portal() {
   const root = useRef<HTMLElement>(null)
-  useScroll(root, (reel, $) => {
+  useScroll(root, (_, $, film) => {
     const cards = $('.y-pt'), wide = innerWidth > 960
-    if (wide) reel($('.y-board')[0], 'top 90%', 'top 20%').from($('.y-disc'), { scale: 0, rotate: -120, duration: 1, ease: 'back.out(1.4)' }, 0)
+    rise(film, $('.y-board')[0], cards)
+    if (wide) film($('.y-board')[0], (tl) => { tl.from($('.y-disc'), { scale: 0, rotate: -160, duration: 1, ease: 'back.out(1.5)' }, 0.7) }, { at: 0.3 })
     cards.forEach((c, i) => {
       const q = (x: string) => [...c.querySelectorAll<HTMLElement>(x)]
-      const right = c.matches('.y-pt--a, .y-pt--d, .y-pt--e')
-      const tl = reel(c, 'top 96%', 'top 18%')
-      if (wide) tl.from(c, { x: right ? 220 : -220, y: 120, rotate: right ? 7 : -7, scale: 0.86, duration: 1 }, 0)
-      tl.fromTo(q('.y-rings'), { scale: 0.86, transformOrigin: '50% 50%' }, { scale: 1.1, transformOrigin: '50% 50%', duration: 2.4, ease: 'none' }, 0)
-        .from(q('.y-pt__art > *:not(.y-kan)'), { y: 90, duration: 1, stagger: 0.12 }, 0.2)
-      if (i === 0) tl.from(q('.up'), { y: 50, opacity: 0, duration: 0.6, stagger: 0.2 }, 0.8).from(q('.k2 s b'), { scaleX: 0, transformOrigin: '100% 50%', duration: 0.5, stagger: 0.3, ease: 'none' }, 1.3)
-      if (i === 1) tl.from(q('.y-front'), { x: 60, rotate: 7, duration: 1 }, 0.8)
-      if (i === 2) tl.fromTo(q('.y-kan'), { x: -10 }, { x: 104, duration: 1.8, ease: 'none' }, 0.5)
-      if (i === 3) tl.fromTo(q('.y-msg .y-ch'), { opacity: 0 }, { opacity: 1, duration: 0.03, stagger: 0.022, ease: 'none' }, 0.6)
-      if (i === 4) tl.from(q('.y-bub'), { scale: 0, duration: 0.6, stagger: 0.16, ease: 'back.out(1.8)' }, 0.6)
-      if (i === 5) tl.from(q('.r'), { opacity: 0, x: 40, duration: 0.4, stagger: 0.26 }, 0.8)
+      film(c, (tl) => {
+        tl.fromTo(q('.y-rings'), { scale: 0.7, opacity: 0, transformOrigin: '50% 50%' }, { scale: 1.05, opacity: 1, transformOrigin: '50% 50%', duration: 1.4 }, 0)
+          .from(q('.y-pt__art > *:not(.y-kan)'), { y: 70, opacity: 0, stagger: 0.1 }, 0)
+        if (i === 0) { tl.from(q('.up'), { y: 40, scale: 0.9, opacity: 0, stagger: 0.12, ease: 'back.out(1.6)' }, 0.35).from(q('.y-app7 aside span'), { x: 18, opacity: 0, stagger: 0.05, duration: 0.4 }, 0.3).from(q('.k2 s b'), { scaleX: 0, transformOrigin: '100% 50%', duration: 0.5, stagger: 0.18 }, 0.75); q('.up strong').forEach((n) => count(tl, n, 0.5, 1)) }
+        if (i === 1) { tl.from(q('.y-front'), { x: 50, rotate: 10, ease: 'back.out(1.6)' }, 0.3); q('strong').forEach((n) => count(tl, n, 0.3)) }
+        if (i === 2) tl.from(q('.y-kan > div'), { y: 60, opacity: 0, stagger: 0.09 }, 0).fromTo(q('.y-kan'), { x: -10 }, { x: 84, duration: 1.1, ease: 'power3.inOut' }, 0.6)
+        if (i === 3) tl.fromTo(q('.y-msg .y-ch'), { opacity: 0 }, { opacity: 1, duration: 0.03, stagger: 0.016, ease: 'none' }, 0.4)
+        if (i === 4) tl.from(q('.y-bub'), { scale: 0, stagger: 0.1, ease: 'back.out(2)' }, 0.2)
+        if (i === 5) tl.from(q('.r'), { opacity: 0, x: 40, duration: 0.45, stagger: 0.13 }, 0.4)
+      }, { at: 0.5, delay: wide ? 0.3 + (i % 3) * 0.12 : 0.1 })
     })
   })
   const rings = <svg className="y-rings" viewBox="0 0 400 400" aria-hidden="true">{[60, 90, 120, 150, 180].map((r) => <circle key={r} cx="200" cy="200" r={r} />)}</svg>

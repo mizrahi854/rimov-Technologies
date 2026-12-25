@@ -1,6 +1,7 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { useGsap } from '../../lib/useGsap'
 import { gsap, prefersReducedMotion } from '../../lib/gsap'
+import { film, scrub } from '../../lib/film'
 import { R_PATH } from '../../components/RMark'
 import { LiquidCta } from '../../components/LiquidCta'
 import { scrollToHash } from '../../components/Transition'
@@ -11,19 +12,38 @@ export type Pick = <T extends Element = HTMLElement>(s: string) => T[]
 /** A timeline tied to the scroll: `from` and `to` are ScrollTrigger positions of `trigger`. */
 export type Reel = (trigger: Element, from: string, to: string | (() => string), fluid?: boolean) => gsap.core.Timeline
 
+/** A short film (lib/film.ts): plays once, by itself, when `el` is on screen. */
+export type Film = (el: Element, build: (tl: gsap.core.Timeline) => void, o?: { at?: number; delay?: number }) => void
+
 /**
- * Motion that belongs to the visitor's scroll: it advances, waits and runs backwards with it, and never plays by itself.
+ * Motion of one section. `reel` is a scene on the visitor's scroll (only inside a stage that holds still), `film` plays once.
  * Everything is written in its finished state, so without scripts or with reduced motion the picture is simply complete.
  */
-export function useScroll(root: RefObject<HTMLElement | null>, build: (reel: Reel, $: Pick, el: HTMLElement) => void | (() => void), deps: unknown[] = []) {
+export function useScroll(root: RefObject<HTMLElement | null>, build: (reel: Reel, $: Pick, film: Film, el: HTMLElement) => void | (() => void), deps: unknown[] = []) {
   useGsap(root, () => {
     if (prefersReducedMotion()) return
-    const el = root.current!
+    const el = root.current!, off: (() => void)[] = []
     el.classList.add('is-reel')
-    const reel: Reel = (trigger, start, end, invalidateOnRefresh = false) => gsap.timeline({ defaults: { ease: 'power2.out' }, scrollTrigger: { trigger, start, end, scrub: 0.35, invalidateOnRefresh } })
-    const undo = build(reel, ((s: string) => [...el.querySelectorAll(s)]) as Pick, el)
-    return () => { undo?.(); el.classList.remove('is-reel') }
+    const reel: Reel = (trigger, start, end, invalidateOnRefresh = false) => gsap.timeline({ defaults: { ease: 'power2.out' }, scrollTrigger: { trigger, start, end, scrub: scrub(), invalidateOnRefresh } })
+    const undo = build(reel, ((s: string) => [...el.querySelectorAll(s)]) as Pick, (...a) => { off.push(film(...a)) }, el)
+    return () => { off.forEach((f) => f()); undo?.(); el.classList.remove('is-reel') }
   }, deps)
+}
+
+/** The first time a group of cards is reached they all rise together, one after the other. Afterwards they stand still. */
+export function rise(film: Film, grid: Element, cards: Element[]) {
+  const phone = innerWidth < 761
+  film(grid, (tl) => {
+    tl.from(cards, { y: phone ? 80 : (i) => 150 + (i % 3) * 50, rotate: phone ? 0 : (i) => ((i % 3) - 1) * 4, scale: phone ? 0.96 : 0.9, opacity: 0, duration: phone ? 0.8 : 1.05, ease: 'expo.out', stagger: 0.08, clearProps: 'transform,opacity' })
+  }, { at: 0.06 })
+}
+
+/** A number that counts up to what is written in the element. The words around it stay. */
+export function count(tl: gsap.core.Timeline, el: HTMLElement, at: gsap.Position = 0, duration = 0.9) {
+  const node = [...el.childNodes].find((n) => n.nodeType === 3 && /\d/.test(n.textContent || '')) as Text | undefined
+  if (!node) return
+  const full = node.data, to = Number(full.replace(/[^\d]/g, '')), v = { n: 0 }
+  tl.fromTo(v, { n: 0 }, { n: to, duration, ease: 'power2.out', onUpdate: () => { node.data = v.n >= to ? full : full.replace(/\d[\d,]*/, Math.round(v.n).toLocaleString('en-US')) } }, at)
 }
 
 /** The scroll position of one moment (0 to 1) inside a held section. */
@@ -138,16 +158,14 @@ export const type = (tl: gsap.core.Timeline, els: Element[], at: gsap.Position =
 
 /**
  * The page's heading, in the voice of its opening: a small tag, large even lines, a plain sentence and the site's own
- * button (pill and joined circle). The lines slide into place from both sides with the scroll.
+ * button (pill and joined circle). It comes up once, when it is first seen.
  */
 export function Hd({ id, chip, icon = 'spark', lines, text, cta, side = false, dark = false, children }: { id: string; chip?: string; icon?: IconName; lines: string[]; text?: ReactNode; cta?: string; side?: boolean; dark?: boolean; children?: ReactNode }) {
   const ref = useRef<HTMLElement>(null)
-  useScroll(ref, (reel, $, el) => {
-    const tl = reel(el, 'top 98%', 'top 56%')
-    // the heading itself comes together word by word, like every heading on the site (lib/depth.ts)
-    tl.from($('.op-chip'), { y: 26, scale: 0.7, opacity: 0, duration: 0.6 }, 0)
-      .from($('.hd__p, .hd__a'), { y: 34, opacity: 0, duration: 0.7, stagger: 0.14 }, 0.45)
-  })
+  // the words of the heading itself: lib/depth.ts
+  useScroll(ref, (_, $, film, el) => film(el, (tl) => {
+    tl.from($('.op-chip'), { y: 14, opacity: 0, duration: 0.5 }, 0).from($('.hd__p, .hd__a'), { y: 24, opacity: 0, stagger: 0.1 }, 0.22)
+  }, { at: 0.25 }))
   return (
     <header className={`hd${side ? ' hd--side' : ''}${dark ? ' hd--dark' : ''}`} ref={ref}>
       {chip && <p className="op-chip"><I n={icon} s={1.7} />{chip}</p>}

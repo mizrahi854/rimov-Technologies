@@ -16,19 +16,19 @@ export function Builds() {
   const root = useRef<HTMLElement>(null)
   const show = useRef<HTMLDivElement>(null)
   const [on, setOn] = useState(0)
-  useScroll(root, (_, $, el) => {
-    const scenes = $('.y-scene'), fill = $('.bl-fill')[0]
+  useScroll(root, (_, $) => {
+    const scenes = $('.y-scene'), fill = $('.bl-fill')[0], last: string[] = []
     const st = ScrollTrigger.create({
       trigger: $('.y-track')[0], start: 'top top', end: 'bottom bottom', scrub: true,
       onUpdate: ({ progress }) => {
         const x = Math.min(N - 0.0001, progress * N), k = Math.floor(x)
         setOn(k)
-        scenes.forEach((s, i) => s.style.setProperty('--p', Math.max(0, Math.min(1, x - i)).toFixed(3)))
+        // only what changed is written: every write makes the browser restyle a whole drawing
+        scenes.forEach((s, i) => { const p = Math.max(0, Math.min(1, x - i)).toFixed(3); if (last[i] !== p) s.style.setProperty('--p', last[i] = p) })
         fill.style.setProperty('--go', progress.toFixed(4))
       },
     })
     scenes.forEach((s) => s.style.setProperty('--p', '0'))
-    void el
     return () => { st.kill(); scenes.forEach((s) => s.style.removeProperty('--p')); fill.style.removeProperty('--go') }
   })
   // the drawings are made at 480×623 and cover the frame they get

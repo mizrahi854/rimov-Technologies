@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { scrub } from '../../lib/film'
 import { useGsap } from '../../lib/useGsap'
 import { gsap, prefersReducedMotion } from '../../lib/gsap'
 import { R_PATH } from '../../components/RMark'
@@ -31,13 +32,14 @@ const CARDS: { t: string; s: string; icon: ReactNode }[] = [
 /** How bright each card of a side is; afterwards the light moves on to the next one. */
 const LIGHT = [[0.4, 1, 0.68, 0.38], [0.4, 0.68, 1, 0.38]]
 /** One travelling light is a stack of strokes sharing a head: the overlap makes the tail fade. */
-const TAIL = [104, 88, 72, 56, 40, 24]
+const TAIL = [104, 88, 72, 56, 40, 24], TAIL_SM = [92, 58, 26]
 const SPEED = 185
 
 const TITLE = ['כל העסק מתחבר', 'למערכת אחת.']
 const TEXT = 'פניות, תשלומים, משימות ולקוחות נכנסים למקום אחד, וכל פעולה מעדכנת את כל השאר.'
 
 function World({ view }: { view: Layout }) {
+  const tail = view === TALL ? TAIL_SM : TAIL // a phone draws half the strokes
   const [hx, hy] = view.hub
   return (
     <div className="cx-world" style={{ width: view.w, height: view.h }}>
@@ -46,7 +48,7 @@ function World({ view }: { view: Layout }) {
         {view.lines.map((l, i) => (
           <g key={i} data-line={i}>
             <path className="cx-line" d={l.d} />
-            {TAIL.map((n, k) => <path key={n} className={k === TAIL.length - 1 ? 'cx-comet cx-comet--tip' : 'cx-comet'} d={l.d} />)}
+            {tail.map((n, k) => <path key={n} className={k === tail.length - 1 ? 'cx-comet cx-comet--tip' : 'cx-comet'} d={l.d} />)}
             {l.ends.map(([x, y], k) => k === l.side
               ? <path key={k} className={`cx-port cx-port--${l.side}`} d={`M${x} ${y - 3.6}a3.6 3.6 0 0 ${l.face > 0 ? 1 : 0} 0 7.2z`} />
               : <circle key={k} className="cx-port cx-port--hub" cx={x} cy={y} r={2.6} />)}
@@ -89,7 +91,7 @@ export function Connected() {
   // the picture is drawn at one size and scaled to the space it gets
   useEffect(() => {
     const el = root.current!.querySelector<HTMLElement>('.cx-stage')!
-    const fit = () => el.style.setProperty('--fit', String(el.clientWidth / view.w))
+    const fit = () => { el.style.setProperty('--fit', String(el.clientWidth / view.w)); el.style.setProperty('--sh', `${el.offsetHeight}px`) }
     fit()
     const ro = new ResizeObserver(fit)
     ro.observe(el)
@@ -109,6 +111,7 @@ export function Connected() {
     const pill = $<HTMLElement>('.cx-pill')[0], rows = $<HTMLElement>('.cx-title i'), chars = $<HTMLElement>('.cx-text i')
     const btns = $<HTMLElement>('.cx-btns > *'), grid = $<HTMLElement>('.cx-grid, .cx-frame'), strips = $<HTMLElement>('.cx-strip')
 
+    const tail = tall ? TAIL_SM : TAIL
     const draw = (t: number) => {
       const shot = t < CUT_1 ? 0 : t < CUT_2 ? 1 : 2
       if (!tall) world.style.transform = camera(t)
@@ -142,8 +145,8 @@ export function Connected() {
         const live = hidden ? 0 : at(t, l.side ? outCards + 0.45 : 1.4, 0.4) * at(p, 0.9, 0.1)
         const head = (t * SPEED + l.start) % l.cycle
         l.comets.forEach((c, k) => {
-          const from = Math.max(0, head - TAIL[k]), size = Math.min(l.len, head) - from
-          c.style.opacity = live && size > 0 ? String(live * (k === TAIL.length - 1 ? 1 : 0.36)) : '0'
+          const from = Math.max(0, head - tail[k]), size = Math.min(l.len, head) - from
+          c.style.opacity = live && size > 0 ? String(live * (k === tail.length - 1 ? 1 : tall ? 0.5 : 0.36)) : '0'
           if (size > 0) c.style.strokeDasharray = `0 ${from} ${size} 9999`
         })
       })
@@ -167,8 +170,8 @@ export function Connected() {
     const run = gsap.to(clock, {
       t: tall ? 5.4 : 11.4, ease: 'none', onUpdate: () => draw(clock.t),
       scrollTrigger: tall
-        ? { trigger: el.querySelector('.cx-stage')!, start: 'top 82%', end: 'bottom 62%', scrub: 0.5 }
-        : { trigger: el.querySelector('.cx-track')!, start: 'top 30%', end: 'bottom bottom', scrub: 0.5 },
+        ? { trigger: el.querySelector('.cx-rail')!, start: 'top 70%', end: 'bottom 85%', scrub: scrub() }
+        : { trigger: el.querySelector('.cx-track')!, start: 'top 70%', end: 'bottom bottom', scrub: scrub() },
     })
     return () => { run.scrollTrigger?.kill(); run.kill() }
   }, [view])
@@ -192,7 +195,7 @@ export function Connected() {
         <p className="cx-text"><span className="cx-sr">{TEXT}</span><span aria-hidden="true">{TEXT.split(' ').map((word, i) => <span key={i} className="cx-word">{[...word].map((c, k) => <i key={k}>{c}</i>)}</span>).flatMap((n) => [n, ' '])}</span></p>
         {!tall && acts}
       </div>
-      <div className="cx-stage" aria-hidden="true" style={{ aspectRatio: `${view.w} / ${view.h}` }}><div className="cx-fit"><World key={tall ? 't' : 'w'} view={view} /></div></div>
+      <div className="cx-rail"><div className="cx-stage" aria-hidden="true" style={{ aspectRatio: `${view.w} / ${view.h}` }}><div className="cx-fit"><World key={tall ? 't' : 'w'} view={view} /></div></div></div>
       {tall && acts}
       </div>
       <div className="cx-strip cx-strip--end" aria-hidden="true" />

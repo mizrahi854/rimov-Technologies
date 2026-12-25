@@ -150,3 +150,8 @@
   .y-cap { padding: 84px 16px 64px; } .y-cap__map { zoom: 1; width: 350px; height: 250px; margin-top: 34px; } .y-tool { width: 158px; height: 52px; font-size: 14px; gap: 7px; } .y-tool .y-app { width: 24px; height: 24px; } .y-tool--1, .y-tool--3 { top: 198px; } .y-pill { top: 91px; width: 236px; height: 68px; margin-left: -118px; } .y-pill__r { width: 31px; } .y-pill__w { width: 118px; } .y-ring { left: -52px; top: -41px; } .y-mods { margin-top: 26px; gap: 16px; }
   .y-all { padding: 84px 16px; } .y-cards { grid-template-columns: 1fr; gap: 14px; margin-top: 36px; } .y-card--wide { grid-column: auto; order: 0; } .y-card { padding-inline: 24px; } .y-card--wide { height: 420px; } .y-card--wide .y-duo { top: 34px; left: 14px; } .y-badge { display: none; } .y-card--wide .y-card__art { inset-block-end: 120px; }
 }
+
+/* phone: the map holds still in the middle of the screen while the scroll connects the tools, one after the other */
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .y-cap__track { height: calc(284px + 75svh); } .y-cap__map { position: sticky; top: calc(50svh - 110px); }
+}

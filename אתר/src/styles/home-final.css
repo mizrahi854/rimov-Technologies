@@ -186,7 +186,7 @@
 .bd-cord { transform-origin: 50% 0; }
 .bd-hit {
   position: relative; transform-origin: 50% 0; will-change: transform; display: block; width: 100%; aspect-ratio: 1.66; margin-top: 9px; padding: 0; perspective: 1150px;
-  cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; border-radius: 18px;
+  cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; border-radius: 18px;
 }
 .bd-hit:active { cursor: grabbing; }
 .bd-hit:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 12px; }
