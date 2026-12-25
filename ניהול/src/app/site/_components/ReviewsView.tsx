@@ -69,7 +69,7 @@ export function ReviewsView({ initial, clients }: { initial: SiteDoc<ReviewsDoc>
         <section className="rvs-load">
           <ol>
             <li><b>פותחים את Google Takeout</b><span>עם חשבון גוגל של העסק</span><a href="https://takeout.google.com/" target="_blank" rel="noopener noreferrer">לפתוח<ExternalLink size={14} aria-hidden /></a></li>
-            <li><b>מסמנים רק את פרופיל העסק</b><span>Google Business Profile, ואז הורדה</span></li>
+            <li><b>מסמנים רק ״פרופיל העסק ב־Google״</b><span>קודם לוחצים ״ביטול הבחירה בכל האפשרויות״. בסוף ״יצירת ייצוא״, והקובץ מגיע במייל</span></li>
             <li><b>טוענים כאן את הקובץ</b><span>ה־ZIP כמו שהוא, בלי לפתוח</span><button type="button" onClick={() => file.current?.click()} disabled={busy}><Upload size={16} aria-hidden />{busy ? 'קורא…' : 'בחירת קובץ'}</button></li>
           </ol>
           <input ref={file} type="file" accept=".zip,.json,application/zip,application/json" multiple hidden onChange={(x) => void load(x.target.files)} />
