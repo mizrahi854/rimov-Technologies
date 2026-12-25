@@ -10,7 +10,7 @@ export async function GET() {
   if (!(await studioUser())) return unauthorized();
   const custom = await listCustomTemplates().catch(() => []);
   const dto = (t: (typeof TEMPLATES)[number], isCustom: boolean) => ({
-    id: t.id, name: t.name, width: t.width, height: t.height, custom: isCustom, plate: !!t.plate, grey: !!t.plate,
+    id: t.id, name: t.name, width: t.width, height: t.height, custom: isCustom, plate: !!t.plate, grey: !!t.plate && t.plate !== 'glow',
     screens: t.screens.map((s) => ({ id: s.id, kind: s.kind })),
   });
   return NextResponse.json({ templates: [...TEMPLATES.map((t) => dto(t, false)), ...custom.map((t) => dto(t, true))] });

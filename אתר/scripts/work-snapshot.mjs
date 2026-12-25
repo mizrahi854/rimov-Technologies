@@ -10,7 +10,6 @@ try {
   const r = await fetch(API, { signal: AbortSignal.timeout(10000) })
   const { projects, copy } = await r.json()
   if (!r.ok || !Array.isArray(projects) || !projects.length || projects.some((p) => !p.id || !p.name)) throw new Error(`bad answer (${r.status})`)
-  if (copy?.reviews) delete copy.reviews.demo // the owner's made-up test reviews never go into the pages
   const next = JSON.stringify({ projects, ...(copy && { copy }) }, null, 1) + '\n'
   if (next !== await readFile(file, 'utf8').catch(() => '')) await writeFile(file, next)
   console.log(`work-snapshot: ${projects.length} projects from the admin`)

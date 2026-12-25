@@ -11,7 +11,7 @@ import { TemplateMaker } from './TemplateMaker';
 import { useMockupPreview } from './preview';
 
 /** Plates that suit most sites; the first choice is always the site's own colour. */
-const PLATES = ['#f5b83d', '#ff5a1f', '#d8c3a5', '#2458e6', '#cdc1ff', '#1f6b4f', '#24345f', '#1b1b1f'];
+const PLATES = ['#f5b83d', '#ff5a1f', '#d8c3a5', '#2f5cf0', '#cdc1ff', '#1f6b4f', '#24345f', '#1b1b1f'];
 
 const KIND_LABEL = { laptop: 'מקבוק', phone: 'אייפון' } as const;
 

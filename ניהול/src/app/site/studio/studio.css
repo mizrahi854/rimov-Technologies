@@ -399,13 +399,13 @@
 /* tall studio templates (4:5) are shown whole, never cropped */
 .mk-tplthumb img, .mk-rail__item img { object-position: 50% 38%; }
 .mk-tplthumb img[data-tall] { object-fit: contain; background: #17181b; }
-/* tall pictures keep their own shape: three in a row, the wide ones two in a row */
+/* tall pictures keep their own shape: four in a row, the wide ones two in a row; a frame is never stretched to its neighbour */
 .mk-rail__item img[data-tall], .mk-card__media:has(img[data-tall]) { aspect-ratio: 4 / 5; }
 .mk-rail__item img[data-tall] { object-position: 50% 50%; }
 @media (min-width: 1180px) {
-  .mk-rail { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-flow: dense; }
-  .mk-rail__item { grid-column: span 3; }
-  .mk-rail__item:has(img[data-tall]) { grid-column: span 2; }
+  .mk-rail { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-flow: dense; align-items: start; }
+  .mk-rail__item { grid-column: span 6; }
+  .mk-rail__item:has(img[data-tall]) { grid-column: span 3; order: -1; }
 }
 @media (max-width: 1179px) { .mk-rail { align-items: flex-end; } .mk-rail__item:has(img[data-tall]) { flex-basis: min(56%, 280px); } }
 @media (min-width: 900px) {

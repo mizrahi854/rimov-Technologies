@@ -28,7 +28,7 @@ export interface StudioTemplate {
 /** MacBook screen 16:10 · iPhone screen 390×844. */
 export const SCREEN_ASPECT: Record<DeviceKind, number> = { laptop: 1.6, phone: 390 / 844 };
 
-const RAW: (RawTemplate & { plate?: PlateKind })[] = [...STUDIO_TEMPLATES, ...RAW_TEMPLATES, ...HAND_TEMPLATES.map((t) => ({ ...t, plate: 'soft' as const }))];
+const RAW: (RawTemplate & { plate?: PlateKind })[] = [...HAND_TEMPLATES, ...STUDIO_TEMPLATES, ...RAW_TEMPLATES];
 
 export const TEMPLATES: StudioTemplate[] = RAW.map((t) => ({
   id: t.id,

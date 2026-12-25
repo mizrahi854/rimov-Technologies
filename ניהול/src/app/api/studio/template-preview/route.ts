@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
   if (!t) return bad('invalid_template', 404);
   const slots = await Promise.all(t.screens.map(async (s) => ({ screenId: s.id, image: await placeholder(s.kind === 'laptop' ? 1600 : 468, s.kind === 'laptop' ? 1000 : 1012) })));
   const img = getTemplate(t.id)
-    ? await composeMockup(t.id, slots, { scale: t.width > 780 ? 0.5 : 1.2, format: 'webp', quality: 82, background: '#c9cacd' })
+    ? await composeMockup(t.id, slots, { scale: t.width > 780 ? 0.5 : 1.2, format: 'webp', quality: 82, background: t.plate === 'glow' ? '#2f5cf0' : '#c9cacd' })
     : await composeWith(t, await loadCustomAssets(t.id), slots, { scale: 1.2, format: 'webp', quality: 82 });
   return new Response(new Uint8Array(img), { headers: { 'Content-Type': 'image/webp', 'Cache-Control': getTemplate(t.id) ? 'private, max-age=86400' : 'private, max-age=300' } });
 }

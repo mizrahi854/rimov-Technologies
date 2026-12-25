@@ -34,7 +34,7 @@ function build(raw: AdminCopy) {
     /** kept here so a change of contact details redraws the site */
     contact: JSON.stringify(rec(raw.contact)),
     /** the reviews the owner picked; empty = the site falls back to what Google itself returns */
-    reviews: { list: listOf(rv.list), demo: listOf(rv.demo), rating: Number(rv.rating) || null, total: Number(rv.total) || 0 },
+    reviews: { list: listOf(rv.list), rating: Number(rv.rating) || null, total: Number(rv.total) || 0 },
     hero: {
       line1: str(hero.line1, 'טכנולוגיה שנבנית'), line2: str(hero.line2, 'סביב העסק שלכם.'),
       sub: str(hero.sub, 'אתרי אינטרנט, מערכות ניהול ופתרונות דיגיטליים בהתאמה אישית. משלב הרעיון ועד לפרטים הקטנים ביותר.'),
