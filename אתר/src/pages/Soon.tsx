@@ -55,35 +55,13 @@ function Soon({ fix, meta, text }: SoonProps) {
   )
 }
 
-/** The default holding page: websites, e-commerce and the projects list. */
+/** The default holding page: websites and e-commerce. */
 export default function SoonPage() {
   return (
     <Soon
       fix="משהו חדש"
       meta="האתר בבנייה"
       text="העמוד הזה עדיין בבנייה ויעלה בקרוב. בינתיים אפשר לחזור לעמוד הבית ולראות את השירותים והדמו של NEVO."
-    />
-  )
-}
-
-/** /systems while it is being rebuilt. */
-export function SystemsSoon() {
-  return (
-    <Soon
-      fix="המערכות"
-      meta="מערכות CRM ומערכות ניהול בבניה"
-      text="העמוד על מערכות ניהול ו-CRM יעלה בקרוב. בינתיים אפשר לדבר איתנו על מערכת שתתאים לדרך שבה אתם עובדים."
-    />
-  )
-}
-
-/** A single project page while the projects are being rebuilt. */
-export function ProjectSoon() {
-  return (
-    <Soon
-      fix="הפרויקט"
-      meta="פרויקט בבנייה"
-      text="העמוד של הפרויקט הזה בבנייה ויעלה בקרוב. בינתיים אפשר לחזור לעמוד העבודות או לדבר איתנו."
     />
   )
 }

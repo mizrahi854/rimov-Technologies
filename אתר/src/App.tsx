@@ -5,15 +5,18 @@ import { ScrollTrigger } from './lib/gsap'
 import { initReveals, queueRefresh } from './lib/reveal'
 import { NavBar } from './components/NavBar'
 import { Intro } from './components/Intro'
-import { initFlow } from './lib/flow'
+import { initDepth } from './lib/depth'
+import './styles/depth.css'
 import { SaraFooter } from './sections/sara/SaraFooter'
 import { TransitionProvider, scrollToHash } from './components/Transition'
 import { Home, HomeRest } from './pages/Home'
 import { A11yFab } from './components/A11yFab'
+import { Dock } from './components/Dock'
 
 const SoonPage = page(() => import('./pages/Soon'))
-const SystemsSoon = page(() => import('./pages/Soon').then((m) => ({ default: m.SystemsSoon })))
-const ProjectSoon = page(() => import('./pages/Soon').then((m) => ({ default: m.ProjectSoon })))
+const SystemsPage = page(() => import('./pages/SystemsPage'))
+const Work = page(() => import('./pages/Work'))
+const ProjectPage = page(() => import('./pages/ProjectPage'))
 const NotFound = page(() => import('./pages/NotFound'))
 const ContentPage = page(() => import('./pages/ContentPage'))
 const Guides = page(() => import('./pages/Guides'))
@@ -23,11 +26,11 @@ const DemoApp = lazy(() => import('./demo/DemoApp'))
 
 /** The page behind an address: used by the router below, by the first load (main.tsx) and by the build (entry-server.tsx). */
 const ROUTES: { path: string; Page: PageComponent }[] = [
-  { path: '/systems', Page: SystemsSoon },
+  { path: '/systems', Page: SystemsPage },
   { path: '/websites', Page: SoonPage },
   { path: '/ecommerce', Page: SoonPage },
-  { path: '/work', Page: SoonPage },
-  { path: '/work/:slug', Page: ProjectSoon },
+  { path: '/work', Page: Work },
+  { path: '/work/:slug', Page: ProjectPage },
   { path: '/about', Page: ContentPage },
   { path: '/services/:slug', Page: ContentPage },
   { path: '/guides', Page: Guides },
@@ -73,7 +76,7 @@ function RouteEffects({ main }: { main: React.RefObject<HTMLElement | null> }) {
     return () => cancelAnimationFrame(id)
   }, [pathname]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // page-wide scroll dynamics (FORME fog/blur, ELEMENT blinds), rebuilt per route once content is in
+  // page-wide scroll dynamics (lib/depth.ts), rebuilt per route once content is in
   useLayoutEffect(() => {
     let undo = () => {}
     let t = 0
@@ -81,8 +84,8 @@ function RouteEffects({ main }: { main: React.RefObject<HTMLElement | null> }) {
       clearTimeout(t)
       t = window.setTimeout(() => {
         if (!main.current || main.current.querySelector('[data-pending]')) return // runs again on rimov:home-ready
-        undo(); undo = initFlow(main.current)
-      }, 450)
+        undo(); undo = initDepth(main.current)
+      }, 60)
     }
     start()
     addEventListener('rimov:home-ready', start)
@@ -133,6 +136,7 @@ export function App() {
       <RouteEffects main={main} />
       <SaraFooter key={pathname} />
       <A11yFab />
+      <Dock />
     </TransitionProvider>
   )
 }

@@ -29,7 +29,8 @@ export function initReveals(root: HTMLElement) {
       el,
       { opacity: 0, ...preset, delay: undefined, duration: undefined },
       {
-        opacity: 1, y: 0, yPercent: 0, scale: 1,
+        // only what the entrance itself moved: other properties may belong to a scroll scene
+        opacity: 1, ...('y' in preset && { y: 0 }), ...('yPercent' in preset && { yPercent: 0 }), ...('scale' in preset && { scale: 1 }),
         duration: preset.duration, ease: 'power3.out',
         delay: (Number(preset.delay) || 0) + index * 0.07 + extra,
         // the home page breathes both ways: what came in on the way down goes back out on the way up

@@ -119,6 +119,7 @@ const payload = (jobId: string, c: Comp) => ({
   jobId,
   templateId: c.templateId,
   slots: Object.entries(c.slots).map(([screenId, s]) => ({ screenId, captureId: s.captureId, crop: s.crop })),
+  background: c.background,
 });
 
 export async function renderPreview(jobId: string, c: Comp, signal?: AbortSignal): Promise<Blob> {
@@ -160,4 +161,4 @@ export async function createCustomTemplate(photo: File, name: string, kind: 'pho
 }
 export const deleteCustomTemplate = (id: string) => fetch(`${API}/custom-template?id=${encodeURIComponent(id)}`, { method: 'DELETE' }).then((r) => json<{ ok: true }>(r));
 
-export const templatePreviewUrl = (id: string) => `${API}/template-preview?id=${encodeURIComponent(id)}`;
+export const templatePreviewUrl = (id: string) => `${API}/template-preview?v=2&id=${encodeURIComponent(id)}`;

@@ -14,6 +14,9 @@ const preloadFonts: Plugin = {
   },
 }
 
+/** Local only: public, read-only parts of the live site (published projects, resized pictures). */
+const LIVE = Object.fromEntries(['/app/api/site', '/_vercel/image'].map((p) => [p, { target: 'https://rimov-technologies.com', changeOrigin: true }]))
+
 export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react(), preloadFonts],
   define: {
@@ -22,7 +25,8 @@ export default defineConfig(({ isSsrBuild }) => ({
     __STORY_TEMPLATES__: JSON.stringify(env.VERCEL_ENV !== 'production'),
   },
   // local only: the published projects (public, read-only), so the home page shows the same work as the live site
-  server: { proxy: { '/app/api/site': { target: env.RIMOV_APP_ORIGIN || 'https://rimov-technologies.com', changeOrigin: true } } },
+  server: { proxy: LIVE },
+  preview: { proxy: LIVE },
   // the server bundle (src/entry-server.tsx) only runs during the build, to write the pages' HTML
   ssr: { noExternal: true },
   build: {

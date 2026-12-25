@@ -99,6 +99,7 @@ export async function POST(req: NextRequest) {
           for (const x of mySections) if (!haveSec.has(x.id)) job.sections.push(x);
           if (overviewInfo) job.overview[device] = overviewInfo;
           if (!job.links.length && result.links.length) job.links = result.links;
+          if (result.colors.length && (device === 'desktop' || !job.colors?.length) && !append) job.colors = result.colors;
           await saveJob(job);
           await new Promise((r) => setTimeout(r, 1200));
         }

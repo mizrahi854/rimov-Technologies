@@ -161,6 +161,51 @@ export function detectSectionsInPage(): { pageHeight: number; sections: RawSecti
   return { pageHeight, sections };
 }
 
+/** The site's own colours (#rrggbb), the most used one first: buttons, coloured areas, headings and the theme colour. Greys are left out. */
+export function siteColorsInPage(): string[] {
+  const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  if (!ctx) return [];
+  // every CSS colour format (oklch, color-mix, names) becomes plain rgb by painting it
+  const read = (css: string): [number, number, number] | null => {
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillStyle = 'rgba(0,0,0,0)';
+    ctx.fillStyle = css;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r = 0, g = 0, b = 0, a = 0] = ctx.getImageData(0, 0, 1, 1).data;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    return a < 200 || max < 60 || max - min < 45 || (max - min) / max < 0.25 ? null : [r, g, b];
+  };
+  const found = new Map<string, { w: number; rgb: [number, number, number] }>();
+  const add = (css: string, w: number) => {
+    const rgb = css && read(css);
+    if (!rgb) return;
+    const key = rgb.join();
+    const f = found.get(key);
+    if (f) f.w += w; else found.set(key, { w, rgb });
+  };
+  add(document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.content ?? '', 260);
+  const screen = innerWidth * innerHeight;
+  for (const el of Array.from(document.querySelectorAll<HTMLElement>('body, body *')).slice(0, 6000)) {
+    const r = el.getBoundingClientRect();
+    if (r.width < 8 || r.height < 8) continue;
+    const cs = getComputedStyle(el);
+    if (cs.visibility === 'hidden' || cs.display === 'none') continue;
+    const button = el.matches('button, [role="button"], input[type="submit"]') || (el.tagName === 'A' && r.height > 28 && r.height < 90);
+    add(cs.backgroundColor, Math.sqrt(Math.min(r.width * r.height, screen)) * (button ? 3 : 1));
+    for (const c of cs.backgroundImage.includes('gradient') ? cs.backgroundImage.match(/(rgba?|oklch|oklab|color|lab|lch)\([^()]*\)/g) ?? [] : []) add(c, Math.sqrt(Math.min(r.width * r.height, screen)) * 0.5);
+    if (/^(H1|H2|H3|STRONG|EM|SPAN)$/.test(el.tagName) && el.childElementCount === 0 && el.textContent?.trim()) add(cs.color, parseFloat(cs.fontSize) * 4);
+  }
+  // near-identical shades count as one colour
+  const out: { w: number; rgb: [number, number, number] }[] = [];
+  for (const { w, rgb } of Array.from(found.values()).sort((a, b) => b.w - a.w)) {
+    const same = out.find((o) => Math.hypot(o.rgb[0] - rgb[0], o.rgb[1] - rgb[1], o.rgb[2] - rgb[2]) < 48);
+    if (same) same.w += w; else out.push({ w, rgb });
+  }
+  // a vivid colour is what people call the site's colour; a dark navy used for text is not
+  const vivid = (o: { w: number; rgb: number[] }) => o.w * (Math.max(...o.rgb) - Math.min(...o.rgb));
+  return out.sort((a, b) => vivid(b) - vivid(a)).slice(0, 4).map((o) => `#${o.rgb.map((v) => v.toString(16).padStart(2, '0')).join('')}`);
+}
+
 export function collectLinksInPage(): { href: string; label: string }[] {
   const out = new Map<string, string>();
   const here = location.origin;

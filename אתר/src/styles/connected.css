@@ -1,0 +1,84 @@
+/* "Everything connects" (sections/sys/Connected.tsx). Sizes are design pixels of a 1496px picture: --u is one of them. */
+.cx { --u: min(100vw / 1496, 100svh / 1000); --o: #ff6800; position: relative; isolation: isolate; overflow: clip; background: #060606; color: #fff; direction: rtl; font-family: var(--f-head); }
+.cx i { font-style: normal; }
+.cx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* the frame: a drafting grid that fades behind the words, and two ribbed strips */
+.cx-grid { position: absolute; inset: 0; z-index: -1; --c: calc(85 * var(--u)); --g: rgba(255, 255, 255, .115);
+  background: linear-gradient(90deg, var(--g) 1px, transparent 1px) calc(40 * var(--u)) 0 / var(--c) 100%, linear-gradient(var(--g) 1px, transparent 1px) 0 calc(14 * var(--u)) / 100% var(--c);
+  mask: radial-gradient(48% 46% at 50% 22%, transparent 45%, #000 100%), linear-gradient(#000 45%, transparent 88%); mask-composite: intersect; }
+.cx-frame { position: absolute; inset: 0 calc(40 * var(--u)); z-index: -1; border-inline: 1px solid #1d1d1d; }
+.cx-strip { position: absolute; inset: calc(88 * var(--u)) 0 auto; height: calc(33 * var(--u)); z-index: 1; border-block: 1px solid #242424; background: repeating-linear-gradient(90deg, #202020 0 1px, #131313 1px calc(8.5 * var(--u))); }
+.cx-strip--end { inset: auto 0 0; }
+
+/* the words */
+.cx-head { position: absolute; inset: calc(166 * var(--u)) 0 auto; z-index: 3; text-align: center; pointer-events: none; }
+.cx-head a { pointer-events: auto; }
+.cx-pill { display: inline-block; margin: 0; padding: 0 calc(15 * var(--u)); font-size: max(13px, calc(17.5 * var(--u))); line-height: max(28px, calc(36 * var(--u))); border-radius: 99px; border: 1px solid #3c3a39; background: radial-gradient(50% 120% at 50% 50%, rgba(255, 77, 0, .42), transparent 78%), #131313; }
+.cx-title { margin: calc(15 * var(--u)) 0 0; font-family: inherit; font-family: var(--f-head); font-weight: 600; font-size: calc(70 * var(--u)); line-height: calc(84 * var(--u)); letter-spacing: -.02em; }
+.cx-title span { display: block; overflow: clip; }
+.cx-title i { display: block; }
+  .cx-text, .cx-btn { font-family: var(--f-he); }
+.cx-text { width: min(92vw, max(400px, calc(470 * var(--u)))); margin: calc(20 * var(--u)) auto 0; font-size: max(15px, calc(19 * var(--u))); line-height: 1.42; color: #d0d0d0; }
+.cx-word { white-space: pre; }
+.cx-btns { pointer-events: auto; display: flex; justify-content: center; gap: calc(13 * var(--u)); margin-top: calc(43 * var(--u)); }
+.cx-btn { display: grid; place-items: center; min-height: 50px; padding: 0 24px; border-radius: 99px; border: 1px solid #5c5c5c; background: rgba(6, 6, 6, .7); font-size: 16px; font-weight: 600; color: #fff; } .cx-btns { align-items: center; flex-wrap: wrap; }
+.cx-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (hover: hover) { .cx-btn { transition: background-color .2s, border-color .2s; } .cx-btn:hover { border-color: #fff; } }
+
+.cx-pic { position: relative; width: min(100%, calc(1496 * var(--u))); margin-inline: auto; }
+.cx-hold { position: relative; }
+@media (min-width: 1000px) and (prefers-reduced-motion: no-preference) { .cx-track { height: 310svh; } .cx-hold { position: sticky; top: 0; height: 100svh; display: grid; align-items: center; overflow: clip; } }
+
+/* the picture */
+.cx-stage { position: relative; width: 100%; direction: ltr; }
+.cx-fit { position: absolute; left: 0; top: 0; transform-origin: 0 0; transform: scale(var(--fit, 1)); }
+.cx-world { position: relative; transform-origin: 0 0; }
+.cx-lines { position: absolute; inset: 0; max-width: none; overflow: visible; fill: none; }
+.cx-line { stroke: #3d3c3b; stroke-width: 1; }
+.cx-comet { stroke: #ff5a14; stroke-width: 1.9; opacity: 0; }
+.cx-comet--tip { stroke: #ffb48c; }
+.cx-port { fill: #8d8a88; }
+.cx-port--0 { fill: #b9b7b5; }
+.cx-port--1 { fill: #ff8a52; }
+.cx-port--hub { fill: #a4603f; }
+.cx-ticks { stroke: #5a3423; }
+.cx-glow { position: absolute; width: 440px; height: 440px; margin: -220px 0 0 -220px; border-radius: 50%;
+  background: radial-gradient(closest-side, #a33707 0, #7e2b08 22%, #54200a 29%, #391809 36%, #241109 43%, #180d08 50%, #0f0907 59%, #0a0706 68%, rgba(6, 6, 6, 0) 82%); }
+/* painted flat at three times its size and only then turned in space, so the logo stays sharp up close */
+.cx-hub { position: absolute; width: 348px; height: 372px; transform-origin: 0 0; transform: scale(.33333); will-change: transform;
+  background: linear-gradient(#ffa06c 0, #d9500f 5%, #6a2609 12%, #25110a 20%, #1e120d 50%, #21110a 77%, #6e2809 88%, #d9500f 95%, #ffa06c 100%);
+  clip-path: path('M174 0q9 0 18 5l138 78q18 10 18 28v150q0 18-18 28l-138 78q-18 10-36 0l-138-78q-18-10-18-28v-150q0-18 18-28l138-78q9-5 18-5z'); }
+.cx-hub svg { width: 100%; height: 100%; }
+.cx-hub__name { font: 400 10px var(--f-wide); letter-spacing: .02em; fill: #fff; }
+
+.cx-card { position: absolute; display: flex; align-items: center; gap: 10px; padding: 0 8px; border: 1px solid #616260; border-radius: 6px; background: #454645; direction: rtl; }
+.cx-card__icon { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 5px; background: #2b2b2b; }
+.cx-card__icon svg { width: 20px; height: 20px; }
+.cx-i { width: 18px; fill: none; stroke: #e6e6e6; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.cx-card__t { flex: 1; min-width: 0; display: grid; font-size: 13px; line-height: 18.5px; white-space: nowrap; }
+.cx-card__t b { font-weight: 500; color: #fff; }
+.cx-card__t small { font-size: inherit; color: #d3d3d3; }
+.cx-spin { flex: none; width: 15px; height: 15px; fill: none; stroke: #ececec; stroke-width: 2.2; stroke-dasharray: 9 99; }
+.cx-ok { flex: none; width: 18px; height: 18px; margin-inline-end: 1px; fill: none; stroke: #ff7a3d; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.cx-card--out { border-color: #6a625e; }
+
+@media (max-width: 999px) {
+  .cx { padding: 104px 0 72px; } .cx-hold { position: static; }
+  .cx-strip { inset: 0 0 auto; height: 20px; }
+  .cx-strip--end { inset: auto 0 0; }
+  .cx-head { position: relative; inset: auto; padding: 0 20px; }
+  .cx-title { margin-top: 16px; font-size: clamp(38px, 11vw, 64px); line-height: 1.14; }
+  .cx-text { width: auto; max-width: 400px; margin-top: 14px; font-size: 16px; }
+  .cx-btns { gap: 12px; margin-top: 40px; padding-inline: 20px; }
+  .cx-stage { width: min(100%, 460px); margin: 52px auto 0; }
+  .cx-grid { --c: 56px; background-position: calc(50% - 28px) 0, 0 0; mask: linear-gradient(transparent 32%, #000 60%, transparent 95%); }
+  .cx-frame { inset: 0 16px; }
+  .cx-pill { padding-inline: 14px; }
+  .cx-card { gap: 7px; padding: 0 7px; }
+  .cx-card__icon { width: 30px; height: 30px; }
+  .cx-card__t { font-size: 12.5px; letter-spacing: -.01em; }
+  .cx-spin { width: 13px; height: 13px; }
+  .cx-ok { width: 15px; height: 15px; }
+}
+@media (min-width: 600px) and (max-width: 999px) { .cx-stage { width: 640px; } }

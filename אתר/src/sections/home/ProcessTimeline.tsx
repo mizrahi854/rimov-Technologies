@@ -1,6 +1,6 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { GlassDefs, GlassObject } from './GlassObjects'
-import { useCopy } from '../../data/live-copy'
+import { useCopy, type Copy } from '../../data/live-copy'
 import { RMark } from '../../components/RMark'
 import { ArrowLeft } from '../../components/Icons'
 import { scrollToHash } from '../../components/Transition'
@@ -14,9 +14,10 @@ import { prefersReducedMotion } from '../../lib/gsap'
   so a phone gets the same line and the same motion, just narrower. The line leaves through the bottom into About.
   Reduced motion: the whole line is drawn and every step is lit.
 */
-export function ProcessTimeline() {
+export function ProcessTimeline({ steps: own, title = <>מרעיון להשקה,<br />צעד אחר צעד.</>, text = 'צוות אחד מהשיחה הראשונה ועד יום ההשקה. שלבים ברורים, בלי הפתעות.' }: { steps?: Copy['steps']; title?: ReactNode; text?: string }) {
   const root = useRef<HTMLElement>(null)
-  const { steps } = useCopy()
+  const copy = useCopy()
+  const steps = own ?? copy.steps
   const svg = useRef<SVGSVGElement>(null)
   const [d, setD] = useState('')
   const lens = useRef<number[]>([])
@@ -98,8 +99,8 @@ export function ProcessTimeline() {
       <div className="wrap pp-wrap">
         <header className="pp-head-copy">
           <p className="pp-eyebrow en" data-rv="text"><RMark />Process</p>
-          <h2 className="pp-title" id="pp-title" data-rv="title">מרעיון להשקה,<br />צעד אחר צעד.</h2>
-          <p className="pp-sub" data-rv="text">צוות אחד מהשיחה הראשונה ועד יום ההשקה. שלבים ברורים, בלי הפתעות.</p>
+          <h2 className="pp-title" id="pp-title" data-rv="title">{title}</h2>
+          <p className="pp-sub" data-rv="text">{text}</p>
           <a className="pp-link" href="#contact" onClick={(e) => { e.preventDefault(); scrollToHash('#contact') }} data-rv="text">
             בואו נתחיל לעבוד<ArrowLeft />
           </a>

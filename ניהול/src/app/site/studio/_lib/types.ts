@@ -37,6 +37,8 @@ export interface Comp {
   templateId: string;
   slots: Record<string, { captureId: string; crop: Crop }>;
   selected: boolean;
+  /** plate colour (#rrggbb) for templates with a free background; missing = taken from the site */
+  background?: string;
 }
 
 export interface JobDto {
@@ -50,6 +52,8 @@ export interface JobDto {
   overview: Partial<Record<Device, { width: number; height: number; scale: number; pageHeight: number }>>;
   overviewUrls: Partial<Record<Device, string>>;
   links: { href: string; label: string }[];
+  /** the site's own colours, the main one first */
+  colors?: string[];
   compositions: Comp[];
 }
 
@@ -61,6 +65,10 @@ export interface TemplateMeta {
   screens: { id: string; kind: DeviceKind }[];
   /** made by a user from their own photo (can be deleted) */
   custom?: boolean;
+  /** the background colour can be chosen */
+  plate?: boolean;
+  /** starts on the plain studio grey rather than the site's colour */
+  grey?: boolean;
 }
 
 export interface RecentJob {
@@ -73,6 +81,8 @@ export interface RecentJob {
   thumb: string;
 }
 
+/** The plain studio grey. */
+export const GREY = '#c9cacd';
 export const DEFAULT_CROP: Crop = { x: 0.5, y: 0, zoom: 1 };
 export const deviceOf = (k: DeviceKind): Device => (k === 'laptop' ? 'desktop' : 'mobile');
 export const SCREEN_ASPECT: Record<DeviceKind, number> = { laptop: 1.6, phone: 390 / 844 };

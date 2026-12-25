@@ -88,10 +88,10 @@ const SWIPE = '(max-width: 760px)'
   Not a price list: there are no prices, periods or hour quotas here. The button carries the project type and the plan
   into the contact form. The old #care anchor still lands here.
 */
-export function Plans() {
+export function Plans({ initial = 'site' }: { initial?: ProjectType }) {
   const { plans, plansHead } = useCopy()
   const root = useRef<HTMLElement>(null)
-  const [type, setType] = useState<ProjectType>('site')
+  const [type, setType] = useState<ProjectType>(initial)
   const [active, setActive] = useState<PlanKey>('growth')
   const deck = useRef<HTMLUListElement>(null)
   const landing = useRef(0)

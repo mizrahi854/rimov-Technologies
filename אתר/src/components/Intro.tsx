@@ -44,6 +44,7 @@ export function Intro() {
         .to('.intro__stage', { y: -14, opacity: 0, duration: 0.3, ease: 'power2.in' }, 0.85)
         .add(() => resolveIntro(), 0.95)
         .to('.intro__paper', { opacity: 0, duration: 0.4, ease: 'power2.out' }, 1)
+      tl.timeScale(1.8) // a glance, not a wait: the page is open after about half a second
     }, el)
     return () => { ctx.revert(); document.documentElement.classList.remove('is-intro'); lenis?.start() }
   }, [on])

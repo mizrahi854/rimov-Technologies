@@ -1,0 +1,21 @@
+/* RIMOV: המשתנים של האתר. להעתיק ל-:root. */
+:root {
+  --o: #ff6800; --brand: #ff5500; --brand-ink: #c23b00;
+  --red-1: #c9281a; --red-2: #ff3b20; --red-3: #ff7a35;
+  --black: #0a0a0b; --black-2: #2a292c;
+  --ink: #17191f; --ink-2: #4a4d57; --ink-3: #6d707a;
+  --bg: #f3f4f6; --bg-2: #fafafa; --line: #e8e8ec;
+  --violet: #7350f2; --violet-2: #cdc1ff; --star: #ffc62b;
+
+  --f-head: 'Rubik Variable', 'Heebo', Arial, sans-serif;
+  --f-text: 'Heebo', 'Arial Hebrew', Arial, sans-serif;
+
+  --h1: clamp(33px, 5vw, 78px); --h2: clamp(36px, 5vw, 78px); --body: clamp(16px, 1.25vw, 19px);
+
+  --gutter: clamp(20px, 4.2vw, 60px); --sec: clamp(76px, 10vw, 156px); --max: 1320px;
+  --r-card: 26px; --r-sheet: clamp(30px, 4.2vw, 64px);
+
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --shadow-card: inset 0 0 0 1px #e8e8ec, 0 26px 44px -26px rgba(28, 30, 50, .26);
+  --shadow-sheet: 0 -30px 60px -30px rgba(24, 24, 40, .16);
+}

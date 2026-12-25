@@ -2,7 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { scrollToHash, TLink } from '../../components/Transition'
 import { SERVICE_LINK } from '../../data/content-links'
 import { LiquidCta } from '../../components/LiquidCta'
-import { prefersReducedMotion } from '../../lib/gsap'
+import { prefersReducedMotion, ScrollTrigger } from '../../lib/gsap'
+import { useGsap } from '../../lib/useGsap'
 import { queueRefresh } from '../../lib/reveal'
 import { liveWhileVisible } from '../../lib/tilt'
 import { SERVICE_LEAD, type ProjectType, type ServiceKey } from '../../data/home'
@@ -10,7 +11,6 @@ import { useCopy } from '../../data/live-copy'
 
 /** which side of the plans switch each service belongs to (care fits both: the switch stays where it is) */
 const TYPE: Partial<Record<ServiceKey, ProjectType>> = { site: 'site', landing: 'site', store: 'site', crm: 'system', app: 'system' }
-const STEP = 8000 // how long each service stays open while the section plays by itself
 
 /** Card button: pre-fills the contact form with the service and scrolls there. */
 function ask(what: string) {
@@ -29,7 +29,7 @@ function plansFor(k: ServiceKey) {
   Our services, as one accordion: a milky capsule per service, the open one a charcoal card.
   Every open panel has the same height (the tallest one, measured), and all heights move on one curve, so the list keeps
   its total height: the page under it never shifts, and the row under the cursor stays under the cursor.
-  It plays by itself with a mouse-driven screen until the first sign of interest (hover, focus, press), then never again.
+  With a mouse, the scroll walks down the list until the first sign of interest (hover, focus, press), then never again.
 */
 export function ServicesAccordion() {
   const { services } = useCopy()
@@ -37,13 +37,11 @@ export function ServicesAccordion() {
   const list = useRef<HTMLOListElement>(null)
   const [open, setOpen] = useState(0)
   const [more, setMore] = useState(false)
-  const [auto, setAuto] = useState(false)
-  const [live, setLive] = useState(false)
   const intent = useRef(0)
   const touched = useRef(false)
 
   const show = useCallback((i: number) => { setMore(false); setOpen(i) }, [])
-  const stop = () => { touched.current = true; setAuto(false) }
+  const stop = () => { touched.current = true }
 
   // one shared height for the open panel
   useLayoutEffect(() => {
@@ -65,16 +63,15 @@ export function ServicesAccordion() {
     return () => ro.disconnect()
   }, [])
 
-  useEffect(() => liveWhileVisible(root.current!, (on) => {
-    setLive(on)
-    // only where there is a mouse: on a phone the list would move under the reader's thumb
-    if (on && !touched.current && !prefersReducedMotion() && matchMedia('(hover: hover) and (pointer: fine)').matches) setAuto(true)
-  }), [])
-  useEffect(() => {
-    if (!auto || !live) return
-    const t = window.setTimeout(() => show((open + 1) % services.length), STEP)
-    return () => clearTimeout(t)
-  }, [auto, live, open, show, services.length])
+  useEffect(() => liveWhileVisible(root.current!), [])
+  // only where there is a mouse: on a phone the list would move under the reader's thumb
+  useGsap(root, () => {
+    if (prefersReducedMotion() || !matchMedia('(hover: hover) and (pointer: fine)').matches) return
+    ScrollTrigger.create({
+      trigger: list.current!, start: 'top 55%', end: 'bottom 62%',
+      onUpdate: ({ progress }) => { if (!touched.current) show(Math.min(services.length - 1, Math.floor(progress * services.length))) },
+    })
+  }, [])
   useEffect(() => () => clearTimeout(intent.current), [])
 
   const pick = (i: number, row: HTMLElement) => {
@@ -106,11 +103,6 @@ export function ServicesAccordion() {
           <p className="shd__eyebrow en" data-rv="text"><i aria-hidden="true" />Services</p>
           <h2 className="sa__title" id="sa-title" data-rv="title">פתרונות דיגיטליים. <strong>בהתאמה מדויקת לעסק שלכם.</strong></h2>
           <p className="sa__text" data-rv="text">ממחקר ואפיון ועד לעיצוב, פיתוח והשקה. אנחנו יוצרים אתרים, מערכות ומוצרים דיגיטליים שנבנים סביב העסק, האנשים והדרך שבה הם עובדים.</p>
-          {auto && (
-            <button type="button" className="sa__pause" onClick={stop} aria-label="עצירת המעבר האוטומטי בין השירותים">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>
-            </button>
-          )}
         </div>
 
         <ol className="sa__list" ref={list}>
@@ -145,7 +137,6 @@ export function ServicesAccordion() {
                     <button type="button" className="sa__toggle" aria-expanded={on && more} onClick={expand}>{on && more ? 'להציג פחות' : `עוד ${rest} תחומים`}</button>
                   </div>
                 </div>
-                {on && auto && live && <i className="sa__time" aria-hidden="true" style={{ animationDuration: `${STEP}ms` }} />}
               </li>
             )
           })}

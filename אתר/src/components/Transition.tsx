@@ -8,13 +8,20 @@ const TransitionCtx = createContext<Ctx>({ go: () => {} })
 
 export const HEADER_OFFSET = 96
 
+/** Where an element sits in the page, free of any scroll-driven transform on it or around it. */
+function pageTop(el: HTMLElement) {
+  let y = 0
+  for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) y += n.offsetTop
+  return y
+}
+
 export function scrollToHash(hash: string, smooth = true) {
   const id = decodeURIComponent(hash.replace(/^#/, ''))
   if (!id) return false
   const el = document.getElementById(id)
   if (!el) return false
   // pinned scenes publish the scroll position where their content is settled
-  const top = el.dataset.scrollTop ? Number(el.dataset.scrollTop) : el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET
+  const top = el.dataset.scrollTop ? Number(el.dataset.scrollTop) : pageTop(el) - HEADER_OFFSET
   window.scrollTo({ top: Math.max(0, top), behavior: smooth && !prefersReducedMotion() ? 'smooth' : 'auto' })
   if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1')
   el.focus({ preventScroll: true })

@@ -4,11 +4,14 @@
 import { ArrowDownToLine, Crop as CropIcon, ImagePlus, Loader2, Plus, Repeat2, Trash2, Upload, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { StudioError, deleteCustomTemplate, templatePreviewUrl, uploadCapture } from '../_lib/api';
-import { switchTemplate } from '../_lib/compose-plan';
-import { DEFAULT_CROP, SCREEN_ASPECT, deviceOf, errText, type Capture, type Comp, type JobDto, type TemplateMeta } from '../_lib/types';
+import { withTemplate } from '../_lib/compose-plan';
+import { DEFAULT_CROP, GREY, SCREEN_ASPECT, deviceOf, errText, type Capture, type Comp, type JobDto, type TemplateMeta } from '../_lib/types';
 import { CropTool } from './CropTool';
 import { TemplateMaker } from './TemplateMaker';
 import { useMockupPreview } from './preview';
+
+/** Plates that suit most sites; the first choice is always the site's own colour. */
+const PLATES = ['#f5b83d', '#ff5a1f', '#d8c3a5', '#2458e6', '#cdc1ff', '#1f6b4f', '#24345f', '#1b1b1f'];
 
 const KIND_LABEL = { laptop: 'מקבוק', phone: 'אייפון' } as const;
 
@@ -26,6 +29,7 @@ export function Editor({
   busy: string | null;
 }) {
   const tpl = templates.find((t) => t.id === comp.templateId)!;
+  const [main, ...siteMore] = job.colors ?? [];
   const { url, loading, error } = useMockupPreview(job.id, comp, 160);
   const [pickFor, setPickFor] = useState<string | null>(null);
   const [cropFor, setCropFor] = useState<string | null>(null);
@@ -86,10 +90,10 @@ export function Editor({
                       key={t.id}
                       className="mk-tplthumb"
                       aria-pressed={t.id === comp.templateId}
-                      onClick={() => onChange({ ...comp, templateId: t.id, slots: switchTemplate(job, tpl, t, comp.slots) })}
+                      onClick={() => onChange(withTemplate(job, comp, tpl, t))}
                       title={t.name}
                     >
-                      <img src={templatePreviewUrl(t.id)} alt={t.name} loading="lazy" />
+                      <img src={templatePreviewUrl(t.id)} alt={t.name} loading="lazy" data-tall={t.height > t.width || undefined} />
                     </button>
                   );
                   if (!t.custom) return btn;
@@ -105,7 +109,7 @@ export function Editor({
                           try { await deleteCustomTemplate(t.id); } catch { return; }
                           if (t.id === comp.templateId) {
                             const first = templates.find((x) => x.id !== t.id)!;
-                            onChange({ ...comp, templateId: first.id, slots: switchTemplate(job, tpl, first, comp.slots) });
+                            onChange(withTemplate(job, comp, tpl, first));
                           }
                           onTemplates((ts) => ts.filter((x) => x.id !== t.id));
                         }}
@@ -119,6 +123,31 @@ export function Editor({
                 </button>
               </div>
             </section>
+
+            {tpl.plate && (
+              <section>
+                <h3>צבע רקע</h3>
+                <div className="mk-plates">
+                  <button className="mk-btn mk-btn--sm mk-btn--ghost" aria-pressed={comp.background === GREY} onClick={() => onChange({ ...comp, background: GREY })}>אפור</button>
+                  {/* sessions scanned before the site's colours were saved take the strongest colour of the picture */}
+                  <button className="mk-btn mk-btn--sm mk-btn--ghost" aria-pressed={comp.background === main} onClick={() => onChange({ ...comp, background: main })}>
+                    {main && <i className="mk-plate__dot" style={{ background: main }} aria-hidden />}הצבע הראשי מהאתר
+                  </button>
+                </div>
+                <div className="mk-plates">
+                  {siteMore.map((c) => (
+                    <button key={c} className="mk-plate" style={{ background: c }} title="עוד צבע מהאתר" aria-label={`צבע מהאתר ${c}`} aria-pressed={comp.background === c} onClick={() => onChange({ ...comp, background: c })} />
+                  ))}
+                  {PLATES.filter((c) => !job.colors?.includes(c)).map((c) => (
+                    <button key={c} className="mk-plate" style={{ background: c }} aria-label={`רקע ${c}`} aria-pressed={comp.background === c} onClick={() => onChange({ ...comp, background: c })} />
+                  ))}
+                  <label className="mk-plate mk-plate--own" title="צבע אחר">
+                    <Plus size={14} aria-hidden />
+                    <input type="color" aria-label="צבע רקע אחר" value={comp.background ?? '#f5b83d'} onChange={(e) => onChange({ ...comp, background: e.target.value })} />
+                  </label>
+                </div>
+              </section>
+            )}
 
             <section>
               <h3>מסכים</h3>
@@ -160,7 +189,7 @@ export function Editor({
           onClose={() => setMaking(false)}
           onCreated={(t) => {
             onTemplates((ts) => [...ts, t]);
-            onChange({ ...comp, templateId: t.id, slots: switchTemplate(job, tpl, t, comp.slots) });
+            onChange(withTemplate(job, comp, tpl, t));
             setMaking(false);
           }}
         />

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { clampCrop, composeMockup, composeWith, type SlotInput } from '@/studio/engine/compose';
+import { clampCrop, composeMockup, composeWith, isHex, type SlotInput } from '@/studio/engine/compose';
 import { rawAssets } from '@/studio/engine/templates';
 import { findTemplate, loadCustomAssets } from '@/studio/server/custom-templates';
 import { bad, studioUser, unauthorized } from '@/studio/server/auth';
@@ -19,6 +19,7 @@ interface Body {
   scale?: number;
   format?: 'png' | 'webp';
   persist?: boolean;
+  background?: string;
 }
 
 /**
@@ -50,23 +51,24 @@ export async function POST(req: NextRequest) {
     }
   }
 
+  const background = isHex(body.background) ? body.background : undefined;
   // Built-in templates ship their assets; the ones users made are loaded from storage.
   const build = async (scale: number, format: 'png' | 'webp', quality: number) =>
     'custom' in tpl || !isBuiltIn(tpl.id)
       ? composeWith(tpl, await loadCustomAssets(tpl.id), slots, { scale, format, quality })
-      : composeMockup(tpl.id, slots, { scale, format, quality });
+      : composeMockup(tpl.id, slots, { scale, format, quality, background });
 
   try {
     if (body.persist) {
       const format = body.format === 'webp' ? 'webp' : 'png';
-      const scale = Math.min(5, Math.max(1, Number(body.scale) || 3));
+      const scale = Math.min(tpl.plate ? 2400 / tpl.width : 5, Math.max(1, Number(body.scale) || 3));
       const image = await build(scale, format, 95);
       const path = `jobs/${job.id}/renders/${newId()}.${format}`;
       await putFile(path, image);
       const urls = await urlsFor([path]);
       return NextResponse.json({ url: urls[path], path, bytes: image.length, width: Math.round(tpl.width * scale), height: Math.round(tpl.height * scale), mime: mimeOf(path) });
     }
-    const scale = Math.min(2.2, Math.max(0.8, Number(body.scale) || 1.5));
+    const scale = Math.min(tpl.height > 900 ? 0.9 : 2.2, Math.max(0.8, Number(body.scale) || 1.5));
     const image = await build(scale, 'webp', 84);
     return new NextResponse(new Uint8Array(image), { headers: { 'Content-Type': 'image/webp', 'Cache-Control': 'no-store' } });
   } catch (e) {

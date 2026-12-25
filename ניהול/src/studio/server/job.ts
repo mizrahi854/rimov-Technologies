@@ -23,6 +23,8 @@ export interface SavedComposition {
   templateId: string;
   slots: Record<string, { captureId: string; crop: Crop }>;
   selected: boolean;
+  /** plate colour for cut-out templates; missing = taken from the site */
+  background?: string;
 }
 
 export interface JobFile {
@@ -35,6 +37,8 @@ export interface JobFile {
   overview: Partial<Record<DeviceName, { width: number; height: number; scale: number; pageHeight: number }>>;
   sections: { id: string; device: DeviceName; label: string; y: number; blockHeight: number; kind: string; score: number; captureId: string }[];
   links: { href: string; label: string }[];
+  /** the site's own colours, the main one first (sessions from before 2026-12-25 have none) */
+  colors?: string[];
   compositions: SavedComposition[];
 }
 

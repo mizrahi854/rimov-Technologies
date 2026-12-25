@@ -20,8 +20,7 @@
 .home .pill { display: inline-flex; align-items: center; justify-content: center; gap: 14px; min-height: 56px; padding-inline: 30px; border-radius: 99px; font-weight: 700; font-size: 17px; white-space: nowrap; transition: transform .25s var(--ease-out), background-color .25s var(--ease-out), color .25s var(--ease-out), border-color .25s var(--ease-out); }
 .home .pill svg { width: 18px; height: 18px; }
 .home .pill:active { transform: scale(.97); }
-.home .pill--orange { background: var(--o); color: #120a05; padding-inline-end: 10px; }
-.home .pill--orange:hover { background: #ff6a1f; }
+.home .pill--orange { padding-inline-end: 10px; }
 .home .pill__dot { width: 38px; height: 38px; border-radius: 50%; background: #120a05; color: var(--o); display: grid; place-items: center; transition: transform .3s var(--ease-out); }
 .home .pill:hover .pill__dot { transform: rotate(-45deg); }
 .home .pill--line { border: 1.5px solid var(--tx); font-weight: 500; }
@@ -47,13 +46,12 @@
 
 .lh__stage { position: relative; flex: 1; width: 100%; min-height: 340px; display: grid; place-items: center; margin-top: 8px; padding-bottom: 56px; }
 .lh__art { position: relative; z-index: 1; width: min(520px, 74vw, 52vh); pointer-events: none; }
-.lh.is-live .lh__art picture { animation: lh-float 9s ease-in-out infinite; }
 .lh__art img { width: 100%; filter: drop-shadow(0 40px 46px rgba(255, 85, 0, .22)); }
-@keyframes lh-float { 50% { transform: translateY(-14px) rotate(3deg); } }
 
 .lh__orbit { position: absolute; inset-inline: 0; top: 50%; translate: 0 -50%; direction: ltr; overflow: hidden; padding-block: 24px; -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
 .lh__track { display: flex; width: max-content; }
-.lh.is-live .lh__track { animation: lh-roll 46s linear infinite; }
+.lh { view-timeline: --lh; }
+.lh__track { animation: lh-roll 1ms linear both; animation-timeline: --lh; }
 .lh__track ul { display: flex; gap: 16px; padding-right: 16px; }
 .lh__track li { direction: rtl; display: inline-flex; align-items: center; gap: 12px; height: 68px; padding-inline: 26px; border-radius: 99px; background: #fff; box-shadow: var(--card-shadow); font-weight: 500; white-space: nowrap; }
 .lh__track svg { width: 24px; height: 24px; color: var(--o); }
@@ -89,3 +87,6 @@
   .lh__art { width: 72vw; max-width: 340px; }
   .lh__track li { height: 54px; padding-inline: 18px; font-size: 15px; }
 }
+
+/* the main button is deep black with an orange dot: black text on orange read badly */
+.pill.pill--orange { background: #141414; color: #fff; } .pill.pill--orange .pill__dot { background: var(--brand-accent); color: #fff; }

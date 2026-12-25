@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { gsap, MQ_DESKTOP, MQ_MOBILE } from '../../lib/gsap'
 import { useGsap } from '../../lib/useGsap'
 import { RMark } from '../../components/RMark'
@@ -15,6 +15,13 @@ const SHOTS: Shot[] = [
   { key: 'reports', label: 'דוחות ונתונים', src: '/media/home/robot/reports.webp', w: 998, h: 626, side: 'l', alt: 'המחשת ממשק: דוחות ונתונים' },
   { key: 'custom', label: 'מערכות מותאמות אישית', src: '/media/home/robot/custom-systems.webp', w: 1447, h: 936, side: 'l', alt: 'המחשת ממשק: מערכת מותאמת אישית' },
 ]
+
+/** The points of light travel along the lines at the pace of the scroll. */
+const sparks = (tl: gsap.core.Timeline, els: Element[], at: number, len: number) => els.forEach((el, i) => {
+  const t = at + i * len * 0.05
+  tl.fromTo(el, { offsetDistance: '0%' }, { offsetDistance: '100%', duration: len * 0.6, ease: 'sine.inOut' }, t)
+    .fromTo(el, { opacity: 0 }, { opacity: 1, duration: len * 0.08 }, t).to(el, { opacity: 0, duration: len * 0.08 }, t + len * 0.55)
+})
 
 type Wire = { d: string; len: number }
 
@@ -34,7 +41,7 @@ function at(el: HTMLElement, stage: HTMLElement) {
   the full width of the frame. Two pairs of illustrations open above it and two beside its head, never over it.
   The illustrations are images of interfaces: examples, not client data, and the section says so.
 */
-export function RobotConnected() {
+export function RobotConnected({ title, text }: { title?: ReactNode; text?: string }) {
   const root = useRef<HTMLElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const [wires, setWires] = useState<Record<string, Wire>>({})
@@ -116,7 +123,7 @@ export function RobotConnected() {
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: {
-          trigger: q('.rb2__track')[0], start: 'top 70%', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true,
+          trigger: q('.rb2__track')[0], start: 'top 70%', end: 'bottom bottom', scrub: 0.4, invalidateOnRefresh: true,
           onUpdate: (s) => st.classList.toggle('is-live', s.progress > 0.9),
         },
       })
@@ -139,19 +146,19 @@ export function RobotConnected() {
             { x: 0, y: 0, z: 0, scale: 1, autoAlpha: 1, duration: 1.15, ease: 'power3.out', immediateRender: true }, t + 0.2)
           .fromTo(q(`.rb2__end--${key}`), { scale: 0 }, { scale: 1, duration: 0.3 }, t + 0.9)
       })
-      tl.set({}, {}, 10)
+      sparks(tl, q('.rb2__spark'), 8.6, 3.4)
     })
     mm.add(MQ_MOBILE, () => {
       // the same composition and the same hold as desktop, scaled down: the robot resolves as the section arrives, the stage
       // stays on screen, and the lines grow out of it one at a time with the illustrations travelling out along them;
-      // once all eight are out, the points of light start running along the lines
+      // once all eight are out, points of light travel along the lines
       if (!ready) return
       const st = stage.current!
       const fig = q('.rb2__fig')[0] as HTMLElement
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
         scrollTrigger: {
-          trigger: q('.rb2__track')[0], start: 'top 60%', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true,
+          trigger: q('.rb2__track')[0], start: 'top 60%', end: 'bottom bottom', scrub: 0.4, invalidateOnRefresh: true,
           onUpdate: (s) => st.classList.toggle('is-live', s.progress > 0.9),
         },
       })
@@ -172,7 +179,7 @@ export function RobotConnected() {
             { x: 0, y: 0, z: 0, scale: 1, autoAlpha: 1, duration: 0.8, ease: 'power3.out', immediateRender: true }, t + 0.15)
           .fromTo(q(`.rb2__end--${key}`), { scale: 0 }, { scale: 1, duration: 0.2 }, t + 0.6)
       })
-      tl.set({}, {}, 6)
+      sparks(tl, q('.rb2__spark'), 5.3, 2.2)
     })
   }, [ready])
 
@@ -181,8 +188,8 @@ export function RobotConnected() {
       <div className="rb2__frame on-dark">
         <header className="rb2__head">
           <p className="shd__eyebrow en"><i aria-hidden="true" />Connected systems</p>
-          <h2 className="shd__title" id="rb2-title">כשהכל בעסק <strong>מתחבר.</strong></h2>
-          <p className="rb2__sub">לידים, לקוחות, משימות ונתונים שעוברים ממקום למקום בלי העתקה ידנית. אנחנו בונים את החיבורים האלה, כך שהעסק עובד כמו מערכת אחת.</p>
+          <h2 className="shd__title" id="rb2-title">{title ?? <>כשהכל בעסק <strong>מתחבר.</strong></>}</h2>
+          <p className="rb2__sub">{text ?? 'לידים, לקוחות, משימות ונתונים שעוברים ממקום למקום בלי העתקה ידנית. אנחנו בונים את החיבורים האלה, כך שהעסק עובד כמו מערכת אחת.'}</p>
         </header>
         <div className="rb2__track">
           <div className="rb2__stage" ref={stage}>
@@ -198,8 +205,8 @@ export function RobotConnected() {
                 <path key={sh.key} className={`rb2__wire rb2__wire--${sh.key}`} d={wires[sh.key].d} style={{ strokeDasharray: wires[sh.key].len }} />
               ))}
             </svg>
-            {SHOTS.map((sh, i) => wires[sh.key] && (
-              <span key={sh.key} className={`rb2__spark rb2__end--${sh.key}`} style={{ offsetPath: `path('${wires[sh.key].d}')`, animationDelay: `${i * -0.61}s` }} aria-hidden="true" />
+            {SHOTS.map((sh) => wires[sh.key] && (
+              <span key={sh.key} className={`rb2__spark rb2__end--${sh.key}`} style={{ offsetPath: `path('${wires[sh.key].d}')` }} aria-hidden="true" />
             ))}
 
             <div className="rb2__figbox">

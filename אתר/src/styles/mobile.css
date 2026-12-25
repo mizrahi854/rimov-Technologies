@@ -1,0 +1,36 @@
+/*
+  The phone, as a design of its own: cards that pile up under the thumb, an action bar within its reach, answers to the
+  touch, and room for the notch and the home bar. Loaded last. Rules behind it: סקילים/4-התאמה-למובייל.
+*/
+@media (max-width: 760px) {
+  /* a long list of cards becomes one deck: each card slides over the one before it */
+  .y-cards > .y-card, .y-mods > .y-mod { position: sticky; top: calc(84px + var(--d, 0) * 11px); box-shadow: inset 0 0 0 1px #e9e9ee, 0 -18px 36px -22px rgba(24, 24, 40, .22); }
+  :is(.y-cards, .y-mods) > :nth-child(2) { --d: 1; } :is(.y-cards, .y-mods) > :nth-child(3) { --d: 2; } :is(.y-cards, .y-mods) > :nth-child(4) { --d: 3; } :is(.y-cards, .y-mods) > :nth-child(5) { --d: 4; }
+
+  /* nothing smaller than 13px, nothing to tap under 44px */
+  .en.lh__eyebrow, .shd__eyebrow, .pp-eyebrow, .ab3-tools__label, .lg-eyebrow, .lg-toc > p, .rb2__note, .gf-kind .en, .gf-flag, .plans__nav button { font-size: 13px; }
+  button.nvs__pause, button.nvs__replay { min-height: 44px; }
+  .site-footer li > a, .y-note a, .px-facts a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+/* the bar at the thumb: comes when you scroll back up, never covers what you are reading on the way down */
+.dock { display: none; }
+@media (max-width: 760px) {
+  .dock { position: fixed; z-index: 79; bottom: calc(14px + env(safe-area-inset-bottom)); inset-inline: 74px 14px; display: flex; gap: 8px; transition: transform .42s var(--ease-out), visibility 0s; }
+  .dock[data-on='false'] { transform: translateY(calc(100% + 40px)); visibility: hidden; transition: transform .28s cubic-bezier(.4, 0, 1, 1), visibility 0s .28s; }
+  .dock a { display: flex; align-items: center; justify-content: center; gap: 10px; height: 52px; border-radius: 99px; color: #fff; background: linear-gradient(#2c2b2f, #0a0a0b 62%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 14px 28px -10px rgba(10, 10, 20, .5); font-weight: 600; font-size: 16px; }
+  .dock__wa { flex: 1; } .dock__wa svg { width: 22px; height: 22px; color: #ff7a35; } .dock__tel { flex: none; width: 52px; } .dock__tel svg { width: 22px; height: 22px; }
+  .a11y-fab { bottom: calc(16px + env(safe-area-inset-bottom)); }
+}
+
+/* a finger gets an answer at once, without the grey flash */
+@media (hover: none) {
+  a, button, summary, label { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  :is(.dock a, .px-next__a, .px-back, .gf, .y-card, .bl-row button, .fq2__item button, .site-footer a) { transition-property: scale, background-color, color; transition-duration: .18s; }
+  :is(.dock a, .px-next__a, .px-back, .bl-row button, .fq2__item button):active { scale: .97; }
+}
+
+/* the notch, in both directions */
+@media (max-width: 1100px) { :root { --gutter: max(32px, env(safe-area-inset-left), env(safe-area-inset-right)); } }
+@media (max-width: 640px) { :root { --gutter: max(20px, env(safe-area-inset-left), env(safe-area-inset-right)); } }
+@media (prefers-reduced-motion: reduce) { .dock, .dock[data-on='false'] { transition: none; } }
