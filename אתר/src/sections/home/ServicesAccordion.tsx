@@ -5,7 +5,8 @@ import { LiquidCta } from '../../components/LiquidCta'
 import { prefersReducedMotion } from '../../lib/gsap'
 import { queueRefresh } from '../../lib/reveal'
 import { liveWhileVisible } from '../../lib/tilt'
-import { SERVICES, SERVICE_LEAD, type ProjectType, type ServiceKey } from '../../data/home'
+import { SERVICE_LEAD, type ProjectType, type ServiceKey } from '../../data/home'
+import { useCopy } from '../../data/live-copy'
 
 /** which side of the plans switch each service belongs to (care fits both: the switch stays where it is) */
 const TYPE: Partial<Record<ServiceKey, ProjectType>> = { site: 'site', landing: 'site', store: 'site', crm: 'system', app: 'system' }
@@ -31,6 +32,7 @@ function plansFor(k: ServiceKey) {
   It plays by itself with a mouse-driven screen until the first sign of interest (hover, focus, press), then never again.
 */
 export function ServicesAccordion() {
+  const { services } = useCopy()
   const root = useRef<HTMLElement>(null)
   const list = useRef<HTMLOListElement>(null)
   const [open, setOpen] = useState(0)
@@ -70,9 +72,9 @@ export function ServicesAccordion() {
   }), [])
   useEffect(() => {
     if (!auto || !live) return
-    const t = window.setTimeout(() => show((open + 1) % SERVICES.length), STEP)
+    const t = window.setTimeout(() => show((open + 1) % services.length), STEP)
     return () => clearTimeout(t)
-  }, [auto, live, open, show])
+  }, [auto, live, open, show, services.length])
   useEffect(() => () => clearTimeout(intent.current), [])
 
   const pick = (i: number, row: HTMLElement) => {
@@ -112,7 +114,7 @@ export function ServicesAccordion() {
         </div>
 
         <ol className="sa__list" ref={list}>
-          {SERVICES.map((s, i) => {
+          {services.map((s, i) => {
             const on = i === open, rest = s.areas.length - SERVICE_LEAD
             return (
               <li

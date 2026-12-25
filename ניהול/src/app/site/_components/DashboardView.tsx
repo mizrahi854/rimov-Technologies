@@ -182,9 +182,9 @@ export function DashboardView({ data }: { data: Dashboard }) {
         <section className={`${L ? 'dash__wide' : 'dash__half'} rise`} aria-label="קיצורי דרך">
           <div className="shortcuts">
             {can.content(data.role) && <Link href="/site/projects/new" className="g shortcut"><i><FolderPlus size={18} aria-hidden /></i>הוספת פרויקט</Link>}
-            {can.content(data.role) && <Link href="/site/services" className="g shortcut"><i><Sparkles size={18} aria-hidden /></i>עריכת שירות</Link>}
+            {can.content(data.role) && <Link href="/site/content/plans" className="g shortcut"><i><Sparkles size={18} aria-hidden /></i>עריכת מסלולים</Link>}
             {can.leads(data.role) && <Link href="/site/leads?new=1" className="g shortcut"><i><Plus size={18} aria-hidden /></i>פנייה חדשה</Link>}
-            {can.content(data.role) && <Link href="/site/pages" className="g shortcut"><i><PencilLine size={18} aria-hidden /></i>עריכת עמודים</Link>}
+            {can.content(data.role) && <Link href="/site/content/home" className="g shortcut"><i><PencilLine size={18} aria-hidden /></i>עריכת דף הבית</Link>}
           </div>
           {can.content(data.role) && (
             <p className="note" style={{ marginTop: 12 }}>

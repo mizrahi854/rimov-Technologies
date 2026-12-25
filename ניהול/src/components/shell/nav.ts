@@ -1,6 +1,6 @@
 import {
-  BarChart3, BookOpenText, Building2, FileSignature, FileText, Folder, FolderKanban, Globe, Images, Inbox, KeyRound, LayoutTemplate, Link2, ListChecks,
-  MessageSquareQuote, MonitorPlay, MonitorSmartphone, PanelsTopLeft, PencilRuler, Settings, Settings2, ShieldCheck, Sparkles, Sun, Users, Wallet, Zap,
+  BarChart3, FileSignature, FileText, Folder, FolderKanban, FolderPlus, Globe, Images, Inbox, KeyRound, Layers, LayoutTemplate, Link2, ListChecks,
+  MessageCircleQuestion, MessageSquareQuote, MonitorPlay, MonitorSmartphone, PanelsTopLeft, PencilRuler, Settings, ShieldCheck, Sun, Users, Wallet, Zap,
 } from 'lucide-react';
 import { can, type SiteRole } from '@/lib/site/types';
 
@@ -11,23 +11,21 @@ export interface NavItem {
   exact?: boolean;
   /** `owner` = the business side (CRM). A function = who in the site team may see it. */
   allow: 'owner' | ((r: SiteRole) => boolean);
-  /** Only when the person has no CRM access (the owner gets the same thing elsewhere). */
-  siteOnly?: boolean;
-  /** Another address that belongs to this item. */
-  also?: string;
+  /** What is edited here does not reach the public site yet; the screen says so. */
+  offline?: boolean;
   count?: 'newLeads' | 'portalPending';
 }
 export interface NavArea { id: string; label: string; Icon: typeof Sun; items: NavItem[]; /** sits next to the search, as an icon */ tool?: boolean }
 
 const all = () => true;
 
-/** Seven areas across the top, in the order the work happens. Each opens its own row of pages. */
-export const AREAS: NavArea[] = [
+/**
+ * Two systems in one frame. CRM: people, work and money. ניהול האתר: what the site shows and what it sends.
+ * They meet in one place: a form sent from the site is listed under טפסים and is the same record as the lead in the CRM.
+ */
+export const CRM: NavArea[] = [
   { id: 'today', label: 'היום', Icon: Sun, items: [{ href: '/crm', label: 'היום', Icon: Sun, exact: true, allow: 'owner' }] },
-  { id: 'leads', label: 'לידים', Icon: Inbox, items: [
-    { href: '/crm/leads', label: 'לידים', Icon: Inbox, allow: 'owner', count: 'newLeads', also: '/site/leads' },
-    { href: '/site/leads', label: 'לידים', Icon: Inbox, allow: can.leads, siteOnly: true },
-  ] },
+  { id: 'leads', label: 'לידים', Icon: Inbox, items: [{ href: '/crm/leads', label: 'לידים', Icon: Inbox, allow: 'owner', count: 'newLeads' }] },
   { id: 'clients', label: 'לקוחות', Icon: Users, items: [
     { href: '/crm/clients', label: 'לקוחות', Icon: Users, allow: 'owner' },
     { href: '/crm/sites', label: 'האתרים שלהם', Icon: Globe, allow: 'owner' },
@@ -44,38 +42,44 @@ export const AREAS: NavArea[] = [
     { href: '/crm/agreements', label: 'הסכמים', Icon: FileSignature, allow: 'owner' },
     { href: '/crm/documents', label: 'מסמכים', Icon: FileText, allow: 'owner' },
   ] },
-  { id: 'site', label: 'האתר', Icon: BarChart3, items: [
-    { href: '/site/analytics', label: 'מי נכנס לאתר', Icon: BarChart3, allow: can.analytics },
-    { href: '/site/showcase', label: 'פרויקט מקישור', Icon: Link2, allow: can.content },
-    { href: '/site/projects', label: 'תיק עבודות', Icon: Images, allow: can.content },
-    { href: '/site/testimonials', label: 'המלצות', Icon: MessageSquareQuote, allow: can.content },
-    { href: '/site/studio', label: 'הדמיות', Icon: MonitorSmartphone, allow: can.content },
-  ] },
-  { id: 'edit', label: 'עריכה', Icon: PencilRuler, items: [
-    { href: '/site', label: 'סקירה', Icon: PanelsTopLeft, exact: true, allow: all },
-    { href: '/site/pages', label: 'עמודים', Icon: LayoutTemplate, allow: can.content },
-    { href: '/site/services', label: 'שירותים', Icon: Sparkles, allow: can.content },
-    { href: '/site/posts', label: 'מאמרים', Icon: BookOpenText, allow: can.content },
-    { href: '/site/quiz', label: 'שאלון באתר', Icon: ListChecks, allow: can.content },
-    { href: '/site/demos', label: 'דמו ללידים', Icon: MonitorPlay, allow: all },
-    { href: '/site/media', label: 'תמונות', Icon: Images, allow: can.content },
-    { href: '/site/settings', label: 'פרטי האתר', Icon: Settings2, allow: can.content },
-  ] },
-  { id: 'settings', label: 'הגדרות', Icon: Settings, tool: true, items: [
-    { href: '/crm/settings', label: 'הגדרות ופורטל', Icon: Settings, allow: 'owner', count: 'portalPending' },
-    { href: '/site/team', label: 'צוות והרשאות', Icon: ShieldCheck, allow: can.team },
-    { href: '/', label: 'כל המערכות', Icon: Building2, exact: true, allow: all },
-  ] },
+  { id: 'settings', label: 'הגדרות', Icon: Settings, tool: true, items: [{ href: '/crm/settings', label: 'הגדרות', Icon: Settings, allow: 'owner', count: 'portalPending' }] },
 ];
+
+export const SITE: NavArea[] = [
+  { id: 'overview', label: 'סקירה', Icon: PanelsTopLeft, items: [{ href: '/site', label: 'סקירה', Icon: PanelsTopLeft, exact: true, allow: all }] },
+  { id: 'forms', label: 'טפסים', Icon: Inbox, items: [
+    { href: '/site/leads', label: 'מה נשלח', Icon: Inbox, allow: can.leads, count: 'newLeads' },
+    { href: '/site/content/form', label: 'הטופס באתר', Icon: PencilRuler, allow: can.content },
+    { href: '/site/quiz', label: 'שאלון התאמה', Icon: ListChecks, allow: can.content },
+    { href: '/site/demos', label: 'דמו ללידים', Icon: MonitorPlay, allow: all },
+  ] },
+  { id: 'pages', label: 'עמודים', Icon: LayoutTemplate, items: [
+    { href: '/site/content/home', label: 'דף הבית', Icon: LayoutTemplate, allow: can.content },
+    { href: '/site/content/plans', label: 'מסלולים', Icon: Layers, allow: can.content },
+    { href: '/site/content/faq', label: 'שאלות ותשובות', Icon: MessageCircleQuestion, allow: can.content },
+    { href: '/site/media', label: 'תמונות', Icon: Images, allow: can.content },
+  ] },
+  { id: 'work', label: 'עבודות', Icon: FolderPlus, items: [
+    { href: '/site/projects', label: 'פרויקטים באתר', Icon: Images, allow: can.content },
+    { href: '/site/showcase', label: 'הוספה מקישור', Icon: Link2, allow: can.content },
+    { href: '/site/studio', label: 'הדמיות', Icon: MonitorSmartphone, allow: can.content },
+    { href: '/site/testimonials', label: 'המלצות', Icon: MessageSquareQuote, allow: can.content, offline: true },
+  ] },
+  { id: 'data', label: 'מי נכנס לאתר', Icon: BarChart3, items: [{ href: '/site/analytics', label: 'מי נכנס לאתר', Icon: BarChart3, allow: can.analytics }] },
+  { id: 'settings', label: 'צוות והרשאות', Icon: ShieldCheck, tool: true, items: [{ href: '/site/team', label: 'צוות והרשאות', Icon: ShieldCheck, allow: can.team }] },
+];
+/** Older editors that were never connected to the public site: no longer in the menu, still open from a direct link. */
+const OFFLINE = ['/site/pages', '/site/services', '/site/posts', '/site/settings'];
 
 export interface NavMe { owner: boolean; role: SiteRole | null; name: string }
 
-export function areasFor(me: NavMe): NavArea[] {
-  return AREAS.map((g) => ({ ...g, items: g.items.filter((i) => {
-    if (i.siteOnly && me.owner) return false;
-    if (i.allow === 'owner') return me.owner;
-    return me.role ? i.allow(me.role) : i.href === '/';
-  }) })).filter((g) => g.items.length);
+export type SystemId = 'crm' | 'site';
+export const systemOf = (path: string): SystemId => (path === '/site' || path.startsWith('/site/') ? 'site' : 'crm');
+
+export function areasFor(me: NavMe, system: SystemId): NavArea[] {
+  return (system === 'site' ? SITE : CRM).map((g) => ({ ...g, items: g.items.filter((i) => (i.allow === 'owner' ? me.owner : !!me.role && i.allow(me.role))) }))
+    .filter((g) => g.items.length);
 }
 const under = (path: string, href: string) => path === href || path.startsWith(href + '/');
-export const isActive = (path: string, it: NavItem) => (it.exact ? path === it.href : under(path, it.href) || (!!it.also && under(path, it.also)));
+export const isActive = (path: string, it: NavItem) => (it.exact ? path === it.href : under(path, it.href));
+export const isOffline = (path: string, it?: NavItem) => !!it?.offline || OFFLINE.some((h) => under(path, h));

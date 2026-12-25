@@ -22,7 +22,7 @@ export default defineConfig(({ isSsrBuild }) => ({
     __STORY_TEMPLATES__: JSON.stringify(env.VERCEL_ENV !== 'production'),
   },
   // local only: the published projects (public, read-only), so the home page shows the same work as the live site
-  server: { proxy: { '/app/api/site': { target: 'https://rimov-technologies.com', changeOrigin: true } } },
+  server: { proxy: { '/app/api/site': { target: env.RIMOV_APP_ORIGIN || 'https://rimov-technologies.com', changeOrigin: true } } },
   // the server bundle (src/entry-server.tsx) only runs during the build, to write the pages' HTML
   ssr: { noExternal: true },
   build: {

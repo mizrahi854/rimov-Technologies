@@ -160,7 +160,7 @@ export function ClientView({ client: c, files, portal, docs, charges, sites, ini
               <section className="card">
                 <div className="card__head"><h2 className="h3">הליד המקורי</h2></div>
                 <div className="list">{c.leads.map((l) => (
-                  <Link key={l.leadId} href={`/site/leads/${l.leadId}`} className="li"><span className="li__main"><span className="li__title">הגיע מ{SOURCE[l.source] ?? 'האתר'} · {LEAD_STATUS[l.status] ?? l.status}</span>
+                  <Link key={l.leadId} href={`/crm/leads?open=${l.leadId}`} className="li"><span className="li__main"><span className="li__title">הגיע מ{SOURCE[l.source] ?? 'האתר'} · {LEAD_STATUS[l.status] ?? l.status}</span>
                     <span className="li__sub">הומר {relDay(l.convertedAt)}{l.hasQuiz ? ' · כולל שאלון' : ''}{l.nextAction ? ` · פתוח במקור: ${l.nextAction}` : ''}</span></span><ArrowLeft size={16} aria-hidden /></Link>))}</div>
               </section>
             ) : null}

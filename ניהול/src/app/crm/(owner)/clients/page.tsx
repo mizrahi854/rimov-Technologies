@@ -57,7 +57,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
             : <div className="empty empty--center">
               <b>עוד אין לקוחות</b>
               <p>הוסף לקוח ידנית, או המר ליד שנסגר מתוך ניהול האתר. ההמרה מעבירה איתה את כל השיחות והשאלון.</p>
-              <div className="row"><NewClientButton /><Link className="cb cb--line" href="/site/leads">ללידים</Link></div>
+              <div className="row"><NewClientButton /><Link className="cb cb--line" href="/crm/leads">ללידים</Link></div>
             </div>
           ) : (
             <div className="list">

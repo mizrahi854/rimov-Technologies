@@ -7,7 +7,8 @@ import { Wordmark } from '../../components/Wordmark'
 import { Check, Plus } from '../../components/Icons'
 import { queueRefresh } from '../../lib/reveal'
 import { liveWhileVisible, tilt } from '../../lib/tilt'
-import { PLANS, PROJECT_TYPES, type Plan, type PlanKey, type ProjectType } from '../../data/home'
+import { PROJECT_TYPES, type Plan, type PlanKey, type ProjectType } from '../../data/home'
+import { useCopy } from '../../data/live-copy'
 
 /*
   Each plan's emblem is the real R, arranged the way the plan works:
@@ -66,9 +67,9 @@ function Card({ p, type, active, swipe, onActive }: { p: Plan; type: ProjectType
           <p className="pl__for">מה כלול ב{type === 'site' ? 'אתר' : 'מערכת'}</p>
           <Items items={items.slice(0, lead)} type={type} />
           <div className="pl__rest" id={`pl-rest-${p.key}`} inert={!open}><div><Items items={items.slice(lead)} type={type} />{p.note && <p className="pl__note">{p.note}</p>}</div></div>
-          <button type="button" className="pl__toggle" aria-expanded={open} aria-controls={`pl-rest-${p.key}`} onClick={() => { setOpen((v) => !v); window.setTimeout(queueRefresh, 650) }}>
-            <i aria-hidden="true"><Plus /></i>{open ? 'להציג פחות' : `כל מה שכלול במסלול +${items.length - lead}`}
-          </button>
+          {items.length > lead || p.note ? <button type="button" className="pl__toggle" aria-expanded={open} aria-controls={`pl-rest-${p.key}`} onClick={() => { setOpen((v) => !v); window.setTimeout(queueRefresh, 650) }}>
+            <i aria-hidden="true"><Plus /></i>{open ? 'להציג פחות' : items.length > lead ? `כל מה שכלול במסלול +${items.length - lead}` : 'עוד על המסלול'}
+          </button> : null}
         </div>
         <div className="pl__act">
           <LiquidCta tone={p.key === 'growth' ? 'accent' : 'light'} onClick={choose}>{p.cta}</LiquidCta>
@@ -79,6 +80,7 @@ function Card({ p, type, active, swipe, onActive }: { p: Plan; type: ProjectType
   )
 }
 
+const PLAN_KEYS: PlanKey[] = ['flex', 'project', 'partner', 'growth']
 const SWIPE = '(max-width: 760px)'
 
 /*
@@ -87,6 +89,7 @@ const SWIPE = '(max-width: 760px)'
   into the contact form. The old #care anchor still lands here.
 */
 export function Plans() {
+  const { plans, plansHead } = useCopy()
   const root = useRef<HTMLElement>(null)
   const [type, setType] = useState<ProjectType>('site')
   const [active, setActive] = useState<PlanKey>('growth')
@@ -127,7 +130,7 @@ export function Plans() {
         cards[i].style.transform = `translate3d(${(-d * 5).toFixed(2)}%, 0, 0) rotateY(${(-d * 20).toFixed(2)}deg) scale(${(1 - a * 0.09).toFixed(4)})`
         cards[i].style.opacity = (1 - a * 0.4).toFixed(3)
       })
-      setActive(PLANS[best].key)
+      setActive(PLAN_KEYS[best])
     }
     const run = () => { if (!raf) raf = requestAnimationFrame(paint) }
     paint()
@@ -156,10 +159,10 @@ export function Plans() {
         <header className="plans__head">
           <div>
             <p className="shd__eyebrow en" data-rv="text"><i aria-hidden="true" />Ways to work</p>
-            <h2 className="shd__title" id="plans-title" data-rv="title">הפרויקט שלכם. <strong>הדרך שלכם.</strong></h2>
+            <h2 className="shd__title" id="plans-title" data-rv="title">{plansHead.title} <strong>{plansHead.strong}</strong></h2>
           </div>
           <div className="plans__side" data-rv="text">
-            <p className="shd__text">לכל עסק יש צרכים, יעדים ודרך עבודה משלו. בנינו מספר מסלולים שמאפשרים לכם לבחור איך לפתח, לנהל ולהרחיב את הפתרון הדיגיטלי שלכם.</p>
+            <p className="shd__text">{plansHead.text}</p>
           </div>
         </header>
 
@@ -175,10 +178,10 @@ export function Plans() {
         </fieldset>
 
         <ul className="plans__grid" ref={deck} onPointerLeave={swipe ? undefined : () => setActive('growth')}>
-          {PLANS.map((p) => <Card key={p.key} p={p} type={type} active={active === p.key} swipe={swipe} onActive={() => { if (!swipe) setActive(p.key) }} />)}
+          {plans.map((p) => <Card key={p.key} p={p} type={type} active={active === p.key} swipe={swipe} onActive={() => { if (!swipe) setActive(p.key) }} />)}
         </ul>
         <div className="plans__nav en" role="group" aria-label="בחירת מסלול">
-          {PLANS.map((p, k) => <button key={p.key} type="button" aria-pressed={active === p.key} onClick={() => goTo(k)}>{p.name}</button>)}
+          {plans.map((p, k) => <button key={p.key} type="button" aria-pressed={active === p.key} onClick={() => goTo(k)}>{p.name}</button>)}
         </div>
       </div>
     </section>

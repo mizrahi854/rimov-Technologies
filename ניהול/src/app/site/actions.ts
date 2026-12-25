@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import type { ActionResult } from '@/lib/types';
+import { LIVE_DEFAULTS } from '@/lib/site/live';
 import { DEFAULT_GLOBALS, DEFAULT_PAGES, PAGE_KEYS, SEED_ITEMS, type Data, type ItemType } from '@/lib/site/content';
 import { DEFAULT_DEMOS } from '@/lib/site/demos';
 import { DEFAULT_QUIZ } from '@/lib/site/quiz';
@@ -73,11 +74,12 @@ export async function ensureSeed() {
     const docs: Record<string, Data> = {};
     for (const k of PAGE_KEYS) docs[k] = DEFAULT_PAGES[k] as unknown as Data;
     for (const [k, v] of Object.entries(DEFAULT_GLOBALS)) docs[k] = v;
+    Object.assign(docs, LIVE_DEFAULTS);
     docs.quiz = DEFAULT_QUIZ as unknown as Data;
     docs.demos = { title: 'תבניות הדמיה', ...DEFAULT_DEMOS } as unknown as Data;
     // Live from day one: the content the site shows today, plus the questionnaire and demos
     // (they only appear on the site once linked from it).
-    const live = [...PAGE_KEYS.filter((k) => DEFAULT_PAGES[k].live), 'settings', 'nav', 'footer', 'redirects', 'blog', 'quiz', 'demos'];
+    const live = [...Object.keys(LIVE_DEFAULTS), ...PAGE_KEYS.filter((k) => DEFAULT_PAGES[k].live), 'settings', 'nav', 'footer', 'redirects', 'blog', 'quiz', 'demos'];
     return rpc<{ added: number }>('site_seed', { p_docs: docs, p_items: SEED_ITEMS, p_live: live });
   });
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { Bell, Inbox, LayoutGrid, Menu, Search, X } from 'lucide-react';
+import { Bell, Inbox, LayoutGrid, Menu, Search, Unplug, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
@@ -8,7 +8,7 @@ import { navCounts, type NavCounts } from '@/app/crm/flow-actions';
 import { Palette } from '@/app/crm/_components/Palette';
 import { ToastProvider } from '@/app/crm/_components/ui';
 import { Wordmark } from '@/components/Wordmark';
-import { areasFor, isActive, type NavArea, type NavItem, type NavMe } from './nav';
+import { areasFor, isActive, isOffline, systemOf, type NavArea, type NavItem, type NavMe } from './nav';
 import './shell.css';
 import './glass.css';
 
@@ -36,10 +36,12 @@ const hello = () => {
 };
 const first1 = (name: string) => (name.includes('@') ? '' : `, ${name.split(' ')[0]}`);
 
-/** One frame: a slim black rail with the areas of work, the pages of the open area in the header, and a tab bar on the phone. */
+/** Two systems (CRM, ניהול האתר) in one frame: a switch between them, a slim black rail with the areas of work, the pages of the open area in the header, and a tab bar on the phone. */
 export function RimovShell({ me, counts: first, children }: { me: NavMe; counts: NavCounts | null; children: React.ReactNode }) {
   const path = usePathname();
-  const areas = areasFor(me);
+  const system = systemOf(path);
+  const areas = areasFor(me, system);
+  const both = me.owner && !!me.role;
   const main = areas.filter((a) => !a.tool);
   const tools = areas.filter((a) => a.tool);
   const flat = areas.flatMap((a) => a.items);
@@ -98,7 +100,8 @@ export function RimovShell({ me, counts: first, children }: { me: NavMe; counts:
 
   const n = (it: NavItem) => (it.count && counts ? counts[it.count] : 0);
   const areaN = (a: NavArea) => a.items.reduce((s, i) => s + n(i), 0);
-  const tabs = (me.owner ? ['today', 'leads', 'clients', 'projects'] : ['leads', 'site', 'edit']).map((id) => main.find((a) => a.id === id)).filter((a): a is NavArea => !!a);
+  const tabs = main.slice(0, 4);
+  const leadsHref = system === 'site' ? '/site/leads' : '/crm/leads';
 
   return (
     <ToastProvider>
@@ -124,6 +127,12 @@ export function RimovShell({ me, counts: first, children }: { me: NavMe; counts:
         <div className="rs__col">
         <header className="rs__top">
           <Link className="rs__logo" href="/" aria-label="RIMOV · כל המערכות"><Wordmark /></Link>
+          {both ? (
+            <nav className="rs__sys" data-at={system} aria-label="מערכת">
+              <Link href="/crm" aria-current={system === 'crm' ? 'true' : undefined}>CRM</Link>
+              <Link href="/site" aria-current={system === 'site' ? 'true' : undefined}>ניהול האתר</Link>
+            </nav>
+          ) : null}
           {area && area.items.length > 1 ? (
             <nav className="rs__sub" ref={sub} aria-label={area.label}>
               {area.items.map((it) => (
@@ -134,8 +143,8 @@ export function RimovShell({ me, counts: first, children }: { me: NavMe; counts:
             <div className="rs__hi" suppressHydrationWarning><small suppressHydrationWarning>{new Date().toLocaleDateString('he-IL', { timeZone: 'Asia/Jerusalem', weekday: 'long', day: 'numeric', month: 'long' })}</small><b suppressHydrationWarning>{hello()}{first1(me.name)}</b></div>
           ) : null}
           <div className="rs__tools">
-            {me.owner ? <button type="button" className="rs__search" data-small={(area?.items.length ?? 0) > 5} onClick={() => setPalette(true)} aria-label="חיפוש"><Search size={18} aria-hidden /><span>חיפוש לקוח, ליד או פרויקט</span><kbd>⌘K</kbd></button> : null}
-            {me.owner ? <Link className="rs__tool" href="/crm/leads" aria-label={counts?.newLeads ? `${counts.newLeads} לידים חדשים` : 'לידים'}><Bell size={20} strokeWidth={1.8} aria-hidden />{counts?.newLeads ? <i aria-hidden /> : null}</Link> : null}
+            {me.owner && system === 'crm' ? <button type="button" className="rs__search" onClick={() => setPalette(true)} aria-label="חיפוש"><Search size={18} aria-hidden /><span>חיפוש לקוח, ליד או פרויקט</span><kbd>⌘K</kbd></button> : null}
+            {me.owner ? <Link className="rs__tool" href={leadsHref} aria-label={counts?.newLeads ? `${counts.newLeads} לידים חדשים` : 'לידים'}><Bell size={20} strokeWidth={1.8} aria-hidden />{counts?.newLeads ? <i aria-hidden /> : null}</Link> : null}
             {tools.map((a) => (
               <Link key={a.id} className="rs__tool" href={a.items[0]!.href} data-on={a === area} aria-label={a.label} title={a.label}><a.Icon size={20} strokeWidth={1.8} aria-hidden />{areaN(a) > 0 ? <i aria-hidden /> : null}</Link>
             ))}
@@ -150,6 +159,7 @@ export function RimovShell({ me, counts: first, children }: { me: NavMe; counts:
             <button type="button" onClick={() => setAlert(false)} aria-label="סגירה"><X size={18} aria-hidden /></button>
           </div>
         ) : null}
+        {isOffline(path, current) ? <p className="rs__off"><Unplug size={18} aria-hidden />המסך הזה עוד לא מחובר לאתר. מה שמפרסמים כאן לא ישתנה ב־rimov-technologies.com.</p> : null}
         <div className="rs__main">
           {children}
         </div>
@@ -168,11 +178,12 @@ export function RimovShell({ me, counts: first, children }: { me: NavMe; counts:
 
         {sheet ? (
           <div className="rs__sheet" role="dialog" aria-modal="true" aria-label="כל המסכים">
-            {areas.filter((a) => a.items.length > 1).map((a) => (
+            {[...main, ...tools].map((a) => (
               <section key={a.id}><h2>{a.label}</h2><div>{a.items.map((it) => (
                 <Link key={it.href} href={it.href} onClick={() => setSheet(false)} aria-current={current === it ? 'page' : undefined}><i><it.Icon size={20} strokeWidth={1.8} aria-hidden /></i><span>{it.label}</span>{n(it) > 0 ? <b className="rs__count">{n(it)}</b> : null}</Link>
               ))}</div></section>
             ))}
+            <section><h2>RIMOV</h2><div><Link href="/"><i><LayoutGrid size={20} strokeWidth={1.8} aria-hidden /></i><span>כל המערכות</span></Link></div></section>
           </div>
         ) : null}
         {palette ? <div className="crm rs__pal"><Palette onClose={() => setPalette(false)} /></div> : null}

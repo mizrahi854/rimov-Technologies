@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { GlassDefs, GlassObject } from './GlassObjects'
-import { STEPS } from '../../data/home'
+import { useCopy } from '../../data/live-copy'
 import { RMark } from '../../components/RMark'
 import { ArrowLeft } from '../../components/Icons'
 import { scrollToHash } from '../../components/Transition'
@@ -16,6 +16,7 @@ import { prefersReducedMotion } from '../../lib/gsap'
 */
 export function ProcessTimeline() {
   const root = useRef<HTMLElement>(null)
+  const { steps } = useCopy()
   const svg = useRef<SVGSVGElement>(null)
   const [d, setD] = useState('')
   const lens = useRef<number[]>([])
@@ -105,7 +106,7 @@ export function ProcessTimeline() {
         </header>
 
         <ol className="pp-steps">
-          {STEPS.map((s, i) => (
+          {steps.map((s, i) => (
             <li key={s.key} className={`pp-step pp-step--${i + 1}`}>
               <span className="pp-ico"><GlassObject k={s.key} /></span>
               <div className="pp-txt">
