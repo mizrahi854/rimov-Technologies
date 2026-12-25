@@ -55,7 +55,10 @@ export function Lap({ exit, to, children }: { exit?: Exit; to?: string; children
       read()
     }, { rootMargin: '20% 0px' })
     io.observe(gap)
-    return () => { io.disconnect(); removeEventListener('scroll', read); gsap.killTweensOf(tl) }
+    // a jump over the gap (a menu link, back to the top) tells it nothing, so the cover is set right again when the section comes back
+    const back = new IntersectionObserver(([e]) => { if (e.isIntersecting) read() }, { rootMargin: '20% 0px' })
+    back.observe(root.current!)
+    return () => { io.disconnect(); back.disconnect(); removeEventListener('scroll', read); gsap.killTweensOf(tl) }
   }, [exit])
   return (
     <div className="lap" data-exit={exit} ref={root} style={to ? { ['--to' as string]: to } : undefined}>

@@ -44,7 +44,15 @@ export function Reviews() {
   }, [])
   const { reviews } = useCopy()
   const [test, setTest] = useState(false)
-  useEffect(() => { setTest(new URLSearchParams(location.search).get('reviews') === 'demo') }, [])
+  useEffect(() => {
+    // whoever opened the test link sees the samples on the plain address too, in that browser only; ?reviews=off ends it
+    const q = new URLSearchParams(location.search).get('reviews'), KEY = 'rimov-reviews-test'
+    try {
+      if (q === 'demo') localStorage.setItem(KEY, '1')
+      if (q === 'off') localStorage.removeItem(KEY)
+      setTest(localStorage.getItem(KEY) === '1')
+    } catch { setTest(q === 'demo') }
+  }, [])
   // the test link from ניהול האתר → המלצות: made-up reviews, always under a notice, never shown to ordinary visitors
   if (test && reviews.demo.length) return <Deck key={`t${reviews.demo.length}`} data={{ rating: null, total: 0, reviews: reviews.demo, sample: true, test: true }} />
   // the owner's choice comes first; the live rating of the profile wins over the one in the loaded file
