@@ -162,4 +162,4 @@ export async function createCustomTemplate(photo: File, name: string, kind: 'pho
 export const deleteCustomTemplate = (id: string) => fetch(`${API}/custom-template?id=${encodeURIComponent(id)}`, { method: 'DELETE' }).then((r) => json<{ ok: true }>(r));
 
 /** v goes up when a built-in template gets a new picture: browsers keep the old one for a day */
-export const templatePreviewUrl = (id: string) => `${API}/template-preview?v=2&id=${encodeURIComponent(id)}&v=2`;
+export const templatePreviewUrl = (id: string) => `${API}/template-preview?v=3&id=${encodeURIComponent(id)}`;
