@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { autoPick, mergeGoogle, ownWords, parseGoogleReviews, REVIEWS_DEFAULT, reviewsForSite } from '@/lib/site/reviews';
+import { autoPick, mergeGoogle, ownWords, parseGoogleReviews, REVIEWS_DEFAULT, reviewsForSite, withSamples } from '@/lib/site/reviews';
 
 const one = (n: number, star = 'FIVE', comment: string | undefined = `ביקורת ${n}`) => ({ name: `accounts/1/locations/2/reviews/${n}`, reviewer: { displayName: `לקוח ${n}` }, starRating: star, comment, createTime: `2026-0${n}-10T08:00:00Z` });
 
@@ -30,6 +30,16 @@ describe('reviews on the site', () => {
     expect(new TextEncoder().encode(JSON.stringify(doc)).length).toBeLessThan(330_000);
     expect(doc.picked).toEqual(['g:0']);
     expect(doc.stats?.total).toBe(300);
+  });
+  it('never sends the made-up reviews to visitors, only to the test link', () => {
+    const doc = { ...withSamples(REVIEWS_DEFAULT, true), picked: ['x:1', 't:x', 'x:2'] };
+    const item = { id: 'x', type: 'testimonial', data: { name: 'דנה', quote: 'תודה' } };
+    const out = reviewsForSite(doc, [item]);
+    expect(out.list.map((r) => r.name)).toEqual(['דנה']);
+    expect(out).toHaveProperty('demo.length', 3);
+    const clean = withSamples(doc, false);
+    expect(clean.picked).toEqual(['t:x']);
+    expect(reviewsForSite(clean, [item])).not.toHaveProperty('demo');
   });
   it('keeps the choice when the file is loaded again', () => {
     const found = parseGoogleReviews([one(1), one(2)]);

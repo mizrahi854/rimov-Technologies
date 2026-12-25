@@ -39,11 +39,16 @@
 .rvs__c { color: #77727a; font-size: 14px; }
 .rvs__t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; white-space: pre-line; }
 .rvs-none { padding: 40px; border-radius: 28px; background: #fff; text-align: center; color: #6f6a72; }
-.rvs-foot { margin: 22px 4px 0; } .rvs-foot a { display: inline-flex; align-items: center; min-height: 44px; color: #282528; font-weight: 500; text-underline-offset: 4px; }
+.rvs-test { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 14px 24px; border-radius: 28px; background: #fdebe9; }
+.rvs-test p { flex: 1; margin: 0; font-size: 15.5px; line-height: 1.45; } .rvs-test b { display: block; font-weight: 500; font-size: 16.5px; }
+.rvs-test :is(a, button) { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding-inline: 18px; border: 0; border-radius: 999px; background: #282528; color: #fff; font: 500 15px var(--f-he), sans-serif; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.rvs-test button { background: #fff; color: #282528; }
+.rvs-foot { display: flex; flex-wrap: wrap; gap: 0 28px; margin: 22px 4px 0; } .rvs-foot button { min-height: 44px; padding: 0; border: 0; background: none; color: #282528; font: 500 16px var(--f-he), sans-serif; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; } .rvs-foot a { display: inline-flex; align-items: center; min-height: 44px; color: #282528; font-weight: 500; text-underline-offset: 4px; }
 
 @media (max-width: 899px) {
   .rvs-load ol { grid-template-columns: minmax(0, 1fr); } .rvs-load li { min-height: 0; }
   .rvs-bar { flex-wrap: wrap; gap: 10px 16px; padding: 16px 20px; border-radius: 28px; } .rvs-n { width: 100%; } .rvs-n > span { margin-inline-end: auto; }
+  .rvs-test { flex-wrap: wrap; padding: 18px 20px; } .rvs-test p { flex-basis: 100%; }
   .rvs-find { flex-direction: column; align-items: stretch; } .rvs-find > div { overflow-x: auto; scrollbar-width: none; } .rvs-find label { width: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .rvs button { transition: none; } }

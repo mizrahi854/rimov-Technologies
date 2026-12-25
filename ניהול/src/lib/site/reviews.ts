@@ -12,11 +12,26 @@ export interface ReviewsDoc {
   google: Review[];
   /** the whole profile, including stars without words; null until a file was loaded */
   stats: { rating: number; total: number; at: string } | null;
+  /** the made-up reviews are in the list, to try the whole way to the site */
+  samples?: boolean;
   [k: string]: unknown;
 }
 export const REVIEWS_KEY = 'live:reviews';
 export const REVIEWS_DEFAULT: ReviewsDoc = { title: 'המלצות', show: 6, picked: [], google: [], stats: null };
 export const MAX_SHOW = 30;
+/** Made-up people and businesses, for trying the screen and the site. Visitors never get them: only the test link shows them, with a notice. */
+export const SAMPLES: Review[] = [
+  { id: 'x:1', name: 'נועה ארבל, סטודיו קו נקי', stars: 5, text: 'הגעתי אחרי שני אתרים שלא החזיקו שנה. פה התחילו בכלל בשאלות על העסק, לא על צבעים. אחרי שהאתר עלה לקוחות פשוט מגיעים לשיחה כשהם כבר מבינים מה אני עושה. הבדל של שמיים וארץ.', at: '2026-12-03' },
+  { id: 'x:2', name: 'איתי רוזן, רוזן מיזוג', stars: 5, text: 'היינו עם אקסל, פתקים ושלוש קבוצות וואטסאפ. היום כל קריאה נכנסת למערכת אחת ואני רואה בטלפון מי הטכנאי ומה הסטטוס. לקח לצוות יומיים להתרגל.', at: '2026-11-04' },
+  { id: 'x:3', name: 'מאיה לביא, לביא אירועים', stars: 5, text: 'עונים. זה אולי נשמע קטן, אבל מי שעבד עם ספקים יודע. ביקשתי תיקון בערב ובבוקר הוא כבר חיכה לי. והאתר? כולם שואלים מי בנה.', at: '2026-10-05' },
+  { id: 'x:4', name: 'דניאל שקד, שקד ושות׳', stars: 4, text: 'תהליך מסודר עם לוח זמנים ברור. האפיון לקח קצת יותר ממה שחשבתי, ובדיעבד זה מה שחסך לנו סיבובי תיקונים. ממליץ.', at: '2026-09-06' },
+  { id: 'x:5', name: 'שירה גל, מאפיית גרעין', stars: 5, text: 'ההזמנות לשישי היו סיוט של טלפונים. עכשיו הלקוחות מזמינים לבד, ואני מגיעה בבוקר לרשימה מוכנה.', at: '2026-08-07' },
+  { id: 'x:6', name: 'עומר דגן, דגן נגרות', stars: 5, text: 'לא מבין כלום במחשבים והסבירו לי הכול בגובה העיניים. יצא אתר שאני גאה לשלוח ללקוחות.', at: '2026-07-08' },
+];
+export const TEST_LINK = 'https://rimov-technologies.com/?reviews=demo#reviews';
+export const isSample = (id: string) => id.startsWith('x:');
+/** Puts the samples in the list, or takes them and every mark on them away. */
+export const withSamples = (d: ReviewsDoc, on: boolean): ReviewsDoc => ({ ...d, samples: on, picked: d.picked.filter((id) => !isSample(id)) });
 /** a saved document holds up to 400,000 bytes (site_doc_save); picked reviews are kept first, then the newest */
 const MAX_BYTES = 300_000;
 
@@ -84,13 +99,16 @@ type Item = { id: string; type: string; data: Record<string, unknown> | null };
 export function reviewsForSite(raw: unknown, items: Item[]) {
   const d = rec(raw);
   const picked = Array.isArray(d.picked) ? d.picked.filter((x): x is string => typeof x === 'string') : [];
-  const google = new Map((Array.isArray(d.google) ? (d.google as Review[]) : []).map((r) => [r.id, r]));
-  const list = picked.flatMap((id): SiteReview[] => {
+  const google = new Map([...(d.samples === true ? SAMPLES : []), ...(Array.isArray(d.google) ? (d.google as Review[]) : [])].map((r) => [r.id, r]));
+  const max = Math.min(MAX_SHOW, Math.max(1, Number(d.show) || 6));
+  const of = (ids: string[]) => ids.flatMap((id): SiteReview[] => {
     const g = google.get(id);
     if (g) return [{ name: g.name, stars: g.stars, text: g.text, when: monthOf(g.at), from: 'google' }];
     const t = items.find((i) => i.type === 'testimonial' && `t:${i.id}` === id)?.data;
     return t && str(t.quote) && str(t.name) ? [{ name: str(t.name), stars: 0, text: str(t.quote), when: str(t.role), from: 'client' }] : [];
-  }).slice(0, Math.min(MAX_SHOW, Math.max(1, Number(d.show) || 6)));
+  }).slice(0, max);
+  const list = of(picked.filter((id) => !isSample(id)));
+  const demo = d.samples === true && picked.some(isSample) ? of(picked) : [];
   const s = rec(d.stats);
-  return { list, ...(list.length && Number(s.total) > 0 ? { rating: Number(s.rating), total: Number(s.total) } : {}) };
+  return { list, ...(demo.length ? { demo } : {}), ...(list.length && Number(s.total) > 0 ? { rating: Number(s.rating), total: Number(s.total) } : {}) };
 }

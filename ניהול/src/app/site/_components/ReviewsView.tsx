@@ -1,10 +1,10 @@
 'use client';
 
-import { Check, ExternalLink, Minus, Plus, Search, Star, Upload, WandSparkles } from 'lucide-react';
+import { Check, ExternalLink, Minus, Plus, Search, Star, Trash2, Upload, WandSparkles } from 'lucide-react';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { Toast, useToast } from '@/app/references/_components/ui';
-import { autoPick, MAX_SHOW, mergeGoogle, monthOf, parseGoogleReviews, type Review, type ReviewsDoc } from '@/lib/site/reviews';
+import { autoPick, isSample, MAX_SHOW, mergeGoogle, monthOf, parseGoogleReviews, SAMPLES, TEST_LINK, withSamples, type Review, type ReviewsDoc } from '@/lib/site/reviews';
 import type { SiteDoc } from '@/lib/site/types';
 import { jsonsIn } from './unzip';
 import { SaveBar, useDoc } from './useDoc';
@@ -23,7 +23,7 @@ export function ReviewsView({ initial, clients }: { initial: SiteDoc<ReviewsDoc>
   const [busy, setBusy] = useState(false);
   const file = useRef<HTMLInputElement>(null);
   const d = e.draft;
-  const all: Row[] = [...clients, ...d.google];
+  const all: Row[] = [...(d.samples ? SAMPLES : []), ...clients, ...d.google];
   const picked = d.picked.filter((id) => all.some((r) => r.id === id));
   const live = Math.min(picked.length, d.show);
   const rows = all.filter((r) => (f === 'all' || (f === 'on' ? picked.includes(r.id) : f === 'five' ? r.stars === 5 : r.id.startsWith('t:'))) && (!q.trim() || `${r.name} ${r.text}`.includes(q.trim())));
@@ -76,6 +76,14 @@ export function ReviewsView({ initial, clients }: { initial: SiteDoc<ReviewsDoc>
         </section>
       ) : null}
 
+      {d.samples ? (
+        <section className="rvs-test">
+          <p><b>ביקורות לדוגמה</b> מסמנים, מפרסמים ורואים בקישור הבדיקה. מבקרים באתר לא רואים אותן.</p>
+          <a href={TEST_LINK} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden />לקישור הבדיקה</a>
+          <button type="button" onClick={() => e.setDraft((x) => withSamples(x, false))}><Trash2 size={16} aria-hidden />מחיקת הדוגמאות</button>
+        </section>
+      ) : null}
+
       {all.length ? (
         <>
           <section className="rvs-bar" aria-label="כמה יופיעו">
@@ -93,7 +101,7 @@ export function ReviewsView({ initial, clients }: { initial: SiteDoc<ReviewsDoc>
               return (
                 <li key={r.id}>
                   <button type="button" aria-pressed={at >= 0} data-wait={at >= d.show || undefined} onClick={() => toggle(r.id)}>
-                    <span className="rvs__h"><span><b>{r.name}</b><small>{r.role || monthOf(r.at)}</small></span><i aria-hidden>{at >= 0 ? at < d.show ? at + 1 : <Check size={16} /> : <Plus size={17} />}</i></span>
+                    <span className="rvs__h"><span><b>{r.name}</b><small>{isSample(r.id) ? 'דוגמה' : r.role || monthOf(r.at)}</small></span><i aria-hidden>{at >= 0 ? at < d.show ? at + 1 : <Check size={16} /> : <Plus size={17} />}</i></span>
                     {r.stars ? <span className="rvs__s" role="img" aria-label={`${r.stars} מתוך 5 כוכבים`}>{[1, 2, 3, 4, 5].map((k) => <Star key={k} size={16} data-on={k <= r.stars} aria-hidden />)}</span> : <span className="rvs__c">כתבו לנו ישירות</span>}
                     <span className="rvs__t">{r.text}</span>
                   </button>
@@ -103,7 +111,7 @@ export function ReviewsView({ initial, clients }: { initial: SiteDoc<ReviewsDoc>
           ) : <p className="rvs-none">{f === 'on' && !q ? 'עוד לא סימנת אף המלצה.' : 'אין ביקורות שמתאימות לחיפוש.'}</p>}
         </>
       ) : null}
-      <p className="rvs-foot"><Link href="/site/testimonials">המלצות שלקוחות כתבו לנו ישירות</Link></p>
+      <p className="rvs-foot"><Link href="/site/testimonials">המלצות שלקוחות כתבו לנו ישירות</Link>{d.samples ? null : <button type="button" onClick={() => e.setDraft((x) => withSamples(x, true))}>לנסות עם ביקורות לדוגמה</button>}</p>
       <Toast toast={toast} onClose={hide} />
     </>
   );

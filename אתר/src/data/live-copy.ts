@@ -26,7 +26,7 @@ function build(raw: AdminCopy) {
   const form = rec(raw.form), h = rec(form.head), f = rec(form.fields)
   const qa = (Array.isArray(faq.items) ? faq.items : []).map(rec).map((x) => ({ q: str(x.q, ''), a: str(x.a, '') })).filter((x) => x.q && x.a)
   const rv = rec(raw.reviews)
-  const reviews = (Array.isArray(rv.list) ? rv.list : []).map(rec).flatMap((r) => {
+  const listOf = (v: unknown) => (Array.isArray(v) ? v : []).map(rec).flatMap((r) => {
     const name = str(r.name, ''), text = str(r.text, '')
     return name && text ? [{ name, text, url: '', stars: Number(r.stars) || 0, when: str(r.when, ''), google: r.from === 'google' }] : []
   })
@@ -34,7 +34,7 @@ function build(raw: AdminCopy) {
     /** kept here so a change of contact details redraws the site */
     contact: JSON.stringify(rec(raw.contact)),
     /** the reviews the owner picked; empty = the site falls back to what Google itself returns */
-    reviews: { list: reviews, rating: Number(rv.rating) || null, total: Number(rv.total) || 0 },
+    reviews: { list: listOf(rv.list), demo: listOf(rv.demo), rating: Number(rv.rating) || null, total: Number(rv.total) || 0 },
     hero: {
       line1: str(hero.line1, 'טכנולוגיה שנבנית'), line2: str(hero.line2, 'סביב העסק שלכם.'),
       sub: str(hero.sub, 'אתרי אינטרנט, מערכות ניהול ופתרונות דיגיטליים בהתאמה אישית. משלב הרעיון ועד לפרטים הקטנים ביותר.'),
