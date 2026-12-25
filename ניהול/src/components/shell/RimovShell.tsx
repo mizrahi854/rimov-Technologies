@@ -159,7 +159,7 @@ export function RimovShell({ me, counts: first, children }: { me: NavMe; counts:
             <button type="button" onClick={() => setAlert(false)} aria-label="סגירה"><X size={18} aria-hidden /></button>
           </div>
         ) : null}
-        {isOffline(path, current) ? <p className="rs__off"><Unplug size={18} aria-hidden />המסך הזה עוד לא מחובר לאתר. מה שמפרסמים כאן לא ישתנה ב־rimov-technologies.com.</p> : null}
+        {isOffline(path) ? <p className="rs__off"><Unplug size={18} aria-hidden />המסך הזה עוד לא מחובר לאתר. מה שמפרסמים כאן לא ישתנה ב־rimov-technologies.com.</p> : null}
         <div className="rs__main">
           {children}
         </div>

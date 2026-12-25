@@ -435,6 +435,8 @@ export function SaraFooter() {
             <TLink to="/guides">מדריכים</TLink>
             {site.social.instagram && <a href={site.social.instagram} target="_blank" rel="me noopener noreferrer">אינסטגרם</a>}
             {site.social.tiktok && <a href={site.social.tiktok} target="_blank" rel="me noopener noreferrer">טיקטוק</a>}
+            {site.social.facebook && <a href={site.social.facebook} target="_blank" rel="me noopener noreferrer">פייסבוק</a>}
+            {site.social.linkedin && <a href={site.social.linkedin} target="_blank" rel="me noopener noreferrer">לינקדאין</a>}
           </nav>
           <div className="f-play">
             <p className="f-word" aria-hidden="true"><span className="w">RIMOV</span></p>

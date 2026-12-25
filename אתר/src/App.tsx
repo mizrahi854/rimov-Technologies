@@ -10,6 +10,7 @@ import './styles/depth.css'
 import { SaraFooter } from './sections/sara/SaraFooter'
 import { TransitionProvider, scrollToHash } from './components/Transition'
 import { Home, HomeRest } from './pages/Home'
+import { useCopy } from './data/live-copy'
 import { A11yFab } from './components/A11yFab'
 import { Dock } from './components/Dock'
 
@@ -110,6 +111,7 @@ function RouteEffects({ main }: { main: React.RefObject<HTMLElement | null> }) {
 export function App() {
   const main = useRef<HTMLElement>(null)
   const { pathname } = useLocation()
+  useCopy() // contact details live in config/site.ts: when the admin's arrive, the whole page is drawn again
   // the demo is its own full-screen app: no site chrome, intro, cursor or scroll effects
   if (pathname === '/demo' || pathname.startsWith('/demo/')) {
     return (

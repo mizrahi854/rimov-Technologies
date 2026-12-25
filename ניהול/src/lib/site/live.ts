@@ -1,11 +1,12 @@
 import type { Data, Field } from './content';
+import { REVIEWS_DEFAULT, REVIEWS_KEY } from './reviews';
 import defaults from './live-defaults.json';
 
 /**
  * The texts that are really connected to rimov-technologies.com. The public site reads the published version through
  * /api/site/work (see אתר/src/data/live-copy.ts); an empty field there falls back to the site's own text.
  */
-export type LiveKey = 'home' | 'plans' | 'faq' | 'form';
+export type LiveKey = 'home' | 'plans' | 'faq' | 'form' | 'contact';
 /** One part of a document, picked from the side list. `path` = where its fields live inside the document. */
 export interface LivePart { id: string; group?: string; label: string; path: string[]; fields: Field[] }
 export interface LiveDef { title: string; sub: string; view: string; parts: LivePart[] }
@@ -62,6 +63,21 @@ export const LIVE: Record<LiveKey, LiveDef> = {
       { id: 'head', label: 'משפט ליד הכותרת', path: ['head'], fields: [{ key: 'lead', label: 'משפט', kind: 'textarea', max: 160 }] },
     ],
   },
+  contact: {
+    title: 'פרטי קשר', sub: 'מתעדכן בכל מקום באתר: תפריט, תחתית, כפתורי וואטסאפ ומדיניות.', view: 'https://rimov-technologies.com/#contact',
+    parts: [
+      { id: 'main', label: 'טלפון ומייל', path: [], fields: [
+        { key: 'phone', label: 'טלפון', kind: 'text', max: 20 },
+        { key: 'whatsapp', label: 'מספר וואטסאפ', kind: 'text', max: 20 },
+        { key: 'email', label: 'מייל לפניות', kind: 'text', max: 100, help: 'יופיע באתר רק אם תמלאו.' },
+      ] },
+      { id: 'social', label: 'רשתות וגוגל', path: [], fields: [
+        { key: 'instagram', label: 'אינסטגרם', kind: 'url' }, { key: 'tiktok', label: 'טיקטוק', kind: 'url' },
+        { key: 'facebook', label: 'פייסבוק', kind: 'url', help: 'ריק: לא מופיע.' }, { key: 'linkedin', label: 'לינקדאין', kind: 'url', help: 'ריק: לא מופיע.' },
+        { key: 'googleReview', label: 'קישור לכתיבת ביקורת בגוגל', kind: 'url' },
+      ] },
+    ],
+  },
   form: {
     title: 'הטופס באתר', sub: 'הטופס שבתחתית כל עמוד. כל מי ששולח אותו נפתח כליד ב־CRM.', view: 'https://rimov-technologies.com/#contact',
     parts: [
@@ -78,4 +94,4 @@ export const LIVE: Record<LiveKey, LiveDef> = {
   },
 };
 export const LIVE_KEYS = Object.keys(LIVE) as LiveKey[];
-export const LIVE_DEFAULTS = defaults as unknown as Record<string, Data>;
+export const LIVE_DEFAULTS = { ...defaults, [REVIEWS_KEY]: REVIEWS_DEFAULT } as unknown as Record<string, Data>;

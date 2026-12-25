@@ -37,7 +37,7 @@ function Shell({ eyebrow, title, intro, toc, children }: { eyebrow: string; titl
   )
 }
 
-const phoneHref = `tel:${site.phone.replace(/\D/g, '')}`
+const phoneHref = () => `tel:${site.phone.replace(/\D/g, '')}`
 
 export function Privacy() {
   usePageMeta('מדיניות פרטיות | רימוב טכנולוגיה', 'איזה מידע אתר RIMOV Technologies אוסף, למה, היכן הוא נשמר ואיך אפשר לפנות אלינו בנושא.')
@@ -173,7 +173,7 @@ export function Privacy() {
         <h2>יצירת קשר בנושא פרטיות</h2>
         <p>
           איש קשר לפרטיות: {site.contactPerson.name}, {site.contactPerson.role}.
-          {' '}טלפון: <a href={phoneHref} className="en">{site.phone}</a>
+          {' '}טלפון: <a href={phoneHref()} className="en">{site.phone}</a>
           {' · '}דוא"ל לפניות פרטיות: {site.email ? <a href={`mailto:${site.email}`} className="en">{site.email}</a> : <Todo>כתובת דוא"ל לפניות פרטיות</Todo>}
         </p>
       </section>
@@ -256,7 +256,7 @@ export function Accessibility() {
         <h2>פנייה בנושא נגישות</h2>
         <p>
           איש הקשר לנגישות: {site.contactPerson.name}, {site.contactPerson.role}
-          <br />טלפון: <a href={phoneHref} className="en">{site.phone}</a>
+          <br />טלפון: <a href={phoneHref()} className="en">{site.phone}</a>
           <br />דוא"ל: {site.email ? <a href={`mailto:${site.email}`} className="en">{site.email}</a> : <Todo>כתובת דוא"ל לפניות נגישות</Todo>}
         </p>
         <p>כדי שנוכל לטפל בפנייה, כדאי לציין באיזה עמוד הייתה הבעיה, מה ניסיתם לעשות, ובאיזה דפדפן או טכנולוגיה מסייעת השתמשתם.</p>

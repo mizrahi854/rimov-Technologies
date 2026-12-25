@@ -1,18 +1,19 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { ScrollTrigger } from '../../lib/gsap'
 import { site } from '../../config/site'
+import { useCopy } from '../../data/live-copy'
 import { Hd, I, useScroll } from '../sys3/kit'
 import '../../styles/reviews.css'
 
 /*
   Reviews, after the owner's reference (Outcrowd, "Words of Appreciation"): an envelope rises, the first review slides out
   of it and straightens, the envelope sinks away and blank cards open at both sides. All of that follows the scroll; the
-  arrows, a swipe or a click on a side card bring the next review. The words come from the business's Google profile
-  (/api/reviews) and are shown as they were written. Until there are any, the public site shows no section at all;
+  arrows, a swipe or a click on a side card bring the next review. The owner picks the reviews in ניהול האתר → המלצות;
+  with none picked they come from the business's Google profile (/api/reviews) and are shown as they were written. Until there are any, the public site shows no section at all;
   previews show marked samples of the design.
 */
-type Review = { name: string; url: string; stars: number; text: string; when: string; photo?: string }
-type Data = { rating: number | null; total: number; reviews: Review[]; sample?: boolean }
+type Review = { name: string; url: string; stars: number; text: string; when: string; photo?: string; google?: boolean }
+type Data = { rating: number | null; total: number; reviews: Review[]; sample?: boolean; picked?: boolean }
 
 const SAMPLE: Data = {
   rating: null, total: 0, sample: true,
@@ -31,6 +32,10 @@ export function Reviews() {
     }).catch(() => {})
     return () => { live = false }
   }, [])
+  const { reviews } = useCopy()
+  // the owner's choice comes first; the live rating of the profile wins over the one in the loaded file
+  const live = data && !data.sample ? data : null
+  if (reviews.list.length) return <Deck key={`p${reviews.list.length}`} data={{ rating: live?.rating ?? reviews.rating, total: live?.total || reviews.total, reviews: reviews.list, picked: true }} />
   return data ? <Deck key={data.sample ? 's' : 'g'} data={data} /> : null
 }
 
@@ -56,7 +61,7 @@ function Deck({ data }: { data: Data }) {
   return (
     <section className="rw" id="reviews" ref={root} aria-labelledby="rw-t">
       <div className="rw-track"><div className="rw-hold">
-        <div className="wrap"><Hd id="rw-t" lines={['מה הלקוחות שלנו מספרים']} text="הביקורות מגיעות ישר מהפרופיל שלנו ב-Google, בדיוק כמו שנכתבו." /></div>
+        <div className="wrap"><Hd id="rw-t" lines={['מה הלקוחות שלנו מספרים']} text={data.picked ? 'מבחר ביקורות מלקוחות, בדיוק כמו שנכתבו.' : 'הביקורות מגיעות ישר מהפרופיל שלנו ב-Google, בדיוק כמו שנכתבו.'} /></div>
         {data.sample && <p className="rw-sample">תצוגה מקדימה: כרטיסי דוגמה. באתר החי יופיעו רק ביקורות אמיתיות.</p>}
         <div className="rw-stage" onTouchStart={(e) => { from.current = e.touches[0].clientX }} onTouchEnd={(e) => { const dx = e.changedTouches[0].clientX - from.current; if (Math.abs(dx) > 44) turn(dx > 0 ? 1 : -1) }}>
           <div className="rw-env rw-env--back" aria-hidden="true"><svg viewBox="0 0 620 420"><path d="M9 157 288 10q22-12 44 0l279 147v263H9z" fill="url(#rw-in)" /><defs><linearGradient id="rw-in" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ff8a3d" /><stop offset=".5" stopColor="#ff5414" /></linearGradient></defs></svg></div>
@@ -72,8 +77,8 @@ function Deck({ data }: { data: Data }) {
                     <div className="rw-c__in">
                       {r.photo ? <img className="rw-face" src={r.photo} alt="" width={64} height={64} /> : <i className="rw-face" aria-hidden="true">{r.name.trim()[0]}</i>}
                       <h3>{r.name}</h3>
-                      <small><G />{r.when}</small>
-                      <p className="rw-rate"><Stars n={r.stars} /><b aria-hidden="true">{r.stars.toFixed(1)}</b></p>
+                      <small>{r.google !== false && <G />}{r.when}</small>
+                      {r.stars > 0 && <p className="rw-rate"><Stars n={r.stars} /><b aria-hidden="true">{r.stars.toFixed(1)}</b></p>}
                       <blockquote data-lenis-prevent={r.text.length > 170 ? '' : undefined}>{r.text}</blockquote>
                       {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer">לביקורת המלאה<I n="arrow" s={1.8} /></a>}
                     </div>

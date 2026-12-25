@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { FAQ, PLANS, SERVICES, STEPS } from './home'
+import { applyContact } from '../config/site'
 import { loadAdmin } from './live-work'
 import snapshot from './work-snapshot.json'
 
@@ -9,7 +10,7 @@ import snapshot from './work-snapshot.json'
  * so the site never depends on the admin being reachable.
  */
 type Rec = Record<string, unknown>
-export type AdminCopy = { home?: Rec; plans?: Rec; faq?: Rec; form?: Rec }
+export type AdminCopy = { home?: Rec; plans?: Rec; faq?: Rec; form?: Rec; contact?: Rec; reviews?: Rec }
 
 const rec = (v: unknown): Rec => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Rec) : {})
 const str = (v: unknown, d: string) => (typeof v === 'string' && v.trim() ? v.trim() : d)
@@ -24,7 +25,16 @@ function build(raw: AdminCopy) {
   const faq = rec(raw.faq), fh = rec(faq.head)
   const form = rec(raw.form), h = rec(form.head), f = rec(form.fields)
   const qa = (Array.isArray(faq.items) ? faq.items : []).map(rec).map((x) => ({ q: str(x.q, ''), a: str(x.a, '') })).filter((x) => x.q && x.a)
+  const rv = rec(raw.reviews)
+  const reviews = (Array.isArray(rv.list) ? rv.list : []).map(rec).flatMap((r) => {
+    const name = str(r.name, ''), text = str(r.text, '')
+    return name && text ? [{ name, text, url: '', stars: Number(r.stars) || 0, when: str(r.when, ''), google: r.from === 'google' }] : []
+  })
   return {
+    /** kept here so a change of contact details redraws the site */
+    contact: JSON.stringify(rec(raw.contact)),
+    /** the reviews the owner picked; empty = the site falls back to what Google itself returns */
+    reviews: { list: reviews, rating: Number(rv.rating) || null, total: Number(rv.total) || 0 },
     hero: {
       line1: str(hero.line1, 'טכנולוגיה שנבנית'), line2: str(hero.line2, 'סביב העסק שלכם.'),
       sub: str(hero.sub, 'אתרי אינטרנט, מערכות ניהול ופתרונות דיגיטליים בהתאמה אישית. משלב הרעיון ועד לפרטים הקטנים ביותר.'),
@@ -73,6 +83,7 @@ function refresh() {
   void loadAdmin().then((d) => {
     const next = d?.copy ? build(d.copy) : null
     if (!next || JSON.stringify(next) === JSON.stringify(now)) return
+    applyContact(d!.copy!.contact)
     now = next
     subs.forEach((f) => f())
   })

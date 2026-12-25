@@ -330,5 +330,16 @@
    "email": "מייל (לא חובה)",
    "success": "הפנייה התקבלה. נחזור אליכם בהקדם."
   }
+ },
+ "live:contact": {
+  "title": "פרטי קשר",
+  "phone": "050-512-0820",
+  "whatsapp": "050-512-0820",
+  "email": "",
+  "instagram": "https://www.instagram.com/rimov.technologies/",
+  "tiktok": "https://www.tiktok.com/@rimov.technologies",
+  "facebook": "",
+  "linkedin": "",
+  "googleReview": "https://g.page/r/CR0BTCAWAbttEBM/review"
  }
 }

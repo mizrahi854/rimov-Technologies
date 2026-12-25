@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpLeft, ExternalLink, FileQuestion, FolderPlus, Layers, LayoutTemplate, MonitorSmartphone, PencilRuler, Plus } from 'lucide-react';
+import { ArrowLeft, ArrowUpLeft, ExternalLink, FileQuestion, FolderPlus, Layers, LayoutTemplate, MonitorSmartphone, MessageSquareQuote, PencilRuler, Phone, Plus } from 'lucide-react';
 import Link from 'next/link';
 import type { Devices, Live } from '@/lib/site/analytics';
 import type { DocSummary, Lead, SiteItem } from '@/lib/site/types';
@@ -12,6 +12,8 @@ const EDIT = [
   { href: '/site/content/plans', key: 'live:plans', label: 'מסלולים', Icon: Layers },
   { href: '/site/content/faq', key: 'live:faq', label: 'שאלות ותשובות', Icon: FileQuestion },
   { href: '/site/content/form', key: 'live:form', label: 'הטופס באתר', Icon: PencilRuler },
+  { href: '/site/reviews', key: 'live:reviews', label: 'המלצות', Icon: MessageSquareQuote },
+  { href: '/site/content/contact', key: 'live:contact', label: 'פרטי קשר', Icon: Phone },
 ];
 const DAY = 86_400_000;
 

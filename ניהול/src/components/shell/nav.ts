@@ -1,6 +1,6 @@
 import {
   BarChart3, FileSignature, FileText, Folder, FolderKanban, FolderPlus, Globe, Images, Inbox, KeyRound, Layers, LayoutTemplate, Link2, ListChecks,
-  MessageCircleQuestion, MessageSquareQuote, MonitorPlay, MonitorSmartphone, PanelsTopLeft, PencilRuler, Settings, ShieldCheck, Sun, Users, Wallet, Zap,
+  MessageCircleQuestion, MessageSquareQuote, MonitorPlay, MonitorSmartphone, PanelsTopLeft, PencilRuler, Phone, Settings, ShieldCheck, Sun, Users, Wallet, Zap,
 } from 'lucide-react';
 import { can, type SiteRole } from '@/lib/site/types';
 
@@ -11,8 +11,8 @@ export interface NavItem {
   exact?: boolean;
   /** `owner` = the business side (CRM). A function = who in the site team may see it. */
   allow: 'owner' | ((r: SiteRole) => boolean);
-  /** What is edited here does not reach the public site yet; the screen says so. */
-  offline?: boolean;
+  /** Another address that belongs to this item. */
+  also?: string;
   count?: 'newLeads' | 'portalPending';
 }
 export interface NavArea { id: string; label: string; Icon: typeof Sun; items: NavItem[]; /** sits next to the search, as an icon */ tool?: boolean }
@@ -57,13 +57,14 @@ export const SITE: NavArea[] = [
     { href: '/site/content/home', label: 'דף הבית', Icon: LayoutTemplate, allow: can.content },
     { href: '/site/content/plans', label: 'מסלולים', Icon: Layers, allow: can.content },
     { href: '/site/content/faq', label: 'שאלות ותשובות', Icon: MessageCircleQuestion, allow: can.content },
+    { href: '/site/content/contact', label: 'פרטי קשר', Icon: Phone, allow: can.content },
     { href: '/site/media', label: 'תמונות', Icon: Images, allow: can.content },
   ] },
   { id: 'work', label: 'עבודות', Icon: FolderPlus, items: [
     { href: '/site/projects', label: 'פרויקטים באתר', Icon: Images, allow: can.content },
     { href: '/site/showcase', label: 'הוספה מקישור', Icon: Link2, allow: can.content },
     { href: '/site/studio', label: 'הדמיות', Icon: MonitorSmartphone, allow: can.content },
-    { href: '/site/testimonials', label: 'המלצות', Icon: MessageSquareQuote, allow: can.content, offline: true },
+    { href: '/site/reviews', label: 'המלצות', Icon: MessageSquareQuote, allow: can.content, also: '/site/testimonials' },
   ] },
   { id: 'data', label: 'מי נכנס לאתר', Icon: BarChart3, items: [{ href: '/site/analytics', label: 'מי נכנס לאתר', Icon: BarChart3, allow: can.analytics }] },
   { id: 'settings', label: 'צוות והרשאות', Icon: ShieldCheck, tool: true, items: [{ href: '/site/team', label: 'צוות והרשאות', Icon: ShieldCheck, allow: can.team }] },
@@ -81,5 +82,5 @@ export function areasFor(me: NavMe, system: SystemId): NavArea[] {
     .filter((g) => g.items.length);
 }
 const under = (path: string, href: string) => path === href || path.startsWith(href + '/');
-export const isActive = (path: string, it: NavItem) => (it.exact ? path === it.href : under(path, it.href));
-export const isOffline = (path: string, it?: NavItem) => !!it?.offline || OFFLINE.some((h) => under(path, h));
+export const isActive = (path: string, it: NavItem) => (it.exact ? path === it.href : under(path, it.href) || (!!it.also && under(path, it.also)));
+export const isOffline = (path: string) => OFFLINE.some((h) => under(path, h));
