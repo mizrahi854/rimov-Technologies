@@ -1,3 +1,4 @@
+import { Lap } from '../components/Lap'
 import { useLayoutEffect, useRef } from 'react'
 import { scrollScenes } from '../sections/home/scrollScenes'
 import { usePageMeta } from '../lib/meta'
@@ -32,8 +33,8 @@ const SYS_FAQ = [
 
 /*
   /systems: the promise and NEVO, what we build, a screen for every role, the interfaces, everything connected, one payment,
-  the automations, the client portal, reviews, plans and questions. NEVO is the only thing that plays by itself; every
-  other scene follows the visitor's scroll. Every screen shown is a demonstration with example data.
+  the automations, the client portal, reviews, plans and questions. The cards rise once and
+  their insides play once, like short films; only the held stages (builds, connected, payment, automations) follow the scroll. Every screen shown is a demonstration with example data.
 */
 export default function SystemsPage() {
   usePageMeta(
@@ -45,17 +46,17 @@ export default function SystemsPage() {
   return (
     <div className="home2 y" data-noflow ref={root}>
       <LiquidFilter />
-      <Open />
-      <Builds />
-      <Everyone />
-      <Capsule />
-      <Connected />
-      <Payment />
-      <Flow />
-      <Portal />
-      <Reviews />
-      <Plans initial="system" />
-      <FaqGlass items={SYS_FAQ} title={<>שאלות <strong>על מערכות.</strong></>} />
+      <Lap exit="sheet"><Open /></Lap>
+      <Lap><Builds /></Lap>
+      <Lap><Everyone /></Lap>
+      <Lap exit="iris" to="#060606"><Capsule /></Lap>
+      <Lap exit="steps" to="#f3f4f6"><Connected /></Lap>
+      <Lap><Payment /></Lap>
+      <Lap><Flow /></Lap>
+      <Lap><Portal /></Lap>
+      <Lap><Reviews /></Lap>
+      <Lap><Plans initial="system" /></Lap>
+      <Lap exit="arc" to="#0f0f0f"><FaqGlass items={SYS_FAQ} title={<>שאלות <strong>על מערכות.</strong></>} /></Lap>
     </div>
   )
 }

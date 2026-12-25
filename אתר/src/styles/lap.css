@@ -1,0 +1,28 @@
+/* Section to section (components/Lap.tsx). Without motion the sections simply follow one another. */
+.lap { position: relative; z-index: 1; }
+.lap__gap, .lap__over { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.a11y-calm) {
+    .lap[data-exit] { --hold: 100svh; }
+    .lap[data-exit='iris'] { --hold: 190svh; }
+    /* --h is the section's height: it stops when its last line reaches the bottom of the screen */
+    .lap[data-exit] > .lap__body { position: sticky; top: min(0px, calc(100svh - var(--h, 99999px))); transform-origin: 50% calc(100% - 50svh); }
+    .lap[data-exit] > .lap__gap { display: block; height: var(--hold); pointer-events: none; }
+    .lap[data-exit] + .lap, main:has(.lap:last-child[data-exit]) + .sw { margin-top: -100svh; }
+    .lap[data-exit='sheet'] + .lap > .lap__body > :first-child { border-radius: clamp(28px, 4.2vw, 64px) clamp(28px, 4.2vw, 64px) 0 0; box-shadow: 0 -24px 60px -30px rgba(24, 24, 40, .22); }
+    .lap__over { display: block; position: sticky; z-index: 2; top: 0; height: 100lvh; margin-top: -100lvh; overflow: clip; pointer-events: none; }
+    .lap__over i { position: absolute; background: var(--to); }
+    .lap[data-exit='steps'] .lap__over i { top: 0; width: calc(100% / 6 + 1px); height: 100%; }
+    .lap[data-exit='steps'] .lap__over i:nth-child(2) { left: 16.666%; } .lap[data-exit='steps'] .lap__over i:nth-child(3) { left: 33.333%; } .lap[data-exit='steps'] .lap__over i:nth-child(4) { left: 50%; } .lap[data-exit='steps'] .lap__over i:nth-child(5) { left: 66.666%; } .lap[data-exit='steps'] .lap__over i:nth-child(6) { left: 83.333%; }
+    .lap__over b { position: absolute; inset: 0; background: var(--to); }
+    .lap__over b > i { bottom: calc(100% - 1px); height: 30svh; transform-origin: 50% 100%; }
+    .lap[data-exit='arc'] .lap__over i { inset-inline: -12%; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+    .lap[data-exit='slant'] .lap__over i { inset-inline: 0; clip-path: polygon(0 100%, 100% 0, 100% 100%); }
+    .lap[data-exit='iris'] .lap__over i { left: 50%; top: 50%; width: 75vmax; height: 75vmax; margin: -37.5vmax 0 0 -37.5vmax; border-radius: 50%; }
+  }
+}
+main + .sw { position: relative; z-index: 2; }
+.lap__body > section { position: relative; overflow-x: clip; }
+.lap__body > :is(.y-build, .y-all, .y-cap, .y-pay, .y-flow, .y-portal), .lap__body > .y { background: #f3f4f6; }
+/* the circle opens into this room, so the room fills the screen from edge to edge */
+.lap__body > .rb2 { padding-block: 0; background: #050505; } .lap__body > .rb2 .rb2__frame { width: 100%; max-width: none; border-radius: 0; box-shadow: none; }

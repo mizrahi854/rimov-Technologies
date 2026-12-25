@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { TLink } from '../../components/Transition'
 import { ArrowUpLeft, ArrowLeft } from '../../components/Icons'
 import { gsap, ScrollTrigger } from '../../lib/gsap'
+import { scrub } from '../../lib/film'
 import { useGsap } from '../../lib/useGsap'
 import { RMark } from '../../components/RMark'
 import { GlassFolder, type Sheet } from '../../components/glass/GlassFolder'
@@ -65,7 +66,7 @@ export function SelectedWork() {
       ScrollTrigger.addEventListener('refreshInit', fit)
       gsap.timeline({
         defaults: { ease: 'none' },
-        scrollTrigger: { trigger: sec, start: () => `top ${top()}px`, end: () => `+=${length()}`, scrub: 0.4, invalidateOnRefresh: true },
+        scrollTrigger: { trigger: sec, start: () => `top ${top()}px`, end: () => `+=${length()}`, scrub: scrub(), invalidateOnRefresh: true },
       })
         .to({}, { duration: HOLD })
         .fromTo(q('.sw2__rail'), { x: 0 }, { x: () => travel(), duration: 1 })

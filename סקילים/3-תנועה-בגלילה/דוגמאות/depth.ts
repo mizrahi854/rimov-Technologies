@@ -1,10 +1,11 @@
-import { gsap, ScrollTrigger, prefersReducedMotion } from './gsap'
+import { gsap, prefersReducedMotion } from './gsap'
+import { film } from './film'
 
 /*
-  Page-wide scroll dynamics, on every page: headings come together word by word with the scroll, lists on the text pages
-  slide into line. The way sections slide over each other is pure CSS (styles/depth.css).
+  Page-wide, on every page: a heading comes up word by word, once, when it is first seen; lists on the text pages step into
+  line. How one section turns into the next is components/Lap.
 */
-const HEADINGS = '.shd__title, .sa__title, .hd__t, .pp-title, .wx-h2, .ct-body h2, .px-next strong'
+export const HEADINGS = '.shd__title, .sa__title, .hd__t, .pp-title, .wx-h2, .ct-body h2, .px-next strong'
 
 /** Wraps every word of a heading in a span; spaces, line breaks and inner tags stay as they are. */
 function words(el: HTMLElement) {
@@ -27,32 +28,18 @@ function words(el: HTMLElement) {
   return out
 }
 
-// layout is measured without the sinking of sections, whatever the scroll position is
-let guarded = false
-function guard() {
-  if (guarded) return
-  guarded = true
-  const h = document.documentElement
-  ScrollTrigger.addEventListener('refreshInit', () => h.classList.add('is-measuring'))
-  ScrollTrigger.addEventListener('refresh', () => h.classList.remove('is-measuring'))
-}
-
 export function initDepth(main: HTMLElement) {
   if (prefersReducedMotion()) return () => {}
-  guard()
-  const wide = innerWidth >= 1024
+  const off: (() => void)[] = []
   const ctx = gsap.context(() => {
     main.querySelectorAll<HTMLElement>(HEADINGS).forEach((h) => {
       const w = words(h)
       if (!w.length) return
-      gsap.fromTo(w, { yPercent: 95, x: wide ? -46 : -16, rotation: (i) => (i % 2 ? -7 : 7), scale: 0.72, opacity: 0 }, {
-        yPercent: 0, x: 0, rotation: 0, scale: 1, opacity: 1, ease: 'power3.out', stagger: 0.16,
-        scrollTrigger: { trigger: h, start: 'top 100%', end: `top ${wide ? 62 : 70}%`, scrub: 0.35 },
-      })
+      off.push(film(h, (tl) => { tl.fromTo(w, { yPercent: 70, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: Math.min(0.06, 0.36 / w.length), clearProps: 'transform,opacity' }) }, { at: 0.2 }))
     })
     main.querySelectorAll<HTMLElement>('.ct-list li, .ct-steps li, .ct-table').forEach((el) => {
-      gsap.fromTo(el, { x: wide ? -70 : -22, opacity: 0.1 }, { x: 0, opacity: 1, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 98%', end: 'top 74%', scrub: 0.35 } })
+      off.push(film(el, (tl) => { tl.from(el, { x: -24, opacity: 0, clearProps: 'transform,opacity' }) }, { at: 0.2 }))
     })
   }, main)
-  return () => ctx.revert()
+  return () => { off.forEach((f) => f()); ctx.revert() }
 }

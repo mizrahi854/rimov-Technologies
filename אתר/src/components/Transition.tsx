@@ -10,8 +10,12 @@ export const HEADER_OFFSET = 96
 
 /** Where an element sits in the page, free of any scroll-driven transform on it or around it. */
 function pageTop(el: HTMLElement) {
+  // a section that is being held (components/Lap) is measured where it belongs, not where it is held
+  const held = el.closest<HTMLElement>('.lap__body')
+  if (held) held.style.position = 'static' // not relative: its top offset would be counted
   let y = 0
   for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) y += n.offsetTop
+  if (held) held.style.position = ''
   return y
 }
 

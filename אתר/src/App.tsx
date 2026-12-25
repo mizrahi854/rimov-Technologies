@@ -60,13 +60,24 @@ function RouteEffects({ main }: { main: React.RefObject<HTMLElement | null> }) {
 
   useLayoutEffect(() => {
     document.documentElement.classList.add('rv-ready')
+    // a new page starts at its top. On a phone one scrollTo is not enough: the momentum of the last swipe, or a measurement
+    // that puts the old position back, can win. So it is held there until the page has settled or the visitor scrolls.
+    let hold = !hash
+    const top = () => { if (hold && scrollY) window.scrollTo(0, 0) }
+    const release = () => { hold = false }
     window.scrollTo(0, 0)
+    ;(window as unknown as { lenis?: { scrollTo(y: number, o: object): void } }).lenis?.scrollTo(0, { immediate: true, force: true })
+    ScrollTrigger.clearScrollMemory()
+    const guard = [0, 60, 160, 320, 600, 900].map((ms) => window.setTimeout(top, ms))
+    const mine = ['touchstart', 'wheel', 'keydown'] as const
+    mine.forEach((e) => addEventListener(e, release, { passive: true }))
     let tries = 0
     // wait a frame so lazy routes and pinned scenes can measure, then honor the hash
     const tick = () => {
       if (!main.current) return
       initReveals(main.current)
       ScrollTrigger.refresh()
+      top()
       if (hash) {
         // sections still on their way: their heights would move the target
         const ready = !main.current.querySelector('[data-pending]') && scrollToHash(hash, false)
@@ -74,7 +85,7 @@ function RouteEffects({ main }: { main: React.RefObject<HTMLElement | null> }) {
       }
     }
     const id = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(id)
+    return () => { cancelAnimationFrame(id); guard.forEach(clearTimeout); mine.forEach((e) => removeEventListener(e, release)) }
   }, [pathname]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // page-wide scroll dynamics (lib/depth.ts), rebuilt per route once content is in
@@ -101,7 +112,15 @@ function RouteEffects({ main }: { main: React.RefObject<HTMLElement | null> }) {
       if (main.current && initReveals(main.current) > 0) queueRefresh()
     })
     mo.observe(main.current, { childList: true, subtree: true })
-    return () => mo.disconnect()
+    // something loaded and the page changed its height: the scenes below it have moved
+    let h = 0, t = 0
+    const ro = new ResizeObserver(([e]) => {
+      const now = Math.round(e.contentRect.height)
+      if (h && Math.abs(now - h) > 2) { clearTimeout(t); t = window.setTimeout(queueRefresh, 120) }
+      h = now
+    })
+    ro.observe(main.current)
+    return () => { mo.disconnect(); ro.disconnect(); clearTimeout(t) }
   }, [main])
 
   void navType

@@ -17,16 +17,15 @@ const Dots = () => <s className="nd__dots"><u /><u /><u /></s>
 
 export function Flow() {
   const root = useRef<HTMLElement>(null)
-  useScroll(root, (reel, $, el) => {
+  useScroll(root, (reel, $, film) => {
     if (innerWidth < 761) {
-      $('.nd').forEach((n) => reel(n, 'top 94%', 'top 58%').from(n, { y: 60, scale: 0.9, opacity: 0.15, duration: 1 }, 0).fromTo([...n.querySelectorAll('.y-ch')], { opacity: 0.1 }, { opacity: 1, duration: 0.05, stagger: 0.014, ease: 'none' }, 0.2))
+      $('.nd').forEach((n) => film(n, (tl) => { tl.from(n, { y: 44, opacity: 0 }, 0).fromTo([...n.querySelectorAll('.y-ch')], { opacity: 0 }, { opacity: 1, duration: 0.04, stagger: 0.012, ease: 'none' }, 0.3).from([...n.querySelectorAll('.nd__ok')], { scale: 0, ease: 'back.out(2.4)' }, 0.45) }, { at: 0.25 }))
       return
     }
     const track = $('.y-track')[0]
     reel(track, 'top 100%', 'top top').from($('.fb'), { scale: 0.8, rotateX: 24, y: 60, duration: 1, ease: 'none' })
     const tl = reel(track, 'top 30%', 'bottom 104%')
     build(tl, $)
-    void el
   })
   return (
     <section className="y-flow" ref={root} aria-labelledby="y-flow-t">

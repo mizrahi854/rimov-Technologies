@@ -5,7 +5,6 @@
   Type: Rubik (display, the light + heavy pairing the hero already uses), Heebo (Hebrew text), Inter (English eyebrows).
 */
 /* glows, halos and pop-out cards may reach past the screen edge; clip (not hidden) so sticky stages keep working */
-.home2 > section { overflow-x: clip; }
 .home2 {
   --background: #fafafa;
   --surface: #ffffff;

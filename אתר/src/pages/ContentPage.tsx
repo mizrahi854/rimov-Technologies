@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { usePageMeta } from '../lib/meta'
 import { gsap } from '../lib/gsap'
+import { isTouch, scrub } from '../lib/film'
 import { useGsap } from '../lib/useGsap'
 import { TLink } from '../components/Transition'
 import { StudioBtn } from '../components/Studio'
@@ -238,10 +239,10 @@ function Content({ p }: { p: Page }) {
     gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
       const q = gsap.utils.selector(root)
       gsap.from(q('.pg-hero__t > *, .pg-art > *'), { y: 26, opacity: 0, duration: 0.8, stagger: 0.07, ease: 'power4.out' })
-      q('.pg-cover img').forEach((e) => gsap.fromTo(e, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: e.parentElement!, start: 'top bottom', end: 'bottom top', scrub: 0.4 } }))
+      if (!isTouch()) q('.pg-cover img').forEach((e) => gsap.fromTo(e, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: e.parentElement!, start: 'top bottom', end: 'bottom top', scrub: scrub() } }))
       // the picture leaves a little slower than the page, the line between the steps is drawn by the scroll
-      q('.pg-hero .pg-stage__img, .pg-hero .pg-work__phone, .pg-sculpt').forEach((e) => gsap.to(e, { y: -46, ease: 'none', scrollTrigger: { trigger: q('.pg-hero')[0], start: 'top top', end: 'bottom top', scrub: 0.5 } }))
-      q('.pg-steps').forEach((s) => gsap.fromTo(s.querySelector('.pg-steps__rail i'), { '--p': 0 }, { '--p': 1, ease: 'none', scrollTrigger: { trigger: s, start: 'top 78%', end: 'bottom 60%', scrub: 0.4 } }))
+      if (!isTouch()) q('.pg-hero .pg-stage__img, .pg-hero .pg-work__phone, .pg-sculpt').forEach((e) => gsap.to(e, { y: -46, ease: 'none', scrollTrigger: { trigger: q('.pg-hero')[0], start: 'top top', end: 'bottom top', scrub: scrub() } }))
+      q('.pg-steps').forEach((s) => gsap.fromTo(s.querySelector('.pg-steps__rail i'), { '--p': 0 }, { '--p': 1, ease: 'none', scrollTrigger: { trigger: s, start: 'top 78%', end: 'bottom 60%', scrub: scrub() } }))
     })
     // the chapter being read is marked in the list
     const links = [...root.current!.querySelectorAll<HTMLAnchorElement>('.pg-toc a')]

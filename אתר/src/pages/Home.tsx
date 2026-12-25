@@ -1,6 +1,7 @@
 import { Suspense } from 'react'
 import { page } from '../lib/page'
 import { usePageMeta } from '../lib/meta'
+import { Lap } from '../components/Lap'
 import { Hero } from '../sections/landing/Hero'
 
 const loadRest = () => import('../sections/home/HomeRest')
@@ -19,7 +20,7 @@ export function Home() {
   )
   return (
     <div className="home home2">
-      <Hero />
+      <Lap exit="sheet"><Hero /></Lap>
       <Suspense fallback={<div data-pending style={{ minHeight: '300vh' }} />}><HomeRest /></Suspense>
     </div>
   )

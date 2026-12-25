@@ -44,7 +44,7 @@ export default function NevoStage() {
     }
     build()
     // text metrics decide where the cursor lands: measure again once the fonts are in
-    void document.fonts?.ready.then(() => { if (alive) { width = 0; build() } })
+    if (document.fonts?.status !== 'loaded') void document.fonts?.ready.then(() => { if (alive) { width = 0; build() } })
     const ro = new ResizeObserver(() => { clearTimeout(timer); timer = window.setTimeout(build, 140) })
     ro.observe(stage)
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync.current() }, { rootMargin: '-28% 0px -28% 0px' })

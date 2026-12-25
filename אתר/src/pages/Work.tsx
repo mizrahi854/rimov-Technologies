@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { gsap, prefersReducedMotion } from '../lib/gsap'
+import { film, isTouch, scrub } from '../lib/film'
 import { useGsap } from '../lib/useGsap'
 import { usePageMeta } from '../lib/meta'
 import { LiquidCta, LiquidFilter } from '../components/LiquidCta'
@@ -47,8 +48,9 @@ export default function Work() {
     gsap.from(q('.wx-h1 > span'), { yPercent: 60, opacity: 0, duration: 0.9, stagger: 0.1, ease: 'expo.out' })
     gsap.from(q('.wx-pile img'), { scale: 0, rotate: 60, duration: 0.8, stagger: 0.09, delay: 0.25, ease: 'back.out(1.7)' })
     // leaving: the two lines part; arriving: each folder swings up from its own side
-    q('.wx-h1 > span').forEach((l: Element, i: number) => gsap.to(l, { x: i ? -innerWidth * 0.14 : innerWidth * 0.14, ease: 'none', scrollTrigger: { trigger: q('.wx-hero')[0], start: 'top top', end: 'bottom top', scrub: 0.4 } }))
-    q('.wx-grid > li').forEach((c: Element, i: number) => gsap.from(c, { y: 140, rotate: wide ? (i % 2 ? -5 : 5) : 0, scale: 0.88, ease: 'none', scrollTrigger: { trigger: c, start: 'top 100%', end: 'top 48%', scrub: 0.5 } }))
+    if (!isTouch()) q('.wx-h1 > span').forEach((l: Element, i: number) => gsap.to(l, { x: i ? -innerWidth * 0.14 : innerWidth * 0.14, ease: 'none', scrollTrigger: { trigger: q('.wx-hero')[0], start: 'top top', end: 'bottom top', scrub: scrub() } }))
+    const off = q('.wx-grid > li').map((c: Element, i: number) => film(c, (tl) => { tl.from(c, { y: wide ? 120 : 60, rotate: wide ? (i % 2 ? -4 : 4) : 0, scale: 0.92, opacity: 0, duration: 1, ease: 'expo.out', clearProps: 'transform,opacity' }) }, { at: 0.1 }))
+    return () => off.forEach((f: () => void) => f())
   }, [list.length])
   return (
     <div className="home2 wx" ref={root}>

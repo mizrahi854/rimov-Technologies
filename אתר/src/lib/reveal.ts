@@ -1,4 +1,5 @@
 import { gsap, ScrollTrigger, prefersReducedMotion } from './gsap'
+import { HEADINGS } from './depth'
 
 /**
  * Entrance system. Elements opt in with data-rv="title|text|visual|item".
@@ -16,7 +17,11 @@ const PRESETS: Record<string, gsap.TweenVars> = {
 
 export function initReveals(root: HTMLElement) {
   if (prefersReducedMotion()) return 0
-  const els = Array.from(root.querySelectorAll<HTMLElement>('[data-rv]:not([data-rv-bound])'))
+  const els = Array.from(root.querySelectorAll<HTMLElement>('[data-rv]:not([data-rv-bound])')).filter((el) => {
+    if (!el.matches(HEADINGS)) return true
+    el.style.opacity = '1' // headings have their own entrance, word by word (lib/depth.ts)
+    return false
+  })
   if (!els.length) return 0
   els.forEach((el) => {
     el.dataset.rvBound = '1'
@@ -33,11 +38,7 @@ export function initReveals(root: HTMLElement) {
         opacity: 1, ...('y' in preset && { y: 0 }), ...('yPercent' in preset && { yPercent: 0 }), ...('scale' in preset && { scale: 1 }),
         duration: preset.duration, ease: 'power3.out',
         delay: (Number(preset.delay) || 0) + index * 0.07 + extra,
-        // the home page breathes both ways: what came in on the way down goes back out on the way up
-        // (data-rv-once: for rows that move after they were measured, like an accordion's, which must never hide again)
-        scrollTrigger: el.closest('.home2') && !el.hasAttribute('data-rv-once')
-          ? { trigger: el, start: 'top 90%', toggleActions: 'play none none reverse' }
-          : { trigger: el, start: 'top 88%', once: true },
+        scrollTrigger: { trigger: el, start: 'top 90%', once: true },
       },
     )
   })
@@ -48,5 +49,5 @@ let queued = 0
 /** Debounced refresh so bursts of mounts (lazy routes) measure once. */
 export function queueRefresh() {
   cancelAnimationFrame(queued)
-  queued = requestAnimationFrame(() => ScrollTrigger.refresh())
+  queued = requestAnimationFrame(() => ScrollTrigger.refresh(true)) // true: not in the middle of a swipe
 }

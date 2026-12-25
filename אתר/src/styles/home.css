@@ -50,8 +50,7 @@
 
 .lh__orbit { position: absolute; inset-inline: 0; top: 50%; translate: 0 -50%; direction: ltr; overflow: hidden; padding-block: 24px; -webkit-mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); mask: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
 .lh__track { display: flex; width: max-content; }
-.lh { view-timeline: --lh; }
-.lh__track { animation: lh-roll 1ms linear both; animation-timeline: --lh; }
+.lh__track { animation: lh-roll 46s linear infinite paused; } .lh.is-live .lh__track { animation-play-state: running; }
 .lh__track ul { display: flex; gap: 16px; padding-right: 16px; }
 .lh__track li { direction: rtl; display: inline-flex; align-items: center; gap: 12px; height: 68px; padding-inline: 26px; border-radius: 99px; background: #fff; box-shadow: var(--card-shadow); font-weight: 500; white-space: nowrap; }
 .lh__track svg { width: 24px; height: 24px; color: var(--o); }
