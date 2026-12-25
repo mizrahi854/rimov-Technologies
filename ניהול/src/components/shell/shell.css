@@ -27,6 +27,15 @@
 .rs__ico[data-on='true'] .rs__count { background: #282528; color: #fff; }
 @media (max-height: 700px) { .rs__ico, .rs__dot { width: 42px; height: 42px; } .rs__mark { margin-bottom: 4px; } }
 
+/* ── The switch between the two systems ── */
+.rs__sys { position: relative; flex: none; display: grid; grid-template-columns: 74px 116px; padding: 5px; border-radius: 999px; background: #e4e0e7; }
+.rs__sys::before { content: ''; position: absolute; top: 5px; bottom: 5px; inset-inline-start: 5px; width: 74px; border-radius: 999px; background: linear-gradient(180deg, #ffb7af, #ff8d82); transition: transform 380ms var(--rs-ease), width 380ms var(--rs-ease); }
+.rs__sys[data-at='site']::before { transform: translateX(-74px); width: 116px; }
+.rs__sys a { position: relative; display: grid; place-items: center; height: 42px; border-radius: 999px; color: #5f5a63; font: 500 15.5px var(--f-he), sans-serif; text-decoration: none; white-space: nowrap; }
+.rs__sys a[aria-current] { color: #282528; }
+.rs__off { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 13px 20px; border-radius: 22px; background: #fdedec; color: #7d231a; font: 500 15px/1.4 var(--f-he), sans-serif; }
+.rs__off svg { flex: none; }
+
 /* ── Header ── */
 .rs__col { min-width: 0; padding-inline-end: clamp(14px, 2vw, 28px); padding-inline-start: 6px; }
 .rs__top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0 14px; }
@@ -42,8 +51,6 @@
 .rs__tools { flex: none; margin-inline-start: auto; display: flex; align-items: center; gap: 8px; }
 .rs__search { display: inline-flex; align-items: center; gap: 10px; height: 52px; width: clamp(200px, 25vw, 360px); padding-inline: 20px 8px; border: 0; border-radius: 999px; background: #fff; color: var(--rs-mut); font: 400 15px var(--f-he), sans-serif; cursor: pointer; }
 .rs__search kbd { margin-inline-start: auto; padding: 9px 14px; border-radius: 999px; background: #f5f2f5; font: 500 12px var(--f-rubik), system-ui; direction: ltr; }
-.rs__search[data-small='true'] { width: 52px; padding: 0; justify-content: center; }
-.rs__search[data-small='true'] :is(span, kbd) { display: none; }
 .rs__tool { position: relative; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #fff; color: var(--rs-ink); transition: background-color 180ms; }
 .rs__tool:hover { background: #ece9ee; }
 .rs__tool[data-on='true'] { background: var(--rs-ink); color: #fff; }
@@ -59,6 +66,10 @@
 .rs__alert button { border: 0; background: none; padding: 12px; cursor: pointer; color: inherit; display: grid; }
 @keyframes rs-in { from { opacity: 0; transform: translateY(-14px); } }
 
+@media (min-width: 900px) and (max-width: 1439px) {
+  .rs__search { width: 52px; padding: 0; justify-content: center; }
+  .rs__search :is(span, kbd) { display: none; }
+}
 @media (min-width: 900px) and (max-width: 1239px) {
   .rs { grid-template-columns: 82px minmax(0, 1fr); }
   .rs__sub a { padding-inline: 13px; }
@@ -73,6 +84,11 @@
   .rs__top { flex-wrap: wrap; gap: 12px; padding: calc(12px + env(safe-area-inset-top)) 0 12px; }
   .rs__logo { display: grid; place-items: center; order: 0; min-height: 46px; margin-inline-end: auto; color: var(--rs-ink); }
   .rs__logo svg { height: 17px; width: auto; }
+  .rs__logo:has(+ .rs__sys) { display: none; }
+  .rs__sys { margin-inline-end: auto; grid-template-columns: 58px 100px; padding: 4px; }
+  .rs__sys::before { top: 4px; bottom: 4px; inset-inline-start: 4px; width: 58px; }
+  .rs__sys[data-at='site']::before { transform: translateX(-58px); width: 100px; }
+  .rs__sys a { height: 40px; font-size: 14.5px; }
   .rs__tools { order: 1; }
   .rs__hi, .rs__sub { order: 2; flex: 1 0 100%; }
   .rs__sub { flex: 0 1 auto; max-width: 100%; }
@@ -97,5 +113,5 @@
 .rs__pal { display: contents; }
 .rs .cs__content { padding: 4px 0 60px; max-width: none; }
 @media (max-width: 899px) { .rs .cs__content { padding: 4px 0 24px; } }
-@media (prefers-reduced-motion: reduce) { .rs__blob, .rs__dot, .rs__ico > span { transition: none; } .rs__alert, .rs__sheet { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .rs__blob, .rs__dot, .rs__ico > span, .rs__sys::before { transition: none; } .rs__alert, .rs__sheet { animation: none; } }
 @media print { .rs { display: block; } .rs__side, .rs__bar, .rs__top, .rs__alert { display: none !important; } }

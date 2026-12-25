@@ -3,6 +3,7 @@ import { gsap } from '../../lib/gsap'
 import { isTouch, scrub } from '../../lib/film'
 import { useGsap } from '../../lib/useGsap'
 import { TLink } from '../../components/Transition'
+import { useCopy } from '../../data/live-copy'
 import { introDone } from '../../components/Intro'
 import { ArrowDown, ArrowUpLeft, Calendar, Cart, Chart, Form, Globe, Layers, Users } from '../../components/Icons'
 
@@ -19,6 +20,7 @@ const ORBIT = [
 
 export function Hero() {
   const root = useRef<HTMLElement>(null)
+  const { hero } = useCopy()
 
   // the idle float and the chip marquee stop while the hero is off screen
   useEffect(() => {
@@ -59,12 +61,12 @@ export function Hero() {
       <div className="lh__copy">
         <h1 id="hero-title" className="lh__title">
           <span className="lh__eyebrow en"><span className="lh__he">רימוב טכנולוגיה</span> <i aria-hidden="true">/</i> <span dir="ltr">RIMOV Technologies</span></span>
-          <span className="lh__line"><span>טכנולוגיה שנבנית</span></span>
-          <span className="lh__line lh__line--heavy"><span>סביב העסק שלכם.</span></span>
+          <span className="lh__line"><span>{hero.line1}</span></span>
+          <span className="lh__line lh__line--heavy"><span>{hero.line2}</span></span>
         </h1>
-        <p className="lh__sub">אתרי אינטרנט, מערכות ניהול ופתרונות דיגיטליים בהתאמה אישית. משלב הרעיון ועד לפרטים הקטנים ביותר.</p>
+        <p className="lh__sub">{hero.sub}</p>
         <div className="lh__actions">
-          <TLink to="/#contact" className="pill pill--orange">בואו נבנה משהו גדול<span className="pill__dot"><ArrowUpLeft /></span></TLink>
+          <TLink to="/#contact" className="pill pill--orange">{hero.cta}<span className="pill__dot"><ArrowUpLeft /></span></TLink>
           <TLink to="/#work" className="pill pill--line">לפרויקטים שלנו<ArrowDown /></TLink>
         </div>
       </div>

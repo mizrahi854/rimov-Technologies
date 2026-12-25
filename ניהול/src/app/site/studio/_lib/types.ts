@@ -52,6 +52,8 @@ export interface JobDto {
   overview: Partial<Record<Device, { width: number; height: number; scale: number; pageHeight: number }>>;
   overviewUrls: Partial<Record<Device, string>>;
   links: { href: string; label: string }[];
+  /** the site's own colours, the main one first */
+  colors?: string[];
   compositions: Comp[];
 }
 

@@ -3,7 +3,8 @@ import type Matter from 'matter-js'
 import { TLink } from '../../components/Transition'
 import { site } from '../../config/site'
 import { SERVICE_PAGES } from '../../data/content-links'
-import { PLANS, PROJECT_TYPES, type PlanKey, type ProjectType } from '../../data/home'
+import { PROJECT_TYPES, type PlanKey, type ProjectType } from '../../data/home'
+import { useCopy } from '../../data/live-copy'
 
 /*
   Contact + footer — ported 1:1 from saraweizman.co.il (footer#contact, main.js FOOT).
@@ -303,9 +304,10 @@ export function SaraFooter() {
   const sending = useRef(false)
   const form = useRef<HTMLFormElement>(null)
   const wa = site.whatsapp
+  const { form: t, plans } = useCopy()
   // chosen on a plan card: shown above the fields, sent with the lead, and can be changed or removed here
   const [plan, setPlan] = useState<{ type: ProjectType; plan: PlanKey } | null>(null)
-  const planName = plan ? `RIMOV ${PLANS.find((p) => p.key === plan.plan)!.name}` : ''
+  const planName = plan ? `RIMOV ${plans.find((p) => p.key === plan.plan)!.name}` : ''
   const typeName = plan ? PROJECT_TYPES.find((t) => t.key === plan.type)!.label : ''
 
   // a service card's button pre-fills which service the visitor asked about
@@ -336,17 +338,19 @@ export function SaraFooter() {
       ;(name.value.trim() ? phone : name).focus()
       return
     }
+    const mail = (f.elements.namedItem('email') as HTMLInputElement | null)?.value.trim() ?? ''
+    if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) return setMsg('בדקו את כתובת המייל.')
     if (site.contactEndpoint) {
       if (sending.current) return
       sending.current = true
       setMsg('שולחים…')
       try {
         const website = (f.elements.namedItem('website') as HTMLInputElement).value
-        const res = await fetch(site.contactEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name.value.trim(), phone: phone.value.trim(), message: what, website, source: plan ? `מסלול ${planName} · ${typeName}` : 'טופס תחתון', attribution: (window as unknown as { rimovAttribution?: () => unknown }).rimovAttribution?.() }) })
+        const res = await fetch(site.contactEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name.value.trim(), phone: phone.value.trim(), email: mail, message: what, website, source: plan ? `מסלול ${planName} · ${typeName}` : 'טופס תחתון', attribution: (window as unknown as { rimovAttribution?: () => unknown }).rimovAttribution?.() }) })
         const j = await res.json().catch(() => ({ ok: false }))
         if (!res.ok || !j.ok) throw new Error(String(res.status))
         window.dispatchEvent(new Event('rimov:lead'))
-        setMsg('הפנייה התקבלה. נחזור אליכם בהקדם.')
+        setMsg(t.success)
         f.reset()
         setPlan(null)
       } catch { setMsg('השליחה נכשלה, והפרטים נשארו בטופס. אפשר לנסות שוב בעוד רגע.') }
@@ -371,11 +375,11 @@ export function SaraFooter() {
       <footer className="site-footer" id="contact" ref={root}>
         <div className="f-cta" data-hdr="#141414">
           <div className="f-cta-main">
-            <h2 className="f-cta-he" aria-label="הפרויקט הבא שלכם מתחיל כאן."><span><i>הפרויקט הבא שלכם</i></span><span><i>מתחיל כאן.</i></span></h2>
+            <h2 className="f-cta-he" aria-label={`${t.line1} ${t.line2}`}><span><i>{t.line1}</i></span><span><i>{t.line2}</i></span></h2>
           </div>
           <div className="f-cta-note">
-            <b>יש לכם רעיון או אתגר?</b>
-            <p>ספרו לנו על העסק, הרעיון או האתגר שאתם רוצים לפתור. נבין יחד איך אפשר להפוך אותו לפתרון דיגיטלי שמתאים לכם.</p>
+            <b>{t.title}</b>
+            <p>{t.text}</p>
             <form className="f-form" noValidate ref={form} onSubmit={send}>
               {plan && (
                 <div className="f-plan" role="group" aria-label="המסלול שבחרתם">
@@ -385,9 +389,10 @@ export function SaraFooter() {
                   </span>
                 </div>
               )}
-              <label><span className="sw-sr">שם</span><input name="name" autoComplete="name" placeholder="שם" required /></label>
-              <label><span className="sw-sr">טלפון</span><input name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="טלפון" required /></label>
-              <label className="wide"><span className="sw-sr">{plan ? 'מה אתם צריכים? (לא חובה)' : 'על מה תרצו לדבר (לא חובה)'}</span><input name="what" placeholder={plan ? 'מה אתם צריכים? (לא חובה)' : 'על מה תרצו לדבר? (לא חובה)'} /></label>
+              <label><span className="sw-sr">{t.name}</span><input name="name" autoComplete="name" placeholder={t.name} required /></label>
+              <label><span className="sw-sr">{t.phone}</span><input name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder={t.phone} required /></label>
+              {t.askEmail && <label className="wide"><span className="sw-sr">{t.email}</span><input name="email" type="email" inputMode="email" autoComplete="email" placeholder={t.email} dir="auto" /></label>}
+              <label className="wide"><span className="sw-sr">{plan ? 'מה אתם צריכים? (לא חובה)' : t.what}</span><input name="what" placeholder={plan ? 'מה אתם צריכים? (לא חובה)' : t.what} /></label>
               <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', insetInlineStart: '-9999px', width: 1, height: 1, opacity: 0 }} />
               <p className="f-msg" aria-live="polite">{msg}</p>
               <p className="f-note">{!site.contactEndpoint && wa ? 'הפרטים נשלחים אלינו בוואטסאפ, רק כדי לחזור אליכם. מסירתם מרצון. ' : 'הפרטים נשמרים במערכת שלנו ומשמשים רק כדי לחזור אליכם. מסירתם מרצון. '}<TLink to="/privacy">מדיניות פרטיות</TLink></p>
@@ -430,6 +435,8 @@ export function SaraFooter() {
             <TLink to="/guides">מדריכים</TLink>
             {site.social.instagram && <a href={site.social.instagram} target="_blank" rel="me noopener noreferrer">אינסטגרם</a>}
             {site.social.tiktok && <a href={site.social.tiktok} target="_blank" rel="me noopener noreferrer">טיקטוק</a>}
+            {site.social.facebook && <a href={site.social.facebook} target="_blank" rel="me noopener noreferrer">פייסבוק</a>}
+            {site.social.linkedin && <a href={site.social.linkedin} target="_blank" rel="me noopener noreferrer">לינקדאין</a>}
           </nav>
           <div className="f-play">
             <p className="f-word" aria-hidden="true"><span className="w">RIMOV</span></p>

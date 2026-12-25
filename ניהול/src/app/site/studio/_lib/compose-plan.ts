@@ -63,3 +63,8 @@ export function switchTemplate(job: JobDto, from: TemplateMeta, to: TemplateMeta
 }
 
 export const newComp = (tpl: TemplateMeta, slots: Comp['slots']): Comp => ({ id: rid(), templateId: tpl.id, slots, selected: false, ...(tpl.grey ? { background: GREY } : {}) });
+
+/** Moving to another template: the picture's colour stays, and a frame that gets a backdrop for the first time starts on grey. */
+export const withTemplate = (job: JobDto, comp: Comp, from: TemplateMeta, to: TemplateMeta): Comp => ({
+  ...comp, templateId: to.id, slots: switchTemplate(job, from, to, comp.slots), ...(to.grey && !from.plate && !comp.background ? { background: GREY } : {}),
+});

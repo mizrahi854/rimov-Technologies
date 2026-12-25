@@ -1,4 +1,6 @@
 import { anonRpc } from '@/server/session';
+import { LIVE_KEYS } from '@/lib/site/live';
+import { REVIEWS_KEY, reviewsForSite } from '@/lib/site/reviews';
 import { json } from '@/server/site-public';
 import { siteMediaUrl } from '@/server/site-media';
 
@@ -15,7 +17,7 @@ const srcs = (v: unknown) => (Array.isArray(v) ? (v as { src?: string }[]).map((
  */
 export async function GET() {
   try {
-    const c = await anonRpc<{ items: Item[] }>('site_public_content');
+    const c = await anonRpc<{ items: Item[]; docs?: Record<string, unknown> }>('site_public_content');
     const projects = (c.items ?? [])
       .filter((i) => i.type === 'project' && i.data && str(i.data.title))
       .sort((a, b) => a.sort - b.sort)
@@ -37,7 +39,10 @@ export async function GET() {
       });
     // `work` keeps the earlier shape (featured with card images) for site builds that still read it
     const work = projects.filter((p) => p.featured && p.shots.length).slice(0, 3);
-    return json({ ok: true, projects, work }, 200, 'public, s-maxage=30, stale-while-revalidate=300');
+    // the texts edited in ניהול האתר (lib/site/live.ts), read by the site's data/live-copy.ts
+    const copy = Object.fromEntries(LIVE_KEYS.filter((k) => c.docs?.[`live:${k}`]).map((k) => [k, c.docs![`live:${k}`]]));
+    const reviews = reviewsForSite(c.docs?.[REVIEWS_KEY], c.items ?? []);
+    return json({ ok: true, projects, work, copy: { ...copy, reviews } }, 200, 'public, s-maxage=30, stale-while-revalidate=300');
   } catch {
     return json({ ok: false, projects: [], work: [] }, 503);
   }

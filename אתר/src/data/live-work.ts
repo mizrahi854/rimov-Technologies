@@ -3,6 +3,7 @@ import { WORK, type WorkItem } from './home'
 import { PROJECTS, WORK_SLOTS } from './projects'
 import { caseOf, slugOf, type CaseStudy } from './case-studies'
 import snapshot from './work-snapshot.json'
+import type { AdminCopy } from './live-copy'
 
 /**
  * Projects come from the admin (ניהול האתר → פרויקטים) through /app/api/site/work: name, description, type, year,
@@ -30,14 +31,14 @@ const SNAPSHOT = snapshot.projects as LiveProject[]
 /** False while the live answer says the same as what is already on the screen. */
 const changed = (l: LiveProject[] | null): l is LiveProject[] => !!l && JSON.stringify(l) !== JSON.stringify(SNAPSHOT)
 
-let cache: Promise<LiveProject[] | null> | null = null
-function load() {
-  cache ??= fetch('/app/api/site/work')
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d: { projects?: LiveProject[] } | null) => (Array.isArray(d?.projects) ? d!.projects : null))
-    .catch(() => null)
+type Admin = { projects?: LiveProject[]; copy?: AdminCopy }
+let cache: Promise<Admin | null> | null = null
+/** One request for everything the admin publishes: projects here, texts in live-copy.ts. */
+export function loadAdmin() {
+  cache ??= fetch('/app/api/site/work').then((r) => (r.ok ? (r.json() as Promise<Admin>) : null)).catch(() => null)
   return cache
 }
+const load = () => loadAdmin().then((d) => (Array.isArray(d?.projects) ? d.projects : null))
 
 /** The admin's published projects, or null while loading / when unreachable. */
 export function useLiveProjects(): LiveProject[] | null {

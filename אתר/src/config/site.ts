@@ -1,8 +1,11 @@
+import snapshot from '../data/work-snapshot.json'
+
 /**
  * Single place for business details. Leave a value empty until it is real —
  * the UI hides anything that is not configured instead of inventing it.
  * Confirmed by the owner on 2026-12-16 (see site/compliance/PROJECT.md).
  */
+type Contact = Partial<Record<'phone' | 'whatsapp' | 'email' | 'instagram' | 'tiktok' | 'facebook' | 'linkedin' | 'googleReview', unknown>>
 export const site = {
   name: 'RIMOV Technologies',
   /** The Hebrew name: what people in Israel type, and the main name in the structured data. */
@@ -27,3 +30,18 @@ export const site = {
     linkedin: '',
   },
 }
+
+const OWN = { phone: site.phone, whatsapp: site.whatsapp, email: site.email, googleReview: site.googleReview, social: { ...site.social } }
+const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
+const link = (v: unknown, d: string) => (/^https:\/\/[^\s"'<>]+$/.test(str(v)) ? str(v) : d)
+/** Contact details published in ניהול האתר → פרטי קשר. Anything missing or malformed keeps the value written above. */
+export function applyContact(raw: unknown) {
+  const c = (raw && typeof raw === 'object' ? raw : {}) as Contact
+  site.phone = /^0[\d-]{8,11}$/.test(str(c.phone)) ? str(c.phone) : OWN.phone
+  const wa = str(c.whatsapp).replace(/\D/g, '').replace(/^972/, '').replace(/^0/, '')
+  site.whatsapp = wa.length >= 8 && wa.length <= 10 ? `https://wa.me/972${wa}` : OWN.whatsapp
+  site.email = /^[^\s@"'<>]+@[^\s@"'<>]+\.[^\s@"'<>]{2,}$/.test(str(c.email)) ? str(c.email) : OWN.email
+  site.googleReview = link(c.googleReview, OWN.googleReview)
+  for (const k of ['instagram', 'tiktok', 'facebook', 'linkedin'] as const) site.social[k] = link(c[k], OWN.social[k])
+}
+applyContact((snapshot as { copy?: { contact?: unknown } }).copy?.contact)

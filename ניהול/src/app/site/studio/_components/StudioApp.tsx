@@ -226,7 +226,7 @@ export function StudioApp() {
                 <button type="button" role="radio" aria-checked={mode === 'auto'} onClick={() => setMode('auto')} disabled={phase === 'scanning'}>
                   <Wand2 size={17} />
                   <b>אוטומטי</b>
-                  <span>6 הדמיות מוכנות. אתה בוחר את 3 הטובות.</span>
+                  <span>הדמיה מוכנה מכל תבנית. אתה בוחר את 3 הטובות.</span>
                 </button>
                 <button type="button" role="radio" aria-checked={mode === 'manual'} onClick={() => setMode('manual')} disabled={phase === 'scanning'}>
                   <ScanSearch size={17} />

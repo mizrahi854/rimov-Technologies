@@ -390,6 +390,8 @@
 .mk-plates { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .mk-plate { position: relative; width: 36px; height: 36px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .14); cursor: pointer; }
 .mk-plate[aria-pressed='true'] { outline: 2px solid currentColor; outline-offset: 2px; }
+.mk-plates + .mk-plates { margin-top: 10px; }
+.mk-plate__dot { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .14); }
 .mk-plate--own { display: grid; place-items: center; overflow: hidden; border: 1px dashed currentColor; box-shadow: none; }
 .mk-plate--own input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .mk-plate--own:focus-within { outline: 2px solid currentColor; outline-offset: 2px; }

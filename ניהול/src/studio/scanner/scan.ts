@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { Browser, Page } from 'playwright-core';
 import sharp from 'sharp';
 import { DEVICES, launchBrowser, newGuardedContext, type DeviceName } from './browser';
-import { collectLinksInPage, detectSectionsInPage, prepareInPage, acceptConsentInPage, type RawSection } from './page-scripts';
+import { collectLinksInPage, siteColorsInPage, detectSectionsInPage, prepareInPage, acceptConsentInPage, type RawSection } from './page-scripts';
 import { assertPublicHost, parseTarget } from './ssrf';
 
 export type Progress = (message: string) => void;
@@ -151,6 +151,7 @@ async function scanDevice(browser: Browser, device: DeviceName, url: string, wit
     const canvases = await page.evaluate(() => document.querySelectorAll('canvas').length).catch(() => 0);
     const title = await page.title().catch(() => '');
     const links = device === 'desktop' ? await page.evaluate(collectLinksInPage).catch(() => []) : [];
+    const colors = await within(page.evaluate(siteColorsInPage), 8_000, 'colors').catch(() => [] as string[]);
     progress(`מזהה סקשנים (${label})…`);
     const detected = await within(page.evaluate(detectSectionsInPage), 20_000, 'detect');
     const vh = DEVICES[device].height;
@@ -261,7 +262,7 @@ async function scanDevice(browser: Browser, device: DeviceName, url: string, wit
         overview = null;
       }
     }
-    return { scan: { device, pageHeight: detected.pageHeight, sections, overview } as DeviceScan, title, links, canvases };
+    return { scan: { device, pageHeight: detected.pageHeight, sections, overview } as DeviceScan, title, links, colors, canvases };
   } finally {
     await ctx.close().catch(() => {});
   }
@@ -273,6 +274,8 @@ export interface DeviceResult {
   title: string;
   scan: DeviceScan;
   links: { href: string; label: string }[];
+  /** the site's own colours, the main one first */
+  colors: string[];
 }
 
 export async function scanSite(rawUrl: string, opts: { device: DeviceName; overview: boolean; progress?: Progress }): Promise<DeviceResult> {
@@ -301,7 +304,7 @@ export async function scanSite(rawUrl: string, opts: { device: DeviceName; overv
     }
   }
   if (!best.scan.sections.length) throw new Error('no_content');
-  return { url: target.href, title: best.title || target.hostname, scan: best.scan, links: best.links };
+  return { url: target.href, title: best.title || target.hostname, scan: best.scan, links: best.links, colors: best.colors };
 }
 
 export interface ShotRequest {

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { GlassDefs, GlassObject } from './GlassObjects'
-import { STEPS } from '../../data/home'
+import { useCopy, type Copy } from '../../data/live-copy'
 import { RMark } from '../../components/RMark'
 import { ArrowLeft } from '../../components/Icons'
 import { scrollToHash } from '../../components/Transition'
@@ -14,8 +14,10 @@ import { prefersReducedMotion } from '../../lib/gsap'
   so a phone gets the same line and the same motion, just narrower. The line leaves through the bottom into About.
   Reduced motion: the whole line is drawn and every step is lit.
 */
-export function ProcessTimeline({ steps = STEPS, title = <>מרעיון להשקה,<br />צעד אחר צעד.</>, text = 'צוות אחד מהשיחה הראשונה ועד יום ההשקה. שלבים ברורים, בלי הפתעות.' }: { steps?: typeof STEPS; title?: ReactNode; text?: string }) {
+export function ProcessTimeline({ steps: own, title = <>מרעיון להשקה,<br />צעד אחר צעד.</>, text = 'צוות אחד מהשיחה הראשונה ועד יום ההשקה. שלבים ברורים, בלי הפתעות.' }: { steps?: Copy['steps']; title?: ReactNode; text?: string }) {
   const root = useRef<HTMLElement>(null)
+  const copy = useCopy()
+  const steps = own ?? copy.steps
   const svg = useRef<SVGSVGElement>(null)
   const [d, setD] = useState('')
   const lens = useRef<number[]>([])

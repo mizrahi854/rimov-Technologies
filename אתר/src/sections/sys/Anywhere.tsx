@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { prefersReducedMotion } from '../../lib/gsap'
 import { Chip, StudioBtn } from '../../components/Studio'
-import { STEPS } from '../../data/home'
+import { COPY } from '../../data/live-copy'
 
 /** A turning ball of light points with a few orange ones, drawn on canvas while it is on screen. */
 function Globe() {
@@ -86,7 +86,7 @@ export function SysSteps() {
     <section className="sp" aria-labelledby="sp-title" data-noflow>
       <div className="wrap">
         <h2 className="st-h" id="sp-title" data-rv="title">מהשיחה הראשונה <strong>ועד שהצוות עובד במערכת.</strong></h2>
-        <ol data-rv-group>{STEPS.map((s) => <li key={s.key} data-rv="item"><span className="en">{s.n}</span><h3>{s.title}</h3><p>{s.text}</p></li>)}</ol>
+        <ol data-rv-group>{COPY.steps.map((s) => <li key={s.key} data-rv="item"><span className="en">{s.n}</span><h3>{s.title}</h3><p>{s.text}</p></li>)}</ol>
       </div>
     </section>
   )

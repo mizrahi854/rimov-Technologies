@@ -6,7 +6,8 @@ import { prefersReducedMotion, ScrollTrigger } from '../../lib/gsap'
 import { useGsap } from '../../lib/useGsap'
 import { queueRefresh } from '../../lib/reveal'
 import { liveWhileVisible } from '../../lib/tilt'
-import { SERVICES, SERVICE_LEAD, type ProjectType, type ServiceKey } from '../../data/home'
+import { SERVICE_LEAD, type ProjectType, type ServiceKey } from '../../data/home'
+import { useCopy } from '../../data/live-copy'
 
 /** which side of the plans switch each service belongs to (care fits both: the switch stays where it is) */
 const TYPE: Partial<Record<ServiceKey, ProjectType>> = { site: 'site', landing: 'site', store: 'site', crm: 'system', app: 'system' }
@@ -31,6 +32,7 @@ function plansFor(k: ServiceKey) {
   With a mouse, the scroll walks down the list until the first sign of interest (hover, focus, press), then never again.
 */
 export function ServicesAccordion() {
+  const { services } = useCopy()
   const root = useRef<HTMLElement>(null)
   const list = useRef<HTMLOListElement>(null)
   const [open, setOpen] = useState(0)
@@ -67,7 +69,7 @@ export function ServicesAccordion() {
     if (prefersReducedMotion() || !matchMedia('(hover: hover) and (pointer: fine)').matches) return
     ScrollTrigger.create({
       trigger: list.current!, start: 'top 55%', end: 'bottom 62%',
-      onUpdate: ({ progress }) => { if (!touched.current) show(Math.min(SERVICES.length - 1, Math.floor(progress * SERVICES.length))) },
+      onUpdate: ({ progress }) => { if (!touched.current) show(Math.min(services.length - 1, Math.floor(progress * services.length))) },
     })
   }, [])
   useEffect(() => () => clearTimeout(intent.current), [])
@@ -104,7 +106,7 @@ export function ServicesAccordion() {
         </div>
 
         <ol className="sa__list" ref={list}>
-          {SERVICES.map((s, i) => {
+          {services.map((s, i) => {
             const on = i === open, rest = s.areas.length - SERVICE_LEAD
             return (
               <li
