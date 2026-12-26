@@ -8,21 +8,19 @@ import { METHOD, dateShort, ils, parseIls, toLocalInput, fromLocalInput } from '
 import type { Charge, Expenses, Finance } from '@/lib/crm/types';
 import { cancelCharge, createDocument, newOperationKey, recordPayment, reversePayment, saveCharge, saveRetainer } from '../../actions';
 import { ExpensesView } from './ExpensesView';
+import { ReportView } from './ReportView';
 import { Button, Dialog, Empty, Field, Input, Select, Tabs, Textarea, useAction } from '../../_components/ui';
 
 type Opt = { id: string; name: string };
-const MONTHS = ['ינו׳', 'פבר׳', 'מרץ', 'אפר׳', 'מאי', 'יוני', 'יולי', 'אוג׳', 'ספט׳', 'אוק׳', 'נוב׳', 'דצמ׳'];
 
-export function FinanceView({ fin, expenses, clients, sites, clientFilter, focus }: { fin: Finance; expenses: Expenses | null; clients: Opt[]; sites: { id: string; name: string; clientId: string }[]; clientFilter: string | null; focus: string | null }) {
+export function FinanceView({ fin, expenses, clients, sites, clientFilter, focus, startTab }: { fin: Finance; expenses: Expenses | null; clients: Opt[]; sites: { id: string; name: string; clientId: string }[]; clientFilter: string | null; focus: string | null; startTab: 'open' | 'report' }) {
   const router = useRouter();
-  const [tab, setTab] = useState<'open' | 'all' | 'retainers' | 'report' | 'expenses'>('open');
+  const [tab, setTab] = useState<'open' | 'all' | 'retainers' | 'report' | 'expenses'>(startTab);
   const [pay, setPay] = useState<Charge | null>(focus ? fin.charges.find((c) => c.id === focus) ?? null : null);
   const [newCharge, setNewCharge] = useState(false);
   const [retainer, setRetainer] = useState(false);
   const list = useMemo(() => fin.charges.filter((c) => (!clientFilter || c.clientId === clientFilter) && (tab === 'all' || (c.status !== 'paid' && c.status !== 'cancelled'))), [fin, clientFilter, tab]);
   const yearTotal = fin.months.reduce((s, m) => s + m.receivedAgorot, 0);
-  const max = Math.max(1, ...fin.months.map((m) => m.receivedAgorot));
-  const monthMap = new Map(fin.months.map((m) => [m.month, m.receivedAgorot]));
 
   return (
     <>
@@ -33,8 +31,8 @@ export function FinanceView({ fin, expenses, clients, sites, clientFilter, focus
         <div className="kpi"><b>{fin.retainers.filter((r) => r.state === 'active').length}</b><span>ריטיינרים פעילים</span></div>
       </div>
       <div className="between" style={{ marginBottom: 16 }}>
-        <Tabs label="תצוגת כספים" value={tab} onChange={setTab} items={[{ value: 'open', label: 'פתוחים' }, ...(expenses ? [{ value: 'expenses' as const, label: 'הוצאות', count: expenses.items.filter((x) => x.status === 'pending').length || undefined }] : []), { value: 'all', label: 'כל החיובים' }, { value: 'retainers', label: 'ריטיינרים' }, { value: 'report', label: 'דוח חודשי' }]} />
-        {tab === 'expenses' ? null : <div className="row">
+        <Tabs label="תצוגת כספים" value={tab} onChange={setTab} items={[{ value: 'open', label: 'פתוחים' }, { value: 'report', label: 'דוחות' }, ...(expenses ? [{ value: 'expenses' as const, label: 'הוצאות', count: expenses.items.filter((x) => x.status === 'pending').length || undefined }] : []), { value: 'all', label: 'כל החיובים' }, { value: 'retainers', label: 'ריטיינרים' }]} />
+        {tab === 'expenses' || tab === 'report' ? null : <div className="row">
           {clientFilter ? <Link className="cb cb--ghost cb--sm" href="/crm/finance">כל הלקוחות</Link> : null}
           <Button variant="line" onClick={() => setRetainer(true)} disabled={!clients.length}><Plus aria-hidden />ריטיינר</Button>
           <Button variant="primary" onClick={() => setNewCharge(true)} disabled={!clients.length}><Plus aria-hidden />חיוב</Button>
@@ -70,27 +68,7 @@ export function FinanceView({ fin, expenses, clients, sites, clientFilter, focus
         </section>
       ) : null}
 
-      {tab === 'report' ? (
-        <section className="card card--pad stack">
-          <div className="between"><h2 className="h3">התקבל בפועל לפי חודש · {fin.year}</h2>
-            <div className="row"><Button size="sm" variant="ghost" onClick={() => router.push(`/crm/finance?year=${fin.year - 1}`)}>{fin.year - 1}</Button>
-              <Button size="sm" variant="ghost" onClick={() => router.push(`/crm/finance?year=${fin.year + 1}`)}>{fin.year + 1}</Button></div></div>
-          <p className="small muted">תקבולים פחות היפוכים, לפי תאריך הקבלה בשעון ישראל.</p>
-          <div role="table" aria-label="הכנסות לפי חודש" className="stack" style={{ gap: 6 }}>
-            {MONTHS.map((m, i) => {
-              const key = `${fin.year}-${String(i + 1).padStart(2, '0')}`;
-              const v = monthMap.get(key) ?? 0;
-              return (
-                <div key={key} role="row" style={{ display: 'grid', gridTemplateColumns: '48px 1fr 110px', gap: 12, alignItems: 'center' }}>
-                  <span role="cell" className="small muted">{m}</span>
-                  <span role="cell" className="progress" style={{ height: 10 }}><i style={{ width: `${(v / max) * 100}%`, background: v ? 'var(--c-ink)' : 'transparent' }} /></span>
-                  <span role="cell" className="num small" style={{ textAlign: 'end' }}>{ils(v)}</span>
-                </div>);
-            })}
-          </div>
-          <p className="small"><b>סה״כ:</b> <span className="num">{ils(yearTotal)}</span></p>
-        </section>
-      ) : null}
+      {tab === 'report' ? <ReportView fin={fin} expenses={expenses?.items ?? []} onYear={(y) => router.push(`/crm/finance?year=${y}&tab=report`)} /> : null}
 
       {tab === 'expenses' && expenses ? <ExpensesView data={expenses} /> : null}
 

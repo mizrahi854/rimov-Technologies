@@ -295,6 +295,9 @@ export async function newOperationKey() {
 export async function saveExpense(id: string, data: J) {
   return mutate(() => rpc('crm_expense_save', { p_id: uuid(id), p_data: obj(data) }));
 }
+export async function addExpense(data: J) {
+  return mutate(() => rpc('crm_expense_add', { p_data: obj(data) }));
+}
 /** A new Gmail connection. The token is returned once; the database keeps only its hash. */
 export async function connectExpenses() {
   return mutate(async () => {

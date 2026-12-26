@@ -1,0 +1,13 @@
+.rp-tot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.rp-tot > div { padding: 16px; border-radius: 20px; background: #fff; } .rp-tot dt { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--c-ink-2); }
+.rp-tot dd { margin: 10px 0 0; font-size: clamp(22px, 4vw, 34px); font-weight: 600; } .rp-tot dd[data-neg] { color: #b3261e; }
+.rp-key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; flex: none; } .rp-key--in { background: #2f6fdb; } .rp-key--out { background: #e8603f; }
+.rp-read { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin: 0 0 14px; } .rp-read span { display: flex; align-items: center; gap: 7px; }
+.rp-chart { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
+.rp-m { display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 6px 0; border: 0; border-radius: 10px; background: none; font: inherit; color: inherit; cursor: pointer; }
+.rp-m[aria-pressed='true'] { background: #f3f2f5; } .rp-m small { font-size: 12px; color: var(--c-ink-2); white-space: nowrap; overflow: hidden; }
+.rp-bars { display: flex; align-items: flex-end; justify-content: center; gap: 2px; height: 220px; border-bottom: 1px solid #e4e2e8; }
+.rp-b { width: 42%; max-width: 18px; border-radius: 4px 4px 0 0; } .rp-b--in { background: #2f6fdb; } .rp-b--out { background: #e8603f; }
+.rp-v { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; } .rp-v li { display: grid; grid-template-columns: minmax(0, 140px) 1fr auto; gap: 12px; align-items: center; }
+.rp-v li > span:first-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .rp-v__t i { display: block; height: 10px; border-radius: 4px; background: #e8603f; }
+@media (max-width: 600px) { .rp-chart { gap: 1px; } .rp-bars { height: 160px; } .rp-m small { font-size: 9.5px; text-align: center; } .rp-tot { grid-template-columns: 1fr; } .rp-tot > div { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; } .rp-tot dd { margin: 0; } }
