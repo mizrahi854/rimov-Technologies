@@ -71,10 +71,10 @@ export function PushCard({ publicKey, compact = false }: { publicKey: string | n
     <section className="push" data-on={state === 'on'} aria-labelledby="push-t">
       <BellRing className="push__bell" size={28} strokeWidth={1.8} aria-hidden />
       <div className="push__text">
-        <h2 id="push-t">{state === 'on' ? 'התראות על לידים פועלות כאן' : 'התראה לטלפון על כל ליד חדש'}</h2>
+        <h2 id="push-t">{state === 'on' ? 'ההתראות פועלות כאן' : 'להפעיל התראות במכשיר הזה'}</h2>
         {state === 'install' ? (
           <ol>
-            <li>פותחים את הדף הזה ב־Safari</li>
+            <li>פותחים את הדף הזה ב־Safari או ב־Chrome</li>
             <li><Share size={17} aria-hidden />שיתוף</li>
             <li><SquarePlus size={17} aria-hidden />הוספה למסך הבית</li>
             <li>נכנסים מהאייקון החדש ל־CRM ומפעילים</li>

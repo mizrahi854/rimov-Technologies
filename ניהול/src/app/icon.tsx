@@ -1,7 +1,0 @@
-import { iconResponse } from '@/components/icon-art';
-
-export const size = { width: 64, height: 64 };
-export const contentType = 'image/png';
-export default function Icon() {
-  return iconResponse(64, { crop: true });
-}
