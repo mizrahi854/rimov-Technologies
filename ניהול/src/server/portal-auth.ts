@@ -100,7 +100,7 @@ async function localToken(userId: string, purpose: 'verify' | 'reset') {
 
 export type AuthResult = { ok: true; next?: string; notice?: string } | { ok: false; error: string };
 
-const TAKEN = 'אי אפשר לפתוח חשבון חדש עם הכתובת הזאת. כבר נרשמת? היכנס או אפס סיסמה';
+const TAKEN = 'הכתובת הזאת כבר רשומה, ולא נפתח חשבון חדש. היכנס עם הסיסמה שלך, או הירשם עם מייל אחר';
 const GENERIC_SENT = 'אם הכתובת תקינה, שלחנו אליה קישור. בדוק את תיבת הדואר (וגם את הספאם).';
 
 export async function portalSignUp(name: string, email: string, password: string): Promise<AuthResult> {

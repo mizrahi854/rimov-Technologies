@@ -33,7 +33,8 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
       'Content-Disposition': contentDisposition(access.name, inline),
       'Cache-Control': 'private, no-store',
       'X-Content-Type-Options': 'nosniff',
-      'Content-Security-Policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox",
+      // Chrome refuses to open a PDF inside a CSP sandbox; the type is fixed and nosniff stays on.
+      ...(access.mime === 'application/pdf' ? {} : { 'Content-Security-Policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox" }),
     },
   });
 }

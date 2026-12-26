@@ -1,11 +1,11 @@
 'use client';
 
-import { Check, PenLine } from 'lucide-react';
+import { Check, PenLine, Send } from 'lucide-react';
 import { useState } from 'react';
 import { CONSENT_TEXT } from '@/lib/crm/consent';
 import { relDay, time } from '@/lib/crm/format';
 import type { PortalTask } from '@/lib/crm/types';
-import { portalCheck, portalComplete, portalDecide, portalSetName, portalSign } from '../actions';
+import { portalCheck, portalComplete, portalDecide, portalRequest, portalSetName, portalSign } from '../actions';
 import { Button, Field, Input, PasswordInput, Textarea, useAction } from '../../_components/ui';
 
 export function TaskCard({ clientId, task }: { clientId: string; task: PortalTask }) {
@@ -51,8 +51,8 @@ export function DecideBox({ clientId, id, version }: { clientId: string; id: str
     <div className="stack">
       {!changes ? (
         <div className="row">
-          <Button variant="lime" busy={pending} onClick={() => { if (confirm(`לאשר את גרסה ${version}? הפיתוח ימשיך לפי הגרסה הזו.`)) void run(() => portalDecide(clientId, id, version, 'approved', null), { ok: 'העיצוב אושר' }); }}>
-            <Check aria-hidden />אישור הגרסה</Button>
+          <Button variant="lime" busy={pending} onClick={() => { if (confirm(`לאשר את טיוטה ${version}? נמשיך לעבוד לפיה.`)) void run(() => portalDecide(clientId, id, version, 'approved', null), { ok: 'הטיוטה אושרה' }); }}>
+            <Check aria-hidden />אישור הטיוטה</Button>
           <Button variant="line" disabled={pending} onClick={() => setChanges(true)}><PenLine aria-hidden />בקשת תיקונים</Button>
         </div>
       ) : (
@@ -63,6 +63,19 @@ export function DecideBox({ clientId, id, version }: { clientId: string; id: str
       )}
       {error ? <p className="cf__err" role="alert">{error}</p> : null}
     </div>
+  );
+}
+
+/** Ask for a change at any time, not only on an open draft. */
+export function RequestBox({ clientId, projectId }: { clientId: string; projectId: string }) {
+  const { run, pending, error } = useAction();
+  const [body, setBody] = useState('');
+  return (
+    <form className="stack" onSubmit={(e) => { e.preventDefault(); void run(() => portalRequest(clientId, projectId, body), { ok: 'הבקשה נשלחה' }).then((r) => r.ok && setBody('')); }}>
+      <Field label="מה לשנות?" hint="עמוד, אזור ומה תרצה שיהיה שם">{(a) => <Textarea {...a} value={body} onChange={(e) => setBody(e.target.value)} rows={3} maxLength={2000} />}</Field>
+      <div><Button variant="dark" type="submit" busy={pending} disabled={body.trim().length < 3}><Send aria-hidden />שליחת הבקשה</Button></div>
+      {error ? <p className="cf__err" role="alert">{error}</p> : null}
+    </form>
   );
 }
 

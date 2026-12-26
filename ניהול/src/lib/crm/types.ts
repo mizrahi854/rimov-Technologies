@@ -67,10 +67,13 @@ export interface FileRow {
 }
 
 export interface Approval {
-  id: string; stageId: string; version: number; fileId: string; fileName: string; fileSha256: string | null; message: string | null;
+  id: string; stageId: string; version: number; fileId: string | null; fileName: string | null; mime: string | null; linkUrl: string | null; fileSha256: string | null; message: string | null;
   state: 'draft' | 'open' | 'approved' | 'changes' | 'replaced'; publishedAt: string | null; createdAt: string;
   decision: { outcome: 'approved' | 'changes'; reason: string | null; by: string; at: string } | null;
 }
+
+/** A change the client asked for from the portal, outside a specific draft. */
+export interface ChangeRequest { id: string; at: string; by: string; body: string; reply: string | null; doneAt: string | null }
 
 export interface ClientDetail extends Client {
   contacts: Contact[]; projects: Project[]; tasks: Task[]; reminders: Reminder[]; leads: LeadRef[]; timeline: TimelineEntry[];

@@ -4,22 +4,23 @@ import { Check, Clock, Eye, EyeOff, Pencil, Plus, Send, SkipForward, TriangleAle
 import Link from 'next/link';
 import { useState } from 'react';
 import { PROJECT_KIND, PROJECT_STATUS, STAGE_STATUS, TASK_STATUS, date, dateShort, dateTime, ils, parseIls, relDay, time } from '@/lib/crm/format';
-import type { Approval, Charge, FileRow, ProjectDetail, Stage } from '@/lib/crm/types';
-import { createApproval, moveProject, saveCharge, updateProject, updateStage } from '../../../actions';
+import type { Approval, ChangeRequest, Charge, FileRow, ProjectDetail, Stage } from '@/lib/crm/types';
+import { moveProject, saveCharge, sendDraft, setChangeRequest, updateProject, updateStage } from '../../../actions';
 import { approveOffline, finishProject } from '../../../flow-actions';
 import type { ProjectKit } from '@/lib/crm/flow';
 import { ProjectDoors, ReviewAsk, type DoorAgreement } from '../../../_components/ProjectDoors';
+import { CopyPortalLink } from '../../../_components/CopyPortalLink';
 import { TaskCheck } from '../../../_components/bits';
 import { FileItem, Uploader, fileUrl } from '../../../_components/files';
 import { NewTaskButton, TaskDialog } from '../../../_components/forms';
 import { Alert, Button, Dialog, Empty, Field, Input, Select, Textarea, useAction } from '../../../_components/ui';
 
-export function ProjectView({ project: p, kit, agreement, approvals, files, charges }: { project: ProjectDetail; kit: ProjectKit; agreement: DoorAgreement | null; approvals: Approval[]; files: FileRow[]; charges: Charge[] }) {
+export function ProjectView({ project: p, kit, agreement, approvals, files, charges, requests, viewers }: { requests: ChangeRequest[]; viewers: string[]; project: ProjectDetail; kit: ProjectKit; agreement: DoorAgreement | null; approvals: Approval[]; files: FileRow[]; charges: Charge[] }) {
   const { run, pending } = useAction();
   const [edit, setEdit] = useState(false);
   const [wait, setWait] = useState(false);
   const [skip, setSkip] = useState<Stage | null>(null);
-  const [approvalFor, setApprovalFor] = useState<Stage | null>(null);
+  const [approvalFor, setApprovalFor] = useState<Stage | 'any' | null>(null);
   const [milestone, setMilestone] = useState(false);
   const [taskOpen, setTaskOpen] = useState<string | null>(null);
   const cur = p.stages.find((s) => s.status === 'in_progress' || s.status === 'waiting_client') ?? null;
@@ -34,7 +35,7 @@ export function ProjectView({ project: p, kit, agreement, approvals, files, char
   if (p.status === 'waiting_client') blockers.push(`מחכים ללקוח: ${p.waitReason}`);
   if (cur?.needsApproval) {
     const a = latestApproval(cur.id);
-    blockers.push(!a ? 'עוד לא נשלחה גרסה לאישור הלקוח' : a.state === 'open' ? `גרסה ${a.version} מחכה לאישור הלקוח` : a.state === 'changes' ? `הלקוח ביקש תיקונים בגרסה ${a.version}` : '');
+    blockers.push(!a ? 'עוד לא נשלחה טיוטה לאישור הלקוח' : a.state === 'open' ? `טיוטה ${a.version} מחכה לאישור הלקוח` : a.state === 'changes' ? `הלקוח ביקש תיקונים בטיוטה ${a.version}` : '');
   }
   if (stageTasks.length) blockers.push(`${stageTasks.length} משימות פתוחות בשלב`);
   const overdueTasks = openTasks.filter((t) => t.overdue);
@@ -84,13 +85,28 @@ export function ProjectView({ project: p, kit, agreement, approvals, files, char
                   ? <Button size="sm" variant="line" busy={pending} onClick={() => run(() => updateProject(p.id, p.revision, { status: 'active' }), { ok: 'חזר לעבודה' })}>קיבלנו · חזרה לעבודה</Button>
                   : <Button size="sm" variant="line" onClick={() => setWait(true)}><Clock aria-hidden />מחכה ללקוח</Button>}
                 {cur?.needsApproval && latestApproval(cur.id)?.state !== 'approved' ? <Button size="sm" variant="dark" busy={pending} onClick={() => run(() => approveOffline(cur.id), { ok: 'נרשם שהלקוח אישר' })}><Check aria-hidden />הלקוח אישר בטלפון או בוואטסאפ</Button> : null}
-                {cur?.needsApproval ? <Button size="sm" variant="line" onClick={() => setApprovalFor(cur)}><Send aria-hidden />שליחת גרסה לאישור</Button> : null}
+                {cur?.needsApproval ? <Button size="sm" variant="line" onClick={() => setApprovalFor(cur)}><Send aria-hidden />שליחת טיוטה לאישור</Button> : null}
               </div></div></div>
         ) : null
       ) : null}
 
       <div className="split">
         <div className="stack">
+          <section className="card" id="drafts" style={{ scrollMarginTop: 20 }}>
+            <div className="card__head"><h2 className="h3">טיוטות ושינויים</h2><span className="end"><Button size="sm" variant="dark" onClick={() => setApprovalFor('any')}><Send aria-hidden />שליחת טיוטה</Button></span></div>
+            <div className="card__body prt">{viewers.length ? <p className="small muted">רואים בפורטל: {viewers.join(', ')}</p>
+              : <><p className="small muted">הלקוח עוד לא מחובר לפורטל. שלח לו את הקישור ואשר אותו.</p><CopyPortalLink size="sm" /></>}</div>
+            {requests.length ? <div className="list">{requests.map((q) => <RequestRow key={q.id} q={q} />)}</div> : null}
+            {approvals.length ? <div className="list">{approvals.map((a) => (
+              <div key={a.id} className="li">
+                <span className="li__main"><span className="li__title">טיוטה {a.version}{a.linkUrl ? <> · <a className="link" href={a.linkUrl} target="_blank" rel="noopener noreferrer">קישור</a></> : null}{a.fileId ? <> · <a className="link" href={fileUrl(a.fileId, true)} target="_blank" rel="noopener">{a.fileName}</a></> : null}</span>
+                  {a.decision?.reason ? <span className="rq">״{a.decision.reason}״</span> : null}
+                  <span className="li__sub">{a.decision ? `${a.decision.outcome === 'approved' ? 'אושרה' : 'ביקשו תיקונים'} · ${a.decision.by.replace(/ <.*$/, '')} · ${dateTime(a.decision.at)}` : `נשלחה ${dateTime(a.publishedAt)}`}</span></span>
+                <span className={`bdg ${a.state === 'approved' ? 'bdg--ok' : a.state === 'changes' ? 'bdg--err' : a.state === 'open' ? 'bdg--warn' : 'bdg--line'}`}>
+                  {{ draft: 'טיוטה', open: 'מחכה ללקוח', approved: 'אושרה', changes: 'לתקן', replaced: 'הוחלפה' }[a.state]}</span>
+              </div>))}</div> : !requests.length ? <Empty title="עוד לא נשלחה טיוטה">שולחים קישור לאתר או תמונה. הלקוח מאשר או מבקש תיקונים.</Empty> : null}
+          </section>
+
           <section className="card">
             <div className="card__head"><h2 className="h3">משימות</h2><span className="end"><NewTaskButton ctx={{ clientId: p.clientId, projectId: p.id, contacts: p.contacts }} /></span></div>
             {p.tasks.length ? <div className="list">{p.tasks.map((t) => (
@@ -104,18 +120,6 @@ export function ProjectView({ project: p, kit, agreement, approvals, files, char
                 </button>
                 <span className="bdg">{TASK_STATUS[t.status]}</span>
               </div>))}</div> : <Empty title="אין משימות">משימה לאיש קשר של הלקוח מופיעה אצלו בפורטל, עם צ׳קליסט שהוא מסמן.</Empty>}
-          </section>
-
-          <section className="card">
-            <div className="card__head"><h2 className="h3">אישורי עיצוב</h2></div>
-            {approvals.length ? <div className="list">{approvals.map((a) => (
-              <div key={a.id} className="li">
-                <span className="li__main"><span className="li__title">גרסה {a.version} · <a className="link" href={fileUrl(a.fileId, true)} target="_blank" rel="noopener">{a.fileName}</a></span>
-                  <span className="li__sub">נשלחה {dateTime(a.publishedAt)}{a.decision ? ` · ${a.decision.outcome === 'approved' ? 'אושרה' : 'תיקונים'} ע״י ${a.decision.by} ב־${dateTime(a.decision.at)}` : ''}
-                    {a.decision?.reason ? ` · ״${a.decision.reason}״` : ''}{a.fileSha256 ? <> · <span className="latin" title={a.fileSha256}>sha256 {a.fileSha256.slice(0, 10)}…</span></> : null}</span></span>
-                <span className={`bdg ${a.state === 'approved' ? 'bdg--ok' : a.state === 'changes' ? 'bdg--err' : a.state === 'open' ? 'bdg--warn' : 'bdg--line'}`}>
-                  {{ draft: 'טיוטה', open: 'מחכה ללקוח', approved: 'אושר', changes: 'תיקונים', replaced: 'הוחלפה' }[a.state]}</span>
-              </div>))}</div> : <Empty title="עוד לא נשלחו גרסאות">גרסה נשלחת מתוך שלב שמסומן ״אישור לקוח״. כל אישור נשמר עם מי, מתי ואיזה קובץ.</Empty>}
           </section>
 
           <section className="card" id="money" style={{ scrollMarginTop: 20 }}>
@@ -156,7 +160,7 @@ export function ProjectView({ project: p, kit, agreement, approvals, files, char
                           {s.status === 'pending' || s.status === 'done' ? <Button size="sm" variant="ghost" disabled={pending} onClick={() => run(() => moveProject(p.id, p.revision, s.key), { ok: `השלב: ${s.label}` })}>
                             {s.status === 'done' ? 'פתיחה מחדש' : 'העבר לכאן'}</Button> : null}
                           {s.status === 'pending' ? <Button size="sm" variant="ghost" onClick={() => setSkip(s)}>דילוג</Button> : null}
-                          {s.needsApproval && s.status !== 'skipped' ? <Button size="sm" variant="ghost" onClick={() => setApprovalFor(s)}>שליחת גרסה</Button> : null}
+                          {s.needsApproval && s.status !== 'skipped' ? <Button size="sm" variant="ghost" onClick={() => setApprovalFor(s)}>שליחת טיוטה</Button> : null}
                           <Button size="sm" variant="ghost" disabled={pending} onClick={() => run(() => updateStage(s.id, { published: !s.publishedAt }), { ok: s.publishedAt ? 'השלב הוסתר מהפורטל' : 'השלב מוצג בפורטל' })}>
                             {s.publishedAt ? 'הסתר' : 'הצג ללקוח'}</Button>
                         </div> : null}
@@ -192,7 +196,7 @@ export function ProjectView({ project: p, kit, agreement, approvals, files, char
       {edit ? <EditDialog p={p} onClose={() => setEdit(false)} /> : null}
       {wait ? <WaitDialog p={p} onClose={() => setWait(false)} /> : null}
       {skip ? <SkipDialog stage={skip} onClose={() => setSkip(null)} /> : null}
-      {approvalFor ? <ApprovalDialog stage={approvalFor} p={p} files={files} onClose={() => setApprovalFor(null)} /> : null}
+      {approvalFor ? <DraftDialog stageId={approvalFor === 'any' ? null : approvalFor.id} viewers={viewers} p={p} files={files} onClose={() => setApprovalFor(null)} /> : null}
       {milestone ? <MilestoneDialog p={p} onClose={() => setMilestone(false)} /> : null}
       {taskOpen ? <TaskDialog open onClose={() => setTaskOpen(null)} task={p.tasks.find((t) => t.id === taskOpen)} ctx={{ clientId: p.clientId, projectId: p.id, contacts: p.contacts }} /> : null}
     </>
@@ -247,21 +251,39 @@ function SkipDialog({ stage, onClose }: { stage: Stage; onClose: () => void }) {
   );
 }
 
-function ApprovalDialog({ stage, p, files, onClose }: { stage: Stage; p: ProjectDetail; files: FileRow[]; onClose: () => void }) {
+function RequestRow({ q }: { q: ChangeRequest }) {
+  const { run, pending } = useAction();
+  const [open, setOpen] = useState(false);
+  const [reply, setReply] = useState('');
+  return (
+    <div className="li" style={{ flexWrap: 'wrap' }}>
+      <span className="li__main"><span className="rq">{q.body}</span><span className="li__sub">בקשת שינוי · {q.by} · {dateTime(q.at)}{q.reply ? ` · ענית: ${q.reply}` : ''}</span></span>
+      {q.doneAt ? <Button size="sm" variant="ghost" busy={pending} aria-label="טופל. לפתוח מחדש" onClick={() => run(() => setChangeRequest(q.id, false, null), { ok: 'הבקשה נפתחה מחדש' })}><Check aria-hidden />טופל</Button>
+        : <Button size="sm" variant="line" onClick={() => setOpen(true)}>סימון שטופל</Button>}
+      {open ? <Dialog open onClose={() => setOpen(false)} title="הבקשה טופלה" footer={<><Button variant="primary" busy={pending} onClick={async () => { const r = await run(() => setChangeRequest(q.id, true, reply || null), { ok: 'הלקוח יראה שטופל' }); if (r.ok) setOpen(false); }}>טופל</Button><Button variant="ghost" onClick={() => setOpen(false)}>ביטול</Button></>}>
+        <Field label="תשובה ללקוח" optional>{(a) => <Textarea {...a} value={reply} onChange={(e) => setReply(e.target.value)} rows={2} maxLength={1000} placeholder="עודכן, אפשר לראות בטיוטה החדשה" />}</Field>
+      </Dialog> : null}
+    </div>
+  );
+}
+
+function DraftDialog({ stageId, viewers, p, files, onClose }: { stageId: string | null; viewers: string[]; p: ProjectDetail; files: FileRow[]; onClose: () => void }) {
   const { run, pending, error } = useAction();
+  const [link, setLink] = useState('');
   const [fileId, setFileId] = useState('');
   const [msg, setMsg] = useState('');
   const [list, setList] = useState(files);
   return (
-    <Dialog open onClose={onClose} title={`שליחת גרסה לאישור · ${stage.label}`} footer={<><Button variant="primary" busy={pending} disabled={!fileId}
-      onClick={async () => { const r = await run(() => createApproval(stage.id, fileId, msg || null), { ok: 'הגרסה נשלחה לפורטל' }); if (r.ok) onClose(); }}><Send aria-hidden />שליחה ללקוח</Button>
+    <Dialog open onClose={onClose} title="שליחת טיוטה ללקוח" footer={<><Button variant="primary" busy={pending} disabled={!fileId && !link.trim()}
+      onClick={async () => { const r = await run(() => sendDraft(p.id, { stageId, fileId: fileId || null, link, message: msg }), { ok: 'הטיוטה בפורטל של הלקוח' }); if (r.ok) onClose(); }}><Send aria-hidden />שליחה</Button>
       <Button variant="ghost" onClick={onClose}>ביטול</Button></>}>
       <div className="cform">
-        {!p.publishedAt ? <Alert kind="warn">הפרויקט עוד לא משותף בפורטל. הלקוח יראה את הגרסה רק אחרי ״שתף בפורטל״.</Alert> : null}
-        <Field label="קובץ העיצוב" hint="גרסה חדשה מחליפה גרסה פתוחה קודמת. הלקוח יכול להחליט רק על האחרונה.">{(a) => (
+        {!viewers.length ? <Alert kind="warn">הלקוח עוד לא מחובר לפורטל. הטיוטה תחכה לו שם עד שיירשם ותאשר אותו.</Alert> : null}
+        <Field label="קישור לטיוטה" hint="כתובת האתר לצפייה">{(a) => <Input {...a} value={link} onChange={(e) => setLink(e.target.value)} dir="ltr" inputMode="url" maxLength={1000} placeholder="https://" />}</Field>
+        {list.length ? <Field label="או קובץ" optional>{(a) => (
           <Select {...a} value={fileId} onChange={(e) => setFileId(e.target.value)}>
-            <option value="">בחר קובץ</option>{list.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</Select>)}</Field>
-        <Uploader clientId={p.clientId} projectId={p.id} label="העלאת קובץ חדש" onDone={(f) => { setList((l) => [f, ...l]); setFileId(f.id); }} />
+            <option value="">בלי קובץ</option>{list.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</Select>)}</Field> : null}
+        <Uploader clientId={p.clientId} projectId={p.id} label="העלאת תמונה או PDF" onDone={(f) => { setList((l) => [f, ...l]); setFileId(f.id); }} />
         <Field label="הודעה ללקוח" optional>{(a) => <Textarea {...a} value={msg} onChange={(e) => setMsg(e.target.value)} rows={2} maxLength={2000} />}</Field>
         {error ? <p className="cf__err" role="alert">{error}</p> : null}
       </div>

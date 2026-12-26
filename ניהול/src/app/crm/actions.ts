@@ -130,8 +130,21 @@ export async function setFile(id: string, action: 'share' | 'hide' | 'archive') 
 
 // ─── Approvals ───
 
-export async function createApproval(stageId: string, fileId: string, msg: string | null) {
-  return mutate(() => rpc('crm_approval_create', { p_stage: uuid(stageId), p_file: uuid(fileId), p_message: msg ? text(msg, 2000) : null }));
+export async function sendDraft(projectId: string, d: { stageId: string | null; fileId: string | null; link: string; message: string }) {
+  return mutate(() => {
+    let link = text(d.link, 1000).trim();
+    if (link) {
+      if (!/^https?:\/\//i.test(link)) link = `https://${link}`;
+      let u: URL;
+      try { u = new URL(link); } catch { throw new DbError('invalid', 'draft_link'); }
+      if (u.protocol !== 'https:' || !u.hostname.includes('.') || u.username) throw new DbError('invalid', 'draft_link');
+      link = u.href;
+    }
+    return rpc('crm_draft_send', { p_project: uuid(projectId), p_stage: uuidOrNull(d.stageId), p_file: uuidOrNull(d.fileId), p_link: link || null, p_message: text(d.message, 2000) || null });
+  });
+}
+export async function setChangeRequest(id: string, done: boolean, reply: string | null) {
+  return mutate(() => rpc('crm_change_request_set', { p_id: uuid(id), p_done: !!done, p_reply: reply ? text(reply, 1000) : null }));
 }
 
 // ─── Portal accounts ───

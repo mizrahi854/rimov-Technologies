@@ -4,6 +4,7 @@ import {
   AlarmClock, Archive, ArrowLeft, CalendarClock, CheckCircle2, FileText, Globe, Inbox, Mail, MessageCircle, MoreHorizontal, NotebookPen,
   Pencil, Phone, Plus, Sparkles, UserRound, Users,
 } from 'lucide-react';
+import { CopyPortalLink } from '../../../_components/CopyPortalLink';
 import Link from 'next/link';
 import { useState } from 'react';
 import {
@@ -241,12 +242,12 @@ export function ClientView({ client: c, files, portal, docs, charges, sites, ini
 
       {tab === 'portal' ? (
         <section className="card">
-          <div className="card__head"><h2 className="h3">גישה לפורטל</h2><span className="end"><Link className="cb cb--line cb--sm" href="/crm/settings?tab=portal">ניהול חשבונות</Link></span></div>
+          <div className="card__head"><h2 className="h3">גישה לפורטל</h2><span className="end row"><CopyPortalLink size="sm" /><Link className="cb cb--ghost cb--sm" href="/crm/settings?tab=portal">ניהול חשבונות</Link></span></div>
           {portal.length ? <div className="list">{portal.map((m) => (
             <div key={m.id} className="li"><span className="li__main"><span className="li__title">{m.displayName} · <bdi dir="ltr">{m.email}</bdi></span>
               <span className="li__sub">איש קשר: {m.contactName} · {[m.canFinance && 'כספים', m.canApprove && 'אישור עיצוב', m.canSign && 'חתימה'].filter(Boolean).join(', ') || 'צפייה והשלמת משימות'}</span></span>
               <span className={`bdg ${m.state === 'active' ? 'bdg--ok' : 'bdg--warn'}`}>{m.state === 'active' ? 'פעיל' : m.state === 'blocked' ? 'חסום' : m.state}</span></div>))}</div>
-            : <Empty title="לאף איש קשר אין גישה">שולחים ללקוח את <bdi dir="ltr">/app/crm/portal/register</bdi>. אחרי ההרשמה אתה מאשר אותו בהגדרות.</Empty>}
+            : <Empty title="לאף איש קשר אין גישה">שולחים ללקוח את הקישור. אחרי ההרשמה אתה מאשר אותו בניהול חשבונות.</Empty>}
         </section>
       ) : null}
 

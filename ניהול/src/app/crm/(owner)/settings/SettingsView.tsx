@@ -2,6 +2,7 @@
 
 import { Ban, KeyRound, Link2, Mail, Trash2, Unlink } from 'lucide-react';
 import { useState, useSyncExternalStore } from 'react';
+import { CopyPortalLink } from '../../_components/CopyPortalLink';
 import { PROJECT_KIND, dateTime, relDay } from '@/lib/crm/format';
 import type { Business, PortalAccount, Template } from '@/lib/crm/types';
 import { accountAct, linkAccount, rotateMonitorToken, saveBusiness, saveTemplate, sendAccountReset, unlinkMembership } from '../../actions';
@@ -91,7 +92,8 @@ function PortalAccounts({ accounts, contacts }: { accounts: PortalAccount[]; con
   return (
     <div className="stack">
       <section className="card card--pad stack" style={{ gap: 6 }}>
-        <p className="small">לקוחות נרשמים בעצמם ב־<bdi dir="ltr" className="latin">/app/crm/portal/register</bdi> ומחכים לאישור שלך. המייל שלהם לא נבדק, אז ודא מול הלקוח שהוא זה שנרשם לפני שאתה מאשר.</p>
+        <div className="between"><p><b>שולחים ללקוח את הקישור, הוא נרשם, ואתה מאשר כאן.</b></p><CopyPortalLink size="sm" /></div>
+        <p className="small">המייל של הנרשמים לא נבדק, אז ודא מול הלקוח שהוא זה שנרשם לפני שאתה מאשר.</p>
         <p className="small muted">איפוס סיסמה שולח קישור; אתה לא רואה ולא בוחר סיסמה. מחיקה מנתקת את הכניסה ומשאירה את הלקוח, ההיסטוריה והחתימות. רישום מחדש באותו מייל דורש שיוך מחדש.</p>
       </section>
       <section className="card">
@@ -129,8 +131,9 @@ function LinkDialog({ account: a, contacts, onClose }: { account: PortalAccount;
   const existing = a.memberships[0];
   const [contact, setContact] = useState(existing?.contactId ?? a.suggestions[0]?.contactId ?? '');
   const [finance, setFinance] = useState(existing?.canFinance ?? false);
-  const [approve, setApprove] = useState(existing?.canApprove ?? false);
-  const [sign, setSign] = useState(existing?.canSign ?? false);
+  // A new client can see drafts, approve and sign from the first minute; money stays a deliberate choice.
+  const [approve, setApprove] = useState(existing?.canApprove ?? true);
+  const [sign, setSign] = useState(existing?.canSign ?? true);
   const chosen = contacts.find((c) => c.id === contact);
   return (
     <Dialog open onClose={onClose} title={a.state === 'pending' ? `אישור ${a.displayName}` : `שיוך ${a.email}`} footer={<><Button variant="primary" busy={pending} disabled={!contact}
@@ -144,7 +147,7 @@ function LinkDialog({ account: a, contacts, onClose }: { account: PortalAccount;
         <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
           <legend className="cf__label" style={{ marginBottom: 6 }}>הרשאות מעבר לצפייה והשלמת משימות</legend>
           <label className="cc"><input type="checkbox" checked={finance} onChange={(e) => setFinance(e.target.checked)} />צפייה בכספים ובמסמכי תשלום</label>
-          <label className="cc"><input type="checkbox" checked={approve} onChange={(e) => setApprove(e.target.checked)} />אישור עיצוב</label>
+          <label className="cc"><input type="checkbox" checked={approve} onChange={(e) => setApprove(e.target.checked)} />אישור טיוטות</label>
           <label className="cc"><input type="checkbox" checked={sign} onChange={(e) => setSign(e.target.checked)} />חתימה על מסמכים</label>
         </fieldset>
         {error ? <p className="cf__err" role="alert">{error}</p> : null}

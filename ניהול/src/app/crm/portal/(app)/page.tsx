@@ -24,7 +24,7 @@ export default async function PortalHomePage() {
           <div className="waiting__head"><Clock size={18} aria-hidden /><b id="w-title">ממתין לך</b><span className="bdg">{waiting}</span></div>
           <div className="list">
             {h.waiting.approvals.map((a) => (
-              <Link key={a.id} href={`/crm/portal/approvals/${a.id}`} className="li"><span className="li__main"><span className="li__title">לאשר עיצוב · {a.stageLabel} (גרסה {a.version})</span>
+              <Link key={a.id} href={`/crm/portal/approvals/${a.id}`} className="li"><span className="li__main"><span className="li__title">טיוטה {a.version} מחכה לאישור שלך</span>
                 <span className="li__sub">{a.projectTitle} · נשלח {relDay(a.publishedAt)}</span></span><ArrowLeft size={16} aria-hidden /></Link>))}
             {h.waiting.documents.map((d) => (
               <Link key={d.id} href={`/crm/portal/documents/${d.id}`} className="li"><span className="li__main"><span className="li__title">לחתום · {d.title}</span>

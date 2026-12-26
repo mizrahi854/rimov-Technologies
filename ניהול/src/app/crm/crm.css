@@ -363,7 +363,7 @@ button.li { width: 100%; text-align: start; background: none; border-inline: 0; 
   .actionbar--sticky .cb { flex: 1; }
 }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--s4); align-items: start; }
-@media (max-width: 1080px) { .split { grid-template-columns: 1fr; } }
+@media (max-width: 1080px) { .split { grid-template-columns: minmax(0, 1fr); } }
 
 /* ── Auth (owner login lives in /login; this is portal + vault) ── */
 .auth { min-height: 100dvh; display: grid; place-items: center; padding: var(--s5) var(--s4); position: relative; overflow: hidden;
@@ -482,3 +482,13 @@ button.li { width: 100%; text-align: start; background: none; border-inline: 0; 
   
   .ch__avatar { width: 44px; height: 44px; font-size: 18px; border-radius: 12px; }
 }
+
+/* Portal: a draft, a change request */
+.dr { overflow: hidden; }
+.dr__img { display: block; max-height: 62vh; overflow: hidden; background: var(--c-line); border-bottom: 1px solid var(--c-line); }
+.dr__img img { display: block; width: 100%; height: auto; }
+.dr__body { display: flex; flex-direction: column; gap: var(--s3); padding: var(--s5); }
+.dr__body .cb { min-height: 44px; }
+.rq { white-space: pre-line; overflow-wrap: anywhere; line-height: 1.5; }
+.prt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.ptips { display: flex; flex-direction: column; gap: 8px; margin: 0; padding-inline-start: 18px; line-height: 1.5; }

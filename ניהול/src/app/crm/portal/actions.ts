@@ -88,6 +88,9 @@ export async function portalDecide(clientId: string, requestId: string, version:
   return mutate(() => portalRpc('crm_portal_approval_decide', { p_client: uuid(clientId), p_request: uuid(requestId), p_version: version,
     p_outcome: outcome === 'changes' ? 'changes' : 'approved', p_reason: reason ? reason.slice(0, 2000) : null }));
 }
+export async function portalRequest(clientId: string, projectId: string, body: string) {
+  return mutate(() => portalRpc('crm_portal_request_add', { p_client: uuid(clientId), p_project: uuid(projectId), p_body: String(body).slice(0, 2000) }));
+}
 export async function portalSetName(name: string) {
   return mutate(() => portalRpc('crm_portal_set_name', { p_name: name.slice(0, 80) }));
 }
