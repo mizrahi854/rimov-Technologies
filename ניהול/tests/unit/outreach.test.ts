@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { chatLink, isToday, NO_FILTERS, pick, results, type Prospect } from '@/lib/crm/outreach';
+import { chatLink, fullPhone, isToday, localPhone, NO_FILTERS, pick, results, type Prospect } from '@/lib/crm/outreach';
 
 const p = (x: Partial<Prospect>): Prospect => ({ id: x.name!, name: 'א', phone: '0501234567', kind: 'business', category: null, city: null, website: null, issue: null, note: null,
   message: '', status: 'ready', reply: null, sentAt: null, repliedAt: null, leadId: null, leadStatus: null, clientId: null, createdAt: '2026-12-26T10:00:00Z', ...x });
@@ -33,4 +33,9 @@ it('sums up what came of the messages', () => {
   expect(r.steps.map((x) => x.n)).toEqual([2, 1, 1, 1]);
   expect(r.groups[0]).toEqual({ name: 'אוכל', sent: 1, replied: 1 });
   expect(r.waiting.map((x) => x.name)).toEqual(['א']);
+});
+it('knows a whole number in any format', () => {
+  expect(['0501234567', '+972 50-123 4567', '00972501234567', '04-6930000'].every(fullPhone)).toBe(true);
+  expect(['050123456', '05012345678', ''].some(fullPhone)).toBe(false);
+  expect(localPhone('+972 50-123 4567')).toBe('0501234567');
 });

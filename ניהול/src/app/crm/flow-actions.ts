@@ -2,10 +2,11 @@
 
 import { revalidatePath } from 'next/cache';
 import type { BriefQuestion, CrmLead, ProjectKit, Automation } from '@/lib/crm/flow';
-import type { Prospect, ProspectInput, ProspectStatus } from '@/lib/crm/outreach';
+import type { PhoneInfo, Prospect, ProspectInput, ProspectStatus } from '@/lib/crm/outreach';
 import type { ProjectDetail } from '@/lib/crm/types';
 import type { Lead, LeadStatus, LeadTemp } from '@/lib/site/types';
-import { DbError, rpc } from '@/server/session';
+import { DbError, getUser, rpc } from '@/server/session';
+import { peekSite } from '@/server/site-peek';
 import { int, mutate, run, text, uuid, uuidOrNull } from './_lib/run';
 
 export interface NavCounts { newLeads: number; latestLeadAt: string | null; today: number; portalPending: number; replies?: number }
@@ -101,7 +102,7 @@ export async function saveProspect(id: string | null, data: ProspectInput) {
 }
 export async function setProspectStatus(id: string, status: ProspectStatus) {
   return mutate(() => {
-    if (!['ready', 'call', 'sent', 'replied', 'no'].includes(status)) throw new DbError('invalid');
+    if (!['ready', 'sent', 'replied', 'no'].includes(status)) throw new DbError('invalid');
     return rpc<Prospect>('crm_prospect_status', { p_id: uuid(id), p_status: status });
   });
 }
@@ -110,4 +111,13 @@ export async function prospectToLead(id: string) {
 }
 export async function deleteProspect(id: string) {
   return mutate(() => rpc<{ deleted: boolean }>('crm_prospect_delete', { p_id: uuid(id) }));
+}
+export async function lookupPhone(phone: string) {
+  return run(() => rpc<PhoneInfo>('crm_phone_lookup', { p_phone: text(phone, 40) }));
+}
+export async function peekProspectSite(url: string) {
+  return run(async () => {
+    if (!(await getUser()) || !(await rpc('crm_me'))) throw new DbError('unauthorized');
+    return peekSite(text(url, 400));
+  });
 }

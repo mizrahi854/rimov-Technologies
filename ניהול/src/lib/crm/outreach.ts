@@ -1,8 +1,9 @@
 /** שיווק: who to write to on WhatsApp, and what. The system opens the chat with the text; the owner is the one who sends. */
 
+import type { ClientStatus, ProjectStatus } from '@/lib/crm/types';
 import type { LeadStatus } from '@/lib/site/types';
 
-export type ProspectStatus = 'ready' | 'call' | 'sent' | 'replied' | 'no';
+export type ProspectStatus = 'ready' | 'sent' | 'replied' | 'no';
 export type ProspectKind = 'business' | 'partner';
 export interface Prospect {
   id: string; name: string; phone: string; kind: ProspectKind; category: string | null; city: string | null; website: string | null;
@@ -14,7 +15,7 @@ export interface Prospect {
 export type ProspectInput = Partial<Pick<Prospect, 'name' | 'phone' | 'kind' | 'category' | 'city' | 'website' | 'issue' | 'note' | 'message' | 'reply'>>;
 
 export const PROSPECT_STATUS: { status: ProspectStatus; label: string }[] = [
-  { status: 'ready', label: 'מוכנים לשליחה' }, { status: 'replied', label: 'ענו' }, { status: 'sent', label: 'מחכים לתשובה' }, { status: 'call', label: 'להתקשר' }, { status: 'no', label: 'לא רלוונטי' },
+  { status: 'ready', label: 'מוכנים לשליחה' }, { status: 'replied', label: 'ענו' }, { status: 'sent', label: 'מחכים לתשובה' }, { status: 'no', label: 'לא רלוונטי' },
 ];
 
 export type SortKey = 'new' | 'name' | 'city' | 'category' | 'sent';
@@ -53,6 +54,7 @@ const HI = 'היי, מה המצב? אני ינאי מרימוב טכנולוגי
 /** Starting points in the owner's own style: something true about the business, what could be built, one open question. */
 export const DRAFTS: { id: string; label: string; make: (p: Draft) => string }[] = [
   { id: 'site', label: 'האתר לא עובד', make: (p) => `${HI}\n\nניסיתי להיכנס לאתר של ${p.name} והוא לא עובד, אז רציתי שתדעו.\n\nאני רואה כאן אתר שמראה את מה שאתם עושים ומאפשר ללקוחות לפנות או להזמין בקלות. ומאחוריו מערכת שמרכזת את הלקוחות וההזמנות במקום אחד, כדי שתראו מה נכנס ומה מחכה לטיפול.\n\nמה אומרים, יש על מה לדבר?` },
+  { id: 'has', label: 'יש אתר', make: (p) => `${HI}\n\nנכנסתי לאתר של ${p.name} וראיתי מה אתם עושים.\n\nאני רואה כאן מקום לאתר שמביא יותר פניות ומאפשר ללקוחות להזמין בקלות. ומאחוריו מערכת שמרכזת את הלקוחות וההזמנות במקום אחד, כדי שתראו מה נכנס ומה מחכה לטיפול.\n\nמה אומרים, יש על מה לדבר?` },
   { id: 'none', label: 'אין אתר', make: (p) => `${HI}\n\nחיפשתי את ${p.name} ולא מצאתי אתר שלכם.\n\nאני רואה כאן אתר שמראה את העבודה שלכם ומביא את מי שמחפש ישר אליכם. ומאחוריו מערכת פשוטה שמרכזת את הפניות והלקוחות במקום אחד.\n\nמה אומרים, יש על מה לדבר?` },
   { id: 'partner', label: 'שיתוף פעולה', make: () => `${HI}\n\nראיתי מה אתם עושים וזה מתחבר בדיוק למה שאני עושה, אתרים ומערכות ניהול לעסקים.\n\nכשלקוח שלכם צריך אתר יש לכם למי להפנות? אפשר גם להפנות לקוחות אחד לשני.\n\nמה אומרים, יש על מה לדבר?` },
   { id: 'again', label: 'תזכורת', make: () => 'היי, זה ינאי מרימוב.\n\nכתבתי לכם לפני כמה ימים ורציתי לבדוק אם זה מעניין אתכם. אם לא, הכול טוב, פשוט תגידו לי.' },
@@ -84,3 +86,16 @@ export function results(list: Prospect[], now: Date) {
     waiting: list.filter((p) => p.status === 'sent' && p.sentAt && now.getTime() - Date.parse(p.sentAt) > 3 * 864e5).sort((a, b) => Date.parse(a.sentAt!) - Date.parse(b.sentAt!)),
   };
 }
+
+/** What the system knows about one phone number. */
+export interface PhoneInfo {
+  prospect: Prospect | null;
+  leads: { id: string; name: string | null; business: string | null; status: LeadStatus; message: string | null; lastNote: string | null; createdAt: string }[];
+  clients: { id: string; name: string; status: ClientStatus; projects: { id: string; title: string; status: ProjectStatus; dueOn: string | null }[]; sites: { id: string; name: string; url: string }[] }[];
+}
+/** `works: null` = could not be checked. */
+export interface SitePeek { url: string; works: boolean | null; title: string; description: string; problem: string }
+
+export const localPhone = (raw: string) => raw.replace(/\D/g, '').replace(/^00/, '').replace(/^972/, '0');
+/** A whole Israeli number, so the search can start by itself. */
+export const fullPhone = (raw: string) => /^0(5\d|7\d)\d{7}$|^0[23489]\d{7}$/.test(localPhone(raw));

@@ -1,13 +1,14 @@
 'use client';
 
-import { ArrowLeft, Ban, Check, CheckCheck, ExternalLink, MessageCircle, Pencil, Phone, Plus, Search, Send, SlidersHorizontal, Trash2, Undo2, UserRoundPlus } from 'lucide-react';
+import { ArrowLeft, Ban, Check, CheckCheck, ExternalLink, MessageCircle, Globe, Pencil, Plus, Search, Send, SlidersHorizontal, Trash2, Undo2, UserRoundPlus } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, useState, useSyncExternalStore } from 'react';
 import { LEAD_GROUPS } from '@/lib/crm/flow';
 import { relDay, time } from '@/lib/crm/format';
 import { chatLink, DRAFTS, isToday, NO_FILTERS, pick, PROSPECT_STATUS, SORTS, type Filters, type Prospect, type ProspectInput, type ProspectKind, type SortKey } from '@/lib/crm/outreach';
 import { Button, Dialog, Empty, Field, Input, Ltr, Select, Textarea, useAction } from '@/app/crm/_components/ui';
-import { deleteProspect, prospectToLead, saveProspect, setProspectStatus } from '@/app/crm/flow-actions';
+import { deleteProspect, peekProspectSite, prospectToLead, saveProspect, setProspectStatus } from '@/app/crm/flow-actions';
+import { PhoneLookup } from './PhoneLookup';
 import './outreach.css';
 
 const useMedia = (query: string) => useSyncExternalStore(
@@ -20,7 +21,7 @@ const CALM = 20;
 export function OutreachDesk({ list, first }: { list: Prospect[]; first: string | null }) {
   const [f, setF] = useState<Filters>(() => ({ ...NO_FILTERS, status: list.find((p) => p.id === first)?.status ?? (list.some((p) => p.status === 'ready') || !list.length ? 'ready' : 'all') }));
   const [openId, setOpenId] = useState<string | null>(first);
-  const [form, setForm] = useState<Prospect | 'new' | null>(null);
+  const [form, setForm] = useState<Prospect | 'new' | { phone: string } | null>(null);
   const [more, setMore] = useState(false);
   const wide = useMedia('(min-width: 1100px)');
 
@@ -53,6 +54,8 @@ export function OutreachDesk({ list, first }: { list: Prospect[]; first: string 
         <Button variant="primary" onClick={() => setForm('new')}><Plus aria-hidden />עסק חדש</Button>
       </div>
 
+      <PhoneLookup onOpen={(id) => { setF({ ...NO_FILTERS, status: 'all' }); setOpenId(id); }} onAdd={(phone) => setForm({ phone })} />
+
       <div className="pipe or-pipe" role="group" aria-label="סינון לפי מצב">
         {PROSPECT_STATUS.map((g) => {
           const n = list.filter((p) => p.status === g.status).length;
@@ -84,7 +87,7 @@ export function OutreachDesk({ list, first }: { list: Prospect[]; first: string 
                 {rows.map((p) => (
                   <li key={p.id}>
                     <button type="button" className="or-row" aria-current={current?.id === p.id ? 'true' : undefined} onClick={() => setOpenId(p.id)}>
-                      <span className="or-ava" data-status={p.status} aria-hidden>{p.status === 'sent' ? <CheckCheck size={20} /> : p.status === 'replied' ? <MessageCircle size={20} /> : p.status === 'no' ? <Ban size={20} /> : p.status === 'call' ? <Phone size={20} /> : p.name.slice(0, 1)}</span>
+                      <span className="or-ava" data-status={p.status} aria-hidden>{p.status === 'sent' ? <CheckCheck size={20} /> : p.status === 'replied' ? <MessageCircle size={20} /> : p.status === 'no' ? <Ban size={20} /> : p.name.slice(0, 1)}</span>
                       <span className="or-row__t"><b><bdi>{p.name}</bdi></b><small>{[p.category, p.city].filter(Boolean).join(' · ') || (p.kind === 'partner' ? 'שותף' : 'עסק')}</small></span>
                       <span className="or-row__s">{p.status === 'replied' && p.reply ? <q>{p.reply}</q> : p.status === 'sent' && p.sentAt ? `נשלח ${relDay(p.sentAt)} ${time(p.sentAt)}` : p.issue}</span>
                     </button>
@@ -97,7 +100,7 @@ export function OutreachDesk({ list, first }: { list: Prospect[]; first: string 
       </div>
       {wide && list.length ? <aside className="or-side" aria-label="ההודעה">{composer}</aside> : null}
       {!wide && current ? <Dialog open drawer onClose={() => setOpenId(null)} title="ההודעה">{composer}</Dialog> : null}
-      {form ? <ProspectForm key={form === 'new' ? 'new' : form.id} p={form === 'new' ? null : form} onClose={() => setForm(null)} onSaved={(p) => { setForm(null); setF({ ...NO_FILTERS, status: p.status }); setOpenId(p.id); }} /> : null}
+      {form ? <ProspectForm key={form === 'new' ? 'new' : 'id' in form ? form.id : form.phone} p={form !== 'new' && 'id' in form ? form : null} phone={form === 'new' ? '' : form.phone} onClose={() => setForm(null)} onSaved={(p) => { setForm(null); setF({ ...NO_FILTERS, status: p.status }); setOpenId(p.id); }} /> : null}
     </div>
   );
 }
@@ -175,8 +178,7 @@ function Composer({ p, onNext, onEdit, onGone }: { p: Prospect; onNext: () => vo
             {p.leadId ? null : <Button variant="primary" size="big" busy={pending} onClick={() => run(() => prospectToLead(p.id), { ok: 'נפתח ליד ב־CRM' })}><UserRoundPlus aria-hidden />לפתוח ליד ב־CRM</Button>}
             {plain ? <a className="cb cb--line cb--big" href={plain} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden />לצ׳אט</a> : null}
           </>
-        ) : p.status === 'call' ? <a className="cb cb--primary cb--big" href={`tel:${p.phone}`}><Phone aria-hidden />להתקשר</a>
-          : <p className="muted">סומן כלא רלוונטי. לא כותבים להם יותר.</p>}
+        ) : <p className="muted">סומן כלא רלוונטי. לא כותבים להם יותר.</p>}
       </div>
 
       {p.status === 'sent' && stage === 'write' ? (
@@ -189,34 +191,49 @@ function Composer({ p, onNext, onEdit, onGone }: { p: Prospect; onNext: () => vo
 
       <footer className="or-foot">
         {p.status !== 'ready' ? <button type="button" disabled={pending} onClick={() => run(() => setProspectStatus(p.id, 'ready'), { ok: 'חזר ל״מוכנים לשליחה״' })}><Undo2 size={16} aria-hidden />להחזיר למוכנים</button> : null}
-        {p.status === 'ready' ? <button type="button" disabled={pending} onClick={async () => { const r = await run(() => setProspectStatus(p.id, 'call'), { ok: 'עבר ל״להתקשר״' }); if (r.ok) onNext(); }}><Phone size={16} aria-hidden />אין להם וואטסאפ</button> : null}
         {p.status !== 'no' ? <button type="button" disabled={pending} onClick={async () => { const r = await run(() => setProspectStatus(p.id, 'no'), { ok: 'לא נכתוב להם יותר' }); if (r.ok) onGone(); }}><Ban size={16} aria-hidden />לא רלוונטי</button> : null}
       </footer>
     </div>
   );
 }
 
-function ProspectForm({ p, onClose, onSaved }: { p: Prospect | null; onClose: () => void; onSaved: (p: Prospect) => void }) {
+function ProspectForm({ p, phone, onClose, onSaved }: { p: Prospect | null; phone: string; onClose: () => void; onSaved: (p: Prospect) => void }) {
   const { run, pending, error } = useAction();
   const [sure, setSure] = useState(false);
-  const [f, setF] = useState({ name: p?.name ?? '', phone: p?.phone ?? '', kind: p?.kind ?? ('business' as ProspectKind), category: p?.category ?? '', city: p?.city ?? '', website: p?.website ?? '', issue: p?.issue ?? '', note: p?.note ?? '' });
+  const [f, setF] = useState({ name: p?.name ?? '', phone: p?.phone ?? phone, kind: p?.kind ?? ('business' as ProspectKind), category: p?.category ?? '', city: p?.city ?? '', website: p?.website ?? '', issue: p?.issue ?? '', note: p?.note ?? '' });
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
+  /** Fills only what is still empty, from what the site itself says. */
+  const [peek, setPeek] = useState<string | null>(null);
+  const [broken, setBroken] = useState(false);
+  const fromSite = async () => {
+    setPeek(null);
+    const r = await run(() => peekProspectSite(f.website), { refresh: false });
+    if (!r.ok) return;
+    const s = r.data;
+    setBroken(s.works === false);
+    setF((x) => ({ ...x, name: x.name || (s.works ? s.title.split(/\s[|–—-]\s/)[0]! : ''), issue: x.issue || s.problem, note: x.note || s.description }));
+    setPeek(s.works === null ? 'לא הצלחתי לבדוק את האתר.' : s.works ? 'האתר עובד.' : `${s.problem}.`);
+  };
   const submit = async () => {
     const data: ProspectInput = { ...f };
-    if (!p) data.message = DRAFTS.find((d) => d.id === (f.kind === 'partner' ? 'partner' : f.website.trim() ? 'site' : 'none'))!.make({ name: f.name.trim(), kind: f.kind, issue: f.issue });
+    if (!p) data.message = DRAFTS.find((d) => d.id === (f.kind === 'partner' ? 'partner' : !f.website.trim() ? 'none' : broken ? 'site' : 'has'))!.make({ name: f.name.trim(), kind: f.kind, issue: f.issue });
     const r = await run(() => saveProspect(p?.id ?? null, data), { ok: p ? 'נשמר' : 'נוסף לרשימה' });
     if (r.ok) onSaved(r.data);
   };
   return (
     <Dialog open onClose={onClose} title={p ? 'פרטי העסק' : 'עסק חדש'} footer={<Button variant="primary" size="big" block type="submit" form="prospect" busy={pending} disabled={!f.name.trim() || !f.phone.trim()}>{p ? 'שמירה' : 'הוספה וכתיבת נוסח'}</Button>}>
       <form id="prospect" className="cform" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
+        <div className="pf-site">
+          <Field label="אתר" optional>{(a) => <Input {...a} value={f.website} onChange={set('website')} dir="ltr" inputMode="url" maxLength={400} />}</Field>
+          <Button busy={pending} disabled={!f.website.trim()} onClick={fromSite}><Globe aria-hidden />להביא פרטים</Button>
+        </div>
+        {peek ? <p className="small muted" role="status">{peek}</p> : null}
         <div className="cgrid">
           <Field label="שם העסק">{(a) => <Input {...a} value={f.name} onChange={set('name')} maxLength={120} autoComplete="off" />}</Field>
           <Field label="טלפון נייד">{(a) => <Input {...a} value={f.phone} onChange={set('phone')} dir="ltr" inputMode="tel" maxLength={40} autoComplete="off" />}</Field>
           <Field label="סוג">{(a) => <Select {...a} value={f.kind} onChange={set('kind')}><option value="business">עסק</option><option value="partner">שותף</option></Select>}</Field>
           <Field label="תחום" optional>{(a) => <Input {...a} value={f.category} onChange={set('category')} maxLength={80} />}</Field>
           <Field label="עיר" optional>{(a) => <Input {...a} value={f.city} onChange={set('city')} maxLength={80} />}</Field>
-          <Field label="אתר" optional>{(a) => <Input {...a} value={f.website} onChange={set('website')} dir="ltr" inputMode="url" maxLength={400} />}</Field>
         </div>
         <Field label="למה לפנות אליהם?" optional>{(a) => <Input {...a} value={f.issue} onChange={set('issue')} maxLength={200} placeholder="למשל: האתר לא נפתח" />}</Field>
         <Field label="הערה לעצמי" optional>{(a) => <Textarea {...a} rows={2} value={f.note} onChange={set('note')} maxLength={2000} />}</Field>

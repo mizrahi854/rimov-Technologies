@@ -66,3 +66,18 @@ it('keeps the lead in the CRM and the business in marketing together', async () 
   const won = await get(c.id);
   expect(won.leadStatus).toBe('won'); expect(won.clientId).toBeTruthy();
 });
+
+it('tells everything about one number, to the owner only', async () => {
+  const none = await rpc(OWNER, 'crm_phone_lookup', { p_phone: '050-9999999' });
+  expect(none).toEqual({ prospect: null, leads: [], clients: [] });
+  const p = await rpc(OWNER, 'crm_prospect_save', { p_id: null, p_data: { name: 'עסק ד', phone: '0547778888', message: 'היי' } });
+  const lead = (await rpc(OWNER, 'crm_prospect_lead', { p_id: p.id })).leadId;
+  await rpc(OWNER, 'crm_lead_close', { p_lead: lead });
+  const r = await rpc(OWNER, 'crm_phone_lookup', { p_phone: '+972 54-777-8888' });
+  expect(r.prospect).toMatchObject({ id: p.id, message: 'היי' });
+  expect(r.leads).toHaveLength(1); expect(r.clients).toHaveLength(1);
+  expect(r.clients[0]).toMatchObject({ name: 'עסק ד', projects: [], sites: [] });
+  expect(await code(rpc(OWNER, 'crm_phone_lookup', { p_phone: '12' }))).toBe('22023');
+  expect(await code(rpc(OTHER, 'crm_phone_lookup', { p_phone: '0547778888' }))).toBe('42501');
+  expect(await code(rpc(OWNER, 'crm_prospect_status', { p_id: p.id, p_status: 'call' }))).toBe('23514');
+});
