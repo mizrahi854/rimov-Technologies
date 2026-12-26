@@ -16,5 +16,5 @@ export const PRODUCTS: readonly Product[] = [
   { id: 'crm', title: 'CRM', status: 'active', href: '/crm' },
   { id: 'site', title: 'ניהול האתר', status: 'active', href: '/site' },
   { id: 'references', title: 'רפרנסים', status: 'active', href: '/references' },
-  { id: 'marketing', title: 'שיווק', status: 'soon', href: null },
+  { id: 'marketing', title: 'שיווק', status: 'active', href: '/marketing' },
 ];

@@ -8,7 +8,7 @@ import type { Lead, LeadStatus, LeadTemp } from '@/lib/site/types';
 import { DbError, rpc } from '@/server/session';
 import { int, mutate, run, text, uuid, uuidOrNull } from './_lib/run';
 
-export interface NavCounts { newLeads: number; latestLeadAt: string | null; today: number; portalPending: number }
+export interface NavCounts { newLeads: number; latestLeadAt: string | null; today: number; portalPending: number; replies?: number }
 
 export async function navCounts() {
   return run(() => rpc<NavCounts>('crm_nav_counts'));

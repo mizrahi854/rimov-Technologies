@@ -13,21 +13,21 @@ export interface NavItem {
   allow: 'owner' | ((r: SiteRole) => boolean);
   /** Another address that belongs to this item. */
   also?: string;
-  count?: 'newLeads' | 'portalPending';
+  count?: 'newLeads' | 'portalPending' | 'replies';
 }
 export interface NavArea { id: string; label: string; Icon: typeof Sun; items: NavItem[]; /** sits next to the search, as an icon */ tool?: boolean }
 
 const all = () => true;
 
 /**
- * Two systems in one frame. CRM: people, work and money. ניהול האתר: what the site shows and what it sends.
+ * Three systems in one frame. CRM: people, work and money. שיווק: who to write to, and what came of it. ניהול האתר: what the site shows and what it sends.
+ * שיווק and CRM share the lead: whoever answers there is the same record here (see crm_prospect_sync).
  * They meet in one place: a form sent from the site is listed under טפסים and is the same record as the lead in the CRM.
  */
 export const CRM: NavArea[] = [
   { id: 'today', label: 'היום', Icon: Sun, items: [{ href: '/crm', label: 'היום', Icon: Sun, exact: true, allow: 'owner' }] },
   { id: 'leads', label: 'לידים', Icon: Inbox, items: [
     { href: '/crm/leads', label: 'לידים', Icon: Inbox, allow: 'owner', count: 'newLeads' },
-    { href: '/crm/outreach', label: 'שיווק בוואטסאפ', Icon: Megaphone, allow: 'owner' },
   ] },
   { id: 'clients', label: 'לקוחות', Icon: Users, items: [
     { href: '/crm/clients', label: 'לקוחות', Icon: Users, allow: 'owner' },
@@ -46,6 +46,11 @@ export const CRM: NavArea[] = [
     { href: '/crm/documents', label: 'מסמכים', Icon: FileText, allow: 'owner' },
   ] },
   { id: 'settings', label: 'הגדרות', Icon: Settings, tool: true, items: [{ href: '/crm/settings', label: 'הגדרות', Icon: Settings, allow: 'owner', count: 'portalPending' }] },
+];
+
+export const MARKETING: NavArea[] = [
+  { id: 'list', label: 'עסקים', Icon: Megaphone, items: [{ href: '/marketing', label: 'עסקים', Icon: Megaphone, exact: true, allow: 'owner', count: 'replies' }] },
+  { id: 'results', label: 'תוצאות', Icon: BarChart3, items: [{ href: '/marketing/results', label: 'תוצאות', Icon: BarChart3, allow: 'owner' }] },
 ];
 
 export const SITE: NavArea[] = [
@@ -77,11 +82,11 @@ const OFFLINE = ['/site/pages', '/site/services', '/site/posts', '/site/settings
 
 export interface NavMe { owner: boolean; role: SiteRole | null; name: string }
 
-export type SystemId = 'crm' | 'site';
-export const systemOf = (path: string): SystemId => (path === '/site' || path.startsWith('/site/') ? 'site' : 'crm');
+export type SystemId = 'crm' | 'marketing' | 'site';
+export const systemOf = (path: string): SystemId => (under(path, '/site') ? 'site' : under(path, '/marketing') ? 'marketing' : 'crm');
 
 export function areasFor(me: NavMe, system: SystemId): NavArea[] {
-  return (system === 'site' ? SITE : CRM).map((g) => ({ ...g, items: g.items.filter((i) => (i.allow === 'owner' ? me.owner : !!me.role && i.allow(me.role))) }))
+  return ({ crm: CRM, marketing: MARKETING, site: SITE })[system].map((g) => ({ ...g, items: g.items.filter((i) => (i.allow === 'owner' ? me.owner : !!me.role && i.allow(me.role))) }))
     .filter((g) => g.items.length);
 }
 const under = (path: string, href: string) => path === href || path.startsWith(href + '/');

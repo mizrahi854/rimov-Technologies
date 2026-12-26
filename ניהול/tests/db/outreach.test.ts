@@ -38,3 +38,31 @@ it('refuses the same number in another format, a bad number and other people', a
   expect(await code(rpc(OTHER, 'crm_prospects'))).toBe('42501');
   expect(await code(rpc({ role: 'anon' }, 'crm_prospects'))).not.toBe('ok');
 });
+
+it('keeps the lead in the CRM and the business in marketing together', async () => {
+  const add = (name: string, phone: string) => rpc(OWNER, 'crm_prospect_save', { p_id: null, p_data: { name, phone } });
+  const get = async (id: string) => (await rpc(OWNER, 'crm_prospects')).find((x: { id: string }) => x.id === id);
+  const a = await add('עסק א', '052-1112222');
+  await rpc(OWNER, 'crm_prospect_status', { p_id: a.id, p_status: 'sent' });
+  // They fill in the form on the site.
+  const lead = await rpc(OWNER, 'site_lead_create', { p_data: { phone: '+972521112222', contactName: 'דנה' } });
+  expect(await get(a.id)).toMatchObject({ status: 'replied', leadId: lead.id, leadStatus: 'new' });
+  expect((await rpc(OWNER, 'crm_leads')).find((l: { id: string }) => l.id === lead.id).prospectId).toBe(a.id);
+  await rpc(OWNER, 'site_lead_update', { p_id: lead.id, p_patch: { status: 'irrelevant' } });
+  expect((await get(a.id)).status).toBe('no');
+  expect(await rpc(OWNER, 'crm_prospect_status', { p_id: a.id, p_status: 'sent' })).toMatchObject({ status: 'sent', leadStatus: 'contacted' });
+  expect(await rpc(OWNER, 'crm_prospect_status', { p_id: a.id, p_status: 'no' })).toMatchObject({ status: 'no', leadStatus: 'irrelevant' });
+  // Someone who is already a lead is not written to as a stranger, and never gets a second lead.
+  const before = await rpc(OWNER, 'site_lead_create', { p_data: { phone: '0533334444' } });
+  const b = await add('עסק ב', '053-333-4444');
+  expect(b).toMatchObject({ status: 'replied', leadId: before.id });
+  // Answered without a lead: counted in the menu until one is opened.
+  const c = await add('עסק ג', '0545556666');
+  await rpc(OWNER, 'crm_prospect_status', { p_id: c.id, p_status: 'replied' });
+  expect((await rpc(OWNER, 'crm_nav_counts')).replies).toBe(1);
+  const l = (await rpc(OWNER, 'crm_prospect_lead', { p_id: c.id })).leadId;
+  expect((await rpc(OWNER, 'crm_nav_counts')).replies).toBe(0);
+  await rpc(OWNER, 'crm_lead_close', { p_lead: l });
+  const won = await get(c.id);
+  expect(won.leadStatus).toBe('won'); expect(won.clientId).toBeTruthy();
+});

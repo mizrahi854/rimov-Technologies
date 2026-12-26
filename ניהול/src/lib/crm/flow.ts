@@ -4,6 +4,8 @@ import type { Lead, LeadStatus, LeadTemp } from '@/lib/site/types';
 
 export interface CrmLead extends Lead {
   clientId: string | null;
+  /** The business in שיווק this lead came from. */
+  prospectId?: string | null;
   lastNote: { text: string | null; at: string; kind: 'note' | 'contact' } | null;
 }
 

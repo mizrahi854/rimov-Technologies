@@ -31,11 +31,18 @@ returns text language sql immutable set search_path = public as $$
   from (select regexp_replace(coalesce(p, ''), '[^0-9]', '', 'g') d) x
 $$;
 
+create or replace function public.crm_lead_by_phone(p_key text)
+returns uuid language sql stable security definer set search_path = public as $$
+  select id from public.site_leads where phone is not null and public.crm_phone_key(phone) = p_key order by created_at desc limit 1
+$$;
+
 create or replace function public.crm_prospect_json(p public.crm_prospects)
-returns jsonb language sql stable set search_path = public as $$
+returns jsonb language sql stable security definer set search_path = public as $$
   select jsonb_build_object('id', p.id, 'name', p.name, 'phone', p.phone, 'kind', p.kind, 'category', p.category, 'city', p.city,
     'website', p.website, 'issue', p.issue, 'note', p.note, 'message', p.message, 'status', p.status, 'reply', p.reply,
-    'sentAt', p.sent_at, 'repliedAt', p.replied_at, 'leadId', p.lead_id, 'createdAt', p.created_at)
+    'sentAt', p.sent_at, 'repliedAt', p.replied_at, 'leadId', p.lead_id, 'createdAt', p.created_at,
+    'leadStatus', (select l.status from public.site_leads l where l.id = p.lead_id),
+    'clientId', (select k.client_id from public.crm_lead_links k where k.lead_source_id = p.lead_id limit 1))
 $$;
 
 create or replace function public.crm_prospects()
@@ -48,7 +55,7 @@ end $$;
 -- p_id null = a new business. Only the keys that were sent are changed.
 create or replace function public.crm_prospect_save(p_id uuid, p_data jsonb)
 returns jsonb language plpgsql volatile security definer set search_path = public as $$
-declare v public.crm_prospects; v_key text := public.crm_phone_key(p_data ->> 'phone');
+declare v public.crm_prospects; v_key text := public.crm_phone_key(p_data ->> 'phone'); v_lead uuid;
 begin
   perform public.crm_require_owner();
   if (p_id is null or p_data ? 'phone') and v_key !~ '^[0-9]{8,15}$' then
@@ -60,6 +67,12 @@ begin
             nullif(btrim(p_data ->> 'category'), ''), nullif(btrim(p_data ->> 'city'), ''), nullif(btrim(p_data ->> 'website'), ''),
             nullif(btrim(p_data ->> 'issue'), ''), nullif(btrim(p_data ->> 'note'), ''), coalesce(p_data ->> 'message', ''))
     returning * into v;
+    -- Already in the CRM: connect to that lead instead of treating them as a stranger.
+    v_lead := public.crm_lead_by_phone(v_key);
+    if v_lead is not null then
+      update public.crm_prospects set lead_id = v_lead, status = case when (select status from public.site_leads where id = v_lead) = 'irrelevant' then 'no' else 'replied' end
+       where id = v.id returning * into v;
+    end if;
   else
     update public.crm_prospects p set
       name     = case when p_data ? 'name' then btrim(p_data ->> 'name') else p.name end,
@@ -82,7 +95,7 @@ end $$;
 
 create or replace function public.crm_prospect_status(p_id uuid, p_status text)
 returns jsonb language plpgsql volatile security definer set search_path = public as $$
-declare v public.crm_prospects;
+declare v public.crm_prospects; v_lead text;
 begin
   perform public.crm_require_owner();
   update public.crm_prospects p set status = p_status, updated_at = now(),
@@ -90,6 +103,14 @@ begin
     replied_at = case when p_status = 'replied' then coalesce(p.replied_at, now()) when p_status in ('ready', 'call', 'sent') then null else p.replied_at end
   where p.id = p_id returning * into v;
   if v.id is null then raise exception 'not found' using errcode = 'P0002'; end if;
+  -- The lead follows: not relevant here is not relevant there, and back.
+  select status into v_lead from public.site_leads where id = v.lead_id;
+  if p_status = 'no' and v_lead not in ('irrelevant', 'won') then
+    perform public.site_lead_update(v.lead_id, '{"status":"irrelevant"}'::jsonb);
+  elsif p_status <> 'no' and v_lead = 'irrelevant' then
+    perform public.site_lead_update(v.lead_id, '{"status":"contacted"}'::jsonb);
+    update public.crm_prospects set status = p_status where id = p_id returning * into v;
+  end if;
   return public.crm_prospect_json(v);
 end $$;
 
@@ -101,6 +122,10 @@ begin
   perform public.crm_require_owner();
   select * into v from public.crm_prospects where id = p_id for update;
   if v.id is null then raise exception 'not found' using errcode = 'P0002'; end if;
+  if v.lead_id is null then
+    update public.crm_prospects set lead_id = public.crm_lead_by_phone(phone_key), status = 'replied', replied_at = coalesce(replied_at, now()), updated_at = now()
+     where id = p_id returning * into v;
+  end if;
   if v.lead_id is null then
     v_lead := public.site_lead_create(jsonb_build_object('businessName', v.name, 'phone', v.phone, 'message', coalesce(v.reply, v.issue, ''),
       'industry', v.category, 'sourceDetail', 'שיווק בוואטסאפ'));
@@ -120,6 +145,54 @@ begin
   return jsonb_build_object('deleted', true);
 end $$;
 
+-- CRM → שיווק. A lead from someone we wrote to (the site form, a call) is their answer; "לא רלוונטי" on the lead stops the marketing too.
+-- A failure here must never lose the lead itself.
+create or replace function public.crm_prospect_sync()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  begin
+    if tg_op = 'INSERT' or new.phone is distinct from old.phone then
+      update public.crm_prospects set lead_id = new.id, updated_at = now(), replied_at = coalesce(replied_at, now()),
+        status = case when new.status = 'irrelevant' then 'no' else 'replied' end
+       where lead_id is null and phone_key = public.crm_phone_key(new.phone);
+    end if;
+    if tg_op = 'UPDATE' and new.status is distinct from old.status then
+      update public.crm_prospects set status = case when new.status = 'irrelevant' then 'no' else 'replied' end, updated_at = now()
+       where lead_id = new.id and (status = 'no') <> (new.status = 'irrelevant');
+    end if;
+  exception when others then raise warning 'crm_prospect_sync: %', sqlerrm;
+  end;
+  return null;
+end $$;
+create trigger site_leads_prospect after insert or update of status, phone on public.site_leads for each row execute function public.crm_prospect_sync();
+
+-- The CRM list knows which leads came from שיווק, and the menu counts who answered and has no lead yet.
+create or replace function public.crm_leads()
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+begin
+  perform public.crm_require_owner();
+  return coalesce((select jsonb_agg(public.site_lead_json(l) || jsonb_build_object(
+      'clientId', (select k.client_id from public.crm_lead_links k where k.lead_source_id = l.id),
+      'prospectId', (select p.id from public.crm_prospects p where p.lead_id = l.id limit 1),
+      'lastNote', (select jsonb_build_object('text', e.body ->> 'text', 'at', e.at, 'kind', e.kind) from public.site_lead_events e
+                    where e.lead_id = l.id and e.kind in ('note', 'contact') order by e.at desc limit 1))
+    order by l.next_action_at nulls last, l.created_at desc)
+    from (select * from public.site_leads order by created_at desc limit 500) l), '[]'::jsonb);
+end $$;
+
+create or replace function public.crm_nav_counts()
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+begin
+  perform public.crm_require_owner();
+  return jsonb_build_object(
+    'newLeads', (select count(*) from public.site_leads where status = 'new'),
+    'latestLeadAt', (select max(created_at) from public.site_leads where source <> 'manual'),
+    'today', (select count(*) from public.crm_reminders where state = 'open' and due_at < (public.crm_today() + 1)::timestamp at time zone 'Asia/Jerusalem'),
+    'portalPending', (select count(*) from public.crm_portal_accounts where state = 'pending'),
+    'replies', (select count(*) from public.crm_prospects where status = 'replied' and lead_id is null));
+end $$;
+
+revoke all on function public.crm_prospect_sync(), public.crm_lead_by_phone(text) from public, anon, authenticated;
 revoke all on function public.crm_phone_key(text), public.crm_prospect_json(public.crm_prospects) from public, anon, authenticated;
 revoke all on function public.crm_prospects(), public.crm_prospect_save(uuid, jsonb), public.crm_prospect_status(uuid, text),
   public.crm_prospect_lead(uuid), public.crm_prospect_delete(uuid) from public, anon;

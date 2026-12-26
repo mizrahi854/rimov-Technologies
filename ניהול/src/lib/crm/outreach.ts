@@ -1,11 +1,15 @@
 /** שיווק: who to write to on WhatsApp, and what. The system opens the chat with the text; the owner is the one who sends. */
 
+import type { LeadStatus } from '@/lib/site/types';
+
 export type ProspectStatus = 'ready' | 'call' | 'sent' | 'replied' | 'no';
 export type ProspectKind = 'business' | 'partner';
 export interface Prospect {
   id: string; name: string; phone: string; kind: ProspectKind; category: string | null; city: string | null; website: string | null;
   issue: string | null; note: string | null; message: string; status: ProspectStatus; reply: string | null;
   sentAt: string | null; repliedAt: string | null; leadId: string | null; createdAt: string;
+  /** The same person in the CRM. */
+  leadStatus: LeadStatus | null; clientId: string | null;
 }
 export type ProspectInput = Partial<Pick<Prospect, 'name' | 'phone' | 'kind' | 'category' | 'city' | 'website' | 'issue' | 'note' | 'message' | 'reply'>>;
 
@@ -58,3 +62,25 @@ export const isToday = (iso: string | null, now = new Date()) => {
   const day = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem' }).format(d);
   return !!iso && day(new Date(iso)) === day(now);
 };
+
+/** What came of the messages: how many went out, answered, became leads and clients. */
+export function results(list: Prospect[], now: Date) {
+  const sent = list.filter((p) => p.sentAt);
+  const replied = sent.filter((p) => p.repliedAt);
+  const groups = new Map<string, { name: string; sent: number; replied: number }>();
+  for (const p of sent) {
+    const name = p.category ?? 'בלי תחום';
+    const g = groups.get(name) ?? { name, sent: 0, replied: 0 };
+    g.sent += 1;
+    if (p.repliedAt) g.replied += 1;
+    groups.set(name, g);
+  }
+  return {
+    steps: [
+      { label: 'קיבלו הודעה', n: sent.length }, { label: 'ענו', n: replied.length },
+      { label: 'לידים ב־CRM', n: sent.filter((p) => p.leadId).length }, { label: 'לקוחות', n: sent.filter((p) => p.clientId || p.leadStatus === 'won').length },
+    ],
+    groups: [...groups.values()].sort((a, b) => b.replied - a.replied || b.sent - a.sent || a.name.localeCompare(b.name, 'he')),
+    waiting: list.filter((p) => p.status === 'sent' && p.sentAt && now.getTime() - Date.parse(p.sentAt) > 3 * 864e5).sort((a, b) => Date.parse(a.sentAt!) - Date.parse(b.sentAt!)),
+  };
+}

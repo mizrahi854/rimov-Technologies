@@ -163,6 +163,7 @@ function LeadDialog({ l, onClose }: { l: CrmLead; onClose: () => void }) {
           </form>
           {l.lastNote?.text ? <p className="small muted">סיכום אחרון, {relDay(l.lastNote.at)}: {l.lastNote.text}</p> : null}
           {error ? <p className="cf__err" role="alert">{error}</p> : null}
+          {l.prospectId ? <Link className="link small" href={`/marketing?open=${l.prospectId}`}>ההודעה ששלחת בשיווק</Link> : null}
           <Link className="link small" href={`/site/leads/${l.id}`}>כל הפרטים וההיסטוריה</Link>
         </div>
       )}

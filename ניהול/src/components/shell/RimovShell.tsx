@@ -36,12 +36,11 @@ const hello = () => {
 };
 const first1 = (name: string) => (name.includes('@') ? '' : `, ${name.split(' ')[0]}`);
 
-/** Two systems (CRM, ניהול האתר) in one frame: a switch between them, a slim black rail with the areas of work, the pages of the open area in the header, and a tab bar on the phone. */
+/** Three systems (CRM, שיווק, ניהול האתר) in one frame: a switch between them, a slim black rail with the areas of work, the pages of the open area in the header, and a tab bar on the phone. */
 export function RimovShell({ me, counts: first, children }: { me: NavMe; counts: NavCounts | null; children: React.ReactNode }) {
   const path = usePathname();
   const system = systemOf(path);
   const areas = areasFor(me, system);
-  const both = me.owner && !!me.role;
   const main = areas.filter((a) => !a.tool);
   const tools = areas.filter((a) => a.tool);
   const flat = areas.flatMap((a) => a.items);
@@ -98,7 +97,7 @@ export function RimovShell({ me, counts: first, children }: { me: NavMe; counts:
   }, [path]);
   const barBlob = useBlob(bar, `${path}${sheet}`);
 
-  const n = (it: NavItem) => (it.count && counts ? counts[it.count] : 0);
+  const n = (it: NavItem) => (it.count && counts ? counts[it.count] ?? 0 : 0);
   const areaN = (a: NavArea) => a.items.reduce((s, i) => s + n(i), 0);
   const tabs = main.slice(0, 4);
   const leadsHref = system === 'site' ? '/site/leads' : '/crm/leads';
@@ -127,10 +126,11 @@ export function RimovShell({ me, counts: first, children }: { me: NavMe; counts:
         <div className="rs__col">
         <header className="rs__top">
           <Link className="rs__logo" href="/" aria-label="RIMOV · כל המערכות"><Wordmark /></Link>
-          {both ? (
-            <nav className="rs__sys" data-at={system} aria-label="מערכת">
+          {me.owner ? (
+            <nav className="rs__sys" data-at={system} data-n={me.role ? 3 : 2} aria-label="מערכת">
               <Link href="/crm" aria-current={system === 'crm' ? 'true' : undefined}>CRM</Link>
-              <Link href="/site" aria-current={system === 'site' ? 'true' : undefined}>ניהול האתר</Link>
+              <Link href="/marketing" aria-current={system === 'marketing' ? 'true' : undefined}>שיווק</Link>
+              {me.role ? <Link href="/site" aria-current={system === 'site' ? 'true' : undefined}><span><em>ניהול </em>האתר</span></Link> : null}
             </nav>
           ) : null}
           {area && area.items.length > 1 ? (

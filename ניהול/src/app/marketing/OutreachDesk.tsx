@@ -2,12 +2,12 @@
 
 import { ArrowLeft, Ban, Check, CheckCheck, ExternalLink, MessageCircle, Pencil, Phone, Plus, Search, Send, SlidersHorizontal, Trash2, Undo2, UserRoundPlus } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useMemo, useState, useSyncExternalStore } from 'react';
+import { LEAD_GROUPS } from '@/lib/crm/flow';
 import { relDay, time } from '@/lib/crm/format';
 import { chatLink, DRAFTS, isToday, NO_FILTERS, pick, PROSPECT_STATUS, SORTS, type Filters, type Prospect, type ProspectInput, type ProspectKind, type SortKey } from '@/lib/crm/outreach';
-import { Button, Dialog, Empty, Field, Input, Ltr, Select, Textarea, useAction } from '../../_components/ui';
-import { deleteProspect, prospectToLead, saveProspect, setProspectStatus } from '../../flow-actions';
+import { Button, Dialog, Empty, Field, Input, Ltr, Select, Textarea, useAction } from '@/app/crm/_components/ui';
+import { deleteProspect, prospectToLead, saveProspect, setProspectStatus } from '@/app/crm/flow-actions';
 import './outreach.css';
 
 const useMedia = (query: string) => useSyncExternalStore(
@@ -17,9 +17,9 @@ const uniq = (xs: (string | null)[]) => [...new Set(xs.filter((x): x is string =
 /** Past this many new chats in one day the desk suggests to stop: WhatsApp limits numbers that open many of them. */
 const CALM = 20;
 
-export function OutreachDesk({ list }: { list: Prospect[] }) {
-  const [f, setF] = useState<Filters>(() => ({ ...NO_FILTERS, status: list.some((p) => p.status === 'ready') || !list.length ? 'ready' : 'all' }));
-  const [openId, setOpenId] = useState<string | null>(null);
+export function OutreachDesk({ list, first }: { list: Prospect[]; first: string | null }) {
+  const [f, setF] = useState<Filters>(() => ({ ...NO_FILTERS, status: list.find((p) => p.id === first)?.status ?? (list.some((p) => p.status === 'ready') || !list.length ? 'ready' : 'all') }));
+  const [openId, setOpenId] = useState<string | null>(first);
   const [form, setForm] = useState<Prospect | 'new' | null>(null);
   const [more, setMore] = useState(false);
   const wide = useMedia('(min-width: 1100px)');
@@ -104,7 +104,6 @@ export function OutreachDesk({ list }: { list: Prospect[] }) {
 
 /** The chat as the other side will see it. The green bubble is the text itself: click and edit. */
 function Composer({ p, onNext, onEdit, onGone }: { p: Prospect; onNext: () => void; onEdit: () => void; onGone: () => void }) {
-  const router = useRouter();
   const { run, pending, error } = useAction();
   const phone = useMedia('(pointer: coarse)');
   const [msg, setMsg] = useState(p.message);
@@ -120,6 +119,11 @@ function Composer({ p, onNext, onEdit, onGone }: { p: Prospect; onNext: () => vo
     const [r] = await Promise.all([run(() => setProspectStatus(p.id, 'sent'), { ok: `נשלח ל${p.name}` }), new Promise((d) => setTimeout(d, 460))]);
     if (r.ok) onNext(); else setStage('opened');
   };
+  /** Interested: the lead opens in the CRM in the same step. */
+  const answered = async (lead: boolean) => {
+    if (reply.trim()) { const s = await run(() => saveProspect(p.id, { reply }), { refresh: false }); if (!s.ok) return; }
+    await (lead ? run(() => prospectToLead(p.id), { ok: 'נפתח ליד ב־CRM' }) : run(() => setProspectStatus(p.id, 'replied'), { ok: 'עבר ל״ענו״' }));
+  };
   const canSend = p.status === 'ready' || p.status === 'sent';
 
   return (
@@ -131,6 +135,9 @@ function Composer({ p, onNext, onEdit, onGone }: { p: Prospect; onNext: () => vo
         <Button icon onClick={onEdit} aria-label="עריכת הפרטים"><Pencil aria-hidden /></Button>
       </header>
       {p.issue || p.note ? <p className="or-why">{p.issue ? <b>{p.issue}</b> : null}{p.note ? <span>{p.note}</span> : null}</p> : null}
+
+      {p.clientId ? <Link className="or-crm" href={`/crm/clients/${p.clientId}`}>ב־CRM: <b>לקוח</b><ArrowLeft size={18} aria-hidden /></Link>
+        : p.leadId ? <Link className="or-crm" href={`/crm/leads?open=${p.leadId}`}>ב־CRM: <b>{LEAD_GROUPS.find((g) => g.status === p.leadStatus)?.label ?? 'ליד'}</b><ArrowLeft size={18} aria-hidden /></Link> : null}
 
       <div className="or-scroll">
       <div className="or-canvas">
@@ -144,7 +151,7 @@ function Composer({ p, onNext, onEdit, onGone }: { p: Prospect; onNext: () => vo
 
       {canSend && stage === 'write' ? (
         <div className="or-drafts" role="group" aria-label="נוסחים מוכנים">
-          {DRAFTS.map((d) => <button key={d.id} type="button" onClick={() => setMsg(d.make(p))}>{d.label}</button>)}
+          {DRAFTS.filter((d) => p.status === 'ready' || d.id === 'again').map((d) => <button key={d.id} type="button" onClick={() => setMsg(d.make(p))}>{d.label}</button>)}
           {dirty ? <button type="button" onClick={() => setMsg(p.message)}><Undo2 size={16} aria-hidden />לבטל שינויים</button> : null}
         </div>
       ) : null}
@@ -165,8 +172,7 @@ function Composer({ p, onNext, onEdit, onGone }: { p: Prospect; onNext: () => vo
           </>
         ) : p.status === 'replied' ? (
           <>
-            {p.leadId ? <Link className="cb cb--primary cb--big" href={`/crm/leads?open=${p.leadId}`}>לליד<ArrowLeft aria-hidden /></Link>
-              : <Button variant="primary" size="big" busy={pending} onClick={async () => { const r = await run(() => prospectToLead(p.id), { ok: 'נפתח ליד' }); if (r.ok && r.data.leadId) router.push(`/crm/leads?open=${r.data.leadId}`); }}><UserRoundPlus aria-hidden />לפתוח ליד</Button>}
+            {p.leadId ? null : <Button variant="primary" size="big" busy={pending} onClick={() => run(() => prospectToLead(p.id), { ok: 'נפתח ליד ב־CRM' })}><UserRoundPlus aria-hidden />לפתוח ליד ב־CRM</Button>}
             {plain ? <a className="cb cb--line cb--big" href={plain} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden />לצ׳אט</a> : null}
           </>
         ) : p.status === 'call' ? <a className="cb cb--primary cb--big" href={`tel:${p.phone}`}><Phone aria-hidden />להתקשר</a>
@@ -174,9 +180,9 @@ function Composer({ p, onNext, onEdit, onGone }: { p: Prospect; onNext: () => vo
       </div>
 
       {p.status === 'sent' && stage === 'write' ? (
-        <form className="or-reply" onSubmit={async (e) => { e.preventDefault(); if (reply.trim()) { const s = await run(() => saveProspect(p.id, { reply }), { refresh: false }); if (!s.ok) return; } await run(() => setProspectStatus(p.id, 'replied'), { ok: 'עבר ל״ענו״' }); }}>
+        <form className="or-reply" onSubmit={(e) => { e.preventDefault(); void answered(true); }}>
           <Input aria-label="מה הם ענו?" value={reply} onChange={(e) => setReply(e.target.value)} maxLength={2000} placeholder="ענו לך? מה כתבו?" />
-          <Button type="submit" busy={pending}>ענו</Button>
+          <div><Button type="submit" busy={pending}>מעוניינים, לפתוח ליד</Button><Button disabled={pending} onClick={() => answered(false)}>רק ענו</Button></div>
         </form>
       ) : null}
       {error ? <p className="cf__err" role="alert">{error}</p> : null}
