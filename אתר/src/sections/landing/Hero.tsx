@@ -41,11 +41,9 @@ export function Hero() {
       tl.from('.lh__art', { opacity: 0, scale: 0.86, rotate: -8, duration: 1.5, ease: 'expo.out' }, 0.15)
       introDone.then(() => tl.play())
 
-      // scrolling turns the sculpture and opens the rings (with a mouse: under a finger nothing may move against the page)
+      // scrolling opens the rings (the sculpture itself holds still) (with a mouse: under a finger nothing may move against the page)
       if (isTouch()) return
       const st = { trigger: root.current, start: 'top top', end: 'bottom top', scrub: scrub() }
-      gsap.to('.lh__spin', { rotate: 64, scale: 1.5, ease: 'none', scrollTrigger: st })
-      gsap.to('.lh__stage', { yPercent: 16, ease: 'none', scrollTrigger: st })
       // the two lines part ways and the words let go, in the order they were read
       const away = gsap.timeline({ defaults: { ease: 'power1.in' }, scrollTrigger: { trigger: root.current, start: 'top top', end: () => `+=${innerHeight * 0.7}`, scrub: scrub() } })
       away.to('.lh__line:not(.lh__line--heavy)', { xPercent: 24, duration: 1 }, 0)

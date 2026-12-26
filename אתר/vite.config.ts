@@ -10,7 +10,7 @@ const preloadFonts: Plugin = {
   transformIndexHtml: {
     order: 'post',
     handler: (_html, ctx) => Object.keys(ctx.bundle ?? {})
-      .filter((f) => /(rubik-hebrew-wght|heebo-hebrew-400|michroma-latin-400)[^/]*\.woff2$/.test(f))
+      .filter((f) => /(reisinger-michal-regular|reisinger-michal-bold|michroma-latin-400)[^/]*\.woff2$/.test(f))
       .map((f) => ({ tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: `/${f}`, crossorigin: '' }, injectTo: 'head' as const })),
   },
 }

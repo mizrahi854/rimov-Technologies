@@ -2,7 +2,7 @@
 .rc { position: fixed; z-index: 90; inset-inline: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); max-width: 500px; margin-inline: auto 0;
   padding: 22px; border-radius: 18px; background: #fff; color: #101010; border: 1px solid #e4e4e2;
   box-shadow: 0 2px 4px rgba(16,16,16,.05), 0 12px 32px rgba(16,16,16,.10), 0 32px 64px -24px rgba(16,16,16,.18);
-  font: 400 .9375rem/1.55 'Heebo', 'Arial Hebrew', Arial, sans-serif; }
+  font: 400 .9375rem/1.55 'Michal', 'Arial Hebrew', Arial, sans-serif; }
 .rc h2 { margin: 0 0 6px; font-size: 1.125rem; font-weight: 700; letter-spacing: -.01em; }
 .rc p { margin: 0 0 8px; color: #2a2a2a; }
 .rc a { color: #9a2e00; text-decoration: underline; text-underline-offset: 3px; }
