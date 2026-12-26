@@ -20,7 +20,7 @@ export function Home() {
   )
   return (
     <div className="home home2">
-      <Lap exit="sheet"><Hero /></Lap>
+      <Lap><Hero /></Lap>
       <Suspense fallback={<div data-pending style={{ minHeight: '300vh' }} />}><HomeRest /></Suspense>
     </div>
   )

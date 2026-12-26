@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { gsap, MQ_DESKTOP, MQ_MOBILE } from '../../lib/gsap'
-import { scrub } from '../../lib/film'
+import { onSeen, scrub } from '../../lib/film'
 import { useGsap } from '../../lib/useGsap'
 import { RMark } from '../../components/RMark'
 
@@ -150,19 +150,12 @@ export function RobotConnected({ title, text }: { title?: ReactNode; text?: stri
       sparks(tl, q('.rb2__spark'), 8.6, 3.4)
     })
     mm.add(MQ_MOBILE, () => {
-      // the same composition and the same hold as desktop, scaled down: the robot resolves as the section arrives, the stage
-      // stays on screen, and the lines grow out of it one at a time with the illustrations travelling out along them;
+      // the same composition as desktop, scaled down, played once as a short film: the robot resolves, the lines grow out of it one at a time with the illustrations travelling out along them;
       // once all eight are out, points of light travel along the lines
       if (!ready) return
       const st = stage.current!
       const fig = q('.rb2__fig')[0] as HTMLElement
-      const tl = gsap.timeline({
-        defaults: { ease: 'none' },
-        scrollTrigger: {
-          trigger: q('.rb2__track')[0], start: 'top 60%', end: 'bottom bottom', scrub: scrub(), invalidateOnRefresh: true,
-          onUpdate: (s) => st.classList.toggle('is-live', s.progress > 0.9),
-        },
-      })
+      const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' }, onComplete: () => st.classList.add('is-live') }).timeScale(1.9)
       tl.fromTo(q('.rb2__lines'), { opacity: 0.4 }, { opacity: 1, duration: 0.6 }, 0)
         .fromTo(q('.rb2__spot'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, 0.4)
         .to(q('.rb2__lines'), { autoAlpha: 0, duration: 0.6 }, 0.9)
@@ -181,6 +174,7 @@ export function RobotConnected({ title, text }: { title?: ReactNode; text?: stri
           .fromTo(q(`.rb2__end--${key}`), { scale: 0 }, { scale: 1, duration: 0.2 }, t + 0.6)
       })
       sparks(tl, q('.rb2__spark'), 5.3, 2.2)
+      return onSeen(st, () => tl.play(), 0.45)
     })
   }, [ready])
 

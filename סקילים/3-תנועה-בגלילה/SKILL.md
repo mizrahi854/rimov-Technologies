@@ -68,3 +68,12 @@ description: תנועה חלקה לאתרים - סרטונים קצרים שמת
 - WebKit, אנימציות גלילה: https://webkit.org/blog/17333/webkit-features-in-safari-26-0/ , https://bugs.webkit.org/show_bug.cgi?id=290671
 - רעד באייפון: https://gsap.com/community/forums/topic/37720-the-tiresome-topic-ios-pinned-element-scrollsmoother-jitter/
 - חשיפה עם `sticky`: https://piccalil.li/blog/sticky-revealing-footer
+
+## מעברים במסך מגע
+
+במחשב המעבר מחזיק את הסקשן ומכסה אותו לפי הגלילה. בטלפון לא: Safari מצייר מחדש סקשן מוחזק בכל פריים, וזה נראה כקפיצות.
+במקום זה הצורה (מדרגות, קשת, אלכסון, קערה) היא פס בגובה 24vw בין שני הסקשנים, בצבע של הבא על רקע של הקודם. היא נבנית פעם אחת כשרואים אותה ונגללת עם הדף. דוגמה: `דוגמאות/Lap.tsx` ו-`דוגמאות/lap.css`.
+
+## עדכון 2026-12-26
+
+באתר RIMOV בעל האתר ביטל את כל צורות המעבר. הסקשנים עוקבים זה אחר זה, והתוכן עולה בעדינות כמו ב-atlasuiuxdesign.com (`אתר/src/lib/rise.ts`). להציע צורות מעבר רק אם מבקשים.

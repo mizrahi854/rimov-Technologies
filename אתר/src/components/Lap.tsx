@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { gsap, prefersReducedMotion } from '../lib/gsap'
-import { isTouch, scrub } from '../lib/film'
+import { film, isTouch } from '../lib/film'
 import { useGsap } from '../lib/useGsap'
 import '../styles/lap.css'
 
@@ -13,6 +13,8 @@ import '../styles/lap.css'
     arc    a dome that rises and flattens
     slant  a diagonal edge that straightens
     iris   a circle opens from the middle until the room is dark, and only then the next section comes
+  Under a finger nothing is held and nothing follows the scroll (Safari repaints a held section on every frame, and it
+  shows). There the same shapes are part of the page: a strip between the two sections, that forms once when it is seen.
   The page keeps its natural length: the hold and the overlap cancel out (iris adds a little less than one screen).
 */
 export type Exit = 'sheet' | 'steps' | 'arc' | 'slant' | 'iris'
@@ -21,7 +23,7 @@ export function Lap({ exit, to, children }: { exit?: Exit; to?: string; children
   const root = useRef<HTMLDivElement>(null)
   const body = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
-    if (!exit) return
+    if (!exit || isTouch()) return
     const el = body.current!
     const fit = () => el.style.setProperty('--h', `${el.offsetHeight}px`)
     fit()
@@ -32,7 +34,16 @@ export function Lap({ exit, to, children }: { exit?: Exit; to?: string; children
   useGsap(root, () => {
     if (!exit || prefersReducedMotion()) return
     const q = gsap.utils.selector(root)
-    if (exit === 'sheet' && isTouch()) return
+    if (isTouch()) {
+      // the strip starts in the colour of the section it closes
+      let last = body.current!.querySelector(':scope > :last-child')
+      const clear = 'rgba(0, 0, 0, 0)'
+      while (last && getComputedStyle(last).backgroundColor === clear) last = last.parentElement // a see-through section shows the page
+      if (last) root.current!.style.setProperty('--from', getComputedStyle(last).backgroundColor)
+      const edge = q('.lap__edge')[0] as HTMLElement | undefined
+      if (!edge) return
+      return film(edge, (t) => { t.from(edge.children, { scaleY: 0, duration: 0.9, ease: 'expo.out', stagger: { each: 0.06, from: 'random' }, force3D: true }) }, { at: 0.35 })
+    }
     const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } })
     if (exit === 'sheet') tl.fromTo(body.current!, { scale: 1 }, { scale: 0.93, duration: 1 })
     if (exit === 'steps') tl.fromTo(q('.lap__over i'), { yPercent: 101 }, { yPercent: 0, duration: (i) => [0.5, 0.72, 0.42, 0.86, 0.6, 0.78][i] }, 0).to({}, { duration: 0.14 })
@@ -45,9 +56,9 @@ export function Lap({ exit, to, children }: { exit?: Exit; to?: string; children
 
     // where we are is read from the page itself on every scroll, never from a measurement that can go stale when something
     // above it loads and changes height. Off screen it does not listen at all.
-    const gap = q('.lap__gap')[0] as HTMLElement, soft = scrub() !== true
+    const gap = q('.lap__gap')[0] as HTMLElement
     const at = () => { const r = gap.getBoundingClientRect(); return gsap.utils.clamp(0, 1, (innerHeight - r.top) / r.height) }
-    const read = () => { const p = at(); if (soft) gsap.to(tl, { progress: p, duration: 0.18, ease: 'power1.out', overwrite: true }); else tl.progress(p) }
+    const read = () => { tl.progress(at()) }
     tl.progress(at())
     const io = new IntersectionObserver(([e]) => {
       removeEventListener('scroll', read)
@@ -58,7 +69,7 @@ export function Lap({ exit, to, children }: { exit?: Exit; to?: string; children
     // a jump over the gap (a menu link, back to the top) tells it nothing, so the cover is set right again when the section comes back
     const back = new IntersectionObserver(([e]) => { if (e.isIntersecting) read() }, { rootMargin: '20% 0px' })
     back.observe(root.current!)
-    return () => { io.disconnect(); back.disconnect(); removeEventListener('scroll', read); gsap.killTweensOf(tl) }
+    return () => { io.disconnect(); back.disconnect(); removeEventListener('scroll', read) }
   }, [exit])
   return (
     <div className="lap" data-exit={exit} ref={root} style={to ? { ['--to' as string]: to } : undefined}>
@@ -66,6 +77,7 @@ export function Lap({ exit, to, children }: { exit?: Exit; to?: string; children
       {exit && exit !== 'sheet' && (
         <div className="lap__over" aria-hidden="true">{exit === 'steps' ? [0, 1, 2, 3, 4, 5].map((i) => <i key={i} />) : exit === 'iris' ? <i /> : <b><i /></b>}</div>
       )}
+      {exit && exit !== 'sheet' && <div className="lap__edge" aria-hidden="true">{exit === 'steps' ? [0, 1, 2, 3, 4, 5].map((i) => <i key={i} />) : <i />}</div>}
       {exit && <div className="lap__gap" aria-hidden="true" />}
     </div>
   )
