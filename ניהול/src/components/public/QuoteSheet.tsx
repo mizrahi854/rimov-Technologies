@@ -1,7 +1,7 @@
 import { Wordmark } from '@/components/Wordmark';
 import { fmtDate } from '@/lib/agreements/format';
 import { quoteNumber } from '@/lib/crm/quote-search';
-import { GIFT, packId, packTitle, totals, type QuoteData } from '@/lib/crm/quote';
+import { GIFT, isChoice, TRACKS, packId, packTitle, totals, type QuoteData } from '@/lib/crm/quote';
 import '@/components/agreements/document.css';
 import './quote.css';
 
@@ -13,7 +13,7 @@ const nis = (agorot: number) => `${(agorot / 100).toLocaleString('he-IL')} ₪`;
  */
 export function QuoteSheet({ d, at, id }: { d: QuoteData; at: string; id: string }) {
   const until = fmtDate(new Date(Date.parse(at) + d.validDays * 864e5));
-  const packs = d.packs ?? [], sum = totals(d), upkeep = d.monthly;
+  const packs = d.packs ?? [], sum = totals(d), upkeep = d.monthly, choice = isChoice(d);
   const amount = (v: number | null, monthly?: boolean) => (v ? `${nis(v)}${monthly ? ' לחודש' : ''}` : '₪');
   const number = quoteNumber(id);
   const parties: [string, string][] = [['ספק השירות', 'ינאי מזרחי | RIMOV Technologies'], ['הלקוח', d.to], ['זמן עבודה', d.time], ['תשלום', d.payment], ['בתוקף עד', until]];
@@ -38,7 +38,27 @@ export function QuoteSheet({ d, at, id }: { d: QuoteData; at: string; id: string
         <dl className="agd__parties">{parties.map(([k, v]) => (v ? <div key={k}><dt>{k}</dt><dd>{v}</dd></div> : null))}</dl>
       </section>
 
-      {packs.map((p) => (
+      {choice ? (
+        <section className="agd__sec">
+          <h2>שני מסלולים לבחירתכם</h2>
+          <div className="qs__two">
+            {packs.map((p, i) => (
+              <div className="qs__track" key={packId(p)} data-pick={d.pick === packId(p) || undefined}>
+                <div className="qs__trackHead">
+                  <p>{TRACKS[i]}{d.pick === packId(p) ? <b>ההמלצה שלנו</b> : null}</p>
+                  <h3><bdi>{packTitle(p)}</bdi></h3>
+                  <p className="qs__trackPrice">{amount(p.price, p.monthly)}</p>
+                  {upkeep ? <p className="qs__trackMore">ועוד {amount(upkeep, true)} תחזוקה וליווי</p> : null}
+                </div>
+                <ul>
+                  {p.items.map((x, k) => <li key={k}>{x}</li>)}
+                  {d.gift ? <li className="qs__trackGift">{GIFT} במתנה</li> : null}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : packs.map((p) => (
         <section className="agd__sec qs__pack" key={packId(p)}>
           <h2>חבילת <bdi>{packTitle(p)}</bdi></h2>
           <table className="qs__t2">
@@ -50,13 +70,14 @@ export function QuoteSheet({ d, at, id }: { d: QuoteData; at: string; id: string
 
       {d.items.length ? (
         <section className="agd__sec">
-          <h2>{packs.length ? 'בנוסף' : 'מה כלול'}</h2>
+          <h2>{choice ? 'כלול בשני המסלולים' : packs.length ? 'בנוסף' : 'מה כלול'}</h2>
           <ol className="agd__clauses">{d.items.map((x, i) => <li key={i}><span className="agd__n" aria-hidden>{i + 1}.</span><p>{x}</p></li>)}</ol>
         </section>
       ) : null}
 
       {d.note ? <section className="agd__sec"><h2>הערות</h2><p className="qs__note">{d.note}</p></section> : null}
 
+      {choice ? null : (
       <section className="agd__sec agd__services">
         <h2>שירותים ותמחור</h2>
         <table className="agd__table">
@@ -96,6 +117,7 @@ export function QuoteSheet({ d, at, id }: { d: QuoteData; at: string; id: string
           </tfoot>
         </table>
       </section>
+      )}
 
       <footer className="agd__foot"><p>RIMOV · הצעת מחיר · מספר {number} · בתוקף עד {until}</p></footer>
     </article>

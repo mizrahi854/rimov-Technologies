@@ -205,6 +205,7 @@
 .qe__pack summary { min-height: 44px; display: list-item; align-content: center; cursor: pointer; font-weight: 600; }
 .qe__form .cc { display: flex; align-items: center; gap: 10px; min-height: 46px; }
 .qe__sum { font-size: 18px; }
+.qe__hint { color: var(--c-muted); font-size: 15px; }
 .qs-list .lrow2__main { text-decoration: none; }
 .qe__side { position: sticky; top: 16px; display: grid; gap: 12px; max-height: calc(100dvh - 96px); grid-template-rows: auto minmax(0, 1fr); }
 .qe__go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

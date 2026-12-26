@@ -10,11 +10,15 @@ export function QuotePrint({ small }: { small?: boolean }) {
 }
 
 /** Marks the first look (a real browser only, so a link preview does not count) and lets the customer answer or save. */
-export function QuoteActions({ token, title, count }: { token: string; title: string; count: boolean }) {
+const wa = (text: string) => `https://wa.me/972505120820?text=${encodeURIComponent(text)}`;
+
+export function QuoteActions({ token, title, count, tracks }: { token: string; title: string; count: boolean; tracks?: { label: string; name: string }[] }) {
   useEffect(() => { if (count) void quoteSeen(token); }, [token, count]);
   return (
     <div className="qs-acts">
-      <a className="agb" href={`https://wa.me/972505120820?text=${encodeURIComponent(`היי ינאי, ראיתי את הצעת המחיר ל${title}`)}`} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} aria-hidden />לענות בוואטסאפ</a>
+      {tracks ? tracks.map((t) => (
+        <a className="agb" key={t.label} href={wa(`היי ינאי, לגבי ההצעה ל${title}: אשמח להתקדם עם ${t.label}, ${t.name}`)} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} aria-hidden />לבחור ב{t.label}</a>
+      )) : <a className="agb" href={wa(`היי ינאי, ראיתי את הצעת המחיר ל${title}`)} target="_blank" rel="noopener noreferrer"><MessageCircle size={18} aria-hidden />לענות בוואטסאפ</a>}
       <QuotePrint />
     </div>
   );

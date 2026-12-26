@@ -48,3 +48,13 @@ it('sends a quote that has only a monthly plan', async () => {
   await rpc(OWNER, 'crm_quote_send', { p_lead: lead, p_sent: true });
   expect((await rpc(OWNER, 'site_lead_get', { p_id: lead })).events.some((e: { body: { text?: string } }) => e.body.text === 'נשלחה הצעת מחיר: ₪400 בחודש')).toBe(true);
 });
+
+it('sends two tracks to choose from only when both have a price', async () => {
+  const lead = (await rpc(OWNER, 'site_lead_create', { p_data: { phone: '0541234888', businessName: 'ג' } })).id;
+  const data = (b: number | null) => ({ title: 'אתר', price: null, choice: true, packs: [{ price: 500000, monthly: false }, { price: b, monthly: true }] });
+  await rpc(OWNER, 'crm_quote_save', { p_lead: lead, p_data: data(null), p_new: true });
+  expect(await code(rpc(OWNER, 'crm_quote_send', { p_lead: lead, p_sent: true }))).toBe('22023');
+  await rpc(OWNER, 'crm_quote_save', { p_lead: lead, p_data: data(60000), p_new: false });
+  await rpc(OWNER, 'crm_quote_send', { p_lead: lead, p_sent: true });
+  expect((await rpc(OWNER, 'site_lead_get', { p_id: lead })).events.some((e: { body: { text?: string } }) => e.body.text === 'נשלחה הצעת מחיר: ₪5,000 או ₪600 בחודש')).toBe(true);
+});

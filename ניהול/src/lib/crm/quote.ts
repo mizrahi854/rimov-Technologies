@@ -16,14 +16,21 @@ export const packTitle = (p: Pick<QuotePack, 'name' | 'type'>) => `RIMOV ${p.nam
 export const newPack = (p: PlanSource, type: PackType): QuotePack =>
   ({ key: p.key, type, name: p.name, model: p.model, items: [...p[type]], price: null, monthly: p.key === 'flex' || p.key === 'partner' });
 
+/** Two plans offered as alternatives: the customer takes one of them, so nothing is added up. */
+export const isChoice = (d: Pick<QuoteData, 'choice' | 'packs'>) => !!d.choice && d.packs?.length === 2;
+export const TRACKS = ['מסלול א׳', 'מסלול ב׳'];
+
 /** What the customer pays: once, and every month. With plans in the quote the one-time price is their sum. */
-export function totals(d: Pick<QuoteData, 'price' | 'monthly' | 'packs'>) {
+export function totals(d: Pick<QuoteData, 'price' | 'monthly' | 'packs' | 'choice'>) {
+  if (isChoice(d)) return { once: null, monthly: null };
   const sum = (monthly: boolean) => (d.packs ?? []).filter((p) => p.monthly === monthly).reduce((n, p) => n + (p.price ?? 0), 0);
   return { once: (d.packs?.length ? sum(false) : d.price ?? 0) || null, monthly: sum(true) + (d.monthly ?? 0) || null };
 }
 
 export interface QuoteData {
   packs?: QuotePack[]; gift?: boolean;
+  /** With two plans: offer them as a choice; `pick` = the recommended one. */
+  choice?: boolean; pick?: string;
   kind: QuoteKind; title: string; to: string; intro: string; items: string[];
   /** Agorot. */
   price: number | null; monthly: number | null;
@@ -80,8 +87,9 @@ export function cleanQuote(d: QuoteData): QuoteData {
   const days = Number(d.validDays);
   const packs = (Array.isArray(d.packs) ? d.packs : []).filter((p) => p && PACK_KEYS.includes(p.key as never) && PACK_TYPES.some((t) => t.id === p.type)).slice(0, 8)
     .map((p) => ({ key: p.key, type: p.type, name: s(p.name, 40), model: s(p.model, 60), items: (Array.isArray(p.items) ? p.items : []).map((x) => s(x, 200)).filter(Boolean).slice(0, 40), price: n(p.price), monthly: p.monthly === true }));
-  return { ...(packs.length ? { packs } : {}), ...(d.gift === true ? { gift: true } : {}), kind: kindOf(d.kind).id, title: s(d.title, 120), to: s(d.to, 120), intro: s(d.intro, 1500), items: (Array.isArray(d.items) ? d.items : []).map((x) => s(x, 200)).filter(Boolean).slice(0, 40),
-    price: packs.length ? totals({ price: null, monthly: null, packs }).once : n(d.price), monthly: n(d.monthly), time: s(d.time, 200), payment: s(d.payment, 400), note: s(d.note, 1500), validDays: Number.isInteger(days) && days >= 1 && days <= 365 ? days : 30 };
+  const choice = d.choice === true && packs.length === 2;
+  return { ...(choice ? { choice: true, ...(packs.some((p) => packId(p) === d.pick) ? { pick: d.pick } : {}) } : {}), ...(packs.length ? { packs } : {}), ...(d.gift === true ? { gift: true } : {}), kind: kindOf(d.kind).id, title: s(d.title, 120), to: s(d.to, 120), intro: s(d.intro, 1500), items: (Array.isArray(d.items) ? d.items : []).map((x) => s(x, 200)).filter(Boolean).slice(0, 40),
+    price: choice ? null : packs.length ? totals({ price: null, monthly: null, packs }).once : n(d.price), monthly: n(d.monthly), time: s(d.time, 200), payment: s(d.payment, 400), note: s(d.note, 1500), validDays: Number.isInteger(days) && days >= 1 && days <= 365 ? days : 30 };
 }
 
 export const quoteMessage = (d: QuoteData, url: string) => `היי, מה המצב?\n\nהכנתי לכם הצעת מחיר ל${d.title}:\n${url}\n\nתסתכלו בנחת, ואם יש שאלה או משהו לשנות אני כאן.`;

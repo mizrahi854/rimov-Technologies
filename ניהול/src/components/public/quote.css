@@ -9,6 +9,21 @@
 .agd .qs__t2 :is(th, td):first-child { width: 3.2em; text-align: center; color: var(--agd-soft); font-variant-numeric: tabular-nums; }
 .agd .qs__t2 th:first-child { color: var(--agd-ink); }
 .agd .qs__t2 tr { break-inside: avoid; }
+.qs__two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 16px; align-items: stretch; }
+.qs__track { display: flex; flex-direction: column; border: 1px solid var(--agd-line); border-radius: 6px; overflow: hidden; break-inside: avoid; }
+.qs__track[data-pick] { border: 2px solid var(--agd-ink); }
+.qs__trackHead { display: grid; gap: 6px; padding: 18px 18px 16px; background: #f6f6f6; border-bottom: 1px solid var(--agd-line); }
+.qs__track[data-pick] .qs__trackHead { background: var(--agd-ink); color: #fff; }
+.agd .qs__trackHead p:first-child { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 26px; font-size: 14px; font-weight: 600; }
+.qs__trackHead p:first-child b { padding: 1px 10px; border-radius: 999px; background: #ff6800; color: #101010; font-size: 12.5px; }
+.agd .qs__trackHead h3 { margin: 0; font: 800 18px/1.3 inherit; font-family: inherit; }
+.agd .qs__trackPrice { font-size: 32px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.qs__trackMore { font-size: 13.5px; }
+.agd .qs__track ul { list-style: none; margin: 0; padding: 6px 18px 14px; font-size: 15px; line-height: 1.5; }
+.qs__track li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--agd-hair); }
+.qs__track li::before { content: '✓'; font-weight: 800; }
+.qs__track li:last-child { border-bottom: 0; }
+.qs__track .qs__trackGift { font-weight: 800; }
 .qs-acts { display: flex; flex-wrap: wrap; gap: 10px; }
 .qs-acts > * { flex: 1 1 220px; }
 .qs-own { margin: 0; padding: 12px 16px; border-radius: 12px; background: #fff; font-size: 15px; }
@@ -30,4 +45,8 @@
   .agd.qs .agd__foot { margin-top: 20px; }
   .agd.qs .qs__t2 { font-size: 12.5px; } .agd.qs .qs__t2 :is(th, td) { padding: 5px 10px; }
   .agd.qs .agd__services { break-inside: auto; }
+  .agd.qs .qs__two { grid-template-columns: 1fr 1fr; }
+  .agd.qs .qs__track { break-inside: auto; }
+  .agd.qs .qs__track ul { font-size: 12px; line-height: 1.4; padding-block: 2px 6px; } .agd.qs .qs__track li { padding: 2px 0; break-inside: avoid; }
+  .agd.qs .qs__trackHead { gap: 2px; padding: 10px 16px; } .agd.qs .qs__trackPrice { font-size: 26px; }
 }

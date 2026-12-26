@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { leadName, type CrmLead } from '@/lib/crm/flow';
 import { ils, relDay } from '@/lib/crm/format';
 import { searchQuotes } from '@/lib/crm/quote-search';
-import { totals } from '@/lib/crm/quote';
+import { isChoice, totals } from '@/lib/crm/quote';
 import { Empty } from '../../_components/ui';
 
 export function QuotesList({ leads }: { leads: CrmLead[] }) {
@@ -22,7 +22,7 @@ export function QuotesList({ leads }: { leads: CrmLead[] }) {
         <div className="lgroups"><section className="lgroup qs-list"><ul>
           {rows.map((l) => {
             const quote = l.quote!, sum = totals(quote.data);
-            const price = [sum.once ? ils(sum.once) : '', sum.monthly ? `${ils(sum.monthly)} בחודש` : ''].filter(Boolean).join(' + ') || 'בלי מחיר';
+            const price = isChoice(quote.data) ? `לבחירה: ${quote.data.packs!.map((p) => (p.price ? `${ils(p.price)}${p.monthly ? ' בחודש' : ''}` : '₪')).join(' או ')}` : [sum.once ? ils(sum.once) : '', sum.monthly ? `${ils(sum.monthly)} בחודש` : ''].filter(Boolean).join(' + ') || 'בלי מחיר';
             const state = quote.sentAt ? `נשלחה ${relDay(quote.sentAt)}${quote.lastSeenAt ? ', נפתחה' : ''}` : 'טיוטה';
             return (
               <li className="lrow2" key={l.id}>

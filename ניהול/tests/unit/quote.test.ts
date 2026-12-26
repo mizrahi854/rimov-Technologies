@@ -34,3 +34,11 @@ it('builds a quote from several plans, sums once and monthly apart, and returns 
   expect(none.packs).toBeUndefined();
   expect(none.items.length).toBeGreaterThan(0);
 });
+
+it('offers two plans as a choice without adding them up', () => {
+  let d = togglePack(togglePack(draftQuote(src('')), plan('project'), 'site'), plan('growth'), 'site');
+  const c = cleanQuote({ ...d, choice: true, pick: 'site:growth', packs: d.packs!.map((p, i) => ({ ...p, price: (i + 1) * 1000 })) });
+  expect(c).toMatchObject({ choice: true, pick: 'site:growth', price: null });
+  expect(totals(c)).toEqual({ once: null, monthly: null });
+  expect(cleanQuote({ ...c, packs: c.packs!.slice(0, 1) }).choice).toBeUndefined();
+});

@@ -7,7 +7,7 @@ import { QuoteSheet } from '@/components/public/QuoteSheet';
 import { leadName } from '@/lib/crm/flow';
 import { ils, parseIls, relDay, time } from '@/lib/crm/format';
 import { chatLink } from '@/lib/crm/outreach';
-import { cleanQuote, GIFT, PACK_TYPES, packId, packTitle, QUOTE_KINDS, quoteMessage, switchKind, togglePack, totals, type PlanSource, type Quote, type QuoteData, type QuotePack } from '@/lib/crm/quote';
+import { cleanQuote, GIFT, isChoice, TRACKS, PACK_TYPES, packId, packTitle, QUOTE_KINDS, quoteMessage, switchKind, togglePack, totals, type PlanSource, type Quote, type QuoteData, type QuotePack } from '@/lib/crm/quote';
 import { BASE_PATH } from '@/config/base-path';
 import type { Lead } from '@/lib/site/types';
 import { Button, Field, Input, Textarea, useAction, useIsClient, useToast } from '../../../../_components/ui';
@@ -38,7 +38,8 @@ export function QuoteEditor({ lead, quote, now, plans }: { lead: Lead; quote: Qu
   const dirty = JSON.stringify(d) !== JSON.stringify(cleanQuote(quote.data));
   const bad = (v: string) => (v.trim() && !parseIls(v) ? 'סכום לא תקין' : null);
   const sum = totals(d);
-  const ready = !!(sum.once || sum.monthly) && !!d.title && !bad(f.monthly) && !f.packs.some((p) => bad(p.price));
+  const choice = isChoice(d);
+  const ready = !!(choice ? d.packs!.every((p) => p.price) : sum.once || sum.monthly) && !!d.title && !bad(f.monthly) && !f.packs.some((p) => bad(p.price));
   const sumText = [sum.once ? `${ils(sum.once)} חד־פעמי` : '', sum.monthly ? `${ils(sum.monthly)} בחודש` : ''].filter(Boolean).join(' · ');
 
   const url = client ? `${window.location.origin}${BASE_PATH}/quote/${quote.token}` : '';
@@ -77,6 +78,16 @@ export function QuoteEditor({ lead, quote, now, plans }: { lead: Lead; quote: Qu
               </details>
             </div>
           ))}
+          {f.packs.length === 2 ? (
+            <fieldset className="opts"><legend>איך להציג את שתי החבילות?</legend>
+              <div>{([[false, 'יחד, בסכום אחד'], [true, 'שני מסלולים לבחירה']] as const).map(([v, t]) => <button key={t} type="button" aria-pressed={!!f.choice === v} onClick={() => { setF((x) => ({ ...x, choice: v })); setOpened(false); }}>{t}</button>)}</div>
+            </fieldset>
+          ) : <p className="qe__hint">רוצים להציע שני מסלולים לבחירה? מסמנים שתי חבילות.</p>}
+          {choice ? (
+            <fieldset className="opts"><legend>על מה אתה ממליץ?</legend>
+              <div>{[...f.packs.map((p, i) => ({ id: packId(p), t: `${TRACKS[i]}: ${p.name}` })), { id: '', t: 'בלי המלצה' }].map((o) => <button key={o.id || 'none'} type="button" aria-pressed={(f.pick ?? '') === o.id} onClick={() => { setF((x) => ({ ...x, pick: o.id })); setOpened(false); }}>{o.t}</button>)}</div>
+            </fieldset>
+          ) : null}
           <label className="cc"><input type="checkbox" checked={!!f.gift} onChange={(e) => { setF((x) => ({ ...x, gift: e.target.checked })); setOpened(false); }} />{GIFT} במתנה</label>
           <div className="cgrid">
             {!f.packs.length ? <Field label="מחיר" error={bad(f.price)}>{(a) => <Input {...a} value={f.price} onChange={set('price')} inputMode="decimal" dir="ltr" maxLength={14} placeholder="₪" autoComplete="off" />}</Field> : null}
