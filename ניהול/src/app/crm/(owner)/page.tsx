@@ -11,6 +11,7 @@ import { adminList } from '@/server/agreements/data';
 import { pushKey } from '@/server/push';
 import { load } from '../_lib/load';
 import { DayPanel, FollowUps, type DayItem, type Ring } from './DayPanel';
+import { RemindButton } from './RemindButton';
 import './today.css';
 
 export const metadata: Metadata = { title: 'היום' };
@@ -99,6 +100,7 @@ export default async function TodayPage() {
             <div><small>נכנס השנה · {year}</small><h1>לסגור את השנה <em>חזק</em></h1></div>
             <div className="td__acts">
               {live.ok ? <Link className="online" href="/site/analytics"><i data-on={live.data.active > 0} aria-hidden />{live.data.active} באתר עכשיו</Link> : null}
+              <RemindButton />
               <Link className="cb cb--primary" href="/crm/leads?new=1"><Plus aria-hidden />ליד חדש</Link>
             </div>
           </div>

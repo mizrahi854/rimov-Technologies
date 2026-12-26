@@ -213,30 +213,45 @@ export function NewTaskButton({ ctx, variant = 'line', label = 'משימה' }: {
 }
 
 /* ── Reminder ── */
+const at = (days: number, hour: number) => { const d = new Date(); d.setDate(d.getDate() + days); d.setHours(hour, 0, 0, 0); return toLocalInput(d.toISOString()); };
+const QUICK = [
+  ['בעוד שעה', () => toLocalInput(new Date(Date.now() + 3_600_000).toISOString())],
+  ['היום בערב', () => at(0, 19)],
+  ['מחר בבוקר', () => at(1, 9)],
+  ['בעוד שבוע', () => at(7, 9)],
+] as const;
+
+/** A note to myself: what, on which day, at what time. The phone rings then. */
 export function ReminderDialog({ open, onClose, clientId, projectId, clients }: { open: boolean; onClose: () => void; clientId?: string; projectId?: string; clients?: { id: string; name: string }[] }) {
   const { run, pending, error } = useAction();
   const [label, setLabel] = useState('');
-  const [kind, setKind] = useState('call');
   const [client, setClient] = useState(clientId ?? '');
-  const [due, setDue] = useState(() => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); return toLocalInput(d.toISOString()); });
+  const [due, setDue] = useState(() => at(1, 9));
+  const [past, setPast] = useState(false);
+  const [day = '', hour = ''] = due.split('T');
+  const pick = (v: string) => { setDue(v); setPast(false); };
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const r = await run(() => saveReminder({ label, kind, dueAt: fromLocalInput(due), clientId: client || null, projectId: projectId ?? null }), { ok: 'התזכורת נקבעה' });
+    const dueAt = fromLocalInput(due);
+    if (dueAt && Date.parse(dueAt) <= Date.now()) return setPast(true);
+    const r = await run(() => saveReminder({ label, kind: 'other', dueAt, clientId: client || null, projectId: projectId ?? null }), { ok: 'התזכורת נקבעה' });
     if (r.ok) onClose();
   };
   return (
-    <Dialog open={open} onClose={onClose} title="תזכורת"
-      footer={<><Button variant="primary" type="submit" form="rem-form" busy={pending}>קביעה</Button><Button variant="ghost" onClick={onClose}>ביטול</Button></>}>
+    <Dialog open={open} onClose={onClose} title="תזכורת לעצמי"
+      footer={<><Button variant="primary" type="submit" form="rem-form" busy={pending}>להזכיר לי</Button><Button variant="ghost" onClick={onClose}>ביטול</Button></>}>
       <form id="rem-form" className="cform" onSubmit={submit}>
-        <Field label="על מה">{(a) => <Input {...a} value={label} onChange={(e) => setLabel(e.target.value)} required maxLength={200} placeholder="להתקשר לגבי התוכן" />}</Field>
+        <Field label="מה להזכיר">{(a) => <Input {...a} value={label} onChange={(e) => setLabel(e.target.value)} required maxLength={200} placeholder="להתקשר לגבי התוכן" />}</Field>
+        <fieldset className="opts"><legend className="sr">מתי, בקיצור</legend>
+          <div>{QUICK.map(([name, value]) => <button key={name} type="button" aria-pressed={due === value()} onClick={() => pick(value())}>{name}</button>)}</div>
+        </fieldset>
         <div className="cgrid">
-          <Field label="סוג">{(a) => <Select {...a} value={kind} onChange={(e) => setKind(e.target.value)}>
-            <option value="call">שיחה</option><option value="followup">מעקב</option><option value="task">משימה</option><option value="other">אחר</option></Select>}</Field>
-          <Field label="מתי">{(a) => <Input {...a} type="datetime-local" value={due} onChange={(e) => setDue(e.target.value)} required dir="ltr" />}</Field>
+          <Field label="באיזה יום">{(a) => <Input {...a} type="date" value={day} onChange={(e) => pick(`${e.target.value}T${hour}`)} required dir="ltr" />}</Field>
+          <Field label="באיזו שעה">{(a) => <Input {...a} type="time" value={hour} onChange={(e) => pick(`${day}T${e.target.value}`)} required dir="ltr" />}</Field>
           {clients && !clientId ? <Field label="לקוח" optional className="wide">{(a) => <Select {...a} value={client} onChange={(e) => setClient(e.target.value)}>
             <option value="">בלי שיוך</option>{clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select>}</Field> : null}
         </div>
-        {error ? <p className="cf__err" role="alert">{error}</p> : null}
+        {past ? <p className="cf__err" role="alert">הזמן הזה כבר עבר</p> : error ? <p className="cf__err" role="alert">{error}</p> : null}
       </form>
     </Dialog>
   );

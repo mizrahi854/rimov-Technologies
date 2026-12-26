@@ -3,7 +3,7 @@ import { sendNotification } from 'web-push';
 import { BASE_PATH } from '@/config/base-path';
 import { anonRpc } from './session';
 
-interface Claim { kind: 'lead' | 'test' | 'portal'; title: string | null; path: string | null; leadId: string | null; name: string | null; message: string; subs: { endpoint: string; p256dh: string; auth: string }[] }
+interface Claim { kind: 'lead' | 'test' | 'portal' | 'reminder'; title: string | null; path: string | null; reminderId?: string | null; leadId: string | null; name: string | null; message: string; subs: { endpoint: string; p256dh: string; auth: string }[] }
 
 export const pushKey = () => process.env.VAPID_PUBLIC_KEY || null;
 
@@ -16,6 +16,8 @@ export async function deliver(token: string): Promise<{ sent: number; failed: nu
   const payload = JSON.stringify(c.kind === 'test'
     ? { title: 'ההתראות עובדות', body: 'ככה זה ייראה כשנכנס ליד חדש', url: `${BASE_PATH}/crm/leads`, tag: 'test' }
     : c.kind === 'portal' ? { title: c.title ?? 'עדכון מהפורטל', body: c.message, url: `${BASE_PATH}${c.path ?? '/crm'}`, tag: `portal-${token.slice(0, 12)}` }
+    : c.kind === 'reminder'
+    ? { title: `תזכורת: ${c.name ?? ''}`, body: c.message, url: `${BASE_PATH}/crm/tasks`, tag: `reminder-${c.reminderId}` }
     : { title: `ליד חדש${c.name ? `: ${c.name}` : ''}`, body: c.message, url: `${BASE_PATH}/crm/leads?open=${c.leadId}`, tag: `lead-${c.leadId}` });
   const dead: string[] = [];
   let sent = 0;

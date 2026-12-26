@@ -134,3 +134,21 @@ describe('phone notification for a new lead', () => {
     for (const fn of ['push_retry', 'push_test']) expect(await code(rpc(anon, fn))).not.toBe('ok');
   });
 });
+
+describe('a reminder rings the phone at its time', () => {
+  const sub = { p_endpoint: 'https://web.push.apple.com/reminder-device', p_p256dh: 'B'.repeat(87), p_auth: 'a'.repeat(22), p_label: 'אייפון' };
+  const ring = async () => { await db.exec('select public.push_reminders()'); return (await db.query<{ token: string }>("select token from public.push_outbox where kind = 'reminder' and claimed_at is null")).rows; };
+  it('once, only when due, and again after a snooze', async () => {
+    await rpc(OWNER, 'push_save', sub);
+    const r = await rpc(OWNER, 'crm_reminder_save', { p_data: { label: 'לשלוח הצעה', dueAt: new Date(Date.now() + 3_600_000).toISOString() } });
+    expect(await ring()).toHaveLength(0);
+    await db.query(`update public.crm_reminders set due_at = now() - interval '1 minute' where id = $1`, [r.id]);
+    const [{ token }] = await ring() as [{ token: string }];
+    const c = await rpc(anon, 'push_claim', { p_token: token });
+    expect([c.kind, c.name, c.reminderId]).toEqual(['reminder', 'לשלוח הצעה', r.id]);
+    expect(await ring()).toHaveLength(0);
+    await db.query(`update public.crm_reminders set notified_at = now() - interval '1 hour', due_at = now() - interval '1 second' where id = $1`, [r.id]);
+    expect(await ring()).toHaveLength(1);
+    expect(await code(rpc(anon, 'push_reminders'))).not.toBe('ok');
+  });
+});
