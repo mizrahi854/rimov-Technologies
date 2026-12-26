@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { TLink } from './Transition'
-import '@fontsource-variable/rubik/wght.css'
 import '../styles/studio.css'
 
 /* Shared pieces of the silver pages (systems, project pages): raised label, glossy buttons and the light arcs. */

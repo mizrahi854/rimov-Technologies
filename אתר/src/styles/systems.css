@@ -2,8 +2,8 @@
    Reference measurements (enigma.jetdomains.co.il @1440): container 1296 / side 72,
    display 64.8px lh 1.0 (light 400 + bold 600–700), body 20px, tab pills 38px,
    compare frame 646×429, process ring 600px / stroke 4.3, pinned +2000px.
-   Fonts there are Axioma + Futurism (commercial, not licensed here) → Rubik Variable for display,
-   Heebo (already the site's body face) for text. */
+   Fonts there are Axioma + Futurism (commercial, not licensed here) → Michal for display and text.
+   */
 
 .sx {
   --sx-bg: #f7f7f4;
@@ -14,7 +14,7 @@
   --sx-line: #e6e5e0;
   --sx-night: #111111;
   --sx-g: clamp(20px, 5vw, 72px);
-  --f-disp: 'Rubik Variable', 'Heebo', 'Arial Hebrew', sans-serif;
+  --f-disp: 'Michal', 'Arial Hebrew', Arial, sans-serif;
   --sx-shadow: 0 1px 2px rgba(16,16,16,.05), 0 18px 40px -14px rgba(16,16,16,.14), 0 50px 90px -46px rgba(16,16,16,.22);
   --sx-shadow-lo: 0 1px 2px rgba(16,16,16,.04), 0 10px 26px -12px rgba(16,16,16,.12);
   background: var(--sx-bg);

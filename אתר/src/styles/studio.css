@@ -1,7 +1,7 @@
 /* The silver pages: /systems and /work/<project>. Light steel canvas, one orange curve, black gloss for the main action. */
 .st {
   --o: #ff6800; --o-ink: #b23f00; --tx: #17181b; --tx-2: #5b5f68; --cv: #e9eaee; --cv-2: #f3f4f6; --hair: rgba(22, 26, 36, .09);
-  --f-head: 'Rubik Variable', 'Heebo', 'Arial Hebrew', Arial, sans-serif;
+  --f-head: 'Michal', 'Arial Hebrew', Arial, sans-serif;
   --raise: inset 0 1px 0 #fff, 0 1px 1px rgba(30, 36, 52, .1), 0 3px 5px rgba(30, 36, 52, .07), 0 14px 26px -12px rgba(30, 36, 52, .22);
   --sec: clamp(88px, 10vw, 156px);
   background: var(--cv); color: var(--tx); overflow-x: clip;

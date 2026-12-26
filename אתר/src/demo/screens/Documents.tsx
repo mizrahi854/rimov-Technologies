@@ -17,7 +17,7 @@ function FileIcon({ f }: { f: Doc['file'] }) {
     <svg className="dm-fileico" width="22" height="26" viewBox="0 0 22 26" aria-hidden="true">
       <path d="M3 1h11l6 6v16a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2z" fill="#fff" stroke={c} strokeWidth="1.4" />
       <path d="M14 1v6h6" fill="none" stroke={c} strokeWidth="1.4" />
-      {f === 'img' ? <path d="M5 19l4-5 3 3 2-2 3 4z" fill={c} /> : <text x="11" y="19.5" textAnchor="middle" fontSize="6.4" fontWeight="800" fill={c} fontFamily="Inter, sans-serif">{f.toUpperCase()}</text>}
+      {f === 'img' ? <path d="M5 19l4-5 3 3 2-2 3 4z" fill={c} /> : <text x="11" y="19.5" textAnchor="middle" fontSize="6.4" fontWeight="800" fill={c} fontFamily="Michal, sans-serif">{f.toUpperCase()}</text>}
     </svg>
   )
 }

@@ -3,7 +3,6 @@ import { TLink } from '../components/Transition'
 import { Crumbs, minutes, Pic } from '../components/ContentBits'
 import { ArrowLeft } from '../components/Icons'
 import { GUIDE_PAGES } from '../data/content'
-import '@fontsource-variable/rubik/wght.css'
 import '../styles/studio.css'
 import '../styles/content.css'
 

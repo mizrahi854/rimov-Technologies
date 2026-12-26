@@ -16,10 +16,9 @@
   --night-line: #2c2c2c;
   --silver: #c9cbcc;
 
-  --f-he: 'Heebo', 'Arial Hebrew', 'Segoe UI', Arial, sans-serif;
-  --f-en: 'Inter', 'Heebo', 'Segoe UI', Arial, sans-serif;
+  --f-he: 'Michal', 'Arial Hebrew', Arial, sans-serif;
+  --f-en: 'Michal', 'Arial Hebrew', Arial, sans-serif;
   --f-wide: 'Michroma', 'Inter', sans-serif;
-  --f-round: 'Comfortaa', 'Inter', sans-serif;
 
   --max: 1320px;
   --gutter: 60px;
