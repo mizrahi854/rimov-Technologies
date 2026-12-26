@@ -192,3 +192,6 @@ export interface PortalHome {
   projects: PortalProject[];
   updates: { id: string; siteName: string; title: string; summary: string; at: string }[];
 }
+
+export type Expense = { id: string; vendor: string; subject: string | null; issuedOn: string; amountAgorot: number | null; currency: 'ILS' | 'USD' | 'EUR'; status: 'pending' | 'approved'; fileName: string | null; hasFile: boolean };
+export type Expenses = { items: Expense[]; connectedAt: string | null; lastSyncAt: string | null };

@@ -74,6 +74,7 @@ export async function rpc<T>(fn: string, args: RpcArgs = {}): Promise<T> {
 /** Anonymous call: the iPhone ingest endpoint and the public site endpoints. */
 export type AnonFn =
   | 'ref_ingest_with_token'
+  | 'crm_expense_ingest'
   | 'site_rate_hit'
   | 'site_public_content'
   | 'site_public_quiz'

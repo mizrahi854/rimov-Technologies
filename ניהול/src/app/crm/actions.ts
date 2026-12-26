@@ -289,3 +289,17 @@ export async function vaultResetAction(confirm: string) {
 export async function newOperationKey() {
   return randomUUID();
 }
+
+// ─── Expenses (invoices received) ───
+
+export async function saveExpense(id: string, data: J) {
+  return mutate(() => rpc('crm_expense_save', { p_id: uuid(id), p_data: obj(data) }));
+}
+/** A new Gmail connection. The token is returned once; the database keeps only its hash. */
+export async function connectExpenses() {
+  return mutate(async () => {
+    const token = randomBytes(32).toString('base64url');
+    await rpc('crm_expense_token_set', { p_token: token });
+    return { token };
+  });
+}

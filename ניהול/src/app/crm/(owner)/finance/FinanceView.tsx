@@ -5,16 +5,17 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { METHOD, dateShort, ils, parseIls, toLocalInput, fromLocalInput } from '@/lib/crm/format';
-import type { Charge, Finance } from '@/lib/crm/types';
+import type { Charge, Expenses, Finance } from '@/lib/crm/types';
 import { cancelCharge, createDocument, newOperationKey, recordPayment, reversePayment, saveCharge, saveRetainer } from '../../actions';
+import { ExpensesView } from './ExpensesView';
 import { Button, Dialog, Empty, Field, Input, Select, Tabs, Textarea, useAction } from '../../_components/ui';
 
 type Opt = { id: string; name: string };
 const MONTHS = ['ינו׳', 'פבר׳', 'מרץ', 'אפר׳', 'מאי', 'יוני', 'יולי', 'אוג׳', 'ספט׳', 'אוק׳', 'נוב׳', 'דצמ׳'];
 
-export function FinanceView({ fin, clients, sites, clientFilter, focus }: { fin: Finance; clients: Opt[]; sites: { id: string; name: string; clientId: string }[]; clientFilter: string | null; focus: string | null }) {
+export function FinanceView({ fin, expenses, clients, sites, clientFilter, focus }: { fin: Finance; expenses: Expenses | null; clients: Opt[]; sites: { id: string; name: string; clientId: string }[]; clientFilter: string | null; focus: string | null }) {
   const router = useRouter();
-  const [tab, setTab] = useState<'open' | 'all' | 'retainers' | 'report'>('open');
+  const [tab, setTab] = useState<'open' | 'all' | 'retainers' | 'report' | 'expenses'>('open');
   const [pay, setPay] = useState<Charge | null>(focus ? fin.charges.find((c) => c.id === focus) ?? null : null);
   const [newCharge, setNewCharge] = useState(false);
   const [retainer, setRetainer] = useState(false);
@@ -32,12 +33,12 @@ export function FinanceView({ fin, clients, sites, clientFilter, focus }: { fin:
         <div className="kpi"><b>{fin.retainers.filter((r) => r.state === 'active').length}</b><span>ריטיינרים פעילים</span></div>
       </div>
       <div className="between" style={{ marginBottom: 16 }}>
-        <Tabs label="תצוגת כספים" value={tab} onChange={setTab} items={[{ value: 'open', label: 'פתוחים' }, { value: 'all', label: 'כל החיובים' }, { value: 'retainers', label: 'ריטיינרים' }, { value: 'report', label: 'דוח חודשי' }]} />
-        <div className="row">
+        <Tabs label="תצוגת כספים" value={tab} onChange={setTab} items={[{ value: 'open', label: 'פתוחים' }, ...(expenses ? [{ value: 'expenses' as const, label: 'הוצאות', count: expenses.items.filter((x) => x.status === 'pending').length || undefined }] : []), { value: 'all', label: 'כל החיובים' }, { value: 'retainers', label: 'ריטיינרים' }, { value: 'report', label: 'דוח חודשי' }]} />
+        {tab === 'expenses' ? null : <div className="row">
           {clientFilter ? <Link className="cb cb--ghost cb--sm" href="/crm/finance">כל הלקוחות</Link> : null}
           <Button variant="line" onClick={() => setRetainer(true)} disabled={!clients.length}><Plus aria-hidden />ריטיינר</Button>
           <Button variant="primary" onClick={() => setNewCharge(true)} disabled={!clients.length}><Plus aria-hidden />חיוב</Button>
-        </div>
+        </div>}
       </div>
 
       {tab === 'open' || tab === 'all' ? (
@@ -90,6 +91,8 @@ export function FinanceView({ fin, clients, sites, clientFilter, focus }: { fin:
           <p className="small"><b>סה״כ:</b> <span className="num">{ils(yearTotal)}</span></p>
         </section>
       ) : null}
+
+      {tab === 'expenses' && expenses ? <ExpensesView data={expenses} /> : null}
 
       {pay ? <PaymentDialog charge={fin.charges.find((c) => c.id === pay.id) ?? pay} onClose={() => setPay(null)} /> : null}
       {newCharge ? <ChargeDialog clients={clients} clientId={clientFilter} onClose={() => setNewCharge(false)} /> : null}
