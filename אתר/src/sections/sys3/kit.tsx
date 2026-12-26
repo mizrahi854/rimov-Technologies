@@ -164,7 +164,7 @@ export function Hd({ id, chip, icon = 'spark', lines, text, cta, side = false, d
   const ref = useRef<HTMLElement>(null)
   // the words of the heading itself: lib/depth.ts
   useScroll(ref, (_, $, film, el) => film(el, (tl) => {
-    tl.from($('.op-chip'), { y: 14, opacity: 0, duration: 0.5 }, 0).from($('.hd__p, .hd__a'), { y: 24, opacity: 0, stagger: 0.1 }, 0.22)
+    tl.from($('.op-chip'), { y: 40, opacity: 0, duration: 0.9 }, 0).from($('.hd__p, .hd__a'), { y: 40, opacity: 0, duration: 0.9, stagger: 0.1 }, 0.1)
   }, { at: 0.25 }))
   return (
     <header className={`hd${side ? ' hd--side' : ''}${dark ? ' hd--dark' : ''}`} ref={ref}>

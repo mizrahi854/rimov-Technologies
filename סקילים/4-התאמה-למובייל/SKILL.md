@@ -69,3 +69,9 @@ description: עיצוב והתאמה של אתר לטלפון ולטאבלט - �
 - סרגלים ב-iOS 26: https://1ar.io/updates/safari-26-liquid-glass-web/
 - גלילה באייפון: https://gsap.com/docs/v3/Plugins/ScrollTrigger/static.normalizeScroll()
 - מבנה עמוד פרויקט בטלפון: https://atlasuiuxdesign.com/en/work/foliofa/
+
+## בלי זכוכית וצללים במגע
+
+- צל רך, `filter`, `backdrop-filter`, מסכה ו-`mix-blend-mode` יורדים ב-`@media (hover: none), (pointer: coarse)`. ההפרדה בין כרטיס לרקע באה מצבע.
+- אחרי שמורידים זכוכית בודקים שהטקסט נקרא: נותנים למשטח רקע אטום.
+- כפתור "נוזלי" (פילטר SVG) מצוירים במקום זה בשני עיגולים חתוכים עם `radial-gradient`.

@@ -29,15 +29,15 @@ export default function HomeRest() {
     <>
       <LiquidFilter />
       <Lap><SelectedWork /></Lap>
-      <Lap exit="iris" to="#050505"><ServicesAccordion /></Lap>
-      <Lap exit="steps" to="#fff"><RobotConnected /></Lap>
+      <Lap><ServicesAccordion /></Lap>
+      <Lap><RobotConnected /></Lap>
       <Lap><CustomSystems /></Lap>
-      <Lap exit="slant" to="#1d1e21"><div className="y"><Everyone /></div></Lap>
+      <Lap><div className="y"><Everyone /></div></Lap>
       {/* the orange line runs from the process into About, so these two stay one piece */}
       <Lap><ProcessTimeline /><AboutBadge /></Lap>
       <Lap><Reviews /></Lap>
       <Lap><Plans /></Lap>
-      <Lap exit="arc" to="#0f0f0f"><FaqGlass /></Lap>
+      <Lap><FaqGlass /></Lap>
     </>
   )
 }

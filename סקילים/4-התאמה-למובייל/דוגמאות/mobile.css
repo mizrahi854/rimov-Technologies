@@ -39,6 +39,29 @@
 @media (max-width: 640px) { :root { --gutter: max(20px, env(safe-area-inset-left), env(safe-area-inset-right)); } }
 @media (prefers-reduced-motion: reduce) { .dock, .dock[data-on='false'] { transition: none; } }
 
+/* painting that Safari redoes on every frame: masks, blends and glass become plain layers. Shadows: vite.touch.ts */
+@media (hover: none), (pointer: coarse) {
+  .rb2 .rb2__rim { display: none; } .rb2 .rb2__emblem { mix-blend-mode: normal; opacity: .4; }
+  .rb2 :is(.rb2__robot, .rb2__lines) { -webkit-mask: none; mask: none; }
+  .rb2 .rb2__tilt::after { content: ''; position: absolute; inset: 72% 0 0; background: linear-gradient(transparent, #050505); }
+  .cx .cx-grid { -webkit-mask: none; mask: none; opacity: .5; }
+  .cx .cx-glow { will-change: opacity; }
+  /* the liquid neck, drawn instead of filtered: two 12px circles that touch both round ends are cut out of a small box */
+  .lq .lq__bg, .ab3-cta .ab3-cta__bg { filter: none; }
+  .lq .lq__bg i:nth-child(3), .ab3-cta .ab3-cta__bg i:nth-child(3), .pl--growth .pl__act .lq .lq__bg i:nth-child(3) {
+    --c: var(--lq, #141414); --cut: transparent 11.6px, var(--c) 12.2px;
+    inset-inline-start: auto; inset-inline-end: var(--at, 44.5px); width: 19px; height: 31px; top: calc(50% - 15.5px); bottom: auto; border-radius: 0;
+    background: radial-gradient(circle at 50% -7.5px, var(--cut)) 0 0 / 100% 51% no-repeat, radial-gradient(circle at 50% calc(100% + 7.5px), var(--cut)) 0 100% / 100% 51% no-repeat;
+  }
+  .ab3-cta .ab3-cta__bg i:nth-child(3) { --at: 51.5px; } .pl--growth .pl__act .lq .lq__bg i:nth-child(3) { --at: 52.5px; }
+  .y [filter='url(#y-grain)'], .y [filter='url(#y-soft)'] { display: none; }
+  /* without the blur behind it the folder's front is solid, so the words on it stay readable */
+  .gf .gf-glass { background: radial-gradient(46% 50% at 92% 10%, var(--tint, transparent), transparent 72%), linear-gradient(180deg, #ededef 0%, #f6f6f7 40%, #fff 78%); }
+  /* the dome before the footer runs on behind the footer's round corners */
+  main:has(> .lap:last-child[data-exit='arc'], > * > .lap:last-child[data-exit='arc']) + .sw { background: #0f0f0f; }
+}
+@media (max-width: 1023px) { .rb2 .rb2__track { height: auto; } .rb2 .rb2__stage { position: relative; } }
+
 /* under a finger nothing drifts against the page: the small scroll-linked drifts rest */
 @media (hover: none) {
   .sa__art.is-on picture, .pe__run, .pe--growth .pe__echo { animation: none; }

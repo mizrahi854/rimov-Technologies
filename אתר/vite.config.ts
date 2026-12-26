@@ -1,5 +1,6 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import { touchCalm } from './vite.touch'
 
 const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {}
 
@@ -24,6 +25,7 @@ export default defineConfig(({ isSsrBuild }) => ({
     // never on production (Vercel sets VERCEL_ENV=production there).
     __STORY_TEMPLATES__: JSON.stringify(env.VERCEL_ENV !== 'production'),
   },
+  css: { postcss: { plugins: [touchCalm as never] } },
   // local only: the published projects (public, read-only), so the home page shows the same work as the live site
   server: { proxy: LIVE },
   preview: { proxy: LIVE },

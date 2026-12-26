@@ -46,17 +46,17 @@ export default function SystemsPage() {
   return (
     <div className="home2 y" data-noflow ref={root}>
       <LiquidFilter />
-      <Lap exit="sheet"><Open /></Lap>
+      <Lap><Open /></Lap>
       <Lap><Builds /></Lap>
       <Lap><Everyone /></Lap>
-      <Lap exit="iris" to="#060606"><Capsule /></Lap>
-      <Lap exit="steps" to="#f3f4f6"><Connected /></Lap>
+      <Lap><Capsule /></Lap>
+      <Lap><Connected /></Lap>
       <Lap><Payment /></Lap>
       <Lap><Flow /></Lap>
       <Lap><Portal /></Lap>
       <Lap><Reviews /></Lap>
       <Lap><Plans initial="system" /></Lap>
-      <Lap exit="arc" to="#0f0f0f"><FaqGlass items={SYS_FAQ} title={<>שאלות <strong>על מערכות.</strong></>} /></Lap>
+      <Lap><FaqGlass items={SYS_FAQ} title={<>שאלות <strong>על מערכות.</strong></>} /></Lap>
     </div>
   )
 }

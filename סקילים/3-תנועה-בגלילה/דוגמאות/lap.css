@@ -1,7 +1,20 @@
 /* Section to section (components/Lap.tsx). Without motion the sections simply follow one another. */
 .lap { position: relative; z-index: 1; }
-.lap__gap, .lap__over { display: none; }
-@media (prefers-reduced-motion: no-preference) {
+.lap__gap, .lap__over, .lap__edge { display: none; }
+/* a finger: the shape is a strip of the page itself, so it moves exactly with it */
+@media (hover: none), (pointer: coarse) {
+  .lap__edge { display: block; position: relative; height: 24vw; margin-bottom: -1px; overflow: clip; background: var(--from, #fff); }
+  .lap__edge i { position: absolute; bottom: 0; background: var(--to); transform-origin: 50% 100%; }
+  [data-exit='steps'] > .lap__edge i { width: calc(100% / 6 + 1px); }
+  [data-exit='steps'] > .lap__edge i:nth-child(1) { left: 0; height: 26%; } [data-exit='steps'] > .lap__edge i:nth-child(2) { left: 16.666%; height: 58%; } [data-exit='steps'] > .lap__edge i:nth-child(3) { left: 33.333%; height: 100%; }
+  [data-exit='steps'] > .lap__edge i:nth-child(4) { left: 50%; height: 40%; } [data-exit='steps'] > .lap__edge i:nth-child(5) { left: 66.666%; height: 74%; } [data-exit='steps'] > .lap__edge i:nth-child(6) { left: 83.333%; height: 52%; }
+  [data-exit='arc'] > .lap__edge i { inset-inline: -12%; height: 100%; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+  [data-exit='slant'] > .lap__edge i { inset-inline: 0; height: 100%; clip-path: polygon(0 100%, 100% 0, 100% 100%); }
+  /* the round room: the light section ends in a bowl that hangs into the dark */
+  [data-exit='iris'] > .lap__edge { background: var(--to); } [data-exit='iris'] > .lap__edge i { inset: 0 -12% auto; height: 100%; border-radius: 0 0 50% 50% / 0 0 100% 100%; background: var(--from, #fff); transform-origin: 50% 0; }
+  .lap[data-exit='sheet'] > .lap__body { padding-bottom: 30px; background: var(--from, transparent); } .lap[data-exit='sheet'] + .lap { margin-top: -30px; } .lap[data-exit='sheet'] + .lap > .lap__body > :first-child { border-radius: 30px 30px 0 0; }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   html:not(.a11y-calm) {
     .lap[data-exit] { --hold: 100svh; }
     .lap[data-exit='iris'] { --hold: 190svh; }
