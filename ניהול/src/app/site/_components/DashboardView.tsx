@@ -7,6 +7,7 @@ const STATUS_COLOR: Record<string, string> = {
   new: '#f5685a',
   contacted: '#b9cdf3',
   discovery: '#cdbbf2',
+  quoting: '#f6c1dc',
   proposal: '#ffd29e',
   thinking: '#cdc9d4',
   waiting: '#fbb0a5',

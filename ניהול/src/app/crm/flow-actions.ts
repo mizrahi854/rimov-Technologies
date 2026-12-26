@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import type { BriefQuestion, CrmLead, ProjectKit, Automation } from '@/lib/crm/flow';
 import type { PhoneInfo, Prospect, ProspectInput, ProspectStatus } from '@/lib/crm/outreach';
+import { cleanQuote, draftQuote, type Quote, type QuoteData, type QuoteSource } from '@/lib/crm/quote';
 import type { ProjectDetail } from '@/lib/crm/types';
 import type { Lead, LeadStatus, LeadTemp } from '@/lib/site/types';
 import { DbError, getUser, rpc } from '@/server/session';
@@ -17,7 +18,7 @@ export async function navCounts() {
 
 // ─── Leads ───
 
-const STATUS: LeadStatus[] = ['new', 'contacted', 'thinking', 'waiting', 'discovery', 'proposal', 'won', 'irrelevant'];
+const STATUS: LeadStatus[] = ['new', 'contacted', 'thinking', 'waiting', 'discovery', 'quoting', 'proposal', 'won', 'irrelevant'];
 
 export async function listCrmLeads() {
   return run(() => rpc<CrmLead[]>('crm_leads'));
@@ -124,5 +125,25 @@ export async function peekProspectSite(url: string) {
   return run(async () => {
     if (!(await getUser()) || !(await rpc('crm_me'))) throw new DbError('unauthorized');
     return peekSite(text(url, 400));
+  });
+}
+
+// ─── Price quote of a lead ───
+
+/** Writes the draft from what is known about the lead. A quote that already exists is left as it is. */
+export async function prepareQuote(lead: string) {
+  return mutate(async () => {
+    const src = await rpc<QuoteSource>('crm_quote_get', { p_lead: uuid(lead) });
+    return rpc<Quote>('crm_quote_save', { p_lead: uuid(lead), p_data: draftQuote(src) as never, p_new: true });
+  });
+}
+export async function saveQuote(lead: string, data: QuoteData) {
+  return mutate(() => rpc<Quote>('crm_quote_save', { p_lead: uuid(lead), p_data: cleanQuote(data) as never, p_new: false }));
+}
+/** Saves and turns the link on; `sent` also moves the lead to "קיבלו הצעה". */
+export async function sendQuote(lead: string, data: QuoteData, sent: boolean) {
+  return mutate(async () => {
+    await rpc('crm_quote_save', { p_lead: uuid(lead), p_data: cleanQuote(data) as never, p_new: false });
+    return rpc<Quote>('crm_quote_send', { p_lead: uuid(lead), p_sent: sent === true });
   });
 }

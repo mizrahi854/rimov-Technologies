@@ -19,7 +19,7 @@ export const can = {
   analytics: (r: SiteRole) => r === 'admin' || r === 'sales',
 };
 
-export type LeadStatus = 'new' | 'contacted' | 'discovery' | 'proposal' | 'thinking' | 'waiting' | 'won' | 'irrelevant';
+export type LeadStatus = 'new' | 'contacted' | 'discovery' | 'quoting' | 'proposal' | 'thinking' | 'waiting' | 'won' | 'irrelevant';
 export type LeadTemp = 'hot' | 'warm' | 'cold';
 export type LeadSource = 'contact' | 'service' | 'quiz' | 'manual';
 
@@ -27,7 +27,8 @@ export const STATUSES: { id: LeadStatus; label: string }[] = [
   { id: 'new', label: 'חדש' },
   { id: 'contacted', label: 'נוצר קשר' },
   { id: 'discovery', label: 'בטיפול' },
-  { id: 'proposal', label: 'הצעת מחיר' },
+  { id: 'quoting', label: 'הכנת הצעת מחיר' },
+  { id: 'proposal', label: 'קיבלו הצעה' },
   { id: 'thinking', label: 'חושבים על זה' },
   { id: 'waiting', label: 'בהמתנה' },
   { id: 'won', label: 'נסגר בהצלחה' },

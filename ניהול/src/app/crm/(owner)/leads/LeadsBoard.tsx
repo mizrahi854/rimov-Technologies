@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, CalendarClock, ChevronDown, FolderPlus, CheckCheck, ExternalLink, ListChecks, MessageCircle, Phone, Plus, Search, Trash2, UserRoundCheck, X } from 'lucide-react';
+import { ArrowLeft, CalendarClock, ChevronDown, FolderPlus, CheckCheck, ExternalLink, FileText, ListChecks, MessageCircle, Phone, Plus, Search, Trash2, UserRoundCheck, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
@@ -8,7 +8,7 @@ import { relDay, time, waLink } from '@/lib/crm/format';
 import { LEAD_GROUPS, leadName, TEMP, type CrmLead } from '@/lib/crm/flow';
 import { SOURCE_LABEL, type LeadStatus } from '@/lib/site/types';
 import { Button, Dialog, Empty, Field, Input, Ltr, Select, Textarea, useAction, useToast } from '../../_components/ui';
-import { addLead, closeLead, deleteLeads, logLeadCall, setLeadNext, setLeadsStatus, setLeadTemp } from '../../flow-actions';
+import { addLead, closeLead, deleteLeads, logLeadCall, prepareQuote, setLeadNext, setLeadsStatus, setLeadTemp } from '../../flow-actions';
 
 const CLOSED: LeadStatus[] = ['won', 'irrelevant'];
 const OPEN_GROUPS = LEAD_GROUPS.filter((g) => !CLOSED.includes(g.status));
@@ -47,7 +47,7 @@ export function LeadsBoard({ leads, openId, add }: { leads: CrmLead[]; openId: s
       </div>
 
       {/* The pipeline doubles as the filter */}
-      <div className="pipe" role="group" aria-label="סינון לפי סטטוס">
+      <div className="pipe pipe--7" role="group" aria-label="סינון לפי סטטוס">
         {OPEN_GROUPS.map((g) => {
           const n = leads.filter((l) => l.status === g.status).length;
           return (
@@ -89,6 +89,18 @@ export function LeadsBoard({ leads, openId, add }: { leads: CrmLead[]; openId: s
       {adding ? <AddDialog onClose={() => setAdding(false)} onDone={(id) => { setAdding(false); setOpen(id); }} /> : null}
     </>
   );
+}
+
+const seen = (l: CrmLead) => (l.quote?.sentAt && l.quote.lastSeenAt ? `פתחו את ההצעה ${relDay(l.quote.lastSeenAt)} ${time(l.quote.lastSeenAt)}` : null);
+
+/** Prepares the draft once and opens it; afterwards simply opens it. */
+function QuoteButton({ l, big }: { l: CrmLead; big?: boolean }) {
+  const router = useRouter();
+  const { run, pending } = useAction();
+  const href = `/crm/leads/quote/${l.id}`;
+  const size = big ? 'big' : undefined;
+  return l.quote ? <Link className={`cb cb--${big ? 'lime cb--big cb--block' : 'line'}`} href={href}><FileText aria-hidden />{big ? (l.quote.sentAt ? 'להצעת המחיר ששלחת' : 'להמשיך את הצעת המחיר') : 'להצעה'}</Link>
+    : <Button variant="lime" size={size} block={big} busy={pending} onClick={async () => { const r = await run(() => prepareQuote(l.id), { refresh: false }); if (r.ok) router.push(href); }}><FileText aria-hidden />{big ? 'להכין הצעת מחיר' : 'להכין הצעה'}</Button>;
 }
 
 function TempChip({ temp }: { temp?: string | null }) {
@@ -136,11 +148,13 @@ function Row({ l, now, next, marked, onMark, onOpen }: { l: CrmLead; next: boole
       <button type="button" className="lrow2__main" onClick={onOpen}>
         <span className="lrow2__name">{leadName(l)}<TempChip temp={l.temp} /></span>
         <span className="lrow2__sub">{l.contactName && l.businessName ? `${l.businessName} · ` : ''}{line || `${SOURCE_LABEL[l.source]} · ${relDay(l.createdAt)}`}</span>
+        {seen(l) && l.status === 'proposal' ? <span className="lrow2__seen">{seen(l)}</span> : null}
         {l.nextActionAt && !CLOSED.includes(l.status) ? <span className="lrow2__due" data-late={late}><CalendarClock size={14} aria-hidden />{l.nextAction || 'לחזור'} · {relDay(l.nextActionAt)} {time(l.nextActionAt)}</span> : null}
       </button>
       <span className="lrow2__go">
         {l.clientId ? <Link className="cb cb--line cb--sm" href={`/crm/clients/${l.clientId}`}>תיק לקוח<ArrowLeft aria-hidden /></Link> : (
           <>
+            {l.status === 'quoting' || (l.quote && l.status === 'proposal') ? <QuoteButton l={l} /> : null}
             <Select className="lstat" aria-label={`סטטוס של ${leadName(l)}`} value={l.status} disabled={pending} onChange={(e) => { const s = e.target.value as LeadStatus; void run(() => setLeadsStatus([l.id], s), { ok: `עבר ל״${label(s)}״` }); }}>
               {l.status === 'won' ? <option value="won" disabled>{label('won')}</option> : null}
               {MOVES.map((g) => <option key={g.status} value={g.status}>{g.label}</option>)}
@@ -189,6 +203,7 @@ function LeadDialog({ l, onClose }: { l: CrmLead; onClose: () => void }) {
             {l.phone ? <a className={`cb cb--${p ? 'line' : 'dark'} cb--big`} href={`tel:${l.phone}`}><Phone aria-hidden /><bdi dir="ltr">{l.phone}</bdi></a> : null}
             {wa ? <a className={`cb cb--${p ? 'dark' : 'line'} cb--big`} href={wa} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden />וואטסאפ</a> : null}
           </div>
+          {l.clientId ? null : <div><QuoteButton l={l} big />{seen(l) ? <p className="lrow2__seen">{seen(l)}</p> : null}</div>}
           {p ? <FromMarketing p={p} reply={l.message} /> : l.message ? <blockquote className="ld__msg">{l.message}</blockquote> : null}
 
           {!l.clientId ? <>
@@ -216,7 +231,7 @@ function LeadDialog({ l, onClose }: { l: CrmLead; onClose: () => void }) {
           <Link className="link small" href={`/site/leads/${l.id}`}>כל הפרטים וההיסטוריה</Link>
           {l.clientId ? null : sure ? (
             <div className="ld__del" role="group" aria-label="מחיקת הליד">
-              <p>למחוק את {name} לתמיד?{p ? ' העסק עצמו יישאר בשיווק.' : ''}</p>
+              <p>למחוק את {name} לתמיד?{l.quote ? ' גם הצעת המחיר תימחק, והקישור אליה יפסיק לעבוד.' : ''}{p ? ' העסק עצמו יישאר בשיווק.' : ''}</p>
               <Button variant="danger" busy={pending} onClick={async () => { const r = await run(() => deleteLeads([l.id]), { ok: 'הליד נמחק' }); if (r.ok) onClose(); }}><Trash2 aria-hidden />כן, למחוק</Button>
               <Button disabled={pending} onClick={() => setSure(false)}>ביטול</Button>
             </div>

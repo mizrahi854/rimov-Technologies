@@ -17,6 +17,7 @@ const ERR: Record<string, string> = {
 /** Hebrew messages for the reasons SQL functions report (errcode 22023 + hint). */
 const HINT: Record<string, string> = {
   not_won: 'אפשר להמיר רק ליד בסטטוס ״נסגר״',
+  price: 'חסר מחיר בהצעה',
   phone: 'מספר הטלפון לא תקין',
   wait_reason: 'כתוב מה מחכים לקבל מהלקוח',
   stages_open: 'יש שלבי חובה פתוחים. סיים או דלג עליהם עם סיבה',

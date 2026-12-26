@@ -1,4 +1,5 @@
 import type { Prospect } from '@/lib/crm/outreach';
+import type { Quote } from '@/lib/crm/quote';
 import type { Lead, LeadStatus, LeadTemp } from '@/lib/site/types';
 
 /** Lead → client → project kit → recommendation. Shared shapes and texts. */
@@ -8,6 +9,7 @@ export interface CrmLead extends Lead {
   /** The business in שיווק this lead came from. */
   prospectId?: string | null;
   prospect?: Prospect | null;
+  quote?: Quote | null;
   lastNote: { text: string | null; at: string; kind: 'note' | 'contact' } | null;
 }
 
@@ -16,6 +18,7 @@ export const LEAD_GROUPS: { status: LeadStatus; label: string; hint: string }[] 
   { status: 'new', label: 'חדשים', hint: 'עוד לא דיברתם' },
   { status: 'contacted', label: 'פנינו אליהם', hint: 'היה קשר ראשון' },
   { status: 'discovery', label: 'בשיחות', hint: 'מבררים מה צריך' },
+  { status: 'quoting', label: 'הכנת הצעת מחיר', hint: 'מחכים להצעה ממך' },
   { status: 'proposal', label: 'קיבלו הצעה', hint: 'מחכים לתשובה על מחיר' },
   { status: 'thinking', label: 'חושבים על זה', hint: 'לא להציק, לחזור בזמן' },
   { status: 'waiting', label: 'בהמתנה', hint: 'משהו מעכב כרגע' },

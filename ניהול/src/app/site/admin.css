@@ -33,7 +33,7 @@
   --st-new: #f5685a;
   --st-contacted: #dfe9fb;
   --st-discovery: #ece4fb;
-  --st-proposal: #ffecd2;
+  --st-proposal: #ffecd2; --st-quoting: #fbe3ef;
   --st-thinking: #ebe8f0; --st-waiting: #fddfda;
   --st-won: #d9f3e2;
   --st-irrelevant: #e9eaec;
@@ -218,6 +218,7 @@ a.kpi:hover { transform: translateY(-2px); box-shadow: var(--sh-2), inset 0 0 0 
 .pill--contacted { background: var(--st-contacted); }
 .pill--thinking { background: var(--st-thinking); } .pill--waiting { background: var(--st-waiting); }
 .pill--discovery { background: var(--st-discovery); }
+.pill--quoting { background: var(--st-quoting); }
 .pill--proposal { background: var(--st-proposal); }
 .pill--won { background: var(--st-won); }
 .pill--irrelevant { background: var(--st-irrelevant); color: var(--muted); }

@@ -28,7 +28,7 @@ const KIND_LABEL: Record<string, string> = {
   note: 'הערה', call: 'שיחה', meeting: 'פגישה', call_opened: 'נפתח חיוג', whatsapp_opened: 'נפתח וואטסאפ', email_opened: 'נפתח מייל',
   lead_created: 'ליד נכנס', lead_note: 'הערה בליד', lead_status: 'סטטוס ליד', lead_contact: 'שיחה (ליד)', lead_next: 'תזכורת ליד', lead_owner: 'אחראי ליד', lead_edit: 'עריכת ליד',
 };
-const LEAD_STATUS: Record<string, string> = { new: 'חדש', contacted: 'נוצר קשר', discovery: 'בירור צרכים', proposal: 'הצעה', thinking: 'חושבים על זה', waiting: 'בהמתנה', won: 'נסגר', irrelevant: 'לא רלוונטי' };
+const LEAD_STATUS: Record<string, string> = { new: 'חדש', contacted: 'נוצר קשר', discovery: 'בירור צרכים', quoting: 'הכנת הצעה', proposal: 'הצעה', thinking: 'חושבים על זה', waiting: 'בהמתנה', won: 'נסגר', irrelevant: 'לא רלוונטי' };
 
 const SOURCE: Record<string, string> = { contact: 'הטופס באתר', service: 'עמוד שירות', quiz: 'השאלון באתר', manual: 'הוספה ידנית' };
 function entryText(e: TimelineEntry) {

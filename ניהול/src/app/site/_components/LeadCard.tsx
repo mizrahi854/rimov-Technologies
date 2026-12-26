@@ -17,7 +17,7 @@ import { SOURCE_LABEL, STATUS_LABEL, type LeadDetail, type LeadStatus } from '@/
 import { addLeadNote, createDemoLink, getLead, revokeDemoLink, updateLead } from '../actions';
 import { ago, dateTime, dueState, fromLocalInput, initial, preset, toLocalInput, when } from './format';
 
-const PIPE: LeadStatus[] = ['new', 'contacted', 'discovery', 'proposal', 'thinking', 'waiting', 'won'];
+const PIPE: LeadStatus[] = ['new', 'contacted', 'discovery', 'quoting', 'proposal', 'thinking', 'waiting', 'won'];
 
 /** Israeli mobile → international digits for wa.me. */
 function waNumber(phone: string) {
