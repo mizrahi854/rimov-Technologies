@@ -42,4 +42,11 @@ Allow: /app/api/site/work
 Disallow: /app
 Disallow: /api/
 
+# Google Images: the decorative sculpture is not the company's picture; the logo is (owner, 2026-12-26)
+User-agent: Googlebot-Image
+Allow: /
+Disallow: /media/brand/sculpture.
+Disallow: /app
+Disallow: /api/
+
 Sitemap: https://rimov-technologies.com/sitemap.xml

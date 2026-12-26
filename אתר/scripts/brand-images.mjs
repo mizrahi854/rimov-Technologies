@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url'
 const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright')
 const root = join(dirname(fileURLToPath(import.meta.url)), '..'), pub = join(root, 'public')
 const { WORDMARK_PATH, WORDMARK_VIEWBOX } = await import('../src/assets/wordmark.ts')
+const { LOCKUP_PATHS, LOCKUP_VIEWBOX } = await import('../src/assets/lockup.ts')
 const { CONTENT } = await import('../src/data/content.ts')
 const svg = await readFile(join(pub, 'favicon.svg'), 'utf8')
 const font = async (f) => `url(data:font/woff2;base64,${(await readFile(join(root, 'node_modules/@fontsource-variable/rubik/files', f))).toString('base64')}) format('woff2')`
@@ -36,7 +37,7 @@ await writeFile(join(pub, 'favicon.ico'), Buffer.concat([dir, ...imgs]))
 
 /*
   Share images (WhatsApp, Facebook, LinkedIn): the logo and a short title on white, an object on a vivid ground beside them.
-  The guides show their photograph.
+  The guides show their photograph. The home page and "about" show the logo alone (owner, 2026-12-26).
 */
 const data = async (f) => `data:image/webp;base64,${(await readFile(join(pub, f))).toString('base64')}`
 const OR = 'linear-gradient(140deg,#ff7a35,#f04a06 48%,#d63804)', VI = 'linear-gradient(140deg,#a48cff,#7350f2 60%,#5a39d6)', BK = 'linear-gradient(140deg,#3a3c43,#141518 46%,#000)'
@@ -44,18 +45,15 @@ const work = async (wide, phone) => `<div class="w"><img src="${await data(wide)
 const object = async (c) => {
   if (c.kind === 'guide') return ['#111', `<img class="photo" src="${await data(c.photo.src + '.webp')}">`]
   const a = c.art
-  if (!a) return [null, `<img class="sc" src="${await data('/media/brand/sculpture.webp')}">`]
   if (a.kind === 'work') return [BK, await work(a.wide, a.phone)]
   return [a.kind === 'wide' ? VI : OR, `<img class="${a.kind}" src="${await data(a.src)}">`]
 }
-const sculpture = { kind: 'about' }
 const shots = [
-  ['home', 'טכנולוגיה שנבנית', 'סביב העסק שלכם', sculpture],
   ['systems', 'מערכות ניהול ו־CRM', 'בהתאמה אישית', CONTENT.find((c) => c.path === '/services/apps')],
   ['guides', 'מדריכים', 'לפני שבונים', CONTENT.find((c) => c.path === '/guides/website-cost')],
   ['work-yoska-klain', 'פרויקט', 'יוסק׳ה קליין', CONTENT.find((c) => c.path === '/services/brand-websites')],
   ['work-eshkar', 'פרויקט קונספט', 'אשכר נדל״ן', CONTENT.find((c) => c.path === '/services/ui-ux')],
-  ...CONTENT.map((c) => (c.kind === 'about' ? ['about', 'מעצבים ומפתחים', 'באותו מקום', c] : [c.path.slice(1).replace(/\//g, '-'), c.h1.slice(0, -c.strong.length).trim(), c.strong, c])),
+  ...CONTENT.filter((c) => c.kind !== 'about').map((c) => ([c.path.slice(1).replace(/\//g, '-'), c.h1.slice(0, -c.strong.length).trim(), c.strong, c])),
 ]
 await p.setViewportSize({ width: 1200, height: 630 })
 for (const [name, light, strong, from] of shots) {
@@ -72,7 +70,6 @@ for (const [name, light, strong, from] of shots) {
     .device{height:560px;filter:drop-shadow(0 30px 26px rgba(90,20,0,.45))}
     .wide{width:490px;filter:drop-shadow(0 30px 30px rgba(30,12,110,.5))}
     .panel{width:470px;border-radius:16px;box-shadow:0 34px 50px -16px rgba(90,20,0,.65)}
-    .sc{width:560px;filter:drop-shadow(0 30px 40px rgba(214,56,4,.28))}
     .w{position:relative;width:440px}.w img{display:block;width:100%;border-radius:14px;box-shadow:0 30px 50px -16px #000}
     .w img+img{position:absolute;width:112px;right:-22px;bottom:-34px;border-radius:20px;border:5px solid #0b0c0e}</style>
     <svg class="logo" viewBox="${WORDMARK_VIEWBOX}"><path fill="#17181b" fill-rule="evenodd" d="${WORDMARK_PATH}"/></svg>
@@ -80,5 +77,9 @@ for (const [name, light, strong, from] of shots) {
   await p.evaluate(() => document.fonts.ready.then(() => Promise.all([...document.images].map((i) => i.decode()))))
   await p.screenshot({ path: join(pub, 'og', `v2-${name}.jpg`), type: 'jpeg', quality: 88 })
 }
+// the logo alone, for the home page, "about" and every page without its own image
+await p.setContent(`<style>*{margin:0}body{width:1200px;height:630px;display:grid;place-items:center;background:#fff}svg{width:760px}</style>
+  <svg viewBox="${LOCKUP_VIEWBOX}">${LOCKUP_PATHS.map((d) => `<path fill="#17181b" fill-rule="evenodd" d="${d}"/>`).join('')}</svg>`)
+await p.screenshot({ path: join(pub, 'og', 'logo.jpg'), type: 'jpeg', quality: 92 })
 await b.close()
-console.log(`icons + ${shots.length} share images`)
+console.log(`icons + ${shots.length} share images + logo`)

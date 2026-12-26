@@ -87,7 +87,7 @@ export function Hero() {
           <div className="lh__spin">
             <picture>
               <source srcSet="/media/brand/sculpture.avif" type="image/avif" />
-              <img src="/media/brand/sculpture.webp" alt="פסל תלת־ממד מופשט, הסמל של רימוב טכנולוגיה" width={696} height={716} fetchPriority="high" decoding="async" />
+              <img src="/media/brand/sculpture.webp" alt="" width={696} height={716} fetchPriority="high" decoding="async" />
             </picture>
           </div>
         </div>

@@ -61,8 +61,8 @@ const graph = (path, head, { type = 'WebPage', full, trail, about, image, dates,
 /* ───────── pages ─────────
    `updated`: the day the content of the page last changed. Change it together with the page. */
 const og = (path) => {
-  const f = `/og/v2-${path === '/' ? 'home' : path.slice(1).replace(/\//g, '-')}.jpg`
-  return existsSync(join(root, 'public', f)) ? f : '/og/v2-home.jpg'
+  const f = `/og/v2-${path.slice(1).replace(/\//g, '-')}.jpg`
+  return existsSync(join(root, 'public', f)) ? f : '/og/logo.jpg'
 }
 const P = (path, module, updated, schema = () => ({})) => ({ path, module, updated, image: og(path), schema })
 const pages = [
@@ -115,7 +115,7 @@ function assets(module) {
   return { styles, scripts: [...js].filter(fresh).map((f) => `<link rel="modulepreload" crossorigin href="/${f}">`) }
 }
 
-function file({ path, title, description, noindex, robots = true, canonical = true, image = '/og/v2-home.jpg', html = '', module, ld }) {
+function file({ path, title, description, noindex, robots = true, canonical = true, image = '/og/logo.jpg', html = '', module, ld }) {
   let out = template
   const swap = (re, to, label) => {
     if (!re.test(out)) throw new Error(`seo-prerender: template has no ${label}`)
