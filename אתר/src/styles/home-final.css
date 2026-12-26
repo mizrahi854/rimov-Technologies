@@ -363,16 +363,16 @@
 @media (max-width: 760px) {
   .plans__grid {
     --cw: min(82vw, 360px);
-    display: flex; gap: 12px; align-items: stretch; margin-inline: calc(var(--gutter) * -1); padding: 14px calc((100vw - var(--cw)) / 2) 44px;
+    display: flex; gap: 12px; align-items: flex-start; transition: height .4s var(--ease-out); margin-inline: calc(var(--gutter) * -1); padding: 14px calc((100vw - var(--cw)) / 2) 44px;
     overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
   }
   .plans__grid::-webkit-scrollbar { display: none; }
   .pl-slot { flex: none; width: var(--cw); scroll-snap-align: center; scroll-snap-stop: always; perspective: 1000px; }
-  .pl, .pl--growth { height: 100%; will-change: transform; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .pl, .pl--growth { will-change: transform; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .pl { background: linear-gradient(168deg, #3b3b42, #1a1a1d 46%, #101012); }
   .pl--growth { background: radial-gradient(90% 46% at 100% 0%, rgba(255, 104, 0, .42), rgba(255, 104, 0, .1) 52%, transparent 78%), linear-gradient(168deg, #3b3b42, #18181b 46%, #0e0e10); }
-  .pl__act { margin-top: auto; padding-top: 18px; }
-  .pl--growth .pl__act { margin-top: auto; align-self: stretch; }
+  .pl__act { margin-top: 0; padding-top: 18px; }
+  .pl--growth .pl__act { margin-top: 0; align-self: stretch; }
   .pl--growth .pl__model { font-size: 31px; line-height: 1.08; }
   .pl--growth .pl__text { font-size: 16px; }
   .pl__brand, .pl--growth .pl__brand { margin-top: 44px; }

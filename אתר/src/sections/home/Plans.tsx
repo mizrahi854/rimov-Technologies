@@ -115,7 +115,15 @@ export function Plans({ initial = 'site' }: { initial?: ProjectType }) {
     if (!swipe) return
     const slots = [...ul.children] as HTMLElement[], cards = slots.map((s) => s.firstElementChild as HTMLElement)
     const still = prefersReducedMotion()
-    let raf = 0
+    let raf = 0, height = 0
+    // the deck is as tall as the plan in the middle, so no card carries the empty space of a taller neighbour
+    const fit = (slot: HTMLElement) => {
+      const pad = getComputedStyle(ul), h = slot.offsetHeight + parseFloat(pad.paddingTop) + parseFloat(pad.paddingBottom)
+      if (h === height) return
+      height = h
+      ul.style.height = `${h}px`
+      queueRefresh()
+    }
     const paint = () => {
       raf = 0
       const r = ul.getBoundingClientRect(), mid = r.left + r.width / 2
@@ -131,15 +139,18 @@ export function Plans({ initial = 'site' }: { initial?: ProjectType }) {
         cards[i].style.opacity = (1 - a * 0.4).toFixed(3)
       })
       setActive(PLAN_KEYS[best])
+      fit(slots[best])
     }
     const run = () => { if (!raf) raf = requestAnimationFrame(paint) }
     paint()
     ul.addEventListener('scroll', run, { passive: true })
     const ro = new ResizeObserver(run)
     ro.observe(ul)
+    slots.forEach((s) => ro.observe(s))
     return () => {
       cancelAnimationFrame(raf); ro.disconnect(); ul.removeEventListener('scroll', run)
       cards.forEach((c) => { c.style.transform = c.style.opacity = '' })
+      ul.style.height = ''
     }
   }, [swipe])
   const goTo = (k: number) => {

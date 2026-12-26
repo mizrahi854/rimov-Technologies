@@ -15,6 +15,7 @@ export function ExpensesView({ data }: { data: Expenses }) {
   const { run, pending } = useAction();
   const [edit, setEdit] = useState<Expense | 'new' | null>(null);
   const [connect, setConnect] = useState(false);
+  const [removing, setRemoving] = useState<string | null>(null);
   const waiting = data.items.filter((x) => x.status === 'pending');
   const approved = data.items.filter((x) => x.status === 'approved');
   const year = new Date().getFullYear();
@@ -31,7 +32,7 @@ export function ExpensesView({ data }: { data: Expenses }) {
         {x.status === 'pending' ? <>
           <Button size="sm" variant="line" disabled={pending} onClick={() => (x.amountAgorot ? run(() => saveExpense(x.id, { status: 'approved' }), { ok: 'נוסף להוצאות' }) : setEdit(x))}><Check aria-hidden />אישור</Button>
           <Button size="sm" variant="ghost" disabled={pending} onClick={() => run(() => saveExpense(x.id, { status: 'ignored' }), { ok: 'הוסר' })}><X aria-hidden />לא חשבונית</Button>
-        </> : null}
+        </> : <Button size="sm" variant="ghost" disabled={pending} onBlur={() => setRemoving(null)} onClick={() => (removing === x.id ? run(() => saveExpense(x.id, { status: 'ignored' }), { ok: 'הוסר' }) : setRemoving(x.id))}><X aria-hidden />{removing === x.id ? 'להסיר?' : 'הסרה'}</Button>}
       </div></td>
     </tr>
   );
