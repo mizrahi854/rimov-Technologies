@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import type { BriefQuestion, CrmLead, ProjectKit, Automation } from '@/lib/crm/flow';
+import type { Prospect, ProspectInput, ProspectStatus } from '@/lib/crm/outreach';
 import type { ProjectDetail } from '@/lib/crm/types';
 import type { Lead, LeadStatus, LeadTemp } from '@/lib/site/types';
 import { DbError, rpc } from '@/server/session';
@@ -86,4 +87,27 @@ export async function setAutomation(key: string, enabled: boolean, days: number)
     if (!/^[a-z_]{3,40}$/.test(key) || !Number.isInteger(days) || days < 0 || days > 90) throw new DbError('invalid');
     return rpc<Automation[]>('crm_automation_set', { p_key: key, p_enabled: !!enabled, p_days: days });
   });
+}
+
+// ─── שיווק ───
+
+const LIMIT: Record<keyof ProspectInput, number> = { name: 120, phone: 40, kind: 10, category: 80, city: 80, website: 400, issue: 200, note: 2000, message: 3000, reply: 2000 };
+export async function saveProspect(id: string | null, data: ProspectInput) {
+  return mutate(() => {
+    const clean = Object.fromEntries((Object.keys(LIMIT) as (keyof ProspectInput)[]).filter((k) => data[k] !== undefined).map((k) => [k, text(data[k] ?? '', LIMIT[k])]));
+    if ((id === null || 'name' in clean) && !clean.name?.trim()) throw new DbError('invalid');
+    return rpc<Prospect>('crm_prospect_save', { p_id: uuidOrNull(id), p_data: clean });
+  });
+}
+export async function setProspectStatus(id: string, status: ProspectStatus) {
+  return mutate(() => {
+    if (!['ready', 'call', 'sent', 'replied', 'no'].includes(status)) throw new DbError('invalid');
+    return rpc<Prospect>('crm_prospect_status', { p_id: uuid(id), p_status: status });
+  });
+}
+export async function prospectToLead(id: string) {
+  return mutate(() => rpc<Prospect>('crm_prospect_lead', { p_id: uuid(id) }));
+}
+export async function deleteProspect(id: string) {
+  return mutate(() => rpc<{ deleted: boolean }>('crm_prospect_delete', { p_id: uuid(id) }));
 }

@@ -1,5 +1,5 @@
 import {
-  BarChart3, FileSignature, FileText, Folder, FolderKanban, FolderPlus, Globe, Images, Inbox, KeyRound, Layers, LayoutTemplate, Link2, ListChecks,
+  BarChart3, FileSignature, FileText, Folder, FolderKanban, FolderPlus, Globe, Images, Inbox, KeyRound, Layers, LayoutTemplate, Link2, ListChecks, Megaphone,
   MessageCircleQuestion, MessageSquareQuote, MonitorPlay, MonitorSmartphone, PanelsTopLeft, PencilRuler, Phone, Settings, ShieldCheck, Sun, Users, Wallet, Zap,
 } from 'lucide-react';
 import { can, type SiteRole } from '@/lib/site/types';
@@ -25,7 +25,10 @@ const all = () => true;
  */
 export const CRM: NavArea[] = [
   { id: 'today', label: 'היום', Icon: Sun, items: [{ href: '/crm', label: 'היום', Icon: Sun, exact: true, allow: 'owner' }] },
-  { id: 'leads', label: 'לידים', Icon: Inbox, items: [{ href: '/crm/leads', label: 'לידים', Icon: Inbox, allow: 'owner', count: 'newLeads' }] },
+  { id: 'leads', label: 'לידים', Icon: Inbox, items: [
+    { href: '/crm/leads', label: 'לידים', Icon: Inbox, allow: 'owner', count: 'newLeads' },
+    { href: '/crm/outreach', label: 'שיווק בוואטסאפ', Icon: Megaphone, allow: 'owner' },
+  ] },
   { id: 'clients', label: 'לקוחות', Icon: Users, items: [
     { href: '/crm/clients', label: 'לקוחות', Icon: Users, allow: 'owner' },
     { href: '/crm/sites', label: 'האתרים שלהם', Icon: Globe, allow: 'owner' },
