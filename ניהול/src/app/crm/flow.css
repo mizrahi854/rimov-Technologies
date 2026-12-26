@@ -199,6 +199,13 @@
 .qe__state { color: var(--c-muted); }
 .qe__two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .qe__form { padding: 26px; border-radius: 28px; background: #fff; }
+.qe__pack { display: grid; gap: 10px; padding: 16px; border-radius: 16px; border: 1px solid var(--c-line-2); }
+.qe__pack h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0; font: 600 18px var(--f-display); }
+.qe__pack h3 small { font: 500 14px var(--f-body); color: var(--c-muted); }
+.qe__pack summary { min-height: 44px; display: list-item; align-content: center; cursor: pointer; font-weight: 600; }
+.qe__form .cc { display: flex; align-items: center; gap: 10px; min-height: 46px; }
+.qe__sum { font-size: 18px; }
+.qs-list .lrow2__main { text-decoration: none; }
 .qe__side { position: sticky; top: 16px; display: grid; gap: 12px; max-height: calc(100dvh - 96px); grid-template-rows: auto minmax(0, 1fr); }
 .qe__go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .qe__go > p { flex: 1 1 100%; padding: 14px 20px; border-radius: 20px; background: #fdedec; }

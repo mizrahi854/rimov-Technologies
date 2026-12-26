@@ -3,6 +3,12 @@
 .agd.qs .agd__meta { white-space: nowrap; }
 @media (max-width: 480px) { .agd.qs .agd__logo { width: 116px; } .agd.qs .agd__meta { gap: 14px; } }
 .agd.qs .qs__note { white-space: pre-wrap; }
+.agd .qs__t2 { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+.agd .qs__t2 :is(th, td) { padding: 9px 12px; border: 1px solid var(--agd-line); text-align: start; vertical-align: top; }
+.agd .qs__t2 th { background: #ececec; font-size: 14px; font-weight: 800; border-bottom-color: var(--agd-ink); }
+.agd .qs__t2 :is(th, td):first-child { width: 3.2em; text-align: center; color: var(--agd-soft); font-variant-numeric: tabular-nums; }
+.agd .qs__t2 th:first-child { color: var(--agd-ink); }
+.agd .qs__t2 tr { break-inside: avoid; }
 .qs-acts { display: flex; flex-wrap: wrap; gap: 10px; }
 .qs-acts > * { flex: 1 1 220px; }
 .qs-own { margin: 0; padding: 12px 16px; border-radius: 12px; background: #fff; font-size: 15px; }
@@ -22,4 +28,6 @@
   .agd.qs .agd__table { font-size: 13px; }
   .agd.qs .agd__table :is(th, td) { padding: 9px 12px; }
   .agd.qs .agd__foot { margin-top: 20px; }
+  .agd.qs .qs__t2 { font-size: 12.5px; } .agd.qs .qs__t2 :is(th, td) { padding: 5px 10px; }
+  .agd.qs .agd__services { break-inside: auto; }
 }

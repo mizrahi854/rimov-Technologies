@@ -62,6 +62,7 @@ function Card({ p, type, active, swipe, onActive }: { p: Plan; type: ProjectType
             <span className="pl__model">{p.model}</span>
           </h3>
           <p className="pl__text">{p.text}</p>
+          <p className="pl__gift"><b>מתנה</b>סרטון תדמית לעסק</p>
         </div>
         <div className="pl__list">
           <p className="pl__for">מה כלול ב{type === 'site' ? 'אתר' : 'מערכת'}</p>

@@ -28,6 +28,7 @@ export const CRM: NavArea[] = [
   { id: 'today', label: 'היום', Icon: Sun, items: [{ href: '/crm', label: 'היום', Icon: Sun, exact: true, allow: 'owner' }] },
   { id: 'leads', label: 'לידים', Icon: Inbox, items: [
     { href: '/crm/leads', label: 'לידים', Icon: Inbox, allow: 'owner', count: 'newLeads' },
+    { href: '/crm/quotes', label: 'הצעות מחיר', Icon: FileText, allow: 'owner' },
   ] },
   { id: 'clients', label: 'לקוחות', Icon: Users, items: [
     { href: '/crm/clients', label: 'לקוחות', Icon: Users, allow: 'owner' },

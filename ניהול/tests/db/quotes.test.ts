@@ -40,3 +40,11 @@ it('goes from a draft to a sent quote that the customer opened', async () => {
   await rpc(OWNER, 'crm_leads_delete', { p_ids: [lead] });
   expect(await rpc(ANON, 'crm_quote_public_get', { p_token: draft.token })).toBeNull();
 });
+
+it('sends a quote that has only a monthly plan', async () => {
+  const lead = (await rpc(OWNER, 'site_lead_create', { p_data: { phone: '0541234999', businessName: 'ב' } })).id;
+  const pack = { key: 'flex', type: 'site', price: 40000, monthly: true };
+  await rpc(OWNER, 'crm_quote_save', { p_lead: lead, p_data: { title: 'אתר', price: null, packs: [pack] }, p_new: true });
+  await rpc(OWNER, 'crm_quote_send', { p_lead: lead, p_sent: true });
+  expect((await rpc(OWNER, 'site_lead_get', { p_id: lead })).events.some((e: { body: { text?: string } }) => e.body.text === 'נשלחה הצעת מחיר: ₪400 בחודש')).toBe(true);
+});

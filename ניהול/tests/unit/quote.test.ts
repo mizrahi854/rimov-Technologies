@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { cleanQuote, draftQuote, guessKind, quoteMessage, switchKind, type QuoteData, type QuoteSource } from '@/lib/crm/quote';
+import { cleanQuote, draftQuote, guessKind, quoteMessage, switchKind, togglePack, totals, type PlanSource, type QuoteData, type QuoteSource } from '@/lib/crm/quote';
 
 const src = (message: string, issue = ''): QuoteSource => ({ lead: { message, businessName: 'מדפים', contactName: null, sourceDetail: 'שיווק בוואטסאפ', needs: [] }, prospect: { issue, reply: null, note: 'סודי' }, quote: null }) as unknown as QuoteSource;
 
@@ -20,4 +20,17 @@ it('keeps only valid values', () => {
   const d = cleanQuote({ ...draftQuote(src('')), items: [' א ', '', 'ב'], price: -5, monthly: 1.5, validDays: 0, kind: 'x' } as unknown as QuoteData);
   expect(d).toMatchObject({ items: ['א', 'ב'], price: null, monthly: null, validDays: 30, kind: 'site' });
   expect(quoteMessage(d, 'https://a/b')).toContain('https://a/b');
+});
+
+const plan = (key: string): PlanSource => ({ key, name: key.toUpperCase(), model: '', site: ['א', 'ב'], system: ['ג'] });
+it('builds a quote from several plans, sums once and monthly apart, and returns to the kind when the last is removed', () => {
+  let d = togglePack(draftQuote(src('')), plan('project'), 'site');
+  d = togglePack(d, plan('partner'), 'system');
+  expect(d).toMatchObject({ items: [], gift: true, packs: [{ items: ['א', 'ב'], monthly: false }, { items: ['ג'], monthly: true }] });
+  const full = cleanQuote({ ...d, monthly: 100, packs: [{ ...d.packs![0]!, price: 5000 }, { ...d.packs![1]!, price: 300 }] });
+  expect(full.price).toBe(5000);
+  expect(totals(full)).toEqual({ once: 5000, monthly: 400 });
+  const none = togglePack(togglePack(full, plan('project'), 'site'), plan('partner'), 'system');
+  expect(none.packs).toBeUndefined();
+  expect(none.items.length).toBeGreaterThan(0);
 });
