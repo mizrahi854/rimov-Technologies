@@ -2,7 +2,7 @@
 export const gmailScript = (url: string, token: string) => `// RIMOV: שולח חשבוניות מה-Gmail שלי לאזור ההוצאות ב-CRM. בוחרים את setup ולוחצים "הפעלה" פעם אחת.
 const URL_ = '${url}';
 const TOKEN = '${token}';
-const SEARCH = 'has:attachment newer_than:60d -in:sent -in:spam -in:trash {חשבונית קבלה invoice receipt}';
+const SEARCH = 'has:attachment newer_than:365d -in:sent -in:spam -in:trash {חשבונית קבלה invoice receipt}';
 const TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
 
 function setup() {

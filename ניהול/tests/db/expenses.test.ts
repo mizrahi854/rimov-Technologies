@@ -39,3 +39,9 @@ it('keeps everyone else out', async () => {
   expect(await code(rpc(OTHER, 'crm_expense_token_set', { p_token: TOKEN }))).toBe('42501');
   expect(await code(rpc({ role: 'anon' }, 'crm_expenses'))).not.toBe('ok');
 });
+
+it('adds an expense by hand, already approved, for the owner only', async () => {
+  const data = { vendor: 'ידני', issuedOn: '2026-12-02', amountAgorot: 6900, currency: 'ILS' };
+  expect(await rpc(OWNER, 'crm_expense_add', { p_data: data })).toMatchObject({ vendor: 'ידני', status: 'approved', hasFile: false });
+  expect(await code(rpc(OTHER, 'crm_expense_add', { p_data: data }))).toBe('42501');
+});

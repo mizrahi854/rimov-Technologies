@@ -1,19 +1,19 @@
 'use client';
 
-import { Check, Copy, FileText, Mail, Pencil, X } from 'lucide-react';
+import { Check, Copy, FileText, Mail, Pencil, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { BASE_PATH } from '@/config/base-path';
 import { dateShort, parseIls } from '@/lib/crm/format';
 import { gmailScript } from '@/lib/crm/gmail-script';
 import type { Expense, Expenses } from '@/lib/crm/types';
-import { connectExpenses, saveExpense } from '../../actions';
+import { addExpense, connectExpenses, saveExpense } from '../../actions';
 import { Button, Dialog, Empty, Field, Input, Select, useAction } from '../../_components/ui';
 
 const money = (agorot: number, currency: string) => new Intl.NumberFormat('he-IL', { style: 'currency', currency, maximumFractionDigits: 2 }).format(agorot / 100);
 
 export function ExpensesView({ data }: { data: Expenses }) {
   const { run, pending } = useAction();
-  const [edit, setEdit] = useState<Expense | null>(null);
+  const [edit, setEdit] = useState<Expense | 'new' | null>(null);
   const [connect, setConnect] = useState(false);
   const waiting = data.items.filter((x) => x.status === 'pending');
   const approved = data.items.filter((x) => x.status === 'approved');
@@ -46,32 +46,34 @@ export function ExpensesView({ data }: { data: Expenses }) {
     <div className="stack">
       <div className="between">
         <p className="small muted">{data.lastSyncAt ? `Gmail מחובר · נמשך לאחרונה ב־${dateShort(data.lastSyncAt)}` : data.connectedAt ? 'החיבור נוצר, עוד לא הגיעה משיכה' : 'Gmail עוד לא מחובר'}{shekels ? ` · אושרו השנה ${money(shekels, 'ILS')}` : ''}</p>
-        <Button variant={data.lastSyncAt ? 'line' : 'primary'} onClick={() => setConnect(true)}><Mail aria-hidden />{data.connectedAt ? 'חיבור מחדש' : 'חיבור Gmail'}</Button>
+        <div className="row"><Button variant="line" onClick={() => setEdit('new')}><Plus aria-hidden />הוצאה ידנית</Button>
+        <Button variant={data.lastSyncAt ? 'line' : 'primary'} onClick={() => setConnect(true)}><Mail aria-hidden />{data.connectedAt ? 'חיבור מחדש' : 'חיבור Gmail'}</Button></div>
       </div>
       {waiting.length ? <section className="card" aria-label="ממתינות לאישור"><h2 className="h3" style={{ padding: '14px 16px 0' }}>ממתינות לאישור · {waiting.length}</h2>{table(waiting)}</section> : null}
       <section className="card" aria-label="הוצאות שאושרו">
         {approved.length ? table(approved) : <Empty center title="אין עדיין הוצאות">חשבוניות שמגיעות למייל יופיעו כאן לאישור.</Empty>}
       </section>
-      {edit ? <EditDialog expense={edit} onClose={() => setEdit(null)} /> : null}
+      {edit ? <EditDialog expense={edit === 'new' ? null : edit} onClose={() => setEdit(null)} /> : null}
       {connect ? <ConnectDialog connected={!!data.connectedAt} onClose={() => setConnect(false)} /> : null}
     </div>
   );
 }
 
-function EditDialog({ expense: x, onClose }: { expense: Expense; onClose: () => void }) {
+function EditDialog({ expense: x, onClose }: { expense: Expense | null; onClose: () => void }) {
   const { run, pending, error } = useAction();
-  const [vendor, setVendor] = useState(x.vendor);
-  const [date, setDate] = useState(x.issuedOn);
-  const [amount, setAmount] = useState(x.amountAgorot ? String(x.amountAgorot / 100) : '');
-  const [currency, setCurrency] = useState<string>(x.currency);
+  const [vendor, setVendor] = useState(x?.vendor ?? '');
+  const [date, setDate] = useState(x?.issuedOn ?? new Date().toISOString().slice(0, 10));
+  const [amount, setAmount] = useState(x?.amountAgorot ? String(x.amountAgorot / 100) : '');
+  const [currency, setCurrency] = useState<string>(x?.currency ?? 'ILS');
   const agorot = parseIls(amount);
-  const save = () => run(() => saveExpense(x.id, { vendor, issuedOn: date, amountAgorot: agorot, currency, status: 'approved' }), { ok: 'נשמר בהוצאות', onOk: onClose });
+  const data = { vendor, issuedOn: date, amountAgorot: agorot, currency };
+  const save = () => run(() => (x ? saveExpense(x.id, { ...data, status: 'approved' }) : addExpense(data)), { ok: 'נשמר בהוצאות', onOk: onClose });
   return (
-    <Dialog open onClose={onClose} title="פרטי ההוצאה" footer={<Button variant="primary" busy={pending} disabled={!vendor.trim() || !date || !agorot} onClick={save}>שמירה ואישור</Button>}>
+    <Dialog open onClose={onClose} title={x ? 'פרטי ההוצאה' : 'הוצאה ידנית'} footer={<Button variant="primary" busy={pending} disabled={!vendor.trim() || !date || !agorot} onClick={save}>שמירה ואישור</Button>}>
       <div className="stack">
         <Field label="ספק">{(a) => <Input {...a} value={vendor} onChange={(e) => setVendor(e.target.value)} maxLength={160} />}</Field>
         <Field label="תאריך">{(a) => <Input {...a} type="date" value={date} onChange={(e) => setDate(e.target.value)} />}</Field>
-        <Field label="סכום" hint="כדאי לבדוק מול הקובץ">{(a) => <Input {...a} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />}</Field>
+        <Field label="סכום" hint={x?.hasFile ? 'כדאי לבדוק מול הקובץ' : undefined}>{(a) => <Input {...a} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />}</Field>
         <Field label="מטבע">{(a) => <Select {...a} value={currency} onChange={(e) => setCurrency(e.target.value)}><option value="ILS">שקל</option><option value="USD">דולר</option><option value="EUR">אירו</option></Select>}</Field>
         {error ? <p className="small" role="alert">{error}</p> : null}
       </div>
