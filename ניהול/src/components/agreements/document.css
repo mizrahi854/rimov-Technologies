@@ -30,7 +30,10 @@
   box-shadow: 0 1px 2px rgba(15, 20, 35, 0.06), 0 8px 24px -8px rgba(15, 20, 35, 0.12), 0 28px 60px -24px rgba(15, 20, 35, 0.14);
 }
 .agd *, .agd *::before, .agd *::after { box-sizing: border-box; }
-.agd p, .agd h1, .agd h2, .agd dl, .agd dd, .agd dt, .agd ol, .agd li, .agd figure { margin: 0; padding: 0; }
+/* :where keeps this reset weaker than the spacing below. */
+.agd :where(p, h1, h2, dl, dd, dt, ol, li, figure) { margin: 0; padding: 0; }
+/* The CRM styles its own headings; the document keeps its own everywhere. */
+.agd .agd__title h1, .agd .agd__sec > h2 { font-family: inherit; font-weight: 800 !important; }
 @media (min-width: 640px) { .agd { padding: 56px 56px 48px; border-radius: 4px; } }
 
 /* ── Header ── */
@@ -111,11 +114,11 @@
 @media (max-width: 560px) {
   .agd__table, .agd__table tbody, .agd__table tfoot, .agd__table tr, .agd__table th, .agd__table td { display: block; width: 100%; }
   .agd__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .agd__table tbody tr { padding: 14px 0; border-bottom: 1px solid var(--agd-hair); }
+  .agd__table tbody tr { padding: 14px 12px 8px; border-bottom: 1px solid var(--agd-hair); }
   .agd__table tbody th, .agd__table tbody td { padding: 0 0 6px; border: 0; white-space: normal; }
   .agd__table tbody th { font-size: 16px; }
   .agd__table tbody td::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 600; color: var(--agd-soft); }
-  .agd__table tfoot tr { display: flex; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1.5px solid var(--agd-ink); }
+  .agd__table tfoot tr { display: flex; justify-content: space-between; gap: 12px; padding: 14px 12px; border-top: 1.5px solid var(--agd-ink); background: #f6f6f6; }
   .agd__table tfoot th, .agd__table tfoot td { width: auto; padding: 0; border: 0; }
   .agd__table tfoot td::before { content: none; }
 }

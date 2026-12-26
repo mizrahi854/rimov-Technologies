@@ -83,7 +83,7 @@ export function QuoteEditor({ lead, quote, now }: { lead: Lead; quote: Quote; no
             ) : <p>ההצעה מוכנה. נשאר לכתוב מחיר, ואז אפשר לשלוח.</p>}
             {error ? <p className="cf__err" role="alert">{error}</p> : null}
           </div>
-          <div className="qe__paper" aria-label="כך הלקוח יראה את ההצעה"><QuoteSheet d={d} at={quote.sentAt ?? now} as="h2" /></div>
+          <div className="qe__paper" aria-label="כך הלקוח יראה את ההצעה"><QuoteSheet d={d} at={quote.sentAt ?? now} id={quote.token} /></div>
         </aside>
       </div>
     </div>

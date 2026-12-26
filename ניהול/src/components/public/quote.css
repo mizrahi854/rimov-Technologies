@@ -1,35 +1,25 @@
-/* The price quote: one sheet, for the customer's phone, for print and as the preview in the CRM. */
-.qs { display: grid; gap: clamp(26px, 6vw, 40px); color: #101010; font: 400 18px/1.5 var(--f-he), sans-serif; }
-.qs :is(h1, h2, h3, p, ul, dl, dd) { margin: 0; padding: 0; }
-.qs header > p:first-child { display: flex; flex-wrap: wrap; gap: 4px 6px; color: #5f5f5b; }
-.qs header > p:first-child b { color: #101010; font-weight: 600; }
-.qs header > p:first-child span { margin-inline-start: auto; }
-.qs .qs__t { margin-top: 18px; font: 600 clamp(38px, 9vw, 64px)/1.02 var(--f-rubik, var(--f-display)), var(--f-he), sans-serif; letter-spacing: -0.03em; text-wrap: balance; overflow-wrap: anywhere; }
-.qs .qs__intro { margin-top: 16px; font-size: 20px; white-space: pre-wrap; max-width: 46ch; }
-.qs h3 { font: 600 22px/1.2 var(--f-rubik, var(--f-display)), var(--f-he), sans-serif; margin-bottom: 8px; }
-.qs ul { list-style: none; }
-.qs li { padding: 13px 0; border-bottom: 1px solid #dedcd5; }
-.qs__price { display: grid; gap: 4px; padding: clamp(22px, 5vw, 32px); border-radius: 22px; background: #101010; color: #fff; }
-.qs__price span { font-size: 18px; }
-.qs__price b { font: 600 clamp(48px, 13vw, 84px)/1 var(--f-rubik, var(--f-display)), var(--f-he), sans-serif; letter-spacing: -0.04em; justify-self: start; }
-.qs__price small { margin-top: 8px; font-size: 17px; }
-.qs dl > div { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 14px; padding: 13px 0; border-bottom: 1px solid #dedcd5; }
-.qs dt { color: #5f5f5b; }
-.qs dd { white-space: pre-wrap; overflow-wrap: anywhere; }
-.qs .qs__note { white-space: pre-wrap; }
-.qs-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 36px; }
-.qs-acts > * { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; padding-inline: 28px; border: 1px solid #dedcd5; border-radius: 14px; background: #fff; color: #101010; font: 600 19px var(--f-rubik), var(--f-he), sans-serif; text-decoration: none; cursor: pointer; }
-.qs-acts > button { flex: 1 1 200px; }
-.qs-acts > a { flex: 1 1 260px; border-color: #ff6800; background: #ff6800; }
-.qs-acts > :focus-visible { outline: 3px solid #101010; outline-offset: 3px; }
-.qs-own { margin-bottom: 24px; padding: 12px 16px; border-radius: 12px; background: #fff; }
+/* The price quote. The paper itself is the agreement's (components/agreements/document.css); here is only what a quote adds. */
+.agd.qs .agd__table tbody th { white-space: normal; }
+.agd.qs .agd__meta { white-space: nowrap; }
+@media (max-width: 480px) { .agd.qs .agd__logo { width: 116px; } .agd.qs .agd__meta { gap: 14px; } }
+.agd.qs .qs__note { white-space: pre-wrap; }
+.qs-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.qs-acts > * { flex: 1 1 220px; }
+.qs-own { margin: 0; padding: 12px 16px; border-radius: 12px; background: #fff; font-size: 15px; }
 @media print {
-  @page { margin: 16mm; }
-  body:has(.qs), .pb:has(.qs) { background: #fff; min-height: 0; }
-  .qs-acts, .qs-own { display: none; }
-  .pb__top:has(+ .pb__in .qs) { padding: 0 0 18px; }
-  .pb__in:has(.qs) { width: 100%; padding: 0; }
-  .qs { gap: 22px; font-size: 14px; }
-  .qs .qs__t { font-size: 40px; } .qs .qs__intro { font-size: 16px; } .qs :is(li, dl > div) { padding: 7px 0; break-inside: avoid; }
-  .qs__price { break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; } .qs__price b { font-size: 48px; }
+  @page { size: A4; margin: 16mm 18mm; }
+  body:has(.qs), .agp:has(.qs) { background: #fff; min-height: 0; padding: 0; }
+  .agp:has(.qs) .agbar, .qs-acts, .qs-own { display: none; }
+  .agp:has(.qs) .agmain { max-width: none; padding: 0; }
+  .agd.qs { max-width: none; padding: 0; box-shadow: none; border-radius: 0; font-size: 13.5px; line-height: 1.7; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .agd.qs .agd__logo { width: 150px; }
+  .agd.qs .agd__title h1 { font-size: 38px; }
+  .agd.qs .agd__title { margin-top: 20px; }
+  .agd.qs .agd__sec { margin-top: 22px; }
+  .agd.qs .agd__sec > h2 { margin-bottom: 8px; }
+  .agd.qs .agd__parties > div { grid-template-columns: 9.5em 1fr; gap: 16px; padding: 5px 0; }
+  .agd.qs .agd__clauses { grid-template-columns: 1fr 1fr; gap: 6px 24px; }
+  .agd.qs .agd__table { font-size: 13px; }
+  .agd.qs .agd__table :is(th, td) { padding: 9px 12px; }
+  .agd.qs .agd__foot { margin-top: 20px; }
 }

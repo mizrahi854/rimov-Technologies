@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
-import { LinkGone, PublicFrame } from '@/components/public/PublicFrame';
-import { QuoteActions } from '@/components/public/QuoteActions';
+import '@/components/agreements/agreements.css';
+import { Wordmark } from '@/components/Wordmark';
+import { LinkGone } from '@/components/public/PublicFrame';
+import { QuoteActions, QuotePrint } from '@/components/public/QuoteActions';
 import { QuoteSheet } from '@/components/public/QuoteSheet';
 import type { QuoteData } from '@/lib/crm/quote';
 import { anonRpc, getUser } from '@/server/session';
@@ -16,10 +18,16 @@ export default async function QuotePage({ params }: { params: Promise<{ token: s
   ]);
   if (!q) return <LinkGone />;
   return (
-    <PublicFrame>
-      {me ? <p className="qs-own">כך הלקוח רואה את ההצעה. הצפייה שלך לא נספרת.</p> : null}
-      <QuoteSheet d={q.data} at={q.at} />
-      <QuoteActions token={token} title={q.data.title} count={!me} />
-    </PublicFrame>
+    <div className="agp">
+      <div className="agbar"><div className="agbar__in">
+        <div className="agbar__start"><Wordmark className="agbar__logo" title="RIMOV" /></div>
+        <div className="agbar__end"><span className="agchip">הצעת מחיר</span><QuotePrint small /></div>
+      </div></div>
+      <main className="agmain">
+        {me ? <p className="qs-own">כך הלקוח רואה את ההצעה. הצפייה שלך לא נספרת.</p> : null}
+        <QuoteSheet d={q.data} at={q.at} id={token} />
+        <QuoteActions token={token} title={q.data.title} count={!me} />
+      </main>
+    </div>
   );
 }
