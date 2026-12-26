@@ -155,3 +155,39 @@
 .crm .cprojects > .cb { min-height: 100%; border-radius: 22px; justify-content: center; }
 @media (max-width: 767px) { .pipe--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .crm .cprojects > .cb { min-height: 56px; } }
 .road__wait { background: none; border: 0; font: inherit; min-height: 44px; margin-inline-start: 10px; cursor: pointer; }
+
+/* Leads: status on the row, marking many, deleting */
+.fl-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+:root:has(.rs) .crm .lstat.ci { width: 158px; min-height: 46px; height: 46px; padding-block: 0; font-size: 16px; }
+.lpick { display: flex; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; cursor: pointer; }
+.lpick input { width: 22px; height: 22px; margin: 0; accent-color: var(--c-ink); cursor: pointer; }
+.lrow2 > .lpick { margin-inline: 8px -14px; }
+.lpick--all { justify-content: flex-start; gap: 12px; padding-inline: 21px; font-size: 16px; }
+.lrow2[data-marked='true'] { background: #fdedec; }
+.lbulk { position: sticky; bottom: 20px; z-index: 20; display: flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%; margin: 24px auto 0; padding: 10px; padding-inline-start: 24px; border-radius: 999px; background: #282528; color: #fff; }
+.lbulk b { font: 400 18px var(--f-display); margin-inline-end: 14px; }
+:root:has(.rs) .crm .lbulk .ci { width: 170px; min-height: 48px; height: 48px; padding-block: 0; background-color: #fff; color: #282528; }
+:root:has(.rs) .crm .lbulk .cb { background: #fff; }
+.ld__mk { display: grid; gap: 14px; justify-items: start; }
+.ld__mk dl { display: grid; gap: 0; width: 100%; margin: 0; }
+.ld__mk dl > div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--c-line); }
+.ld__mk dt { color: var(--c-muted); }
+.ld__mk dd { margin: 0; overflow-wrap: anywhere; }
+.ld__mk dd a { display: inline-flex; align-items: center; gap: 6px; text-decoration: underline; text-underline-offset: 3px; color: inherit; }
+.ld__out, .ld__in { max-width: 92%; margin: 0; padding: 13px 16px; font-size: 17px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ld__out { border-radius: 18px 4px 18px 18px; background: #d9fdd3; color: #1d2b21; }
+.ld__out small { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: #4d6b57; font-size: 14px; }
+.ld__in { justify-self: end; border-radius: 4px 18px 18px 18px; background: #f0edf1; }
+.ld__trash { display: inline-flex; align-items: center; gap: 8px; justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--c-err); font: 400 16px var(--f-body); cursor: pointer; }
+.ld__del { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ld__del p { width: 100%; margin: 0; }
+@media (max-width: 767px) {
+  .lrow2:has(.lstat) { flex-wrap: wrap; padding-block-end: 12px; row-gap: 0; }
+  .lrow2:has(.lstat) .lrow2__main { flex: 1 1 calc(100% - 60px); }
+  .lrow2:has(.lstat) .lrow2__go { width: 100%; padding-inline-start: 16px; }
+  :root:has(.rs) .crm .lstat.ci { flex: 1; width: auto; }
+  .lbulk { bottom: 104px; width: 100%; padding-inline-start: 18px; gap: 6px; }
+  :root:has(.rs) .crm .lbulk .cb { padding-inline: 16px; }
+  .lbulk b { flex: 1; margin: 0; font-size: 16px; }
+  :root:has(.rs) .crm .lbulk .ci { width: 150px; }
+}

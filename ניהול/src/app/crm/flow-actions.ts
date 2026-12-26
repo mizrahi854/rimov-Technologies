@@ -9,7 +9,7 @@ import { DbError, getUser, rpc } from '@/server/session';
 import { peekSite } from '@/server/site-peek';
 import { int, mutate, run, text, uuid, uuidOrNull } from './_lib/run';
 
-export interface NavCounts { newLeads: number; latestLeadAt: string | null; today: number; portalPending: number; replies?: number }
+export interface NavCounts { newLeads: number; latestLeadAt: string | null; today: number; portalPending: number }
 
 export async function navCounts() {
   return run(() => rpc<NavCounts>('crm_nav_counts'));
@@ -22,11 +22,16 @@ const STATUS: LeadStatus[] = ['new', 'contacted', 'thinking', 'waiting', 'discov
 export async function listCrmLeads() {
   return run(() => rpc<CrmLead[]>('crm_leads'));
 }
-export async function setLeadStatus(id: string, status: LeadStatus) {
+/** One lead or many. Leads that became clients stay as they are (`kept`). */
+const ids = (list: string[]) => { if (!Array.isArray(list) || !list.length || list.length > 500) throw new DbError('invalid'); return list.map(uuid); };
+export async function setLeadsStatus(list: string[], status: LeadStatus) {
   return mutate(() => {
     if (!STATUS.includes(status) || status === 'won') throw new DbError('invalid');
-    return rpc<Lead>('site_lead_update', { p_id: uuid(id), p_patch: { status } });
+    return rpc<{ done: number; kept: number }>('crm_leads_status', { p_ids: ids(list), p_status: status });
   });
+}
+export async function deleteLeads(list: string[]) {
+  return mutate(() => rpc<{ done: number; kept: number }>('crm_leads_delete', { p_ids: ids(list) }));
 }
 export async function setLeadTemp(id: string, temp: LeadTemp | null) {
   return mutate(() => rpc<Lead>('site_lead_temp', { p_id: uuid(id), p_temp: temp ?? '' }));

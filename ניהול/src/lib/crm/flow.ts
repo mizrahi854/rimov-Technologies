@@ -1,3 +1,4 @@
+import type { Prospect } from '@/lib/crm/outreach';
 import type { Lead, LeadStatus, LeadTemp } from '@/lib/site/types';
 
 /** Lead → client → project kit → recommendation. Shared shapes and texts. */
@@ -6,6 +7,7 @@ export interface CrmLead extends Lead {
   clientId: string | null;
   /** The business in שיווק this lead came from. */
   prospectId?: string | null;
+  prospect?: Prospect | null;
   lastNote: { text: string | null; at: string; kind: 'note' | 'contact' } | null;
 }
 

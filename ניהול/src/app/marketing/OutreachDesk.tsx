@@ -119,13 +119,13 @@ function Composer({ p, onNext, onEdit, onGone }: { p: Prospect; onNext: () => vo
 
   const sent = async () => {
     setStage('flying');
-    const [r] = await Promise.all([run(() => setProspectStatus(p.id, 'sent'), { ok: `נשלח ל${p.name}` }), new Promise((d) => setTimeout(d, 460))]);
+    const [r] = await Promise.all([run(() => setProspectStatus(p.id, 'sent'), { ok: 'נשלח, ונכנס כליד ל־CRM' }), new Promise((d) => setTimeout(d, 460))]);
     if (r.ok) onNext(); else setStage('opened');
   };
-  /** Interested: the lead opens in the CRM in the same step. */
-  const answered = async (lead: boolean) => {
+  /** They are already a lead; an answer moves it to "in talks". */
+  const answered = async () => {
     if (reply.trim()) { const s = await run(() => saveProspect(p.id, { reply }), { refresh: false }); if (!s.ok) return; }
-    await (lead ? run(() => prospectToLead(p.id), { ok: 'נפתח ליד ב־CRM' }) : run(() => setProspectStatus(p.id, 'replied'), { ok: 'עבר ל״ענו״' }));
+    await run(() => setProspectStatus(p.id, 'replied'), { ok: 'עבר ל״בשיחות״ ב־CRM' });
   };
   const canSend = p.status === 'ready' || p.status === 'sent';
 
@@ -182,9 +182,9 @@ function Composer({ p, onNext, onEdit, onGone }: { p: Prospect; onNext: () => vo
       </div>
 
       {p.status === 'sent' && stage === 'write' ? (
-        <form className="or-reply" onSubmit={(e) => { e.preventDefault(); void answered(true); }}>
+        <form className="or-reply" onSubmit={(e) => { e.preventDefault(); void answered(); }}>
           <Input aria-label="מה הם ענו?" value={reply} onChange={(e) => setReply(e.target.value)} maxLength={2000} placeholder="ענו לך? מה כתבו?" />
-          <div><Button type="submit" busy={pending}>מעוניינים, לפתוח ליד</Button><Button disabled={pending} onClick={() => answered(false)}>רק ענו</Button></div>
+          <div><Button type="submit" busy={pending}>הם ענו לי</Button></div>
         </form>
       ) : null}
       {error ? <p className="cf__err" role="alert">{error}</p> : null}

@@ -13,7 +13,7 @@ export interface NavItem {
   allow: 'owner' | ((r: SiteRole) => boolean);
   /** Another address that belongs to this item. */
   also?: string;
-  count?: 'newLeads' | 'portalPending' | 'replies';
+  count?: 'newLeads' | 'portalPending';
 }
 export interface NavArea { id: string; label: string; Icon: typeof Sun; items: NavItem[]; /** sits next to the search, as an icon */ tool?: boolean }
 
@@ -49,7 +49,7 @@ export const CRM: NavArea[] = [
 ];
 
 export const MARKETING: NavArea[] = [
-  { id: 'list', label: 'עסקים', Icon: Megaphone, items: [{ href: '/marketing', label: 'עסקים', Icon: Megaphone, exact: true, allow: 'owner', count: 'replies' }] },
+  { id: 'list', label: 'עסקים', Icon: Megaphone, items: [{ href: '/marketing', label: 'עסקים', Icon: Megaphone, exact: true, allow: 'owner' }] },
   { id: 'results', label: 'תוצאות', Icon: BarChart3, items: [{ href: '/marketing/results', label: 'תוצאות', Icon: BarChart3, allow: 'owner' }] },
 ];
 

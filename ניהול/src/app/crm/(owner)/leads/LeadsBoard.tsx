@@ -1,17 +1,20 @@
 'use client';
 
-import { ArrowLeft, CalendarClock, ChevronDown, FolderPlus, MessageCircle, Phone, Plus, Search, UserRoundCheck } from 'lucide-react';
+import { ArrowLeft, CalendarClock, ChevronDown, FolderPlus, CheckCheck, ExternalLink, ListChecks, MessageCircle, Phone, Plus, Search, Trash2, UserRoundCheck, X } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { relDay, time, waLink } from '@/lib/crm/format';
 import { LEAD_GROUPS, leadName, TEMP, type CrmLead } from '@/lib/crm/flow';
 import { SOURCE_LABEL, type LeadStatus } from '@/lib/site/types';
-import { Button, Dialog, Empty, Field, Input, Textarea, useAction } from '../../_components/ui';
-import { addLead, closeLead, logLeadCall, setLeadNext, setLeadStatus, setLeadTemp } from '../../flow-actions';
+import { Button, Dialog, Empty, Field, Input, Ltr, Select, Textarea, useAction, useToast } from '../../_components/ui';
+import { addLead, closeLead, deleteLeads, logLeadCall, setLeadNext, setLeadsStatus, setLeadTemp } from '../../flow-actions';
 
 const CLOSED: LeadStatus[] = ['won', 'irrelevant'];
 const OPEN_GROUPS = LEAD_GROUPS.filter((g) => !CLOSED.includes(g.status));
+/** Everything a lead can be moved to by hand. "נסגרו" happens only by opening a client file. */
+const MOVES = LEAD_GROUPS.filter((g) => g.status !== 'won');
+const label = (s: LeadStatus) => LEAD_GROUPS.find((g) => g.status === s)?.label ?? '';
 
 export function LeadsBoard({ leads, openId, add }: { leads: CrmLead[]; openId: string | null; add: boolean }) {
   const [filter, setFilter] = useState<LeadStatus | 'all'>('all');
@@ -20,10 +23,13 @@ export function LeadsBoard({ leads, openId, add }: { leads: CrmLead[]; openId: s
   const [adding, setAdding] = useState(add);
   const [folded, setFolded] = useState<Record<string, boolean>>({ won: true, irrelevant: true });
   const [now] = useState(() => Date.now());
+  const [marks, setMarks] = useState<string[] | null>(null);
+  const marked = leads.filter((l) => marks?.includes(l.id)).map((l) => l.id);
+  const mark = (list: string[], on: boolean) => setMarks((m) => (on ? [...new Set([...(m ?? []), ...list])] : (m ?? []).filter((id) => !list.includes(id))));
 
   const found = useMemo(() => {
     const t = q.trim().toLowerCase();
-    return t ? leads.filter((l) => [l.contactName, l.businessName, l.phone, l.email, l.message].some((x) => x?.toLowerCase().includes(t))) : leads;
+    return t ? leads.filter((l) => [l.contactName, l.businessName, l.phone, l.email, l.message, l.industry, l.prospect?.city, l.prospect?.issue].some((x) => x?.toLowerCase().includes(t))) : leads;
   }, [leads, q]);
   const by = (s: LeadStatus) => found.filter((l) => l.status === s);
   const openCount = leads.filter((l) => !CLOSED.includes(l.status)).length;
@@ -34,7 +40,10 @@ export function LeadsBoard({ leads, openId, add }: { leads: CrmLead[]; openId: s
     <>
       <div className="fl-head">
         <h1>{openCount ? `${openCount} לידים פתוחים` : 'לידים'}</h1>
-        <Button variant="primary" onClick={() => setAdding(true)}><Plus aria-hidden />ליד חדש</Button>
+        <div className="fl-acts">
+          {leads.length > 1 ? <Button aria-pressed={!!marks} onClick={() => setMarks((m) => (m ? null : []))}>{marks ? <X aria-hidden /> : <ListChecks aria-hidden />}{marks ? 'סיום בחירה' : 'בחירת לידים'}</Button> : null}
+          <Button variant="primary" onClick={() => setAdding(true)}><Plus aria-hidden />ליד חדש</Button>
+        </div>
       </div>
 
       {/* The pipeline doubles as the filter */}
@@ -61,17 +70,21 @@ export function LeadsBoard({ leads, openId, add }: { leads: CrmLead[]; openId: s
         {groups.map((g) => {
           const rows = by(g.status);
           const shut = folded[g.status] && filter === 'all' && !q;
+          const free = rows.filter((l) => !l.clientId).map((l) => l.id);
+          const all = free.length > 0 && free.every((id) => marked.includes(id));
           return (
             <section key={g.status} className="lgroup" data-status={g.status}>
               <button type="button" className="lgroup__head" aria-expanded={!shut} onClick={() => setFolded((f) => ({ ...f, [g.status]: !f[g.status] }))}>
                 <h2>{g.label}</h2><b>{rows.length}</b><small>{g.hint}</small><ChevronDown size={18} aria-hidden />
               </button>
-              {!shut ? <ul>{rows.map((l, i) => <Row key={l.id} l={l} next={g.status === 'new' && i === 0} now={now} onOpen={() => setOpen(l.id)} />)}</ul> : null}
+              {marks && !shut && free.length ? <label className="lpick lpick--all"><input type="checkbox" checked={all} onChange={() => mark(free, !all)} />לבחור את כולם</label> : null}
+              {!shut ? <ul>{rows.map((l, i) => <Row key={l.id} l={l} marked={marks ? marked.includes(l.id) : null} onMark={(on) => mark([l.id], on)} next={g.status === 'new' && i === 0} now={now} onOpen={() => setOpen(l.id)} />)}</ul> : null}
             </section>
           );
         })}
       </div>
 
+      {marks ? <BulkBar ids={marked} onDone={() => setMarks(null)} /> : null}
       {lead ? <LeadDialog key={lead.id} l={lead} onClose={() => setOpen(null)} /> : null}
       {adding ? <AddDialog onClose={() => setAdding(false)} onDone={(id) => { setAdding(false); setOpen(id); }} /> : null}
     </>
@@ -83,12 +96,43 @@ function TempChip({ temp }: { temp?: string | null }) {
   return t ? <span className="temp" data-temp={t.id}>{t.label}</span> : null;
 }
 
-function Row({ l, now, next, onOpen }: { l: CrmLead; next: boolean; now: number; onOpen: () => void }) {
+const outcome = (n: number, kept: number, one: string, many: string) => `${n === 1 ? one : `${n} ${many}`}${kept ? `. ${kept} שכבר לקוחות נשארו` : ''}`;
+
+/** What happens to the marked leads: move them all, or delete them all after one more click. */
+function BulkBar({ ids, onDone }: { ids: string[]; onDone: () => void }) {
+  const { run, pending } = useAction();
+  const toast = useToast();
+  const [sure, setSure] = useState(false);
+  const n = ids.length;
+  return (
+    <div className="lbulk" role="region" aria-label="פעולות על הלידים שנבחרו">
+      <b aria-live="polite">{sure ? (n === 1 ? 'למחוק ליד אחד לתמיד?' : `למחוק ${n} לידים לתמיד?`) : n ? (n === 1 ? 'נבחר אחד' : `נבחרו ${n}`) : 'סמנו לידים'}</b>
+      {sure ? (
+        <>
+          <Button variant="danger" busy={pending} disabled={!n} onClick={async () => { const r = await run(() => deleteLeads(ids)); if (r.ok) { toast(outcome(r.data.done, r.data.kept, 'הליד נמחק', 'לידים נמחקו')); onDone(); } }}><Trash2 aria-hidden />כן, למחוק</Button>
+          <Button disabled={pending} onClick={() => setSure(false)}>ביטול</Button>
+        </>
+      ) : (
+        <>
+          <Select aria-label="להעביר את כולם לסטטוס" value="" disabled={!n || pending} onChange={async (e) => { const s = e.target.value as LeadStatus; const r = await run(() => setLeadsStatus(ids, s)); if (r.ok) { toast(outcome(r.data.done, r.data.kept, `הליד עבר ל״${label(s)}״`, `לידים עברו ל״${label(s)}״`)); onDone(); } }}>
+            <option value="" disabled>שינוי סטטוס</option>{MOVES.map((g) => <option key={g.status} value={g.status}>{g.label}</option>)}
+          </Select>
+          <Button variant="danger" disabled={!n || pending} onClick={() => setSure(true)}><Trash2 aria-hidden />מחיקה</Button>
+        </>
+      )}
+    </div>
+  );
+}
+
+function Row({ l, now, next, marked, onMark, onOpen }: { l: CrmLead; next: boolean; now: number; marked: boolean | null; onMark: (on: boolean) => void; onOpen: () => void }) {
+  const { run, pending } = useAction();
   const wa = waLink(l.phone);
   const late = !!l.nextActionAt && Date.parse(l.nextActionAt) < now && !CLOSED.includes(l.status);
-  const line = l.lastNote?.text || l.message;
+  const p = l.prospect;
+  const line = l.lastNote?.text || l.message || (p ? [p.category, p.city, p.issue].filter(Boolean).join(' · ') || (p.sentAt ? `נשלחה הודעה ${relDay(p.sentAt)}` : '') : '');
   return (
-    <li className="lrow2">
+    <li className="lrow2" data-marked={marked === true}>
+      {marked !== null ? <label className="lpick"><input type="checkbox" checked={marked} disabled={!!l.clientId} onChange={(e) => onMark(e.target.checked)} aria-label={`בחירת ${leadName(l)}`} /></label> : null}
       <button type="button" className="lrow2__main" onClick={onOpen}>
         <span className="lrow2__name">{leadName(l)}<TempChip temp={l.temp} /></span>
         <span className="lrow2__sub">{l.contactName && l.businessName ? `${l.businessName} · ` : ''}{line || `${SOURCE_LABEL[l.source]} · ${relDay(l.createdAt)}`}</span>
@@ -97,8 +141,12 @@ function Row({ l, now, next, onOpen }: { l: CrmLead; next: boolean; now: number;
       <span className="lrow2__go">
         {l.clientId ? <Link className="cb cb--line cb--sm" href={`/crm/clients/${l.clientId}`}>תיק לקוח<ArrowLeft aria-hidden /></Link> : (
           <>
+            <Select className="lstat" aria-label={`סטטוס של ${leadName(l)}`} value={l.status} disabled={pending} onChange={(e) => { const s = e.target.value as LeadStatus; void run(() => setLeadsStatus([l.id], s), { ok: `עבר ל״${label(s)}״` }); }}>
+              {l.status === 'won' ? <option value="won" disabled>{label('won')}</option> : null}
+              {MOVES.map((g) => <option key={g.status} value={g.status}>{g.label}</option>)}
+            </Select>
             {wa ? <a className="cb cb--line cb--icon" href={wa} target="_blank" rel="noopener noreferrer" aria-label={`וואטסאפ ל${leadName(l)}`}><MessageCircle aria-hidden /></a> : null}
-            {l.phone ? <a className={`cb cb--${next ? 'lime' : 'line'}`} href={`tel:${l.phone}`} onClick={onOpen} aria-label={`חיוג ל${leadName(l)}`}><Phone aria-hidden /><span>חיוג</span></a> : null}
+            {l.phone && !p ? <a className={`cb cb--${next ? 'lime' : 'line'}`} href={`tel:${l.phone}`} onClick={onOpen} aria-label={`חיוג ל${leadName(l)}`}><Phone aria-hidden /><span>חיוג</span></a> : null}
           </>
         )}
       </span>
@@ -112,6 +160,8 @@ function LeadDialog({ l, onClose }: { l: CrmLead; onClose: () => void }) {
   const router = useRouter();
   const { run, pending, error } = useAction();
   const [note, setNote] = useState('');
+  const [sure, setSure] = useState(false);
+  const p = l.prospect;
   const [pick, setPick] = useState<{ id: string; name: string }[] | null>(null);
   const wa = waLink(l.phone);
   const name = leadName(l);
@@ -136,15 +186,15 @@ function LeadDialog({ l, onClose }: { l: CrmLead; onClose: () => void }) {
       ) : (
         <div className="ld">
           <div className="ld__reach">
-            {l.phone ? <a className="cb cb--dark cb--big" href={`tel:${l.phone}`}><Phone aria-hidden /><bdi dir="ltr">{l.phone}</bdi></a> : null}
-            {wa ? <a className="cb cb--line cb--big" href={wa} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden />וואטסאפ</a> : null}
+            {l.phone ? <a className={`cb cb--${p ? 'line' : 'dark'} cb--big`} href={`tel:${l.phone}`}><Phone aria-hidden /><bdi dir="ltr">{l.phone}</bdi></a> : null}
+            {wa ? <a className={`cb cb--${p ? 'dark' : 'line'} cb--big`} href={wa} target="_blank" rel="noopener noreferrer"><MessageCircle aria-hidden />וואטסאפ</a> : null}
           </div>
-          {l.message ? <blockquote className="ld__msg">{l.message}</blockquote> : null}
+          {p ? <FromMarketing p={p} reply={l.message} /> : l.message ? <blockquote className="ld__msg">{l.message}</blockquote> : null}
 
           {!l.clientId ? <>
             <fieldset className="opts"><legend>מה המצב?</legend>
-              <div>{[...OPEN_GROUPS.slice(1), LEAD_GROUPS.at(-1)!].map((g) => (
-                <button key={g.status} type="button" aria-pressed={l.status === g.status} disabled={pending} onClick={() => l.status !== g.status && run(() => setLeadStatus(l.id, g.status), { ok: `עבר ל״${g.label}״` })}>{g.label}</button>))}</div>
+              <div>{MOVES.map((g) => (
+                <button key={g.status} type="button" aria-pressed={l.status === g.status} disabled={pending} onClick={() => l.status !== g.status && run(() => setLeadsStatus([l.id], g.status), { ok: `עבר ל״${g.label}״` })}>{g.label}</button>))}</div>
             </fieldset>
             <fieldset className="opts"><legend>כמה הוא חם?</legend>
               <div>{TEMP.map((t) => (
@@ -163,11 +213,33 @@ function LeadDialog({ l, onClose }: { l: CrmLead; onClose: () => void }) {
           </form>
           {l.lastNote?.text ? <p className="small muted">סיכום אחרון, {relDay(l.lastNote.at)}: {l.lastNote.text}</p> : null}
           {error ? <p className="cf__err" role="alert">{error}</p> : null}
-          {l.prospectId ? <Link className="link small" href={`/marketing?open=${l.prospectId}`}>ההודעה ששלחת בשיווק</Link> : null}
           <Link className="link small" href={`/site/leads/${l.id}`}>כל הפרטים וההיסטוריה</Link>
+          {l.clientId ? null : sure ? (
+            <div className="ld__del" role="group" aria-label="מחיקת הליד">
+              <p>למחוק את {name} לתמיד?{p ? ' העסק עצמו יישאר בשיווק.' : ''}</p>
+              <Button variant="danger" busy={pending} onClick={async () => { const r = await run(() => deleteLeads([l.id]), { ok: 'הליד נמחק' }); if (r.ok) onClose(); }}><Trash2 aria-hidden />כן, למחוק</Button>
+              <Button disabled={pending} onClick={() => setSure(false)}>ביטול</Button>
+            </div>
+          ) : <button type="button" className="ld__trash" onClick={() => setSure(true)}><Trash2 size={18} aria-hidden />מחיקת הליד</button>}
         </div>
       )}
     </Dialog>
+  );
+}
+
+/** Everything שיווק knows about the business, and the message that was sent. */
+function FromMarketing({ p, reply }: { p: NonNullable<CrmLead['prospect']>; reply: string | null }) {
+  const facts: [string, string | null][] = [['תחום', p.category], ['עיר', p.city], ['מה ראינו', p.issue], ['הערה', p.note]];
+  return (
+    <section className="ld__mk" aria-label="הפרטים מהשיווק">
+      <dl>
+        {facts.map(([k, v]) => (v ? <div key={k}><dt>{k}</dt><dd>{v}</dd></div> : null))}
+        {p.website && /^https?:\/\//i.test(p.website) ? <div><dt>אתר</dt><dd><a href={p.website} target="_blank" rel="noopener noreferrer"><Ltr>{p.website.replace(/^https?:\/\/(www\.)?|\/$/gi, '')}</Ltr><ExternalLink size={16} aria-hidden /></a></dd></div> : null}
+      </dl>
+      {p.message ? <p className="ld__out">{p.message}<small>{p.sentAt ? <>{relDay(p.sentAt)} {time(p.sentAt)}<CheckCheck size={16} aria-hidden /></> : null}</small></p> : null}
+      {reply || p.reply ? <p className="ld__in">{reply || p.reply}</p> : null}
+      <Link className="link small" href={`/marketing?open=${p.id}`}>לפתוח בשיווק</Link>
+    </section>
   );
 }
 

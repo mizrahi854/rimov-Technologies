@@ -80,7 +80,7 @@ export function results(list: Prospect[], now: Date) {
   return {
     steps: [
       { label: 'קיבלו הודעה', n: sent.length }, { label: 'ענו', n: replied.length },
-      { label: 'לידים ב־CRM', n: sent.filter((p) => p.leadId).length }, { label: 'לקוחות', n: sent.filter((p) => p.clientId || p.leadStatus === 'won').length },
+      { label: 'בשיחות או קיבלו הצעה', n: sent.filter((p) => p.clientId || (p.leadStatus && !['new', 'contacted', 'irrelevant'].includes(p.leadStatus))).length }, { label: 'לקוחות', n: sent.filter((p) => p.clientId || p.leadStatus === 'won').length },
     ],
     groups: [...groups.values()].sort((a, b) => b.replied - a.replied || b.sent - a.sent || a.name.localeCompare(b.name, 'he')),
     waiting: list.filter((p) => p.status === 'sent' && p.sentAt && now.getTime() - Date.parse(p.sentAt) > 3 * 864e5).sort((a, b) => Date.parse(a.sentAt!) - Date.parse(b.sentAt!)),
