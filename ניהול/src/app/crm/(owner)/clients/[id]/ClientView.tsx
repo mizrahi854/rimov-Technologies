@@ -246,7 +246,7 @@ export function ClientView({ client: c, files, portal, docs, charges, sites, ini
             <div key={m.id} className="li"><span className="li__main"><span className="li__title">{m.displayName} · <bdi dir="ltr">{m.email}</bdi></span>
               <span className="li__sub">איש קשר: {m.contactName} · {[m.canFinance && 'כספים', m.canApprove && 'אישור עיצוב', m.canSign && 'חתימה'].filter(Boolean).join(', ') || 'צפייה והשלמת משימות'}</span></span>
               <span className={`bdg ${m.state === 'active' ? 'bdg--ok' : 'bdg--warn'}`}>{m.state === 'active' ? 'פעיל' : m.state === 'blocked' ? 'חסום' : m.state}</span></div>))}</div>
-            : <Empty title="לאף איש קשר אין גישה">הלקוח נרשם בעצמו ב־<bdi dir="ltr">/app/crm/portal/register</bdi>, ואתה משייך את החשבון לאיש הקשר בהגדרות.</Empty>}
+            : <Empty title="לאף איש קשר אין גישה">שולחים ללקוח את <bdi dir="ltr">/app/crm/portal/register</bdi>. אחרי ההרשמה אתה מאשר אותו בהגדרות.</Empty>}
         </section>
       ) : null}
 

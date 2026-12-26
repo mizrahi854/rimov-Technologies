@@ -12,8 +12,9 @@ import { supabaseServer } from './supabase';
 
 /**
  * Client portal identities (/app/crm/portal).
- * - Supabase: Supabase Auth email + password. Sign-up sends the confirmation mail, reset sends a
- *   recovery link. Needs "Allow new users to sign up" and a custom SMTP sender on the project.
+ * - Supabase: Supabase Auth email + password. Owner decision: no confirmation mail ("Confirm email" is
+ *   off on the project), a new account waits for the owner's approval, who checks who it is. Only reset
+ *   sends a link. Needs "Allow new users to sign up" and a custom SMTP sender on the project.
  * - Local dev: auth.local_credentials (scrypt) and auth.local_tokens; mail is written to
  *   auth.local_mail and shown at /crm/portal/dev-mail. Never active in a production build.
  * Portal sessions never pass the internal allow-list: they only reach crm_portal_* functions.
@@ -99,6 +100,7 @@ async function localToken(userId: string, purpose: 'verify' | 'reset') {
 
 export type AuthResult = { ok: true; next?: string; notice?: string } | { ok: false; error: string };
 
+const TAKEN = 'אי אפשר לפתוח חשבון חדש עם הכתובת הזאת. כבר נרשמת? היכנס או אפס סיסמה';
 const GENERIC_SENT = 'אם הכתובת תקינה, שלחנו אליה קישור. בדוק את תיבת הדואר (וגם את הספאם).';
 
 export async function portalSignUp(name: string, email: string, password: string): Promise<AuthResult> {
@@ -106,22 +108,22 @@ export async function portalSignUp(name: string, email: string, password: string
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) || e.length > 200) return { ok: false, error: 'כתובת האימייל לא תקינה' };
   if (password.length < 10) return { ok: false, error: 'הסיסמה צריכה לכלול לפחות 10 תווים' };
   if (!name.trim()) return { ok: false, error: 'מלא שם' };
-  const origin = await siteOrigin();
   if (backendMode() === 'local') {
-    if (localUsers().some((u) => u.email === e)) return { ok: true, notice: GENERIC_SENT };
+    if (localUsers().some((u) => u.email === e)) return { ok: false, error: TAKEN };
     const db = await localDb();
     const existing = await db.query<{ id: string; has: boolean }>(
       `select u.id, exists (select 1 from auth.local_credentials c where c.user_id = u.id) as has from auth.users u where u.email = $1`, [e]);
-    if (existing.rows[0]?.has) return { ok: true, notice: GENERIC_SENT }; // never reveal that an account exists
+    if (existing.rows[0]?.has) return { ok: false, error: TAKEN };
     const id = existing.rows[0]?.id ?? (await db.query<{ id: string }>('insert into auth.users (email) values ($1) returning id', [e])).rows[0]!.id;
     await db.query(`insert into auth.local_credentials (user_id, password_hash) values ($1, $2)
                     on conflict (user_id) do update set password_hash = excluded.password_hash, updated_at = now()`, [id, await hashPassword(password)]);
+    await db.query('update auth.users set email_confirmed_at = coalesce(email_confirmed_at, now()) where id = $1', [id]);
     await localRpc(db, { role: 'authenticated', userId: id }, 'crm_portal_enroll', { p_display_name: name.trim() });
-    const token = await localToken(id, 'verify');
-    await localMail(e, 'אימות כתובת לפורטל RIMOV', `${origin}${BASE_PATH}/crm/portal/auth/verify?token=${token}`);
-    return { ok: true, notice: GENERIC_SENT };
+    await setLocalPortalCookie({ id, email: e });
+    return { ok: true, next: '/crm/portal' };
   }
   if (backendMode() === 'supabase') {
+    const origin = await siteOrigin();
     const sb = await supabaseServer();
     const { data, error } = await sb.auth.signUp({
       email: e, password,
@@ -130,7 +132,8 @@ export async function portalSignUp(name: string, email: string, password: string
     if (error) {
       if (error.status === 429) return { ok: false, error: 'יותר מדי ניסיונות. נסה שוב בעוד כמה דקות' };
       if (error.code === 'signup_disabled') return { ok: false, error: 'ההרשמה לפורטל עוד לא נפתחה. פנה ל־RIMOV' };
-      return { ok: true, notice: GENERIC_SENT };
+      if (error.code === 'weak_password') return { ok: false, error: 'הסיסמה חלשה מדי. בחר סיסמה אחרת' };
+      return (error.status ?? 500) >= 500 ? { ok: false, error: 'השרת לא זמין כרגע. נסה שוב' } : { ok: false, error: TAKEN };
     }
     if (data.session) {
       try { await portalRpc('crm_portal_enroll', { p_display_name: name.trim() }); } catch { /* shown on next sign-in */ }

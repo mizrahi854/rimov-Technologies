@@ -9,7 +9,7 @@ import { Alert, Button, Dialog, Empty, Field, Input, Select, Tabs, Textarea, use
 
 type Tab = 'business' | 'portal' | 'templates' | 'monitor' | 'audit';
 type ContactOpt = { id: string; name: string; email: string | null; clientId: string; clientName: string };
-const STATE: Record<PortalAccount['state'], string> = { unverified: 'טרם אימת מייל', pending: 'ממתין לשיוך', active: 'פעיל', blocked: 'חסום', deleted: 'נמחק' };
+const STATE: Record<PortalAccount['state'], string> = { unverified: 'טרם אימת מייל', pending: 'ממתין לאישור', active: 'פעיל', blocked: 'חסום', deleted: 'נמחק' };
 
 export function SettingsView({ initialTab, business, accounts, contacts, templates, audit, tokenSetAt }: {
   initialTab?: string; business: Business; accounts: PortalAccount[]; contacts: ContactOpt[]; templates: Template[];
@@ -91,7 +91,7 @@ function PortalAccounts({ accounts, contacts }: { accounts: PortalAccount[]; con
   return (
     <div className="stack">
       <section className="card card--pad stack" style={{ gap: 6 }}>
-        <p className="small">לקוחות נרשמים בעצמם ב־<bdi dir="ltr" className="latin">/app/crm/portal/register</bdi>, מאמתים מייל וממתינים. אתה משייך כל חשבון לאיש קשר אחרי בדיקה מול פרטים מוכרים — שם עסק או דומיין מייל לא משייכים אוטומטית.</p>
+        <p className="small">לקוחות נרשמים בעצמם ב־<bdi dir="ltr" className="latin">/app/crm/portal/register</bdi> ומחכים לאישור שלך. המייל שלהם לא נבדק, אז ודא מול הלקוח שהוא זה שנרשם לפני שאתה מאשר.</p>
         <p className="small muted">איפוס סיסמה שולח קישור; אתה לא רואה ולא בוחר סיסמה. מחיקה מנתקת את הכניסה ומשאירה את הלקוח, ההיסטוריה והחתימות. רישום מחדש באותו מייל דורש שיוך מחדש.</p>
       </section>
       <section className="card">
@@ -99,7 +99,7 @@ function PortalAccounts({ accounts, contacts }: { accounts: PortalAccount[]; con
           <div key={a.id} className="li" style={{ flexWrap: 'wrap', alignItems: 'flex-start' }}>
             <span className="li__main">
               <span className="li__title">{a.displayName} · <bdi dir="ltr">{a.email}</bdi></span>
-              <span className="li__sub">נרשם {relDay(a.createdAt)}{a.verifiedAt ? ` · אומת ${relDay(a.verifiedAt)}` : ''}</span>
+              <span className="li__sub">נרשם {relDay(a.createdAt)}</span>
               {a.memberships.map((m) => (
                 <span key={m.id} className="small" style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 4 }}>
                   <b>{m.clientName}</b> · {m.contactName} · {[m.canFinance && 'כספים', m.canApprove && 'אישור עיצוב', m.canSign && 'חתימה'].filter(Boolean).join(', ') || 'צפייה'}
@@ -110,14 +110,14 @@ function PortalAccounts({ accounts, contacts }: { accounts: PortalAccount[]; con
             </span>
             <span className="row">
               <span className={`bdg ${a.state === 'active' ? 'bdg--ok' : a.state === 'pending' ? 'bdg--ink' : a.state === 'blocked' ? 'bdg--err' : 'bdg--line'}`}>{STATE[a.state]}</span>
-              {a.state !== 'unverified' && a.state !== 'blocked' ? <Button size="sm" variant={a.state === 'pending' ? 'primary' : 'line'} onClick={() => setLink(a)}><Link2 aria-hidden />שיוך</Button> : null}
+              {a.state !== 'unverified' && a.state !== 'blocked' ? <Button size="sm" variant={a.state === 'pending' ? 'primary' : 'line'} onClick={() => setLink(a)}><Link2 aria-hidden />{a.state === 'pending' ? 'אישור' : 'שיוך'}</Button> : null}
               {a.hasLogin ? <Button size="sm" variant="ghost" disabled={pending} onClick={() => run(() => sendAccountReset(a.id), { ok: 'נשלח קישור לאיפוס סיסמה', refresh: false })}><Mail aria-hidden />איפוס</Button> : null}
               <Button size="sm" variant="ghost" disabled={pending} onClick={() => run(() => accountAct(a.id, a.state === 'blocked' ? 'unblock' : 'block'), { ok: a.state === 'blocked' ? 'החסימה הוסרה' : 'החשבון נחסם' })}>
                 <Ban aria-hidden />{a.state === 'blocked' ? 'ביטול חסימה' : 'חסימה'}</Button>
               <Button size="sm" variant="danger" disabled={pending} onClick={() => { if (confirm(`למחוק את חשבון הכניסה של ${a.email}? הלקוח, ההיסטוריה והחתימות נשמרים. לא ניתן לבטל.`)) void run(() => accountAct(a.id, 'delete'), { ok: 'חשבון הכניסה נמחק' }); }}>
                 <Trash2 aria-hidden />מחיקה</Button>
             </span>
-          </div>))}</div> : <Empty center title="אין חשבונות פורטל">כשלקוח יירשם, הוא יופיע כאן כממתין לשיוך.</Empty>}
+          </div>))}</div> : <Empty center title="אין חשבונות פורטל">כשלקוח יירשם, הוא יופיע כאן כממתין לאישור.</Empty>}
       </section>
       {link ? <LinkDialog account={link} contacts={contacts} onClose={() => setLink(null)} /> : null}
     </div>
@@ -133,10 +133,11 @@ function LinkDialog({ account: a, contacts, onClose }: { account: PortalAccount;
   const [sign, setSign] = useState(existing?.canSign ?? false);
   const chosen = contacts.find((c) => c.id === contact);
   return (
-    <Dialog open onClose={onClose} title={`שיוך ${a.email}`} footer={<><Button variant="primary" busy={pending} disabled={!contact}
-      onClick={async () => { const r = await run(() => linkAccount(a.id, contact, { finance, approve, sign }), { ok: 'החשבון שויך' }); if (r.ok) onClose(); }}>שיוך ושמירה</Button>
+    <Dialog open onClose={onClose} title={a.state === 'pending' ? `אישור ${a.displayName}` : `שיוך ${a.email}`} footer={<><Button variant="primary" busy={pending} disabled={!contact}
+      onClick={async () => { const r = await run(() => linkAccount(a.id, contact, { finance, approve, sign }), { ok: a.state === 'pending' ? 'החשבון אושר' : 'החשבון שויך' }); if (r.ok) onClose(); }}>{a.state === 'pending' ? 'אישור וחיבור ללקוח' : 'שמירה'}</Button>
       <Button variant="ghost" onClick={onClose}>ביטול</Button></>}>
       <div className="cform">
+        {a.state === 'pending' ? <p className="small">נרשם עם <bdi dir="ltr">{a.email}</bdi>. המייל לא נבדק, ודא מול הלקוח שזה הוא.</p> : null}
         <Field label="איש קשר" hint="החשבון יראה את מה שפורסם ללקוח של איש הקשר">{(p) => <Select {...p} value={contact} onChange={(e) => setContact(e.target.value)}>
           <option value="">בחר איש קשר</option>{contacts.map((c) => <option key={c.id} value={c.id}>{c.clientName} · {c.name}{c.email ? ` (${c.email})` : ''}</option>)}</Select>}</Field>
         {chosen && chosen.email && chosen.email.toLowerCase() !== a.email.toLowerCase() ? <Alert kind="warn">המייל של איש הקשר ({chosen.email}) שונה מהמייל של החשבון. ודא שזה אותו אדם לפני שיוך.</Alert> : null}

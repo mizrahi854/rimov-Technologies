@@ -51,7 +51,7 @@ export function RegisterForm() {
   const [s, action, pending] = useActionState(signUpAction, init);
   if (s.notice) {
     return <div className="stack"><div className="alert alert--ok"><span>{s.notice}</span></div>
-      <p className="small muted">אחרי האימות החשבון ימתין עד ש־RIMOV ישייך אותו לעסק שלך. זה נעשה ידנית, אחרי בדיקה מול פרטי הקשר המוכרים.</p>
+      <p className="small muted">אחר כך RIMOV מאשר את החשבון ומחבר אותו לעסק שלך.</p>
       <Link className="cb cb--line cb--block" href="/crm/portal/login">למסך הכניסה</Link></div>;
   }
   return (
@@ -60,7 +60,7 @@ export function RegisterForm() {
       {field('אימייל', <input className="ci" name="email" type="email" dir="ltr" autoComplete="email" inputMode="email" required defaultValue={s.email} />)}
       {field('סיסמה', <PasswordInput name="password" autoComplete="new-password" required minLength={10} />)}
       {field('אימות סיסמה', <PasswordInput name="confirm" autoComplete="new-password" required minLength={10} />)}
-      <p className="small faint">לפחות 10 תווים. שם עסק או כתובת מייל לא נותנים גישה אוטומטית — RIMOV מאשר כל חשבון.</p>
+      <p className="small faint">לפחות 10 תווים. RIMOV מאשר כל חשבון לפני שהוא נפתח.</p>
       <Msg s={s} />
       <button className="cb cb--primary cb--block" disabled={pending} aria-busy={pending}>{pending ? <span className="cb__spin" aria-hidden /> : null}{pending ? 'יוצר חשבון…' : 'פתיחת חשבון'}</button>
     </form>

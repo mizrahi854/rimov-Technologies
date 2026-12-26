@@ -25,8 +25,8 @@ export default async function PortalAppLayout({ children }: { children: React.Re
   if (me.state === 'unverified') return <Screen title="נשאר לאמת את המייל"><p className="muted">שלחנו קישור לכתובת <bdi dir="ltr">{me.email}</bdi>. לחץ עליו כדי להמשיך. לא הגיע? בדוק בספאם, או <Link className="link" href="/crm/portal/reset">בקש קישור חדש</Link>.</p></Screen>;
   if (me.state === 'blocked') return <Screen title="הגישה מושהית"><p className="muted">הגישה של החשבון הזה לפורטל הושהתה. לבירור פנה ל־RIMOV.</p></Screen>;
   if (me.state === 'pending' || !client) return (
-    <Screen title="החשבון ממתין לשיוך">
-      <p className="muted">תודה, {me.displayName}. הכתובת אומתה. RIMOV צריך לשייך את החשבון לעסק שלך — זה נעשה ידנית אחרי בדיקה מול פרטי הקשר המוכרים. כשזה יקרה, הפרויקטים יופיעו כאן.</p>
+    <Screen title="נרשמת. עכשיו מחכים לאישור">
+      <p className="muted">תודה, {me.displayName}. RIMOV יאשר את החשבון, והפרויקטים שלך יופיעו כאן. אין צורך להירשם שוב.</p>
       <p className="small faint" style={{ marginTop: 12 }}>מחובר כ־<bdi dir="ltr">{me.email}</bdi></p>
     </Screen>
   );

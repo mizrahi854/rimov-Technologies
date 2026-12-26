@@ -86,7 +86,7 @@ export default async function TodayPage() {
     ...d.maintenance.map((s) => ({ k: 'm' + s.id, title: s.name, sub: s.clientName, tag: `${s.daysSinceUpdate} ימים בלי עדכון`, bad: false, href: `/crm/sites/${s.id}` })),
     ...d.wonNotConverted.map((x) => ({ k: 'w' + x.id, title: x.name, sub: 'ליד שנסגר', tag: 'לפתוח תיק לקוח', bad: false, href: `/crm/leads?open=${x.id}` })),
     ...(d.missingRenewalDates ? [{ k: 'dates', title: `ל־${d.missingRenewalDates} נכסים אין תאריך חידוש`, sub: 'דומיינים ואחסון', tag: 'להשלים', bad: false, href: '/crm/sites' }] : []),
-    ...(d.portalPending ? [{ k: 'portal', title: `${d.portalPending} חשבונות פורטל`, sub: 'מחכים לשיוך ללקוח', tag: 'לשייך', bad: false, href: '/crm/settings?tab=portal' }] : []),
+    ...(d.portalPending ? [{ k: 'portal', title: `${d.portalPending} חשבונות פורטל`, sub: 'נרשמו ומחכים לאישור שלך', tag: 'לאשר', bad: false, href: '/crm/settings?tab=portal' }] : []),
     ...d.clientUpdates.map((u) => ({ k: 'u' + u.id, title: u.note, sub: `${u.clientName} · ${relDay(u.at)}`, tag: 'מהלקוח', bad: false, href: u.projectId ? `/crm/projects/${u.projectId}` : `/crm/clients/${u.clientId}` })),
   ];
 
