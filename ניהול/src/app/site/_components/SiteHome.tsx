@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpLeft, ExternalLink, FileQuestion, FolderPlus, Layers, LayoutTemplate, MonitorSmartphone, MessageSquareQuote, PencilRuler, Phone, Plus } from 'lucide-react';
+import { ArrowLeft, ArrowUpLeft, ExternalLink, FileQuestion, FolderPlus, Images, Layers, LayoutTemplate, MonitorSmartphone, MessageSquareQuote, PencilRuler, Phone, Plus } from 'lucide-react';
 import Link from 'next/link';
 import type { Devices, Live } from '@/lib/site/analytics';
 import type { DocSummary, Lead, SiteItem } from '@/lib/site/types';
@@ -9,6 +9,8 @@ import './site-home.css';
 
 const EDIT = [
   { href: '/site/content/home', key: 'live:home', label: 'דף הבית', Icon: LayoutTemplate },
+  { href: '/site/projects', key: 'projects', label: 'פרויקטים בדף הבית', Icon: FolderPlus },
+  { href: '/site/content/work', key: 'live:work', label: 'תמונות בעמוד העבודות', Icon: Images },
   { href: '/site/content/plans', key: 'live:plans', label: 'מסלולים', Icon: Layers },
   { href: '/site/content/faq', key: 'live:faq', label: 'שאלות ותשובות', Icon: FileQuestion },
   { href: '/site/content/form', key: 'live:form', label: 'הטופס באתר', Icon: PencilRuler },

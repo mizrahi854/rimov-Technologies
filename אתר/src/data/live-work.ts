@@ -13,6 +13,7 @@ import type { AdminCopy } from './live-copy'
 export type LiveProject = {
   id: string; featured: boolean; name: string; blurb: string; kind: string; year: string; url: string
   built: string[]; shots: string[]; images: string[]
+  lead?: string; about?: string; cards?: string[]; gallery?: { src: string; caption: string }[]
 }
 
 const TINTS = ['rgba(255, 196, 120, .5)', 'rgba(120, 190, 255, .5)', 'rgba(255, 140, 70, .42)']
@@ -81,8 +82,9 @@ export function useHomeWork(): WorkItem[] | undefined {
  */
 export function homeWork(live: LiveProject[] | null): WorkItem[] {
   if (!live?.length) return WORK
-  const hasImg = (p: LiveProject) => p.shots.length > 0 || p.images.length > 0
-  const picked = [...live.filter((p) => p.featured), ...live.filter((p) => !p.featured && hasImg(p))].slice(0, 3)
+  // the starred ones, filled up to three by the admin's order. A new project joins at the end of that order,
+  // so it shows only on /work until the owner stars it.
+  const picked = [...live.filter((p) => p.featured), ...live.filter((p) => !p.featured)].slice(0, 3)
   return picked.map((w, i) => {
     const known = WORK.find((k) => same(k.name, w.name))
     // every project opens its own page on this site, never the client's domain
@@ -135,7 +137,7 @@ export function workPage(live: LiveProject[] | null): WorkPageProject[] {
 /** One project page: the admin's text and images, with the longer explanation and site screens when there are any. */
 export type ProjectPage = {
   slug: string; name: string; kind: string; year: string; url: string; lead: string; concept: boolean
-  built: string[]; about: string[]; made: string[]; photos: string[]; screens: CaseStudy['screens']; plates: [string, string, string]
+  built: string[]; about: string[]; made: string[]; photos: string[]; cards: string[]; gallery: { src: string; caption: string }[]; screens: CaseStudy['screens']; plates: [string, string, string]
 }
 
 function projectPages(live: LiveProject[] | null): ProjectPage[] {
@@ -145,8 +147,11 @@ function projectPages(live: LiveProject[] | null): ProjectPage[] {
     const c = caseOf(p.name)
     return {
       slug: slugOf(p), name: p.name, kind: p.kind || c?.kind || '', year: p.year, url: abs(p.url),
-      lead: c?.lead ?? firstSentence(p.blurb), concept: c?.concept ?? /קונספט/.test(p.blurb),
-      built: p.built, about: c?.about ?? (p.blurb ? [p.blurb] : []), made: c?.made ?? [],
+      lead: p.lead || (c?.lead ?? firstSentence(p.blurb)), concept: c?.concept ?? /קונספט/.test(p.blurb),
+      built: p.built,
+      // text written in the admin replaces the whole explanation
+      about: p.about ? p.about.split('\n').map((t) => t.trim()).filter(Boolean) : c?.about ?? (p.blurb ? [p.blurb] : []), made: p.about ? [] : c?.made ?? [],
+      cards: p.cards ?? [], gallery: p.gallery ?? [],
       photos: [...new Set([...p.shots, ...p.images])], screens: c?.screens ?? [], plates: c?.plates ?? ['#ff7a35', '#dcdde3', '#1b1b1f'],
     }
   })

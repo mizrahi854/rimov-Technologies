@@ -6,7 +6,7 @@ import defaults from './live-defaults.json';
  * The texts that are really connected to rimov-technologies.com. The public site reads the published version through
  * /api/site/work (see אתר/src/data/live-copy.ts); an empty field there falls back to the site's own text.
  */
-export type LiveKey = 'home' | 'plans' | 'faq' | 'form' | 'contact';
+export type LiveKey = 'home' | 'plans' | 'faq' | 'form' | 'contact' | 'work';
 /** One part of a document, picked from the side list. `path` = where its fields live inside the document. */
 export interface LivePart { id: string; group?: string; label: string; path: string[]; fields: Field[] }
 export interface LiveDef { title: string; sub: string; view: string; parts: LivePart[] }
@@ -75,6 +75,16 @@ export const LIVE: Record<LiveKey, LiveDef> = {
         { key: 'instagram', label: 'אינסטגרם', kind: 'url' }, { key: 'tiktok', label: 'טיקטוק', kind: 'url' },
         { key: 'facebook', label: 'פייסבוק', kind: 'url', help: 'ריק: לא מופיע.' }, { key: 'linkedin', label: 'לינקדאין', kind: 'url', help: 'ריק: לא מופיע.' },
         { key: 'googleReview', label: 'קישור לכתיבת ביקורת בגוגל', kind: 'url' },
+      ] },
+    ],
+  },
+  work: {
+    title: 'עמוד העבודות', sub: 'שלוש התמונות שבכותרת העמוד. תמונה שלא בחרתם נלקחת אוטומטית מהפרויקטים.', view: 'https://rimov-technologies.com/work',
+    parts: [
+      { id: 'pile', label: 'התמונות בכותרת', path: [], fields: [
+        { key: 'image1', label: 'תמונה ימנית', kind: 'media', accept: 'image' },
+        { key: 'image2', label: 'תמונה אמצעית', kind: 'media', accept: 'image' },
+        { key: 'image3', label: 'תמונה שמאלית', kind: 'media', accept: 'image', help: 'הכי טוב תמונה רוחבית של מסך.' },
       ] },
     ],
   },

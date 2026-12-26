@@ -35,12 +35,22 @@ export async function GET() {
           built: Array.isArray(d.built) ? (d.built as unknown[]).map(str).filter(Boolean) : [],
           shots: srcs(d.shots).map(siteMediaUrl),
           images: images.map(siteMediaUrl),
+          // what the project's own page shows, when filled in the admin
+          lead: str(d.lead),
+          about: str(d.about),
+          cards: srcs(d.cards).map(siteMediaUrl),
+          gallery: (Array.isArray(d.gallery) ? (d.gallery as { src?: string; caption?: string }[]) : [])
+            .filter((g) => str(g?.src) && !/\.(mp4|webm|mov)$/i.test(str(g.src)))
+            .map((g) => ({ src: siteMediaUrl(str(g.src)), caption: str(g.caption) })),
         };
       });
     // `work` keeps the earlier shape (featured with card images) for site builds that still read it
     const work = projects.filter((p) => p.featured && p.shots.length).slice(0, 3);
     // the texts edited in ניהול האתר (lib/site/live.ts), read by the site's data/live-copy.ts
     const copy = Object.fromEntries(LIVE_KEYS.filter((k) => c.docs?.[`live:${k}`]).map((k) => [k, c.docs![`live:${k}`]]));
+    // the pictures picked for the header of /work are stored as library paths
+    const picked = copy.work as Record<string, unknown> | undefined;
+    if (picked) copy.work = Object.fromEntries(Object.entries(picked).map(([k, v]) => [k, str(v) && siteMediaUrl(str(v))]));
     const reviews = reviewsForSite(c.docs?.[REVIEWS_KEY], c.items ?? []);
     return json({ ok: true, projects, work, copy: { ...copy, reviews } }, 200, 'public, s-maxage=30, stale-while-revalidate=300');
   } catch {

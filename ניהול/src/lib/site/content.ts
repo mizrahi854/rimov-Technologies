@@ -392,8 +392,13 @@ export function collectionFields(type: ItemType, ctx: { templates: { value: stri
         ] },
         { key: 'cover', label: 'תמונת קאבר', kind: 'media', accept: 'image' },
         { key: 'summary', label: 'תיאור', kind: 'textarea', max: 800 },
+        { key: 'lead', label: 'דף הפרויקט: משפט פתיחה', kind: 'textarea', max: 240, help: 'ריק: נשאר המשפט שבאתר היום.' },
+        { key: 'about', label: 'דף הפרויקט: על הפרויקט', kind: 'textarea', max: 2000, help: 'כל שורה היא פסקה. ריק: נשאר הטקסט שבאתר היום.' },
+        { key: 'cards', label: 'דף הפרויקט: שלוש התמונות למעלה', kind: 'list', itemLabel: 'תמונה', max: 3, help: 'תמונות לאורך. מוחלפות רק כשבוחרים שלוש.', of: [
+          { key: 'src', label: 'קובץ', kind: 'media', accept: 'image' },
+        ] },
         { key: 'built', label: 'מה בנינו בפועל', kind: 'tags', max: 10 },
-        { key: 'gallery', label: 'גלריה', kind: 'list', itemLabel: 'תמונה', max: 20, of: [
+        { key: 'gallery', label: 'גלריה', help: 'מוצגת בדף הפרויקט, מתחת לטקסט.', kind: 'list', itemLabel: 'תמונה', max: 20, of: [
           { key: 'src', label: 'קובץ', kind: 'media', accept: 'image' },
           { key: 'caption', label: 'כיתוב', kind: 'text', max: 120 },
         ] },

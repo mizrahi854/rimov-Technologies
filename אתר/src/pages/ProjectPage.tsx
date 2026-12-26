@@ -72,7 +72,8 @@ function Cards({ p }: { p: Page }) {
   const phone = p.screens.find((s) => s.phone), wide = p.screens.filter((s) => !s.phone)
   const tall = useTall(p.photos)
   const alt = `${p.name}: עיצוב ופיתוח של רימוב טכנולוגיה`
-  if (tall.length >= 3) return <ul className="px-cards" aria-label="תמונות מהפרויקט">{tall.slice(0, 3).map((src) => <li key={src} className="px-c"><Photo src={src} alt={alt} eager sizes="(min-width: 900px) 420px, 94vw" /></li>)}</ul>
+  const shown = p.cards.length >= 3 ? p.cards : tall
+  if (shown.length >= 3) return <ul className="px-cards" aria-label="תמונות מהפרויקט">{shown.slice(0, 3).map((src) => <li key={src} className="px-c"><Photo src={src} alt={alt} eager sizes="(min-width: 900px) 420px, 94vw" /></li>)}</ul>
   if (!phone || !wide[0]) return <ul className="px-cards px-cards--ph" aria-label="תמונות מהפרויקט">{p.photos.slice(0, 1).map((src) => <li key={src}><Photo src={src} alt={alt} eager sizes="(min-width: 1400px) 1320px, 94vw" /></li>)}</ul>
   return (
     <ul className="px-cards" aria-label="תמונות מהפרויקט">
@@ -115,13 +116,15 @@ function Project({ p, next }: { p: Page; next?: Page }) {
           <p className="wx-eyebrow px-eyebrow">{p.kind}</p>
           <h1 className="px-name" id="pj-name">{p.name}</h1>
           <p className="px-lead">{p.lead}</p>
-          <p className="px-pill">{p.concept ? 'פרויקט קונספט' : 'פרויקט לקוח'}</p>
+          <div className="px-top">
+            <p className="px-pill">{p.concept ? 'פרויקט קונספט' : 'פרויקט לקוח'}</p>
+            {p.url && <a className="px-live" href={p.url} target="_blank" rel="noopener noreferrer">{p.concept ? 'לצפייה באתר' : 'לאתר החי'}<i aria-hidden="true"><External /></i><span className="sr-only"> (נפתח בכרטיסייה חדשה)</span></a>}
+          </div>
           <dl className="px-facts">
             <div><dt>לקוח</dt><dd>{p.concept ? 'קונספט של רימוב' : p.name}</dd></div>
             {p.year && <div><dt>שנה</dt><dd>{p.year}</dd></div>}
             <div><dt>סוג</dt><dd>{p.kind}</dd></div>
             <div><dt>מה כלול</dt><dd>{p.built.length ? p.built.slice(0, 2).join(' · ') : 'עיצוב ופיתוח'}</dd></div>
-            {p.url && <div><dt>קישור</dt><dd><a href={p.url} target="_blank" rel="noopener noreferrer">{p.concept ? 'לצפייה באתר' : 'לאתר החי'}<External /><span className="sr-only"> (נפתח בכרטיסייה חדשה)</span></a></dd></div>}
           </dl>
           <Cards p={p} />
         </div>
@@ -139,6 +142,12 @@ function Project({ p, next }: { p: Page; next?: Page }) {
           </div>
         </div>
       </section>
+
+      {p.gallery.length > 0 && (
+        <section className="px-gal" aria-label="גלריה" data-noflow>
+          <ul className="wrap">{p.gallery.map((g) => <li key={g.src}><figure><Photo src={g.src} alt={g.caption || `${p.name}: מסך מהפרויקט`} sizes="(min-width: 800px) 640px, 94vw" />{g.caption && <figcaption>{g.caption}</figcaption>}</figure></li>)}</ul>
+        </section>
+      )}
 
       {next && (
         <section className="px-next" aria-label="הפרויקט הבא" data-noflow>

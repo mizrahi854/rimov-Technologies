@@ -8,7 +8,8 @@ import { RMark } from '../components/RMark'
 import { ArrowLeft } from '../components/Icons'
 import { scrollToHash } from '../components/Transition'
 import { Project } from '../sections/home/SelectedWork'
-import { folderOf, useProjectPages, type ProjectPage } from '../data/live-work'
+import { folderOf, photo, useProjectPages, type ProjectPage } from '../data/live-work'
+import { useCopy } from '../data/live-copy'
 import { site } from '../config/site'
 import '../styles/glass.css'
 import '../styles/home-v2.css'
@@ -40,7 +41,9 @@ export default function Work() {
   const { list } = useProjectPages()
   usePageMeta('העבודות שלנו: אתרים ומערכות שבנינו | רימוב טכנולוגיה', `פרויקטים של רימוב טכנולוגיה: ${list.map((p) => p.name).join(', ')}. עיצוב ופיתוח של אתרים ומערכות, עם מסכים מתוך כל פרויקט.`)
   const real = list.filter((p) => !p.concept), concepts = list.filter((p) => p.concept)
-  const pile = list.flatMap((p) => p.screens.filter((x) => !x.phone).slice(0, 2).map((x) => `${x.base}-sm.webp`)).slice(0, 3)
+  const auto = list.flatMap((p) => p.screens.filter((x) => !x.phone).slice(0, 2).map((x) => `${x.base}-sm.webp`)).slice(0, 3)
+  const { workPile } = useCopy()
+  const pile = workPile.map((src, i) => (src ? photo(src).src : auto[i])).filter(Boolean)
   const root = useRef<HTMLDivElement>(null)
   useGsap(root, () => {
     if (prefersReducedMotion()) return
@@ -58,7 +61,7 @@ export default function Work() {
       <section className="wx-hero" aria-labelledby="wx-t" data-noflow>
         <div className="wrap">
           <p className="op-chip" data-rv="text"><RMark />תיק עבודות</p>
-          <h1 className="wx-h1" id="wx-t"><span>העבודות שלנו,<span className="wx-pile" aria-hidden="true">{pile.map((src) => <img key={src} src={src} alt="" />)}</span></span>{' '}<span>מהרעיון ועד לאוויר.</span></h1>
+          <h1 className="wx-h1" id="wx-t"><span>העבודות שלנו,<span className="wx-pile" aria-hidden="true">{pile.map((src, i) => <img key={i} src={src} alt="" />)}</span></span>{' '}<span>מהרעיון ועד לאוויר.</span></h1>
           <p className="wx-lead" data-rv="text">אתרים ומערכות שעיצבנו ופיתחנו מההתחלה. פתחו תיקייה כדי לראות מה עשינו ואיך זה נראה.</p>
           <div className="wx-acts" data-rv="text">
             <LiquidCta tone="dark" onClick={talk}>בואו נדבר</LiquidCta>

@@ -36,7 +36,7 @@ export function Project({ p }: { p: WorkItem }) {
 
 /*
   Selected work. When the folders fit beside each other they simply stand there; when there are more than fit (phones,
-  or three projects and up) the section holds still and the scroll rolls the row sideways. Folders open on hover or tap
+  three projects on a narrow window, or four and up) the section holds still and the scroll rolls the row sideways. Folders open on hover or tap
   only, never by themselves. Reduced motion: no hold, the row scrolls sideways by hand.
 */
 export function SelectedWork() {
@@ -51,7 +51,7 @@ export function SelectedWork() {
     const q = gsap.utils.selector(root)
     const row = q('.sw2__row')[0] as HTMLElement
     const mm = gsap.matchMedia()
-    mm.add(`(prefers-reduced-motion: no-preference)${n < 3 ? ' and (max-width: 760px)' : ''}`, () => {
+    mm.add(`(prefers-reduced-motion: no-preference)${n < 3 ? ' and (max-width: 760px)' : n === 3 ? ' and (max-width: 1100px)' : ''}`, () => {
       // how far the row has to travel so its last element (the button) ends inside the screen
       const travel = () => Math.max(0, row.scrollWidth - row.clientWidth)
       // The stage sticks with the row in view and holds for a beat before the scroll starts rolling it sideways
@@ -78,7 +78,7 @@ export function SelectedWork() {
   }, [work])
 
   return (
-    <section className={`h2s sw2${n < 3 ? ' sw2--pair' : ''}`} id="work" ref={root} aria-labelledby="sw2-title" data-noflow>
+    <section className={`h2s sw2${n < 3 ? ' sw2--pair' : n === 3 ? ' sw2--trio' : ''}`} id="work" ref={root} aria-labelledby="sw2-title" data-noflow>
       <div className="sw2__stage">
         <div className="wrap">
           <SectionHead

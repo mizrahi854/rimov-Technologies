@@ -10,7 +10,7 @@ import snapshot from './work-snapshot.json'
  * so the site never depends on the admin being reachable.
  */
 type Rec = Record<string, unknown>
-export type AdminCopy = { home?: Rec; plans?: Rec; faq?: Rec; form?: Rec; contact?: Rec; reviews?: Rec }
+export type AdminCopy = { home?: Rec; plans?: Rec; faq?: Rec; form?: Rec; contact?: Rec; reviews?: Rec; work?: Rec }
 
 const rec = (v: unknown): Rec => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Rec) : {})
 const str = (v: unknown, d: string) => (typeof v === 'string' && v.trim() ? v.trim() : d)
@@ -30,7 +30,10 @@ function build(raw: AdminCopy) {
     const name = str(r.name, ''), text = str(r.text, '')
     return name && text ? [{ name, text, url: '', stars: Number(r.stars) || 0, when: str(r.when, ''), google: r.from === 'google' }] : []
   })
+  const work = rec(raw.work)
   return {
+    /** the pictures picked for the header of /work; '' = taken from the projects */
+    workPile: [str(work.image1, ''), str(work.image2, ''), str(work.image3, '')],
     /** kept here so a change of contact details redraws the site */
     contact: JSON.stringify(rec(raw.contact)),
     /** the reviews the owner picked; empty = the site falls back to what Google itself returns */
