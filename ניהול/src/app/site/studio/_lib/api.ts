@@ -164,7 +164,7 @@ export async function createCustomTemplate(photo: File, name: string, kind: 'pho
 export const deleteCustomTemplate = (id: string) => fetch(`${API}/custom-template?id=${encodeURIComponent(id)}`, { method: 'DELETE' }).then((r) => json<{ ok: true }>(r));
 
 /** v goes up when a built-in template gets a new picture: browsers keep the old one for a day */
-export const templatePreviewUrl = (id: string) => `${API}/template-preview?v=4&id=${encodeURIComponent(id)}`;
+export const templatePreviewUrl = (id: string) => `${API}/template-preview?v=5&id=${encodeURIComponent(id)}`;
 
 /** What the browser needs to put a video into a mockup: the frame without its screens, and each screen's mask and corners. */
 export interface Layers {

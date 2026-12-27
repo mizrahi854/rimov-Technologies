@@ -17,6 +17,7 @@ from scipy import ndimage as ndi
 
 sys.path.insert(0, str(Path(__file__).parent))
 from prepare_templates import GREEN, GS_FULL, quad_for  # noqa: E402
+from refit_quads import refit  # noqa: E402
 
 # file stem → id, name, logical width (the engine renders at 1-4 times this), stands on a chosen backdrop
 META = {
@@ -53,6 +54,8 @@ def process(path):
         quad = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
     else:
         quad = quad_for(ndi.binary_fill_holes(comp), [])
+
+    quad = refit(a, np.array(quad, float))[0]  # pixel-exact: the first fit can lean on the short edges
 
     # the frame with the green gone: what was under the screen takes the neighbouring frame colour
     unmixed = np.clip((rgb - a[..., None] * GREEN) / np.clip(1 - a[..., None], 0.05, 1), 0, 255)
