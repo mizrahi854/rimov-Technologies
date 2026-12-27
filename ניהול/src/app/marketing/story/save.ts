@@ -7,6 +7,9 @@ export type SaveProblem = 'old' | 'open' | 'fail';
 export class SaveError extends Error { constructor(public kind: SaveProblem) { super(kind); } }
 export interface Saved { blob: Blob; /** the clip had sound that this browser could not keep */ mute: boolean }
 
+/** As sharp as possible, while a whole minute still fits the library (50MB). */
+const rate = (seconds: number) => Math.min(14_000_000, Math.round(330_000_000 / Math.max(1, seconds)));
+
 /**
  * The finished story as an MP4, made on the device: every frame is drawn by the painter, and the sound is copied as it is.
  * Nothing is uploaded, and it does not have to play through in real time.
@@ -35,7 +38,7 @@ export async function saveStory(file: File, story: Story, painter: Painter, onPr
       input, output, tracks: 'primary',
       trim: { end: (await input.getFirstTimestamp()) + STORY.seconds },
       video: {
-        codec: 'avc', quality: new Quality({ bitrate: 14_000_000 }), frameRate, forceTranscode: true, keyFrameInterval: 2,
+        codec: 'avc', quality: new Quality({ bitrate: rate(Math.min(STORY.seconds, await track.computeDuration())) }), frameRate, forceTranscode: true, keyFrameInterval: 2,
         processedWidth: STORY.w, processedHeight: STORY.h,
         process: (sample) => {
           const w = sample.displayWidth, h = sample.displayHeight;
@@ -83,7 +86,7 @@ export async function saveSlides(photos: Picture[], story: Story, painter: Paint
   const { canvas, g } = page(), fps = 30, frames = photos.length * SLIDE.seconds * fps;
   const at = painter.layout(story, photos[0]!.w / photos[0]!.h), show = createShow(photos, story.template);
   const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target: new BufferTarget() });
-  const source = new CanvasSource(canvas, { codec: 'avc', quality: new Quality({ bitrate: 14_000_000 }), keyFrameInterval: 2 });
+  const source = new CanvasSource(canvas, { codec: 'avc', quality: new Quality({ bitrate: rate(frames / fps) }), keyFrameInterval: 2 });
   output.addVideoTrack(source, { frameRate: fps });
   try {
     await output.start();

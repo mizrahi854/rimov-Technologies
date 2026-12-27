@@ -4,7 +4,7 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { NextResponse, type NextRequest } from 'next/server';
 import { backendMode } from '@/server/env';
-import { isOwnPath, localFilePath, MAX_MEDIA_BYTES, MEDIA_TYPES } from '@/server/media';
+import { isOwnPath, isOwnStoryPath, localFilePath, MAX_MEDIA_BYTES, MEDIA_TYPES } from '@/server/media';
 import { getUser } from '@/server/session';
 
 export const dynamic = 'force-dynamic';
@@ -15,7 +15,7 @@ export async function PUT(req: NextRequest) {
   const user = await getUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   const p = req.nextUrl.searchParams.get('path') ?? '';
-  if (!isOwnPath(user.id, p)) return NextResponse.json({ error: 'bad path' }, { status: 400 });
+  if (!isOwnPath(user.id, p) && !isOwnStoryPath(user.id, p)) return NextResponse.json({ error: 'bad path' }, { status: 400 });
   const type = req.headers.get('content-type') ?? '';
   if (!MEDIA_TYPES[type]) return NextResponse.json({ error: 'type' }, { status: 415 });
   const len = Number(req.headers.get('content-length') ?? 0);

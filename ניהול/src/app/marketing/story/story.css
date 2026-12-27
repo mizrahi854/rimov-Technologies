@@ -72,3 +72,40 @@
 .stm__mid { position: absolute; left: calc(50% - .5px); top: 0; bottom: 0; width: 1px; background: #ff4d00; pointer-events: none; }
 .stm__photo { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: move; touch-action: none; }
 .stm__photo:focus-visible { outline: 2px solid #ff4d00; outline-offset: -2px; border-radius: 24px; }
+
+.stm__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+.stm__grid[hidden] { display: none; }
+.stm__link { min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--c-ink); font: 500 15px var(--f-body); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+
+/* הסטוריז שלי */
+.stl { display: grid; gap: 28px; }
+.stl__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; padding: 16px 20px; border-radius: 28px; background: #fff; }
+.stl__bar > .cb { margin-inline-start: auto; }
+.stl__quick { display: flex; flex-wrap: wrap; gap: 6px; }
+.stl__quick button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: #f5f2f5; color: var(--c-ink); font: 500 15px var(--f-body); cursor: pointer; }
+.stl__quick [aria-pressed='true'] { background: #282528; color: #fff; }
+.stl__dates { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.stl__dates label { display: flex; align-items: center; gap: 8px; color: var(--c-muted); font-size: 15px; }
+.stl__dates input { min-width: 0; height: 44px; padding: 0 12px; border: 0; border-radius: 14px; background: #f5f2f5; color: var(--c-ink); font: 400 16px var(--f-body); }
+.stl__day { display: grid; gap: 14px; }
+.stl__day h2 { margin: 0; font: 400 22px/1.2 var(--f-display); }
+.stl__day h2 span { margin-inline-start: 6px; color: var(--c-muted); font-size: 16px; }
+.stl__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 14px; }
+.stl__one { position: relative; aspect-ratio: 9 / 16; padding: 0; border: 0; border-radius: 20px; overflow: hidden; background: #282528; cursor: pointer; }
+.stl__one :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.stl__one svg { position: absolute; top: 12px; left: 12px; width: 20px; color: #fff; fill: #fff; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .6)); }
+.stl__one span { position: absolute; bottom: 10px; right: 10px; padding: 5px 9px; border-radius: 999px; background: rgba(0, 0, 0, .72); color: #fff; font: 500 14px/1 var(--f-latin); font-variant-numeric: tabular-nums; }
+.stl__wait { aspect-ratio: 9 / 16; border-radius: 20px; background: #ebe7ec; }
+.stl__view { display: grid; justify-items: center; }
+.stl__view :is(img, video) { display: block; max-width: 100%; height: min(62dvh, 640px); aspect-ratio: 9 / 16; border-radius: 18px; background: #000; object-fit: contain; }
+.stl :is(button, input):focus-visible { outline: 2px solid #ff4d00; outline-offset: 2px; }
+@media (max-width: 760px) {
+  .stl__bar { padding: 14px; }
+  .stl__bar > .cb { width: 100%; margin: 0; }
+  .stl__quick button { padding: 0 14px; }
+  .stl__dates { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .stl__dates label { display: grid; gap: 4px; min-width: 0; }
+  .stl__dates input { width: 100%; }
+  .stl__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .stl__one { border-radius: 14px; }
+}

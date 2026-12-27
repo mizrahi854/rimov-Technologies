@@ -2,11 +2,13 @@
 
 import { Download, Film, Monitor, Plus, RotateCcw, Share, Smartphone, Trash2, Upload, Volume2, VolumeX, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Button, useIsClient, useToast } from '@/app/crm/_components/ui';
+import { Alert, Button, Tabs, useIsClient, useToast } from '@/app/crm/_components/ui';
 import { FIRST, restore, retype, SLIDE, STORY, suits, toggleWord, TONES, VIEW, words, ZOOM, type Line, type Place, type Story, type Template, type Tone, type View } from '@/lib/story';
+import { canShare, download, KEEP_MAX, keepStory, thumbOf } from './keep';
 import { createPainter, loadAssets, type Painter, type Picture } from './paint';
 import { createShow, openPhotos } from './photos';
 import { SaveError, savePhoto, saveSlides, saveStory } from './save';
+import { StoryLibrary } from './StoryLibrary';
 import './story.css';
 
 const KEY = 'rimov-story';
@@ -43,6 +45,11 @@ function Maker({ font, phone, screen }: { font: string; phone: string; screen: s
   const [error, setError] = useState('');
   const [busy, setBusy] = useState<number | null>(null);
   const [done, setDone] = useState<{ file: File; url: string } | null>(null);
+  const [view, setTab] = useState<'make' | 'mine'>('make');
+  // the finished story also goes to the library; `fresh` tells the list that something was added
+  const [kept, setKept] = useState<'up' | 'ok' | 'fail' | 'big' | null>(null);
+  const [fresh, setFresh] = useState(0);
+  const again = useRef<(() => void) | null>(null);
   const [centre, setCentre] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const pick = useRef<HTMLInputElement>(null);
@@ -137,9 +144,24 @@ function Maker({ font, phone, screen }: { font: string; phone: string; screen: s
     else if (photos.length > SLIDE.max) toast(`נבחרו ${SLIDE.max} התמונות הראשונות`, 'err');
   };
 
+  const keep = (file: File) => {
+    if (file.size > KEEP_MAX) { setKept('big'); return; }
+    const c = document.createElement('canvas'), at = Date.now();
+    c.width = 540; c.height = 960;
+    const picture = clip!.photos?.[0] ?? (clip!.el && clip!.el.readyState >= 2 ? { image: clip!.el, w: clip!.w, h: clip!.h } : null);
+    painter!.paint(c.getContext('2d', { alpha: false })!, live.current, painter!.layout(live.current, clip!.w / clip!.h), picture, 99);
+    const thumb = thumbOf(c, c.width, c.height);
+    const go = async () => {
+      setKept('up');
+      try { await keepStory(file, await thumb, at); setKept('ok'); setFresh((n) => n + 1); } catch (e) { console.error(e); setKept('fail'); }
+    };
+    again.current = () => void go();
+    void go();
+  };
+
   const save = async () => {
     if (!files || !painter || !clip) return;
-    setError(''); setDone(null); setBusy(0);
+    setError(''); setDone(null); setKept(null); setBusy(0);
     clip.el?.pause();
     const ctl = new AbortController();
     abort.current = ctl;
@@ -151,6 +173,7 @@ function Maker({ font, phone, screen }: { font: string; phone: string; screen: s
       const ready = new File([blob], fileName() + (blob.type === 'image/png' ? '.png' : '.mp4'), { type: blob.type });
       const url = URL.createObjectURL(ready);
       setDone({ file: ready, url });
+      keep(ready);
       if (mute) toast('הסרטון נשמר בלי קול: הדפדפן לא מכיר את סוג הקול שלו', 'err');
       if (!canShare(ready)) download(url, ready.name);
     } catch (e) {
@@ -222,9 +245,10 @@ function Maker({ font, phone, screen }: { font: string; phone: string; screen: s
 
   return (
     <div className="stm">
-      <div className="fl-head"><h1>סטורי</h1></div>
+      <div className="fl-head stm__head"><h1>סטורי</h1><Tabs label="סטורי" value={view} onChange={setTab} items={[{ value: 'make', label: 'יצירה' }, { value: 'mine', label: 'הסטוריז שלי' }]} /></div>
+      {view === 'mine' ? <StoryLibrary fresh={fresh} /> : null}
       <input ref={pick} type="file" accept="image/*,video/*,.mov,.mp4" multiple hidden onChange={(e) => { choose(e.target.files); e.target.value = ''; }} />
-      <div className="stm__grid">
+      <div className="stm__grid" hidden={view !== 'make'}>
         <div className="stm__see" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (!saving) choose(e.dataTransfer.files); }}>
           <div className="stm__frame" data-saving={saving}>
             <canvas ref={canvas} width={720} height={1280} role="img" aria-label="תצוגה מקדימה של הסטורי" />
@@ -265,6 +289,7 @@ function Maker({ font, phone, screen }: { font: string; phone: string; screen: s
                   </>
                 ) : <><Button variant="primary" size="big" onClick={() => download(done.url, done.file.name)}><Download aria-hidden />להורדה שוב</Button><p>הסטורי ירד לתיקיית ההורדות.</p></>)
                   : <Button variant="primary" size="big" block disabled={!clip || !painter} onClick={save}><Download aria-hidden />שמירת הסטורי</Button>}
+              {done && kept ? <p>{kept === 'up' ? 'נשמר גם ב״הסטוריז שלי״, עוד רגע…' : kept === 'ok' ? <button type="button" className="stm__link" onClick={() => setTab('mine')}>נשמר ב״הסטוריז שלי״. לצפייה</button> : kept === 'big' ? 'הסטורי גדול מדי ל״הסטוריז שלי״, אבל הקובץ מוכן.' : <button type="button" className="stm__link" onClick={() => again.current?.()}>לא נשמר ב״הסטוריז שלי״. לנסות שוב</button>}</p> : null}
             </div>
           ) : null}
         </div>
@@ -329,14 +354,4 @@ function Maker({ font, phone, screen }: { font: string; phone: string; screen: s
       </div>
     </div>
   );
-}
-
-/** A phone or tablet with a share sheet that takes the file; a computer simply downloads it. */
-function canShare(f: File) {
-  return matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({ files: [f] });
-}
-function download(url: string, name: string) {
-  const a = document.createElement('a');
-  a.href = url; a.download = name;
-  document.body.append(a); a.click(); a.remove();
 }

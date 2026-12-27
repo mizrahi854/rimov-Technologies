@@ -33,6 +33,11 @@ export function isOwnPath(userId: string, p: string) {
   return new RegExp(`^${userId}/[0-9a-f-]{36}\\.(mp4|mov|m4v|webm|jpg|jpeg|png|webp|heic)$`).test(p);
 }
 
+/** A finished story in the owner's folder (see story-library.ts). */
+export function isOwnStoryPath(userId: string, p: string) {
+  return new RegExp(`^${userId}/stories/\\d{13}-[0-9a-f-]{36}\\.(mp4|mov|m4v|webm|png|jpg|webp|thumb\\.jpg)$`).test(p);
+}
+
 export function localFilePath(p: string) {
   const full = path.resolve(LOCAL_MEDIA_DIR, p);
   if (!full.startsWith(LOCAL_MEDIA_DIR + path.sep)) throw new Error('bad path');

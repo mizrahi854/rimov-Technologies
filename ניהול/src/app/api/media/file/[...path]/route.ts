@@ -3,7 +3,7 @@ import { stat } from 'node:fs/promises';
 import { Readable } from 'node:stream';
 import { NextResponse, type NextRequest } from 'next/server';
 import { backendMode } from '@/server/env';
-import { isOwnPath, localFilePath, MEDIA_TYPES } from '@/server/media';
+import { isOwnPath, isOwnStoryPath, localFilePath, MEDIA_TYPES } from '@/server/media';
 import { getUser } from '@/server/session';
 
 export const dynamic = 'force-dynamic';
@@ -16,7 +16,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ path: strin
   const user = await getUser();
   if (!user) return new NextResponse(null, { status: 401 });
   const p = (await ctx.params).path.join('/');
-  if (!isOwnPath(user.id, p)) return new NextResponse(null, { status: 404 });
+  if (!isOwnPath(user.id, p) && !isOwnStoryPath(user.id, p)) return new NextResponse(null, { status: 404 });
 
   const file = localFilePath(p);
   let size: number;
