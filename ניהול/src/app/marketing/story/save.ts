@@ -1,6 +1,7 @@
-import { STORY, type Story } from '@/lib/story';
+import { SLIDE, STORY, type Story } from '@/lib/story';
 import { labelColour } from '@/lib/mp4-colour';
-import type { Painter } from './paint';
+import type { Painter, Picture } from './paint';
+import { createShow } from './photos';
 
 export type SaveProblem = 'old' | 'open' | 'fail';
 export class SaveError extends Error { constructor(public kind: SaveProblem) { super(kind); } }
@@ -58,4 +59,45 @@ export async function saveStory(file: File, story: Story, painter: Painter, onPr
   } catch (e) {
     throw e instanceof SaveError ? e : Object.assign(new SaveError('fail'), { cause: e });
   } finally { input.dispose(); }
+}
+
+function page() {
+  const canvas = document.createElement('canvas');
+  canvas.width = STORY.w; canvas.height = STORY.h;
+  return { canvas, g: canvas.getContext('2d', { alpha: false })! };
+}
+
+/** One photo: the story is a picture, as sharp as it can be. */
+export async function savePhoto(photo: Picture, story: Story, painter: Painter): Promise<Blob> {
+  const { canvas, g } = page();
+  painter.paint(g, story, painter.layout(story, photo.w / photo.h), photo, 99);
+  const blob = await new Promise<Blob | null>((ok) => { canvas.toBlob(ok, 'image/png'); });
+  if (!blob) throw new SaveError('fail');
+  return blob;
+}
+
+/** Several photos: a silent film in which they follow one another. */
+export async function saveSlides(photos: Picture[], story: Story, painter: Painter, onProgress: (p: number) => void, signal: AbortSignal): Promise<Blob> {
+  if (typeof VideoEncoder === 'undefined') throw new SaveError('old');
+  const { BufferTarget, CanvasSource, Mp4OutputFormat, Output, Quality } = await import('mediabunny');
+  const { canvas, g } = page(), fps = 30, frames = photos.length * SLIDE.seconds * fps;
+  const at = painter.layout(story, photos[0]!.w / photos[0]!.h), show = createShow(photos, story.template);
+  const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target: new BufferTarget() });
+  const source = new CanvasSource(canvas, { codec: 'avc', quality: new Quality({ bitrate: 14_000_000 }), keyFrameInterval: 2 });
+  output.addVideoTrack(source, { frameRate: fps });
+  try {
+    await output.start();
+    for (let i = 0; i < frames; i++) {
+      if (signal.aborted) throw new SaveError('fail');
+      painter.paint(g, story, at, show(i / fps), i / fps);
+      await source.add(i / fps, 1 / fps);
+      // lets the page draw the progress and hear the stop button
+      if (i % 6 === 0) { onProgress(i / frames); await new Promise((ok) => { setTimeout(ok); }); }
+    }
+    await output.finalize();
+  } catch (e) {
+    await output.cancel().catch(() => {});
+    throw e instanceof SaveError ? e : Object.assign(new SaveError('fail'), { cause: e });
+  }
+  return new Blob([labelColour(output.target.buffer!)], { type: 'video/mp4' });
 }

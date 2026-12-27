@@ -116,7 +116,7 @@ export function createPainter(assets: Assets) {
     if (s.template === 'wide') {
       g.save();
       g.beginPath(); g.roundRect(x, y, w, h, 24); g.clip();
-      if (p) g.drawImage(p.image, x, y, w, h);
+      if (p) { const c = cover(p.w, p.h, w, h); g.drawImage(p.image, c.x, c.y, c.w, c.h, x, y, w, h); }
       else { g.fillStyle = '#242127'; g.fillRect(x, y, w, h); }
       g.restore();
       return;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cover, FIRST, layout, restore, retype, STORY, toggleWord, words, type Line } from '@/lib/story';
+import { cover, FIRST, layout, restore, retype, STORY, toggleWord, words, type Line, suits } from '@/lib/story';
 import { labelColour } from '@/lib/mp4-colour';
 
 const measure = (t: string, s: number) => t.length * s * 0.5;
@@ -66,5 +66,19 @@ describe('colour label', () => {
     const other = [0, 9, 0, 16, 0, 9, 0];
     expect(new Uint8Array(labelColour(film(other)))).toEqual(new Uint8Array(film(other)));
     expect(labelColour(new ArrayBuffer(3)).byteLength).toBe(3);
+  });
+});
+
+describe('template for a new picture', () => {
+  it('keeps an ordinary photo whole and puts a screenshot in the phone', () => {
+    expect(suits('phone', 3 / 4, true)).toBe('wide');
+    expect(suits('full', 3 / 4, true)).toBe('full');
+    expect(suits('wide', 0.46, true)).toBe('phone');
+  });
+  it('treats clips as before', () => {
+    expect(suits('phone', 16 / 9, false)).toBe('wide');
+    expect(suits('full', 16 / 9, false)).toBe('wide');
+    expect(suits('wide', 9 / 16, false)).toBe('phone');
+    expect(suits('full', 9 / 16, false)).toBe('full');
   });
 });

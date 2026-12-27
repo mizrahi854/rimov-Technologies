@@ -3,6 +3,8 @@
  * Measuring text is passed in, so the same layout serves the preview, the saved film and the tests.
  */
 export const STORY = { w: 1080, h: 1920, side: 60, seconds: 60 } as const;
+/** Several photos in one story: how long each one stays, and how long the change takes. */
+export const SLIDE = { seconds: 3, fade: 0.5, max: 10 } as const;
 export const ORANGE = '#FF4D00';
 export type Tone = 'white' | 'black' | 'orange';
 export const TONES: Record<Tone, { bg: string; ink: string; label: string }> = {
@@ -134,6 +136,13 @@ export function layout(s: Story, ratio: number, measure: Measure): Layout {
 
 /** The phone picture and the screen in it (assets/phone.webp). */
 export const PHONE = { w: 512, h: 1030, screen: { x: 22, y: 20, w: 470, h: 991 } } as const;
+
+/** The template a new clip or photo opens in; a choice that already suits it is kept. */
+export function suits(now: Template, ratio: number, photo: boolean): Template {
+  // an ordinary photo is wider than a phone screen and would lose its sides there
+  if (photo ? ratio > 0.62 : ratio > 1) return now === 'full' && photo ? now : 'wide';
+  return now === 'wide' && ratio !== 1 ? 'phone' : now;
+}
 
 /** What to take from a picture so that it covers a shape. */
 export function cover(sw: number, sh: number, w: number, h: number): Rect {

@@ -65,3 +65,6 @@
   .stm__lines input { padding: 0 12px; font-size: 17px; }
 }
 @media (prefers-reduced-motion: reduce) { .stm__prog u, .stm__tpl button { transition: none; } }
+
+/* the longer label has to fit the narrow phone preview */
+@media (max-width: 760px) { .stm__pick { padding-inline: 14px; gap: 7px; font-size: 15px; } .stm__pick svg { width: 18px; } }
