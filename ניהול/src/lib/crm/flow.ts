@@ -37,13 +37,15 @@ export interface ProjectKit {
   review: { token: string; askedAt: string | null; receivedAt: string | null; name: string | null; role: string | null; quote: string | null; consent: boolean; itemId: string | null } | null;
 }
 
+export interface RemovedLead { id: string; name: string; phone: string | null; removedAt: string }
 export interface Automation { key: string; enabled: boolean; days: number }
-export const AUTOMATIONS: { key: string; when: string; then: string; days: string }[] = [
+export const AUTOMATIONS: { key: string; when: string; then: string; days: string; choices?: number[] }[] = [
   { key: 'brief_followup', when: 'שלחת שאלון אפיון', then: 'תזכורת לבדוק אם מולא', days: 'ימים אחרי' },
   { key: 'brief_answered', when: 'הלקוח מילא את השאלון', then: 'תזכורת לעבור על התשובות', days: 'ימים אחרי' },
   { key: 'agreement_signed', when: 'ההסכם נחתם', then: 'תזכורת לפתוח חיוב מקדמה', days: 'ימים אחרי' },
   { key: 'review_on_done', when: 'הפרויקט הסתיים', then: 'תזכורת לבקש המלצה, עם הודעה מוכנה', days: 'ימים אחרי' },
   { key: 'checkin_after_done', when: 'הפרויקט הסתיים', then: 'תזכורת להתקשר ולשאול איך הולך', days: 'ימים אחרי' },
+  { key: 'lead_expire', when: 'פנית לליד והוא לא ענה', then: 'הליד נמחק. 30 יום אפשר להחזיר אותו ממסך הלידים', days: 'ימים אחרי', choices: [14, 30, 45, 60, 90] },
 ];
 
 // ── Questionnaire templates per kind of project ──

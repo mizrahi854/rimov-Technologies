@@ -26,7 +26,16 @@
 .px-live--2 { background: #fff; color: #141417; box-shadow: inset 0 0 0 1px #d9d9de; } .px-live--2 i { background: #ececef; } .px-live--2:hover { background: #f4f4f6; }
 @media (max-width: 560px) { .px-live { flex: 1 1 100%; justify-content: space-between; font-size: 18px; } }
 @media (prefers-reduced-motion: reduce) { .px-live { transition: none; } .px-live:hover { transform: none; } }
-.px-gal { padding-block: 0 clamp(48px, 6vw, 96px); } .px-gal ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 18px; padding-block: 0; list-style: none; } .px-gal img { display: block; width: 100%; height: auto; border-radius: 18px; } .px-gal figcaption { margin-top: 8px; font-size: 14px; color: #66676f; }
+/* the rest of the pictures: closed under the three cards, and in their size when opened */
+.px-more { margin-top: clamp(32px, 3.2vw, 48px); text-align: center; }
+.px-more__b { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 14px; min-height: 56px; padding-block: 6px; padding-inline: 26px 6px; border: 0; border-radius: 99px; background: #fff; color: #141417; font: inherit; font-size: 18px; font-weight: 600; box-shadow: inset 0 0 0 1px #d9d9de; cursor: pointer; transition: transform .2s var(--ease-out), background-color .2s; }
+.px-more__b:hover { background: #f4f4f6; } .px-more__b:active { transform: scale(.98); } .px-more__b:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; }
+.px-more__b i { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #141417; color: #fff; } .px-more__b svg { width: 20px; transition: transform .35s var(--ease-out); } .px-more[data-open] .px-more__b svg { transform: rotate(180deg); }
+.px-more__w { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .5s var(--ease-out), opacity .35s; } .px-more[data-open] .px-more__w { grid-template-rows: 1fr; opacity: 1; }
+.px-rest { --g: clamp(14px, 1.7vw, 24px); display: flex; flex-wrap: wrap; justify-content: center; column-gap: var(--g); min-height: 0; margin: 0; padding: 0; overflow: hidden; list-style: none; text-align: start; }
+.px-rest > li { flex: 0 0 calc((100% - 2 * var(--g)) / 3 - .1px); padding-top: clamp(24px, 2.4vw, 36px); } .px-rest > li[data-wide] { flex-basis: calc((100% - var(--g)) / 2 - .1px); }
+.px-rest figure { margin: 0; } .px-rest img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: clamp(30px, 3.1vw, 52px); background: #dcdde3; } .px-rest > li[data-wide] img { aspect-ratio: auto; height: auto; border-radius: clamp(18px, 1.8vw, 28px); } .px-rest figcaption { margin-top: 10px; font-size: 15px; color: #66676f; }
+@media (prefers-reduced-motion: reduce) { .px-more__w, .px-more__b, .px-more__b svg { transition: none; } }
 .px-pill { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 6px 14px; border-radius: 99px; font-size: 14px; font-weight: 600; color: #fff; background: #c23b00; } .px-pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .px-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 32px; margin: clamp(32px, 4.4vw, 68px) 0 0; padding: clamp(20px, 2vw, 30px) 0; border-block: 1px solid #d9d9de; } .px-facts dt { font-size: 14px; color: #66676f; } .px-facts dd { margin: 8px 0 0; font-size: 16px; font-weight: 600; } .px-facts a { display: inline-flex; align-items: center; gap: 7px; color: var(--o-ink); } .px-facts a svg { width: 16px; }
 /* the cards: 384x480 with a gap of 24 at 1440, as in the reference */
@@ -49,6 +58,7 @@
   .wx-grid, .px-about__g { grid-template-columns: 1fr; } .px-facts { grid-template-columns: 1fr 1fr; } .wx .sw2__link { padding: 10px; }
   .px-facts dd { font-size: 15.5px; } .px-facts { gap: 10px 20px; }
   .px-cards:not(.px-cards--ph) { grid-template-columns: 1fr; margin-top: 18px; }
+  .px-rest > li, .px-rest > li[data-wide] { flex-basis: 100%; } .px-more__b { width: 100%; justify-content: space-between; }
 }
 @media (prefers-reduced-motion: reduce) { .px-bar { display: none; } }
 

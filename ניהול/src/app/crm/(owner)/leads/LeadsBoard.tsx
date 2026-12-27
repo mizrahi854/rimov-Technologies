@@ -5,10 +5,10 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { relDay, time, waLink } from '@/lib/crm/format';
-import { LEAD_GROUPS, leadName, TEMP, type CrmLead } from '@/lib/crm/flow';
+import { LEAD_GROUPS, leadName, TEMP, type CrmLead, type RemovedLead } from '@/lib/crm/flow';
 import { SOURCE_LABEL, type LeadStatus } from '@/lib/site/types';
 import { Button, Dialog, Empty, Field, Input, Ltr, Select, Textarea, useAction, useToast } from '../../_components/ui';
-import { addLead, closeLead, deleteLeads, logLeadCall, prepareQuote, setLeadNext, setLeadsStatus, setLeadTemp } from '../../flow-actions';
+import { addLead, closeLead, deleteLeads, logLeadCall, prepareQuote, restoreLead, setLeadNext, setLeadsStatus, setLeadTemp } from '../../flow-actions';
 
 const CLOSED: LeadStatus[] = ['won', 'irrelevant'];
 const OPEN_GROUPS = LEAD_GROUPS.filter((g) => !CLOSED.includes(g.status));
@@ -16,7 +16,7 @@ const OPEN_GROUPS = LEAD_GROUPS.filter((g) => !CLOSED.includes(g.status));
 const MOVES = LEAD_GROUPS.filter((g) => g.status !== 'won');
 const label = (s: LeadStatus) => LEAD_GROUPS.find((g) => g.status === s)?.label ?? '';
 
-export function LeadsBoard({ leads, openId, add }: { leads: CrmLead[]; openId: string | null; add: boolean }) {
+export function LeadsBoard({ leads, removed, openId, add }: { leads: CrmLead[]; removed: RemovedLead[]; openId: string | null; add: boolean }) {
   const [filter, setFilter] = useState<LeadStatus | 'all'>('all');
   const [q, setQ] = useState('');
   const [open, setOpen] = useState<string | null>(openId);
@@ -84,10 +84,29 @@ export function LeadsBoard({ leads, openId, add }: { leads: CrmLead[]; openId: s
         })}
       </div>
 
+      {removed.length ? <Removed list={removed} /> : null}
       {marks ? <BulkBar ids={marked} onDone={() => setMarks(null)} /> : null}
       {lead ? <LeadDialog key={lead.id} l={lead} onClose={() => setOpen(null)} /> : null}
       {adding ? <AddDialog onClose={() => setAdding(false)} onDone={(id) => { setAdding(false); setOpen(id); }} /> : null}
     </>
+  );
+}
+
+/** Who left on their own for not answering, and the way back. */
+function Removed({ list }: { list: RemovedLead[] }) {
+  const { run, pending } = useAction();
+  const [open, setOpen] = useState(false);
+  return (
+    <section className="lgroup" style={{ marginTop: 28 }}>
+      <button type="button" className="lgroup__head" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <h2>נמחקו כי לא ענו</h2><b>{list.length}</b><small>אפשר להחזיר במשך 30 יום</small><ChevronDown size={18} aria-hidden />
+      </button>
+      {open ? <ul>{list.map((l) => (
+        <li key={l.id} className="lrow2">
+          <span className="lrow2__main"><span className="lrow2__name">{l.name}</span><span className="lrow2__sub">נמחק {relDay(l.removedAt)}</span></span>
+          <span className="lrow2__go"><Button disabled={pending} onClick={() => run(() => restoreLead(l.id), { ok: 'הליד חזר לרשימה' })}>להחזיר</Button></span>
+        </li>))}</ul> : null}
+    </section>
   );
 }
 

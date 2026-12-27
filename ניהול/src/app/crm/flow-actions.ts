@@ -34,6 +34,10 @@ export async function setLeadsStatus(list: string[], status: LeadStatus) {
 export async function deleteLeads(list: string[]) {
   return mutate(() => rpc<{ done: number; kept: number }>('crm_leads_delete', { p_ids: ids(list) }));
 }
+/** Leads that never answered and were removed on their own (lead_expire). Kept 30 days. */
+export async function restoreLead(id: string) {
+  return mutate(() => rpc<{ id: string }>('crm_lead_restore', { p_id: uuid(id) }));
+}
 export async function setLeadTemp(id: string, temp: LeadTemp | null) {
   return mutate(() => rpc<Lead>('site_lead_temp', { p_id: uuid(id), p_temp: temp ?? '' }));
 }
@@ -92,6 +96,7 @@ export async function askReview(projectId: string, sent: boolean) {
 export async function setAutomation(key: string, enabled: boolean, days: number) {
   return mutate(() => {
     if (!/^[a-z_]{3,40}$/.test(key) || !Number.isInteger(days) || days < 0 || days > 90) throw new DbError('invalid');
+    if (key === 'lead_expire' && days < 7) throw new DbError('invalid');
     return rpc<Automation[]>('crm_automation_set', { p_key: key, p_enabled: !!enabled, p_days: days });
   });
 }

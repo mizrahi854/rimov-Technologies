@@ -19,36 +19,81 @@
     "מדיניות פרטיות"
    ],
    "shots": [
-    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/6dd3397c-0005-407d-b40f-94b265fc179e.png",
-    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/4a6c6cf0-d196-4a5c-95cb-0d8578bcfb0c.png",
-    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/97709e1a-172a-4541-9d9d-b9ac2942e076.png"
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/a7aa1041-fb9a-424f-843f-25b7f2afb7cc.png",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/b0998269-a022-4200-bb13-6c679b4cc79b.png",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/38102c2b-4ba0-4adf-93c1-cb6ba646913c.webp"
    ],
-   "images": []
+   "images": [
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/a7aa1041-fb9a-424f-843f-25b7f2afb7cc.png",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/a7aa1041-fb9a-424f-843f-25b7f2afb7cc.png",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/38102c2b-4ba0-4adf-93c1-cb6ba646913c.webp",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/b0998269-a022-4200-bb13-6c679b4cc79b.png",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/31cd1cdb-2316-4285-bc95-1cb305990374.webp"
+   ],
+   "lead": "",
+   "about": "",
+   "cards": [],
+   "gallery": [
+    {
+     "src": "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/a7aa1041-fb9a-424f-843f-25b7f2afb7cc.png",
+     "caption": ""
+    },
+    {
+     "src": "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/38102c2b-4ba0-4adf-93c1-cb6ba646913c.webp",
+     "caption": ""
+    },
+    {
+     "src": "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/b0998269-a022-4200-bb13-6c679b4cc79b.png",
+     "caption": ""
+    },
+    {
+     "src": "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/31cd1cdb-2316-4285-bc95-1cb305990374.webp",
+     "caption": ""
+    }
+   ]
   },
   {
-   "id": "f08bca7e-bfe7-4008-ad55-4df0cf8031c1",
+   "id": "cb2a5f61-d566-43b5-aee3-7e7265a76673",
    "featured": false,
-   "name": "אשכר נדל״ן",
-   "blurb": "אשכר נדל״ן — חברת יזמות ובנייה מאז 1994. מגורים, התחדשות עירונית ומבני ציבור בשרון ובמרכז. (פרויקט קונספט לתיק עבודות). באתר: טופס יצירת קשר, מפה ומיקום, גלריית תמונות.",
-   "kind": "אתר לחברת הנדסה ובנייה",
+   "name": "Rentus",
+   "blurb": "Rentus הוא מדריך ישראלי לחברות להשכרה. מצאו ציוד, רכב, חללים, כלים וטכנולוגיה להשכרה בכל הארץ. באתר: טופס יצירת קשר, כפתור וואטסאפ, בלוג ומאמרים, אזור אישי והתחברות.",
+   "kind": "אתר אינדקס",
    "year": "2026",
-   "url": "https://server-run-8e2e68.vercel.app/",
+   "url": "https://www.rentus.co.il/",
    "built": [
     "עיצוב ממשק",
     "פיתוח אתר",
     "התאמה מלאה למובייל",
     "טופס יצירת קשר",
-    "מפה ומיקום",
-    "גלריית תמונות",
+    "כפתור וואטסאפ",
+    "בלוג ומאמרים",
+    "אזור אישי והתחברות",
+    "חיפוש באתר",
     "הצהרת נגישות",
     "מדיניות פרטיות"
    ],
    "shots": [
-    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/6503eb1b-4781-4eb2-bfae-dce1532eae74.png",
-    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/6c6e239b-b1bc-45d5-90c4-7fb7ba908e7e.png",
-    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/c2a1c227-7b92-4a72-9acb-0631c5ba039a.png"
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/f05b40f0-7be7-4633-87fb-e45430fc0e99.png",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/de340f8b-306c-4826-8fe1-da54050caab8.png",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/a856180b-f1b8-4e0f-a4a8-afabca2a0da3.png"
    ],
-   "images": []
+   "images": [
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/f05b40f0-7be7-4633-87fb-e45430fc0e99.png",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/f05b40f0-7be7-4633-87fb-e45430fc0e99.png"
+   ],
+   "lead": "",
+   "about": "",
+   "cards": [
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/b793d59c-c2b1-4dfd-80a3-ce5b04d0d1ab.png",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/a856180b-f1b8-4e0f-a4a8-afabca2a0da3.png",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/de340f8b-306c-4826-8fe1-da54050caab8.png"
+   ],
+   "gallery": [
+    {
+     "src": "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/f05b40f0-7be7-4633-87fb-e45430fc0e99.png",
+     "caption": ""
+    }
+   ]
   }
  ],
  "copy": {
@@ -195,6 +240,7 @@
     "name": "FLEX",
     "note": "",
     "site": [
+     "מערכת לניהול האתר בהתאמה אישית",
      "מחקר עסקי",
      "מחקר מתחרים וקהל יעד",
      "כתיבת קופי",
@@ -206,6 +252,7 @@
     "text": "פיתוח במסגרת ריטיינר חודשי, ללא תשלום הקמה נפרד, בכפוף להיקף הפרויקט ולתנאי ההתקשרות.",
     "model": "ללא עלות הקמה",
     "system": [
+     "מערכת לניהול האתר בהתאמה אישית",
      "מחקר העסק והתהליכים",
      "אפיון המערכת",
      "עיצוב ממשקים",
@@ -226,6 +273,7 @@
     "name": "GROWTH",
     "note": "הרכיבים הסופיים נקבעים בהתאם לצרכים ולהיקף ההתקשרות.",
     "site": [
+     "מערכת לניהול האתר בהתאמה אישית",
      "מחקר מעמיק של העסק והמותג",
      "מחקר קהל יעד",
      "מחקר מתחרים בארץ ובחו\"ל",
@@ -244,6 +292,7 @@
     "text": "המסלול המקיף ביותר של RIMOV. מיועד לעסק שמעוניין בשילוב של מחקר, אסטרטגיה, עיצוב, פיתוח וליווי טכנולוגי מתמשך. מודל ההתקשרות יכול לשלב תשלום הקמה מופחת עם ריטיינר חודשי, בהתאם לאפיון.",
     "model": "מעטפת דיגיטלית מלאה",
     "system": [
+     "מערכת לניהול האתר בהתאמה אישית",
      "מחקר מעמיק של פעילות העסק",
      "ניתוח מערכות קיימות",
      "מחקר פתרונות ומתחרים",
@@ -267,6 +316,7 @@
     "name": "PARTNER",
     "note": "כל הפעולות בהתאם למכסת העבודה שתוגדר בהתקשרות.",
     "site": [
+     "מערכת לניהול האתר בהתאמה אישית",
      "ניהול האתר",
      "עדכוני תוכן",
      "שיפור עיצוב וחוויית משתמש",
@@ -278,6 +328,7 @@
     "text": "מסלול לעסקים שזקוקים לשותף טכנולוגי קבוע, ולא לפרויקט חד־פעמי בלבד.",
     "model": "ריטיינר חודשי",
     "system": [
+     "מערכת לניהול האתר בהתאמה אישית",
      "ניהול ותחזוקת המערכת",
      "שיפור תהליכי עבודה",
      "תיקוני תקלות",
@@ -292,6 +343,7 @@
     "name": "PROJECT",
     "note": "",
     "site": [
+     "מערכת לניהול האתר בהתאמה אישית",
      "מחקר שוק ומתחרים",
      "אסטרטגיה דיגיטלית",
      "אפיון מלא",
@@ -304,6 +356,7 @@
     "text": "פרויקט מלא בהיקף מוסכם, משלב המחקר ועד למסירה.",
     "model": "תשלום חד־פעמי",
     "system": [
+     "מערכת לניהול האתר בהתאמה אישית",
      "מחקר צרכים ותהליכים",
      "אפיון פונקציונלי וטכנולוגי",
      "ארכיטקטורת תוכנה",
@@ -377,6 +430,11 @@
    "whatsapp": "050-512-0820",
    "instagram": "https://www.instagram.com/rimov.technologies/",
    "googleReview": "https://g.page/r/CR0BTCAWAbttEBM/review"
+  },
+  "work": {
+   "image1": "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/a856180b-f1b8-4e0f-a4a8-afabca2a0da3.png",
+   "image2": "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/de340f8b-306c-4826-8fe1-da54050caab8.png",
+   "image3": "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/6dd3397c-0005-407d-b40f-94b265fc179e.png"
   },
   "form": {
    "head": {

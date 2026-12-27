@@ -20,7 +20,7 @@ export function AutomationsView({ list, push }: { list: Automation[]; push: Reac
               <div className="autos__rule"><b>{a.when}</b><ArrowLeft size={18} aria-hidden /><span>{a.then}</span></div>
               <label className="autos__days">
                 <select value={s.days} disabled={pending || !s.enabled} onChange={(e) => run(() => setAutomation(a.key, s.enabled, Number(e.target.value)), { ok: 'נשמר' })} aria-label={`מתי: ${a.then}`}>
-                  {[...new Set([0, 1, 2, 3, 5, 7, 14, 30, 60, s.days])].sort((x, y) => x - y).map((d) => <option key={d} value={d}>{d === 0 ? 'מיד' : d === 1 ? 'יום אחרי' : `${d} ימים אחרי`}</option>)}
+                  {[...new Set([...(a.choices ?? [0, 1, 2, 3, 5, 7, 14, 30, 60]), s.days])].sort((x, y) => x - y).map((d) => <option key={d} value={d}>{d === 0 ? 'מיד' : d === 1 ? 'יום אחרי' : `${d} ימים אחרי`}</option>)}
                 </select>
               </label>
               <button type="button" role="switch" className="sw" aria-checked={s.enabled} aria-label={`${a.when}: ${a.then}`} disabled={pending}

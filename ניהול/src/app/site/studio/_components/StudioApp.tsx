@@ -1,7 +1,7 @@
 'use client';
 /* eslint-disable @next/next/no-img-element -- stored screenshots are signed/blob URLs; next/image does not apply */
 
-import { ArrowDownToLine, ArrowRight, Check, FolderArchive, Globe, ImagePlus, Loader2, Pencil, Plus, ScanSearch, Sparkles, Trash2, Wand2 } from 'lucide-react';
+import { ArrowDownToLine, ArrowRight, Check, FolderArchive, FolderInput, Globe, ImagePlus, Loader2, Pencil, Plus, ScanSearch, Sparkles, Trash2, Wand2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StudioError, deleteJob, getJob, getJobs, getTemplates, renderFinal, saveCompositions, scan, templatePreviewUrl } from '../_lib/api';
 import { autoCompositions, fillSlots, newComp } from '../_lib/compose-plan';
@@ -10,6 +10,7 @@ import { makeZip, saveBlob } from '../_lib/zip';
 import { Editor, type Videos } from './Editor';
 import { Library } from './Library';
 import { TemplateMaker } from './TemplateMaker';
+import { ToProject } from './ToProject';
 import { useMockupPreview } from './preview';
 
 const MAX_PICKS = 3;
@@ -45,6 +46,7 @@ export function StudioApp() {
   const [elapsed, setElapsed] = useState(0);
   const [making, setMaking] = useState(false);
   const [videos, setVideos] = useState<Record<string, Videos>>({});
+  const [sending, setSending] = useState<Comp[] | null>(null);
   const abort = useRef<AbortController | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -351,10 +353,13 @@ export function StudioApp() {
                 <label className="mk-check"><input type="checkbox" checked={withOriginals} onChange={(e) => setWithOriginals(e.target.checked)} /> כולל צילומי מקור</label>
               </div>
               <div className="mk-pickbar__go">
-                <button className="mk-btn mk-btn--ghost" disabled={!!busy || !shown.length} onClick={() => downloadZip(shown)}><FolderArchive size={16} /> הכל ב־ZIP</button>
-                <button className="mk-btn mk-btn--primary" disabled={!!busy || !exportList.length} onClick={() => downloadZip(exportList)}>
+                {selected.length > 0 && <button className="mk-btn mk-btn--ghost" disabled={!!busy} onClick={() => downloadZip(shown)}><FolderArchive size={16} /> הכל ב־ZIP</button>}
+                <button className="mk-btn mk-btn--ghost" disabled={!!busy || !exportList.length} onClick={() => downloadZip(exportList)}>
                   {busy ? <Loader2 size={16} className="mk-spin" /> : <ArrowDownToLine size={16} />}
                   {busy ?? (selected.length ? `הורד ${selected.length} נבחרות (ZIP)` : 'הורד הכל (ZIP)')}
+                </button>
+                <button className="mk-btn mk-btn--primary" disabled={!!busy || !exportList.length} onClick={() => setSending(exportList)}>
+                  <FolderInput size={16} /> {selected.length ? `שליחת ${selected.length} לפרויקט` : 'שליחה לפרויקט'}
                 </button>
               </div>
             </div>
@@ -370,6 +375,7 @@ export function StudioApp() {
                     onToggle={() => toggle(c)}
                     onEdit={() => setEditing(c.id)}
                     onDownload={() => downloadOne(c, format)}
+                    onSend={() => setSending([c])}
                     onRemove={() => setComps((cs) => cs.filter((x) => x.id !== c.id))}
                     disabled={!!busy}
                   />
@@ -397,6 +403,8 @@ export function StudioApp() {
       </main>
 
       {making && <TemplateMaker onClose={() => setMaking(false)} onCreated={(t) => { setTemplates((ts) => [...ts, t]); setMaking(false); }} />}
+
+      {sending && <ToProject job={job} comps={sending} templates={templates} onClose={() => setSending(null)} />}
 
       {editingComp && (
         <Editor
@@ -437,9 +445,9 @@ function Scanning({ log, elapsed, onCancel }: { log: string[]; elapsed: number; 
 }
 
 function CompCard({
-  job, comp, name, index, onToggle, onEdit, onDownload, onRemove, disabled,
+  job, comp, name, index, onToggle, onEdit, onDownload, onSend, onRemove, disabled,
 }: {
-  job: JobDto; comp: Comp; name: string; index: number; onToggle: () => void; onEdit: () => void; onDownload: () => void; onRemove: () => void; disabled: boolean;
+  job: JobDto; comp: Comp; name: string; index: number; onToggle: () => void; onEdit: () => void; onDownload: () => void; onSend: () => void; onRemove: () => void; disabled: boolean;
 }) {
   const { url, loading, error } = useMockupPreview(job.id, comp);
   const img = useMemo(() => url, [url]);
@@ -458,6 +466,7 @@ function CompCard({
         <span className="mk-card__name"><small dir="ltr">{String(index).padStart(2, '0')}</small> {name}</span>
         <button className="mk-icon" onClick={onEdit} aria-label="ערוך"><Pencil size={16} /></button>
         <button className="mk-icon" onClick={onDownload} disabled={disabled} aria-label="הורד"><ArrowDownToLine size={16} /></button>
+        <button className="mk-icon" onClick={onSend} disabled={disabled} aria-label="שליחה לפרויקט" title="שליחה לפרויקט"><FolderInput size={16} /></button>
         <button className="mk-icon" onClick={onRemove} aria-label="הסר מהגלריה"><Trash2 size={16} /></button>
       </div>
     </article>

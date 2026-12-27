@@ -69,11 +69,9 @@ function useTall(photos: string[]) {
 }
 
 /** The three tall cards at the top: a laptop, a laptop in the air, the phone in the hand. */
-function Cards({ p }: { p: Page }) {
+function Cards({ p, shown }: { p: Page; shown: string[] }) {
   const phone = p.screens.find((s) => s.phone), wide = p.screens.filter((s) => !s.phone)
-  const tall = useTall(p.photos)
   const alt = `${p.name}: עיצוב ופיתוח של רימוב טכנולוגיה`
-  const shown = p.cards.length >= 3 ? p.cards : tall
   if (shown.length >= 3) return <ul className="px-cards" aria-label="תמונות מהפרויקט">{shown.slice(0, 3).map((src) => <li key={src} className="px-c"><Photo src={src} alt={alt} eager sizes="(min-width: 900px) 420px, 94vw" /></li>)}</ul>
   if (!phone || !wide[0]) return <ul className="px-cards px-cards--ph" aria-label="תמונות מהפרויקט">{p.photos.slice(0, 1).map((src) => <li key={src}><Photo src={src} alt={alt} eager sizes="(min-width: 1400px) 1320px, 94vw" /></li>)}</ul>
   return (
@@ -85,8 +83,32 @@ function Cards({ p }: { p: Page }) {
   )
 }
 
+/** Right under the three cards: a button that opens the rest of the pictures, in the size of the cards. */
+function More({ p, shown }: { p: Page; shown: string[] }) {
+  const [open, setOpen] = useState(false)
+  const [wide, setWide] = useState<string[]>([])
+  const rest = p.gallery.filter((g) => !shown.includes(g.src))
+  if (!rest.length) return null
+  return (
+    <div className="px-more" data-open={open || undefined}>
+      <button type="button" className="px-more__b" aria-expanded={open} aria-controls="px-rest" onClick={() => setOpen((o) => !o)}>
+        {open ? 'פחות תמונות' : 'כל התמונות'}<i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg></i>
+      </button>
+      <div className="px-more__w" id="px-rest" inert={!open} onTransitionEnd={(e) => { if (e.target === e.currentTarget) ScrollTrigger.refresh() }}>
+        <ul className="px-rest" aria-label="שאר התמונות"
+          // a landscape picture takes half the row in its own shape, a tall one a third, like the cards
+          onLoadCapture={(e) => { const im = e.target as HTMLImageElement, src = im.closest('li')?.dataset.src; if (src && im.naturalWidth > im.naturalHeight) setWide((w) => (w.includes(src) ? w : [...w, src])) }}>
+          {rest.map((g) => <li key={g.src} data-src={g.src} data-wide={wide.includes(g.src) || undefined}><figure><Photo src={g.src} alt={g.caption || `${p.name}: מסך מהפרויקט`} sizes="(min-width: 800px) 640px, 94vw" />{g.caption && <figcaption>{g.caption}</figcaption>}</figure></li>)}
+        </ul>
+      </div>
+    </div>
+  )
+}
+
 function Project({ p, next }: { p: Page; next?: Page }) {
   const root = useRef<HTMLDivElement>(null)
+  const tall = useTall(p.photos)
+  const top = p.cards.length >= 3 ? p.cards : tall
   usePageMeta(`${p.name}: ${p.concept ? `קונספט, ${p.kind}` : p.kind} | רימוב טכנולוגיה`, p.lead)
   useEffect(() => { requestAnimationFrame(() => ScrollTrigger.refresh()) }, [])
   useGsap(root, () => {
@@ -128,7 +150,8 @@ function Project({ p, next }: { p: Page; next?: Page }) {
             <div><dt>סוג</dt><dd>{p.kind}</dd></div>
             <div><dt>מה כלול</dt><dd>{p.built.length ? p.built.slice(0, 2).join(' · ') : 'עיצוב ופיתוח'}</dd></div>
           </dl>
-          <Cards p={p} />
+          <Cards p={p} shown={top} />
+          <More p={p} shown={top.length >= 3 ? top.slice(0, 3) : []} />
         </div>
       </section>
 
@@ -145,12 +168,6 @@ function Project({ p, next }: { p: Page; next?: Page }) {
           </div>
         </div>
       </section>
-
-      {p.gallery.length > 0 && (
-        <section className="px-gal" aria-label="גלריה" data-noflow>
-          <ul className="wrap">{p.gallery.map((g) => <li key={g.src}><figure><Photo src={g.src} alt={g.caption || `${p.name}: מסך מהפרויקט`} sizes="(min-width: 800px) 640px, 94vw" />{g.caption && <figcaption>{g.caption}</figcaption>}</figure></li>)}</ul>
-        </section>
-      )}
 
       {next && (
         <section className="px-next" aria-label="הפרויקט הבא" data-noflow>
