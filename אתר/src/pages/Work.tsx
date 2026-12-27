@@ -40,7 +40,7 @@ function Group({ id, eyebrow, title, text, list, from }: { id: string; eyebrow: 
 export default function Work() {
   const { list } = useProjectPages()
   usePageMeta('העבודות שלנו: אתרים ומערכות שבנינו | רימוב טכנולוגיה', `פרויקטים של רימוב טכנולוגיה: ${list.map((p) => p.name).join(', ')}. עיצוב ופיתוח של אתרים ומערכות, עם מסכים מתוך כל פרויקט.`)
-  const real = list.filter((p) => !p.concept), concepts = list.filter((p) => p.concept)
+  const real = list.filter((p) => !p.concept && !p.demo), demos = list.filter((p) => p.demo), concepts = list.filter((p) => p.concept)
   const auto = list.flatMap((p) => p.screens.filter((x) => !x.phone).slice(0, 2).map((x) => `${x.base}-sm.webp`)).slice(0, 3)
   const { workPile } = useCopy()
   const pile = workPile.map((src, i) => (src ? photo(src).src : auto[i])).filter(Boolean)
@@ -70,7 +70,8 @@ export default function Work() {
         </div>
       </section>
       {real.length > 0 && <Group id="wx-real" eyebrow="לקוחות" title="פרויקטים של לקוחות" text="מכל פרויקט אפשר לעבור לאתר החי ולראות אותו עובד." list={real} from={0} />}
-      {concepts.length > 0 && <Group id="wx-con" eyebrow="קונספט" title="פרויקטים של קונספט" text="עבודות שבנינו לתיק העבודות כדי לבדוק רעיון עד הסוף. הן לא נעשו עבור לקוח." list={concepts} from={real.length} />}
+      {demos.length > 0 && <Group id="wx-demo" eyebrow="מערכות" title="מערכות שאפשר לנסות" text="מערכות שעיצבנו ובנינו, פתוחות בדמו חי. נכנסים, לוחצים ורואים איך זה עובד." list={demos} from={real.length} />}
+      {concepts.length > 0 && <Group id="wx-con" eyebrow="קונספט" title="פרויקטים של קונספט" text="עבודות שבנינו לתיק העבודות כדי לבדוק רעיון עד הסוף. הן לא נעשו עבור לקוח." list={concepts} from={real.length + demos.length} />}
     </div>
   )
 }

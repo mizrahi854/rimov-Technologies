@@ -1,0 +1,84 @@
+/*
+  Velora on a phone and a tablet: its own layout, by סקילים/4-התאמה-למובייל. The page scrolls, the navigation sits at the
+  thumb, groups of cards are swiped sideways, and the day runs downwards. No glass blur and no soft shadows here, so
+  every surface has a solid colour of its own.
+*/
+@media (max-width: 1180px) {
+  :root { --glass: #ebebf1; --bright: #fff; --rim: transparent; --lift: 0 0 #0000; --panel: #e9e9f0; --side: max(18px, env(safe-area-inset-left), env(safe-area-inset-right)); }
+  :root[data-theme='dark'] { --glass: #17161b; --bright: #28272f; --rim: transparent; --lift: 0 0 #0000; --panel: #131217; }
+  html, body, #velora { height: auto; } html { -webkit-text-size-adjust: 100%; } html.v-lock, .v-lock body { overflow: hidden; }
+  body { overflow: visible; overflow-x: clip; background: #dcdee9; font-size: 16px; -webkit-tap-highlight-color: transparent; }
+  button { touch-action: manipulation; }
+  .v-world { position: relative; display: block; place-items: normal; overflow: visible; min-height: 100svh; }
+  .v-frame { width: auto; height: auto; display: block; padding: max(12px, env(safe-area-inset-top)) var(--side) calc(120px + env(safe-area-inset-bottom)); }
+  .v-card { border-radius: 26px; padding: 20px; backdrop-filter: none; } .v-card--white, .v-card--deep { box-shadow: none; }
+  .v-btn, .v-btn--ink, .v-btn--ink:hover { box-shadow: none; } .v-btn small, .v-tag small, .v-col header small { font-size: 13px; } .v-note small { font-size: 13px; }
+  .v-wide { display: none; }
+  .v-go { width: 44px; height: 44px; }
+
+  /* top row: menu, name, theme, alerts */
+  .v-top { height: 52px; gap: 8px; } .v-round { width: 46px; height: 46px; } .v-round b { top: 12px; right: 12px; } .v-brand { margin-inline: 8px auto; } .v-brand b { font-size: 18px; }
+
+  /* navigation at the thumb, with the same stretching pill; a new deal next to it */
+  .v-nav { position: fixed; z-index: 4; left: var(--side); right: calc(var(--side) + 74px); bottom: calc(14px + env(safe-area-inset-bottom)); top: auto; transform: none; height: 66px; border-radius: 33px; background: var(--bright); border: 1px solid var(--hair); max-width: 440px; }
+  .v-nav__base, .v-nav__black { gap: 0; padding: 6px; } .v-nav button { flex: 1 1 auto; min-width: 44px; flex-direction: column; justify-content: center; gap: 3px; padding: 0; font-size: 13px; line-height: 1; border-radius: 26px; } .v-nav button svg { width: 21px; height: 21px; }
+  .v-new { position: fixed; z-index: 4; right: var(--side); bottom: calc(14px + env(safe-area-inset-bottom)); width: 66px; height: 66px; border-radius: 50%; padding: 0; } .v-new span { display: none; } .v-new svg { width: 24px; height: 24px; }
+  .v-nav, .v-new { transition: transform .32s cubic-bezier(.2, .8, .2, 1), visibility 0s; } .v-down .v-nav, .v-down .v-new { transform: translateY(calc(100% + 34px + env(safe-area-inset-bottom))); visibility: hidden; transition: transform .26s ease-in, visibility 0s .26s; }
+
+  .v-stage { display: block; } .v-title { display: block; margin: 26px 2px 20px; } .v-title h1 { font-size: 40px; } .v-title p { font-size: 17px; } .v-title__end { margin-top: 16px; } .v-title .v-btn { height: 46px; padding: 0 18px; }
+  .v-grid { display: flex; flex-direction: column; gap: 14px; } .v-head h2 { font-size: 19px; }
+
+  /* a group of cards: one row, the next card peeks */
+  .v-swipe, .v-kanban { display: flex; gap: 12px; overflow-x: auto; margin-inline: calc(var(--side) * -1); padding-inline: var(--side); scroll-padding-inline: var(--side); scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; } .v-swipe::-webkit-scrollbar, .v-kanban::-webkit-scrollbar { display: none; }
+  .v-swipe > * { flex: 0 0 min(78%, 330px); height: 212px; scroll-snap-align: start; }
+
+  /* home: the sum, the figures, today, and then the road to the target */
+  .v-sum { height: 236px; } .v-sum strong { font-size: clamp(48px, 15.5vw, 64px); } .v-sum .v-line { margin: 20px 0 12px; } .v-day { order: 1; } .v-rev { order: 2; }
+  .v-stat strong { font-size: 40px; } .v-stat :is(h2, span) { white-space: nowrap; } .v-spark { margin: 12px 0 16px; }
+  .v-day { padding: 14px 10px 10px; } .v-day li { flex: none; height: 74px; gap: 12px; padding: 0 12px; } .v-day h3 { font-size: 16.5px; } .v-day li > div { min-width: 0; } .v-day :is(h3, p) { overflow: hidden; text-overflow: ellipsis; } .v-day p { font-size: 15px; } .v-day time { width: 46px; font-size: 17px; }
+  .v-rev .v-head { flex-wrap: wrap; gap: 2px 12px; } .v-rev .v-head h2 { width: 100%; } .v-rev .v-head > span { font-size: 15px; } .v-rev .v-head > div { margin: 6px 0 0; } .v-plot { flex: none; height: 230px; margin: 24px 0 0 42px; } .v-rule em { font-size: 14px; right: calc(100% + 8px); } .v-axis { margin-left: 42px; font-size: 14px; } .v-axis span:nth-child(3) { display: none; } .v-tag { font-size: 15px; padding: 9px 13px; } .v-note { font-size: 14px; }
+
+  /* deals: stages side by side, one at a time */
+  .v-steps { display: flex; gap: 6px; margin-bottom: 18px; } .v-steps button { flex: 1; min-height: 44px; font-size: 14.5px; color: var(--dim); white-space: nowrap; display: flex; flex-direction: column; gap: 9px; justify-content: flex-end; padding-bottom: 6px; } .v-steps i { height: 4px; border-radius: 2px; background: var(--hair); transition: background-color .25s; } .v-steps [aria-pressed='true'] { color: var(--ink); font-weight: 400; } .v-steps [aria-pressed='true'] i { background: var(--bar); }
+  .v-col { flex: 0 0 min(86%, 360px); scroll-snap-align: start; gap: 12px; } .v-col > .v-line { display: none; } .v-deal { flex: none; height: 178px; padding: 20px; } .v-deal strong { font-size: 32px; } .v-more { height: 50px; flex: none; }
+
+  /* customers: a list, and the chosen one rises from below */
+  .v-table { padding: 8px; } .v-tr--head, .v-rows__on { display: none; }
+  .v-rows .v-tr { height: 86px; padding: 0 14px; grid-template: 'n s' auto 'f v' auto / 1fr auto; gap: 4px 12px; align-content: center; border-radius: 20px; font-size: 16px; } .v-rows .v-tr + .v-tr { border-top: 1px solid var(--hair); border-radius: 0; } .v-rows .v-tr:active { background: var(--bright); border-radius: 20px; }
+  .v-rows .v-tr > span:nth-child(1) { display: contents; } .v-rows .v-tr b { grid-area: n; font-size: 18px; } .v-rows .v-tr > span:nth-child(1) small { grid-area: f; font-size: 15px; } .v-rows .v-tr > span:nth-child(3) { grid-area: s; } .v-rows .v-tr > span:nth-child(4) { grid-area: v; justify-self: end; font-size: 17px; } .v-rows .v-tr > span:is(:nth-child(2), :nth-child(5), :nth-child(6)) { display: none; }
+  .v-state { height: 28px; padding: 0 11px; font-size: 14px; gap: 7px; }
+  .v-sheet { position: fixed; inset: 0; z-index: 6; display: block; visibility: hidden; transition: visibility 0s .4s; } .v-sheet.is-open { visibility: visible; transition-delay: 0s; } .v-sheet__veil { display: block; position: absolute; inset: 0; background: rgba(14, 12, 22, .5); opacity: 0; transition: opacity .35s; } .is-open .v-sheet__veil { opacity: 1; }
+  .v-who { position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); max-width: 520px; margin-inline: auto; max-height: calc(100svh - 24px - env(safe-area-inset-top)); overflow-y: auto; overscroll-behavior: contain; border-radius: 34px; padding: 34px 22px 20px; transform: translateY(calc(100% + 40px)); transition: transform .46s cubic-bezier(.22, .9, .25, 1); } .is-open .v-who { transform: none; }
+  .v-grip { display: block; position: absolute; top: 0; inset-inline: 0; height: 40px; touch-action: none; cursor: grab; } .v-grip::after { content: ''; position: absolute; top: 12px; left: 50%; width: 44px; height: 5px; margin-left: -22px; border-radius: 3px; background: rgba(255, 255, 255, .4); } .v-sheet__x { display: grid; }
+  .v-who__in { display: block; } .v-mono { width: 62px; height: 62px; border-radius: 21px; font-size: 28px; margin: 8px 0 14px; } .v-who h3 { font-size: 28px; } .v-who strong { display: block; font-size: 52px; margin-top: 20px; } .v-who dl { margin: 20px 0 18px; } .v-who dl div { padding: 12px 0; } .v-who .v-btn { height: 56px; border-radius: 28px; }
+
+  /* calendar */
+  .v-week { padding: 5px; border-radius: 28px; width: 100%; } .v-week > button:is(:first-child, :last-child) { display: none; } .v-week button { flex: 1; min-width: 0; padding: 9px 6px; grid-template-columns: 1fr; justify-items: center; gap: 3px; border-radius: 23px; font-size: 14.5px; } .v-week i { width: 28px; }
+  .v-people { display: flex; justify-content: space-between; margin: 0 2px 18px; } .v-people button { min-width: 56px; display: grid; justify-items: center; gap: 7px; font-size: 15px; color: var(--dim); } .v-people img { transition: box-shadow .2s, scale .2s; } .v-people [aria-pressed='true'] { color: var(--ink); font-weight: 400; } .v-people [aria-pressed='true'] img { outline: 2px solid var(--violet); outline-offset: 3px; }
+  .v-down-day { padding: 24px 16px 6px; } .v-hours { position: relative; height: 648px; margin-inline-start: 54px; } .v-hours u { position: absolute; inset-inline: 0; border-top: 1px solid var(--hair); text-decoration: none; } .v-hours u bdi { position: absolute; inset-inline-end: calc(100% + 10px); inset-inline-start: auto; right: auto; left: calc(100% + 10px); top: -10px; font-size: 14px; line-height: 20px; color: var(--dim); }
+  .v-hours__in { position: absolute; inset: 0; animation: in .4s cubic-bezier(.2, .8, .2, 1); } .v-hours .v-slot { left: 0; right: 0; margin: 2px 0 0; border-radius: 22px; padding: 0 18px; display: flex; align-items: center; gap: 10px; box-shadow: none; } .v-hours .v-slot span { font-size: 14.5px; margin-inline-start: auto; }
+  .v-hours__now { position: absolute; inset-inline: 0; height: 1.5px; background: var(--violet); } .v-hours__now b { position: absolute; left: calc(100% + 2px); top: -13px; padding: 6px 8px; border-radius: 13px; font-size: 14px; line-height: 1; color: #fff; background: var(--violet); } [data-theme='dark'] .v-hours__now b { color: #0d0c11; }
+
+  /* reports */
+  .v-bar { min-width: 0; }  .v-num { height: 158px !important; } .v-num strong { font-size: 44px; } .v-num h2 { font-size: 17px; } .v-months { padding-inline: 14px; } .v-months .v-head { padding-inline: 6px; flex-wrap: wrap; } .v-bars { flex: none; height: 330px; touch-action: pan-y; } .v-bar { font-size: 13px; } .v-bar > span { white-space: nowrap; } .v-bar:nth-child(even):not(.is-on) > span { visibility: hidden; } .v-bar i { width: 17px; margin-left: -8.5px; border-radius: 6px 6px 0 0; } .v-bar u { width: 23px; margin-left: -11.5px; }
+  .v-tip { font-size: 15px; gap: 9px; } .v-team ol { gap: 20px; margin: 16px 0 4px; }
+
+  /* menu */
+  .v-drawer { position: fixed; z-index: 7; } .v-veil { backdrop-filter: none; mask: none; background: rgba(14, 12, 22, .45); }
+  .v-drawer aside { top: max(8px, env(safe-area-inset-top)); bottom: calc(8px + env(safe-area-inset-bottom)); right: 8px; width: min(calc(100% - 16px), 440px); display: block; border-radius: 32px; overflow-y: auto; overscroll-behavior: contain; backdrop-filter: none; box-shadow: none; }
+  .v-drawer__nav { padding: 24px 20px 20px; border: 0; border-bottom: 1px solid var(--hair); } .v-drawer h2 { font-size: 32px; margin: 26px 0 20px; } .v-drawer ul { margin: 16px 0 22px; } .v-drawer li button { height: 54px; } .v-drawer__x { position: absolute; top: 14px; left: 14px; }
+  .v-drawer__cards { padding: 20px; gap: 14px; } .v-files { margin: 0; padding-top: 0; } .v-files > i { display: none; } .v-tile { border-radius: 24px; padding: 18px 20px; box-shadow: none; }
+}
+/* a very narrow phone keeps the five links, not the extra button */
+@media (max-width: 374px) { .v-swipe > * { flex-basis: 84%; } .v-stat strong { font-size: 34px; } .v-team li { gap: 10px; } .v-team b { width: 46px; font-size: 16px; } .v-team h3 { font-size: 16px; white-space: nowrap; } .v-note { padding: 0; line-height: 1; transform: translateY(calc(-100% - 3px)); }
+  .v-day li { height: auto; min-height: 74px; padding-block: 8px; } .v-day :is(h3, p) { white-space: normal; } .v-day .v-face { display: none; } .v-day .v-btn { width: 46px; padding: 0; font-size: 0; gap: 0; }
+  .v-hours .v-slot { flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; } .v-hours .v-slot span { margin: 0; } .v-hours .v-slot svg { display: none; } }
+@media (max-width: 349px) { .v-new { display: none; } .v-nav { right: var(--side); } .v-people img { width: 46px; height: 46px; } .v-title h1 { font-size: 36px; } }
+/* tablet, and a phone on its side: two columns */
+@media (min-width: 700px) and (max-width: 1180px) {
+  .v-nav { right: auto; width: 440px; left: calc(50% - 257px); } .v-new { right: calc(50% - 257px); }
+  .v-title { display: flex; } .v-title__end { margin: 0; } .v-week { width: 460px; }
+  .v-swipe { gap: 14px; } .v-swipe > * { flex: 1 0 230px; } .v-col { flex-basis: 320px; }
+  .v-grid > .v-card { grid-area: auto !important; }
+  .v-grid--rep, .v-grid--home { display: grid; grid-template: none; grid-template-columns: 1fr 1fr; } .v-grid--home > :is(.v-sum, .v-swipe), .v-grid--rep > .v-swipe { grid-column: 1 / -1 !important; } .v-people { justify-content: flex-start; gap: 22px; }
+}

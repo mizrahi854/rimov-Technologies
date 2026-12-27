@@ -4,6 +4,7 @@ import { App, preloadRoute } from './App'
 import { head, ORIGIN, type Head } from './lib/meta'
 import { CONTENT } from './data/content'
 import { CASE_STUDIES, slugOf } from './data/case-studies'
+import { withHouse, type LiveProject } from './data/live-work'
 import { COPY } from './data/live-copy'
 import { SERVICE_LINK } from './data/content-links'
 import { site } from './config/site'
@@ -20,4 +21,4 @@ export async function render(path: string): Promise<{ html: string; head: Head }
 
 const { faq: FAQ, services: SERVICES, steps: STEPS } = COPY
 export { ORIGIN, CONTENT, CASE_STUDIES, FAQ, SERVICES, SERVICE_LINK, STEPS, site }
-export const PROJECTS = snapshot.projects.map((p) => ({ ...p, slug: slugOf(p) }))
+export const PROJECTS = withHouse(snapshot.projects as LiveProject[]).map((p) => ({ ...p, slug: slugOf(p) }))

@@ -9,6 +9,7 @@ import { ArrowLeft, External } from '../components/Icons'
 import { quad, Stage } from '../sections/sys3/kit'
 import { photo, useProjectPages, type ProjectPage as Page } from '../data/live-work'
 import type { Screen } from '../data/case-studies'
+import { site } from '../config/site'
 import NotFound from './NotFound'
 import '../styles/home-v2.css'
 import '../styles/sys3-top.css'
@@ -117,11 +118,12 @@ function Project({ p, next }: { p: Page; next?: Page }) {
           <h1 className="px-name" id="pj-name">{p.name}</h1>
           <p className="px-lead">{p.lead}</p>
           <div className="px-top">
-            <p className="px-pill">{p.concept ? 'פרויקט קונספט' : 'פרויקט לקוח'}</p>
-            {p.url && <a className="px-live" href={p.url} target="_blank" rel="noopener noreferrer">{p.concept ? 'לצפייה באתר' : 'לאתר החי'}<i aria-hidden="true"><External /></i><span className="sr-only"> (נפתח בכרטיסייה חדשה)</span></a>}
+            <p className="px-pill">{p.demo ? 'דמו חי' : p.concept ? 'פרויקט קונספט' : 'פרויקט לקוח'}</p>
+            {p.url && <a className="px-live" href={p.url} target="_blank" rel="noopener noreferrer">{p.demo ? 'כניסה לדמו' : p.concept ? 'לצפייה באתר' : 'לאתר החי'}<i aria-hidden="true"><External /></i><span className="sr-only"> (נפתח בכרטיסייה חדשה)</span></a>}
+            {p.demo && site.social.instagram && <a className="px-live px-live--2" href={site.social.instagram} target="_blank" rel="noopener noreferrer">לאינסטגרם<i aria-hidden="true"><External /></i><span className="sr-only"> (נפתח בכרטיסייה חדשה)</span></a>}
           </div>
           <dl className="px-facts">
-            <div><dt>לקוח</dt><dd>{p.concept ? 'קונספט של רימוב' : p.name}</dd></div>
+            {p.demo ? <div><dt>עיצוב ופיתוח</dt><dd>{site.nameHe}</dd></div> : <div><dt>לקוח</dt><dd>{p.concept ? 'קונספט של רימוב' : p.name}</dd></div>}
             {p.year && <div><dt>שנה</dt><dd>{p.year}</dd></div>}
             <div><dt>סוג</dt><dd>{p.kind}</dd></div>
             <div><dt>מה כלול</dt><dd>{p.built.length ? p.built.slice(0, 2).join(' · ') : 'עיצוב ופיתוח'}</dd></div>
@@ -138,6 +140,7 @@ function Project({ p, next }: { p: Page; next?: Page }) {
           </div>
           <div>
             {p.built.length > 0 && <><h3 className="px-h3">מה עשינו</h3><ul className="px-built">{p.built.map((b) => <li key={b}>{b}</li>)}</ul></>}
+            {p.demo && <div className="px-note"><h3>אפשר לנסות</h3><p>הדמו פתוח במחשב ובטלפון, בלי הרשמה. החברה והנתונים בו הם לדוגמה.</p></div>}
             {p.concept && <div className="px-note"><h3>פרויקט קונספט</h3><p>נבנה על ידי רימוב לתיק העבודות. לא נעשה עבור לקוח.</p></div>}
           </div>
         </div>

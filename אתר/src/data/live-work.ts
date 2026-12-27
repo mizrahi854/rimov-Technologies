@@ -13,13 +13,30 @@ import type { AdminCopy } from './live-copy'
 export type LiveProject = {
   id: string; featured: boolean; name: string; blurb: string; kind: string; year: string; url: string
   built: string[]; shots: string[]; images: string[]
+  /** a system of RIMOV's own that anyone can open and try */
+  demo?: boolean
   lead?: string; about?: string; cards?: string[]; gallery?: { src: string; caption: string }[]
 }
+
+/** RIMOV's own demo systems, kept here and not in the admin. One with the same name in the admin wins over it. */
+const HOUSE: LiveProject[] = [{
+  id: 'velora', featured: false, name: 'Velora Group', kind: 'מערכת CRM וניהול עסקי', year: '2026', url: '/demo/velora', demo: true,
+  blurb: 'מערכת ניהול לחברת ייעוץ: לקוחות, עסקאות, יומן, הודעות והצעות מחיר במקום אחד.',
+  built: ['אפיון המערכת', 'עיצוב ממשק', '16 מסכים', 'גרסה מלאה לטלפון', 'מצב כהה', 'תנועה ומעברים'],
+  shots: [], images: [],
+  gallery: [
+    { src: '/media/projects/velora-g1.webp', caption: 'כרטיס לקוח עם כל מה שקרה איתו' },
+    { src: '/media/projects/velora-g2.webp', caption: 'הודעות ושיחות במקום אחד' },
+    { src: '/media/projects/velora-g3.webp', caption: 'מעקב אוטומטי אחרי הצעת מחיר' },
+    { src: '/media/projects/velora-g4.webp', caption: 'הצעת מחיר ומצב האישור שלה' },
+  ],
+}]
+export const withHouse = (l: LiveProject[]) => [...l, ...HOUSE.filter((h) => !l.some((p) => same(p.name, h.name)))]
 
 const TINTS = ['rgba(255, 196, 120, .5)', 'rgba(120, 190, 255, .5)', 'rgba(255, 140, 70, .42)']
 const same = (a: string, b: string) => a.replace(/\s+/g, '').toLowerCase() === b.replace(/\s+/g, '').toLowerCase()
 const firstSentence = (s: string) => (s.match(/^.*?[.!?](\s|$)/)?.[0] ?? s).trim()
-const abs = (u: string) => (!u ? '' : /^https?:\/\//.test(u) ? u : `https://${u}`)
+const abs = (u: string) => (!u ? '' : /^(https?:\/)?\//.test(u) ? u : `https://${u}`)
 /** Back to front (left, right, centre) from up to three images; '' = an empty sheet. */
 const three = (s: string[]): [string, string, string] => [s[1] ?? s[0] ?? '', s[2] ?? s[0] ?? '', s[0] ?? '']
 
@@ -136,18 +153,18 @@ export function workPage(live: LiveProject[] | null): WorkPageProject[] {
 
 /** One project page: the admin's text and images, with the longer explanation and site screens when there are any. */
 export type ProjectPage = {
-  slug: string; name: string; kind: string; year: string; url: string; lead: string; concept: boolean
+  slug: string; name: string; kind: string; year: string; url: string; lead: string; concept: boolean; demo: boolean
   built: string[]; about: string[]; made: string[]; photos: string[]; cards: string[]; gallery: { src: string; caption: string }[]; screens: CaseStudy['screens']; plates: [string, string, string]
 }
 
 function projectPages(live: LiveProject[] | null): ProjectPage[] {
   const list: LiveProject[] = live?.length ? live : Object.values(PROJECTS).map((p) => (
     { id: p.id, featured: false, name: p.name, blurb: p.summary, kind: p.type, year: '', url: p.url, built: p.scope, shots: [], images: [] }))
-  return list.map((p) => {
+  return withHouse(list).map((p) => {
     const c = caseOf(p.name)
     return {
       slug: slugOf(p), name: p.name, kind: p.kind || c?.kind || '', year: p.year, url: abs(p.url),
-      lead: p.lead || (c?.lead ?? firstSentence(p.blurb)), concept: c?.concept ?? /קונספט/.test(p.blurb),
+      lead: p.lead || (c?.lead ?? firstSentence(p.blurb)), concept: c?.concept ?? /קונספט/.test(p.blurb), demo: !!p.demo,
       built: p.built,
       // text written in the admin replaces the whole explanation
       about: p.about ? p.about.split('\n').map((t) => t.trim()).filter(Boolean) : c?.about ?? (p.blurb ? [p.blurb] : []), made: p.about ? [] : c?.made ?? [],
