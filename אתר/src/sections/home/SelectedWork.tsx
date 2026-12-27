@@ -12,8 +12,8 @@ import { photo, useHomeWork } from '../../data/live-work'
 
 export function Project({ p }: { p: WorkItem }) {
   const sheets = [0, 1, 2].map((k): Sheet => (p.shots[k]
-    // the admin's mockups are wide scenes: frame the devices, not the empty table beside them
-    ? { ...photo(p.shots[k]), pos: p.wide ? (k === 2 ? '40% 50%' : '50% 50%') : undefined }
+    // the admin's mockups: centred, from the top of the device down; whatever doesn't fit is cut at the bottom
+    ? { ...photo(p.shots[k]), pos: p.wide ? '50% 0%' : undefined, frame: p.wide }
     : { node: <span className={`gf-blank gf-blank--${'abc'[k]}`}><RMark /></span> })) as [Sheet, Sheet, Sheet]
   const folder = (
     <GlassFolder tint={p.tint} sheets={sheets}>

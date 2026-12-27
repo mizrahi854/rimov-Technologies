@@ -19,7 +19,7 @@ const svgMask = (d: string) => `url("data:image/svg+xml,${encodeURIComponent(`<s
 const FRONT_MASK = svgMask(FOLDER_FRONT)
 const masked = { maskImage: FRONT_MASK, WebkitMaskImage: FRONT_MASK }
 
-export type Sheet = { src?: string; srcSet?: string; fallback?: string; node?: ReactNode; pos?: string }
+export type Sheet = { src?: string; srcSet?: string; fallback?: string; node?: ReactNode; pos?: string; /** a device mockup: find the device and keep its top in view */ frame?: boolean }
 
 /** where each photo rests and where it opens to: x / y in % of the folder's width, z in px, turns in degrees */
 type Pose = { x: number; y: number; z: number; r: number; ry: number; s: number }
@@ -137,6 +137,44 @@ function useFolderMotion() {
   return ref
 }
 
+/**
+ * Where the device starts in a mockup, as a part of the picture's height: the first row from which strong edges spread
+ * over enough of the width. A logo or a blurred background above the device is too narrow or too soft to count.
+ */
+function deviceTop(im: HTMLImageElement): number | null {
+  const W = 60, H = Math.round((W * im.naturalHeight) / im.naturalWidth)
+  const c = document.createElement('canvas')
+  c.width = W; c.height = H
+  const g = c.getContext('2d', { willReadFrequently: true })
+  if (!g) return null
+  g.imageSmoothingQuality = 'high'
+  g.drawImage(im, 0, 0, W, H)
+  const px = g.getImageData(0, 0, W, H).data
+  const edge = (x: number, y: number) => {
+    const a = (y * W + x) * 4, b = a - W * 4
+    return Math.abs(px[a] - px[b]) + Math.abs(px[a + 1] - px[b + 1]) + Math.abs(px[a + 2] - px[b + 2]) > 78
+  }
+  for (let y = 1; y < H - 2; y++) {
+    let n = 0
+    for (let x = W * 0.1; x < W * 0.9; x++) if (edge(x, y) || edge(x, y + 1) || edge(x, y + 2)) n++
+    if (n >= W * 0.15) return y / H
+  }
+  return null
+}
+
+/** Frames a tall mockup from the top of its device, with a little air above it: only the bottom is ever cut. */
+function frameTop(im: HTMLImageElement) {
+  if (im.dataset.framed === im.currentSrc || !im.naturalWidth || !im.clientWidth) return
+  im.dataset.framed = im.currentSrc
+  const full = im.naturalHeight / im.naturalWidth, seen = im.clientHeight / im.clientWidth
+  if (full <= seen) return
+  let top: number | null = null
+  try { top = deviceTop(im) } catch { /* a picture from another address can't be read: it stays at the top */ }
+  if (top === null) return
+  const y = Math.min(1, Math.max(0, (top * full - seen * 0.1) / (full - seen)))
+  im.style.objectPosition = `50% ${(y * 100).toFixed(1)}%`
+}
+
 export function GlassFolder({ sheets, tint, children, className = '' }: { sheets: [Sheet, Sheet, Sheet]; tint?: string; children: ReactNode; className?: string }) {
   const ref = useFolderMotion()
   return (
@@ -150,6 +188,9 @@ export function GlassFolder({ sheets, tint, children, className = '' }: { sheets
               ? <img
                   src={s.src} srcSet={s.srcSet} sizes="(max-width: 760px) 34vw, 260px" alt="" loading="lazy" decoding="async" draggable={false}
                   style={{ objectPosition: s.pos }}
+                  // a picture that was ready before React took over never fires onLoad
+                  ref={(im) => { if (im && s.frame && im.complete) frameTop(im) }}
+                  onLoad={(e) => { if (s.frame) frameTop(e.currentTarget) }}
                   onError={(e) => { const im = e.currentTarget; if (s.fallback && !im.dataset.raw) { im.dataset.raw = '1'; im.srcset = ''; im.src = s.fallback } }}
                 />
               : s.node}
