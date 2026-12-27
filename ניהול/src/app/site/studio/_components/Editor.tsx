@@ -9,10 +9,13 @@ import { DEFAULT_BACKDROP, DEFAULT_CROP, GREY, SCREEN_ASPECT, deviceOf, errText,
 import { CropTool } from './CropTool';
 import { TemplateMaker } from './TemplateMaker';
 import { useMockupPreview } from './preview';
+import { framesCapture } from '@/studio/engine/phone';
 import { VideoStage, type Source, type VideoHandle } from './VideoStage';
 import { saveBlob } from '../_lib/zip';
 
 /** Videos picked for one mockup, by screen id or 'backdrop'. They live in this tab only. */
+const framed = (c?: { kind: string; width: number; height: number }) => !!c && framesCapture(c.kind, c.width, c.height);
+
 export type Videos = Record<string, { url: string; name: string }>;
 
 /** Plates that suit most sites; the first choice is always the site's own colour. */
@@ -61,7 +64,7 @@ export function Editor({
   const sources: Record<string, Source> = Object.fromEntries(tpl.screens.map((s) => {
     const slot = comp.slots[s.id];
     const video = videos[s.id]?.url;
-    return [s.id, video ? { video, crop: { x: 0.5, y: 0.5, zoom: 1 } } : { image: job.captures.find((c) => c.id === slot?.captureId)?.src, crop: slot?.crop ?? DEFAULT_CROP, framed: s.kind === 'phone' && job.captures.find((c) => c.id === slot?.captureId)?.kind !== 'upload' }];
+    return [s.id, video ? { video, crop: { x: 0.5, y: 0.5, zoom: 1 } } : { image: job.captures.find((c) => c.id === slot?.captureId)?.src, crop: slot?.crop ?? DEFAULT_CROP, framed: s.kind === 'phone' && framed(job.captures.find((c) => c.id === slot?.captureId)) }];
   }));
   const back: Backdrop = comp.backdrop ?? DEFAULT_BACKDROP;
   const backImage = job.captures.find((c) => c.id === back.captureId)?.src;

@@ -1,18 +1,28 @@
 /**
  * How a site screenshot sits on an iPhone screen (in 390 × 844 points). A site capture has no status bar,
  * so laid edge to edge its header disappears under the island and the rounded corners cut its bottom bar.
- * It gets the room a real phone gives it; a screenshot the user uploaded already has that and is left alone.
+ * It gets the room a real phone gives it; an uploaded phone screenshot already has that and is left alone.
  * Used by the server still and by the video preview, so both place it the same way.
  */
 export const PHONE = { w: 390, h: 844, top: 50, bottom: 18 };
 const SCREEN = PHONE.w / PHONE.h;
 
 export function phoneLayout(iw: number, ih: number, zoom: number) {
-  const height = PHONE.h - PHONE.top - PHONE.bottom;
+  const room = PHONE.h - PHONE.top - PHONE.bottom;
+  const shape = iw / ih;
   // one full screen is shown whole (a little narrower); a long capture fills the width and is cut below
-  const whole = Math.abs(iw / ih / SCREEN - 1) < 0.05 && zoom <= 1;
+  const whole = Math.abs(shape / SCREEN - 1) < 0.05 && zoom <= 1;
+  // a picture wider than a phone keeps its full width, so nothing is cut off its sides
+  const wide = zoom <= 1 && shape >= SCREEN * 1.05 && shape < 0.8;
+  const height = wide ? Math.min(room, Math.round(PHONE.w / shape)) : room;
   const width = whole ? Math.round(height * SCREEN) : PHONE.w;
   return { left: Math.floor((PHONE.w - width) / 2), top: PHONE.top, width, height, aspect: whole ? SCREEN : width / height };
+}
+
+/** Site captures always; an uploaded picture only when it is wider than a phone, so it has no status bar. */
+export function framesCapture(kind: string | undefined, width: number, height: number) {
+  const shape = width / height;
+  return kind !== 'upload' || (shape >= SCREEN * 1.05 && shape < 0.8);
 }
 
 // "9:41" drawn as strokes: the server has no fonts to rely on

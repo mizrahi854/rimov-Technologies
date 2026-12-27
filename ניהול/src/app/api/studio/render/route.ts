@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { clampBackdrop, clampCrop, composeMockup, composeWith, isHex, phoneImage, type ComposeOptions, type SlotInput } from '@/studio/engine/compose';
 import { rawAssets } from '@/studio/engine/templates';
 import { findTemplate, loadCustomAssets } from '@/studio/server/custom-templates';
+import { framesCapture } from '@/studio/engine/phone';
 import { bad, studioUser, unauthorized } from '@/studio/server/auth';
 import { capturePath, isId, loadJob, newId } from '@/studio/server/job';
 import { getFile, mimeOf, putFile, urlsFor } from '@/studio/server/store';
@@ -48,7 +49,8 @@ export async function POST(req: NextRequest) {
     try {
       let image = await getFile(capturePath(job.id, given.captureId));
       let crop = clampCrop(given.crop);
-      if (s.kind === 'phone' && job.captures.find((c) => c.id === given.captureId)!.kind !== 'upload') {
+      const meta = job.captures.find((c) => c.id === given.captureId)!;
+      if (s.kind === 'phone' && framesCapture(meta.kind, meta.width, meta.height)) {
         image = await phoneImage(image, crop);
         crop = clampCrop();
       }
@@ -84,8 +86,9 @@ export async function POST(req: NextRequest) {
       const urls = await urlsFor([path]);
       return NextResponse.json({ url: urls[path], path, bytes: image.length, width: Math.round(tpl.width * scale), height: Math.round(tpl.height * scale), mime: mimeOf(path) });
     }
-    const scale = Math.min(tpl.height > 900 ? 0.9 : 2.2, Math.max(0.8, Number(body.scale) || 1.5));
-    const image = await build(scale, 'webp', 84);
+    // about 1800 px tall: a retina screen shows the editor at that size, and anything smaller is stretched
+    const scale = Math.min(3, Math.max(0.8, 1800 / tpl.height));
+    const image = await build(scale, 'webp', 90);
     return new NextResponse(new Uint8Array(image), { headers: { 'Content-Type': 'image/webp', 'Cache-Control': 'no-store' } });
   } catch (e) {
     console.error('[studio] render failed:', e instanceof Error ? e.message : e);
