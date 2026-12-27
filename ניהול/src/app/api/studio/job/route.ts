@@ -38,7 +38,7 @@ export async function PUT(req: NextRequest) {
     if (!isId(c.id) || !valid.has(String(c.templateId))) return [];
     const slots: SavedComposition['slots'] = {};
     for (const [k, v] of Object.entries(c.slots ?? {})) if (known.has(v?.captureId)) slots[k.slice(0, 20)] = { captureId: v.captureId, crop: clampCrop(v.crop) };
-    return [{ id: c.id, templateId: c.templateId, slots, selected: !!c.selected, ...(isHex(c.background) ? { background: c.background } : {}),
+    return [{ id: c.id, templateId: c.templateId, slots, selected: !!c.selected, ...(c.selected && Number.isInteger(c.pick) && c.pick! > 0 && c.pick! < 1000 ? { pick: c.pick } : {}), ...(isHex(c.background) ? { background: c.background } : {}),
       ...(c.backdrop ? { backdrop: { ...clampBackdrop(c.backdrop), ...(c.backdrop.captureId && known.has(c.backdrop.captureId) ? { captureId: c.backdrop.captureId } : {}) } } : {}) }];
   });
   await saveJob(job);

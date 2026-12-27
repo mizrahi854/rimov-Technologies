@@ -37,6 +37,8 @@ export interface Comp {
   templateId: string;
   slots: Record<string, { captureId: string; crop: Crop }>;
   selected: boolean;
+  /** its place among the chosen ones (1 = chosen first) */
+  pick?: number;
   /** plate colour (#rrggbb) for templates with a free background; missing = taken from the site */
   background?: string;
   backdrop?: Backdrop;

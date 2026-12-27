@@ -10,7 +10,7 @@ import type { SiteItem } from '@/lib/site/types';
 import { getItem, listItems, publishItem, saveItem } from '../../actions';
 import { useSiteUpload } from '../../_components/media';
 import { renderFinal } from '../_lib/api';
-import { PLACES, picsAt, placePictures, roomFor, sameSite, type Place } from '../_lib/to-project';
+import { PLACES, picsAt, placeAll, roomFor, sameSite, type Place } from '../_lib/to-project';
 import type { Comp, JobDto, TemplateMeta } from '../_lib/types';
 
 const NEW = 'new';
@@ -26,7 +26,7 @@ export function ToProject({ job, comps, templates, onClose }: { job: JobDto; com
   const [items, setItems] = useState<SiteItem[] | null>(null);
   const [target, setTarget] = useState('');
   const [name, setName] = useState('');
-  const [place, setPlace] = useState<Place>('gallery');
+  const [places, setPlaces] = useState<Place[]>(['gallery']);
   const [extras, setExtras] = useState<Extra[]>([]);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
@@ -55,7 +55,10 @@ export function ToProject({ job, comps, templates, onClose }: { job: JobDto; com
 
   const item = items?.find((i) => i.id === target);
   const total = comps.length + extras.length;
-  const fits = roomFor(item?.draft ?? {}, place, total);
+  const fitsAt = (p: Place) => roomFor(item?.draft ?? {}, p, total);
+  /** how many pictures the chosen places need between them */
+  const fits = Math.max(0, ...places.map(fitsAt));
+  const galleryFull = places.includes('gallery') && !!total && !fitsAt('gallery');
   const ready = !!total && !!fits && (target === NEW ? !!name.trim() : !!item);
 
   const addFiles = (files: FileList | null) => {
@@ -101,11 +104,10 @@ export function ToProject({ job, comps, templates, onClose }: { job: JobDto; com
         if (!cur.ok) throw new Error(cur.error);
         draft = cur.data.draft;
       }
-      const placed = roomFor(draft, place, paths.length);
-      if (!placed) throw new Error('הגלריה של הפרויקט כבר מלאה (20 תמונות).');
-      // an attempt that saved but failed to publish must not add the same pictures again
-      const there = picsAt(draft, place).map((p) => p.src);
-      const next = paths.every((p) => there.includes(p)) ? draft : placePictures(draft, place, paths);
+      // an attempt that saved but failed to publish does not add the same pictures again
+      const next = placeAll(draft, places, paths);
+      const count = paths.filter((p) => places.some((pl) => picsAt(next, pl).some((x) => x.src === p))).length;
+      if (!count) throw new Error('הגלריה של הפרויקט כבר מלאה (20 תמונות).');
       const saved = await saveItem(id, 'project', next);
       if (!saved.ok) throw new Error(saved.error);
       id = saved.data.id;
@@ -114,7 +116,7 @@ export function ToProject({ job, comps, templates, onClose }: { job: JobDto; com
         const p = await publishItem(id, true);
         if (!p.ok) throw new Error(`התמונות נשמרו בטיוטה, אבל הפרסום נכשל: ${p.error}`);
       }
-      setDone({ id, title: titleOf(saved.data), count: Math.min(placed, paths.length), live });
+      setDone({ id, title: titleOf(saved.data), count, live });
     } catch (e) {
       setError(e instanceof Error && /[א-ת]/.test(e.message) ? e.message : 'השליחה נכשלה. אפשר לנסות שוב.');
     } finally {
@@ -139,7 +141,7 @@ export function ToProject({ job, comps, templates, onClose }: { job: JobDto; com
       ) : (
         <div className="mk-send" aria-busy={!!busy}>
           <fieldset disabled={!!busy}>
-            <legend>לאיזה פרויקט</legend>
+            <legend>לאיזה פרויקט {total > 1 && <small>{total} תמונות</small>}</legend>
             {!items ? <p className="mk-note"><Loader2 size={15} className="mk-spin" aria-hidden /> טוען פרויקטים…</p> : (
               <div className="mk-send__projects">
                 {items.map((i) => (
@@ -160,11 +162,11 @@ export function ToProject({ job, comps, templates, onClose }: { job: JobDto; com
           </fieldset>
 
           <fieldset disabled={!!busy}>
-            <legend>לאן בפרויקט</legend>
+            <legend>לאן בפרויקט <small>אפשר לסמן כמה מקומות</small></legend>
             <div className="mk-send__places">
               {PLACES.map((p) => (
                 <label key={p.id} className="mk-send__row">
-                  <input type="radio" name="mk-place" checked={place === p.id} onChange={() => setPlace(p.id)} />
+                  <input type="checkbox" checked={places.includes(p.id)} onChange={() => setPlaces((l) => (l.includes(p.id) ? l.filter((x) => x !== p.id) : [...l, p.id]))} />
                   <span className="mk-send__name"><b>{p.label}</b><small>{p.hint}{item && picsAt(item.draft, p.id).length ? ` · יש ${picsAt(item.draft, p.id).length}` : ''}</small></span>
                 </label>
               ))}
@@ -182,7 +184,9 @@ export function ToProject({ job, comps, templates, onClose }: { job: JobDto; com
             ))}
           </div>
 
-          {(target === NEW || item) && fits < total && <p className="mk-note" role="status">{fits ? `${fits === 1 ? 'תיכנס רק התמונה הראשונה' : `ייכנסו רק ${fits} הראשונות`} מתוך ${total}.` : 'הגלריה של הפרויקט כבר מלאה (20 תמונות).'}</p>}
+          {(target === NEW || item) && (galleryFull
+            ? <p className="mk-note" role="status">הגלריה של הפרויקט כבר מלאה (20 תמונות).</p>
+            : !!fits && fits < total && <p className="mk-note" role="status">{fits === 1 ? 'תיכנס רק התמונה הראשונה' : `ייכנסו רק ${fits} הראשונות`} מתוך {total}.{!places.includes('gallery') && ' כדי להכניס את כולן, סמן גם את הגלריה.'}</p>)}
           {item?.published && item.dirty && <p className="mk-note">בפרויקט הזה יש שינויים שעוד לא פורסמו. ״שליחה ופרסום״ יפרסם גם אותם.</p>}
           {error && <p className="mk-error" role="alert">{error}</p>}
 

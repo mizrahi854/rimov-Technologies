@@ -23,6 +23,8 @@ export interface SavedComposition {
   templateId: string;
   slots: Record<string, { captureId: string; crop: Crop }>;
   selected: boolean;
+  /** its place among the chosen ones (1 = chosen first) */
+  pick?: number;
   /** plate colour for cut-out templates; missing = taken from the site */
   background?: string;
   /** backdrop templates: the uploaded picture (a capture of kind 'backdrop') and how it sits */

@@ -13,7 +13,6 @@ import { TemplateMaker } from './TemplateMaker';
 import { ToProject } from './ToProject';
 import { useMockupPreview } from './preview';
 
-const MAX_PICKS = 3;
 type Phase = 'start' | 'scanning' | 'work';
 
 // File names: dots out, so the unzipped folder never ends in ".app" (Finder treats that as an application and won't open it).
@@ -114,18 +113,15 @@ export function StudioApp() {
   // mockups on templates that are no longer offered stay in the session, out of sight
   const shown = comps.filter((c) => !tplOf(c.templateId)?.retired);
   const offered = templates.filter((t) => !t.retired);
-  const selected = shown.filter((c) => c.selected);
+  // in the order they were chosen: a place that takes three takes the first three
+  const selected = shown.filter((c) => c.selected).sort((a, b) => (a.pick ?? 0) - (b.pick ?? 0));
   const editingComp = comps.find((c) => c.id === editing) ?? null;
 
   const patchComp = (c: Comp) => setComps((cs) => cs.map((x) => (x.id === c.id ? c : x)));
 
   const toggle = (c: Comp) => {
-    if (!c.selected && selected.length >= MAX_PICKS) {
-      setError(`אפשר לבחור עד ${MAX_PICKS} הדמיות. בטל בחירה באחת כדי להחליף.`);
-      return;
-    }
     setError('');
-    patchComp({ ...c, selected: !c.selected });
+    patchComp({ ...c, selected: !c.selected, pick: c.selected ? undefined : Math.max(0, ...selected.map((s) => s.pick ?? 0)) + 1 });
   };
 
   const addComp = (templateId?: string, withCapture?: Capture) => {
@@ -333,8 +329,8 @@ export function StudioApp() {
           <>
             <div className="mk-pickbar" role="status">
               <div>
-                <b dir="ltr">{selected.length} / {MAX_PICKS}</b>
-                <span>{job.mode === 'auto' ? 'בחר את שלוש ההדמיות הטובות ביותר' : 'סמן הדמיות לייצוא'}</span>
+                <b>{selected.length}</b>
+                <span>{selected.length ? 'נבחרו, לפי הסדר שסימנת' : 'סמן כמה הדמיות שתרצה'}</span>
               </div>
               <div className="mk-pickbar__opts">
                 <label>רזולוציה
@@ -359,7 +355,7 @@ export function StudioApp() {
                   {busy ?? (selected.length ? `הורד ${selected.length} נבחרות (ZIP)` : 'הורד הכל (ZIP)')}
                 </button>
                 <button className="mk-btn mk-btn--primary" disabled={!!busy || !exportList.length} onClick={() => setSending(exportList)}>
-                  <FolderInput size={16} /> {selected.length ? `שליחת ${selected.length} לפרויקט` : 'שליחה לפרויקט'}
+                  <FolderInput size={16} /> {selected.length ? `שליחת ${selected.length} לפרויקט` : 'שליחת הכל לפרויקט'}
                 </button>
               </div>
             </div>
@@ -372,6 +368,7 @@ export function StudioApp() {
                     comp={c}
                     name={tplOf(c.templateId)?.name ?? ''}
                     index={i + 1}
+                    order={selected.indexOf(c) + 1}
                     onToggle={() => toggle(c)}
                     onEdit={() => setEditing(c.id)}
                     onDownload={() => downloadOne(c, format)}
@@ -445,9 +442,9 @@ function Scanning({ log, elapsed, onCancel }: { log: string[]; elapsed: number; 
 }
 
 function CompCard({
-  job, comp, name, index, onToggle, onEdit, onDownload, onSend, onRemove, disabled,
+  job, comp, name, index, order, onToggle, onEdit, onDownload, onSend, onRemove, disabled,
 }: {
-  job: JobDto; comp: Comp; name: string; index: number; onToggle: () => void; onEdit: () => void; onDownload: () => void; onSend: () => void; onRemove: () => void; disabled: boolean;
+  job: JobDto; comp: Comp; name: string; index: number; /** 1 = chosen first, 0 = not chosen */ order: number; onToggle: () => void; onEdit: () => void; onDownload: () => void; onSend: () => void; onRemove: () => void; disabled: boolean;
 }) {
   const { url, loading, error } = useMockupPreview(job.id, comp);
   const img = useMemo(() => url, [url]);
@@ -460,7 +457,7 @@ function CompCard({
       </button>
       <div className="mk-card__bar">
         <button className="mk-pick-toggle" role="checkbox" aria-checked={comp.selected} onClick={onToggle}>
-          <span aria-hidden>{comp.selected && <Check size={14} strokeWidth={3} />}</span>
+          <span aria-hidden>{order || ''}</span>
           {comp.selected ? 'נבחרה' : 'בחר'}
         </button>
         <span className="mk-card__name"><small dir="ltr">{String(index).padStart(2, '0')}</small> {name}</span>

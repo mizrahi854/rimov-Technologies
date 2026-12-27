@@ -4,10 +4,10 @@ import type { Data } from '@/lib/site/content';
 export type Place = 'gallery' | 'shots' | 'cards' | 'cover';
 
 export const PLACES: { id: Place; label: string; hint: string; max: number }[] = [
-  { id: 'gallery', label: 'גלריה בדף הפרויקט', hint: 'מתווספות אחרי התמונות הקיימות', max: 20 },
-  { id: 'shots', label: 'הכרטיס בדף הבית', hint: 'עד 3. החדשות נכנסות ראשונות', max: 3 },
-  { id: 'cards', label: 'שלוש התמונות בראש דף הפרויקט', hint: 'מתחלפות באתר רק כשיש 3', max: 3 },
-  { id: 'cover', label: 'תמונת קאבר', hint: 'התמונה הראשונה מחליפה את הקאבר', max: 1 },
+  { id: 'gallery', label: 'גלריה בדף הפרויקט', hint: 'כל התמונות, אחרי הקיימות', max: 20 },
+  { id: 'shots', label: 'הכרטיס בדף הבית', hint: '3 הראשונות שבחרת', max: 3 },
+  { id: 'cards', label: 'שלוש התמונות בראש דף הפרויקט', hint: '3 הראשונות שבחרת', max: 3 },
+  { id: 'cover', label: 'תמונת קאבר', hint: 'הראשונה שבחרת מחליפה את הקאבר', max: 1 },
 ];
 
 type Pic = { src: string; caption?: string };
@@ -30,6 +30,15 @@ export function placePictures(d: Data, place: Place, paths: string[]): Data {
   if (place === 'cover') return { ...d, cover: fresh[0] };
   if (place === 'gallery') return { ...d, gallery: [...picsAt(d, place), ...fresh.map((src) => ({ src, caption: '' }))] };
   return { ...d, [place]: [...fresh.map((src) => ({ src })), ...picsAt(d, place)].slice(0, 3) };
+}
+
+/** The same pictures into several places at once: each takes from the first on, as many as it has room for. A place that already holds its share is left as it is. */
+export function placeAll(d: Data, places: Place[], paths: string[]): Data {
+  return places.reduce((cur, place) => {
+    const there = picsAt(cur, place).map((p) => p.src);
+    const share = paths.slice(0, PLACES.find((p) => p.id === place)!.max);
+    return share.every((p) => there.includes(p)) ? cur : placePictures(cur, place, paths.filter((p) => place !== 'gallery' || !there.includes(p)));
+  }, d);
 }
 
 const host = (u: unknown) => {
