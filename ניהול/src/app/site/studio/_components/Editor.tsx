@@ -24,7 +24,7 @@ const PLATES = ['#f5b83d', '#ff5a1f', '#d8c3a5', '#2f5cf0', '#cdc1ff', '#1f6b4f'
 const KIND_LABEL = { laptop: 'מקבוק', phone: 'אייפון' } as const;
 
 export function Editor({
-  job, templates, onTemplates, comp, onChange, onClose, onJob, onDownload, busy, videos, onVideos,
+  job, templates, onTemplates, comp, onChange, onTemplate, onClose, onJob, onDownload, busy, videos, onVideos,
 }: {
   videos: Videos;
   onVideos: (v: Videos) => void;
@@ -33,6 +33,8 @@ export function Editor({
   onTemplates: (update: (ts: TemplateMeta[]) => TemplateMeta[]) => void;
   comp: Comp;
   onChange: (c: Comp) => void;
+  /** opens the mockup of this template; the open one keeps its own picture */
+  onTemplate: (t: TemplateMeta) => void;
   onClose: () => void;
   onJob: (j: JobDto) => void;
   onDownload: (c: Comp, f: 'png' | 'webp') => void;
@@ -169,7 +171,7 @@ export function Editor({
                       key={t.id}
                       className="mk-tplthumb"
                       aria-pressed={t.id === comp.templateId}
-                      onClick={() => onChange(withTemplate(job, comp, tpl, t))}
+                      onClick={() => { setCropFor(null); setVideoError(''); onTemplate(t); }}
                       title={t.name}
                     >
                       <img src={templatePreviewUrl(t.id)} alt={t.name} loading="lazy" data-tall={t.height > t.width || undefined} />
@@ -201,6 +203,7 @@ export function Editor({
                   תבנית מהתמונה שלי
                 </button>
               </div>
+              <p className="mk-note">לכל תבנית יש צילום משלה. החלפה כאן לא משנה את האחרות.</p>
             </section>
 
             {tpl.backdrop && (
@@ -304,7 +307,7 @@ export function Editor({
           onClose={() => setMaking(false)}
           onCreated={(t) => {
             onTemplates((ts) => [...ts, t]);
-            onChange(withTemplate(job, comp, tpl, t));
+            onTemplate(t);
             setMaking(false);
           }}
         />

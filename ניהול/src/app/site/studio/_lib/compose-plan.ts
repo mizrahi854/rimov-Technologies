@@ -69,3 +69,28 @@ export const newComp = (tpl: TemplateMeta, slots: Comp['slots']): Comp => ({ id:
 export const withTemplate = (job: JobDto, comp: Comp, from: TemplateMeta, to: TemplateMeta): Comp => ({
   ...comp, templateId: to.id, slots: switchTemplate(job, from, to, comp.slots), ...(to.grey && !from.plate && !comp.background ? { background: GREY } : {}),
 });
+
+/** A mockup nobody changed yet: 'new' was asked for ("הדמיה חדשה"), 'look' was opened only by clicking a template. */
+export type Draft = { id: string; kind: 'new' | 'look' };
+
+/**
+ * Clicking a template while a mockup is open. Every template has its own mockup with its own picture, so this opens
+ * that mockup (or makes one) and never carries the open mockup's picture over to it. The one exception is a mockup
+ * that was just added and is still untouched: there the click chooses its template.
+ */
+export function pickTemplate({ job, comps, templates, current, target, draft }: {
+  job: JobDto; comps: Comp[]; templates: TemplateMeta[]; current: Comp; target: TemplateMeta; draft: Draft | null;
+}): { comps: Comp[]; editing: string; draft: Draft | null } {
+  if (target.id === current.templateId) return { comps, editing: current.id, draft };
+  const own = draft?.id === current.id ? draft : null;
+  const from = templates.find((t) => t.id === current.templateId);
+  if (own?.kind === 'new' && from) {
+    return { comps: comps.map((c) => (c.id === current.id ? withTemplate(job, c, from, target) : c)), editing: current.id, draft: own };
+  }
+  // one that was only looked at leaves nothing behind
+  const rest = own ? comps.filter((c) => c.id !== current.id) : comps;
+  const there = rest.find((c) => c.templateId === target.id);
+  if (there) return { comps: rest, editing: there.id, draft: null };
+  const made = newComp(target, fillSlots(job, target, {}, new Set(rest.flatMap((c) => Object.values(c.slots).map((s) => s.captureId)))));
+  return { comps: [...rest, made], editing: made.id, draft: { id: made.id, kind: 'look' } };
+}

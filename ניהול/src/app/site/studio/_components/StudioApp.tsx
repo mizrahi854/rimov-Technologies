@@ -4,7 +4,7 @@
 import { ArrowDownToLine, ArrowRight, Check, FolderArchive, FolderInput, Globe, ImagePlus, Loader2, Pencil, Plus, ScanSearch, Sparkles, Trash2, Wand2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StudioError, deleteJob, getJob, getJobs, getTemplates, renderFinal, saveCompositions, scan, templatePreviewUrl } from '../_lib/api';
-import { autoCompositions, fillSlots, newComp } from '../_lib/compose-plan';
+import { autoCompositions, fillSlots, newComp, pickTemplate, type Draft } from '../_lib/compose-plan';
 import { DEFAULT_CROP, deviceOf, errText, type Capture, type Comp, type JobDto, type RecentJob, type TemplateMeta } from '../_lib/types';
 import { makeZip, saveBlob } from '../_lib/zip';
 import { Editor, type Videos } from './Editor';
@@ -36,6 +36,8 @@ export function StudioApp() {
   const [comps, setComps] = useState<Comp[]>([]);
   const [tab, setTab] = useState<'mockups' | 'library'>('mockups');
   const [editing, setEditing] = useState<string | null>(null);
+  /** the mockup that was just opened and not changed yet: it may still move to another template */
+  const [draft, setDraft] = useState<Draft | null>(null);
   const [log, setLog] = useState<string[]>([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
@@ -136,6 +138,16 @@ export function StudioApp() {
     const c = newComp(tpl, slots);
     setComps((cs) => [...cs, c]);
     setEditing(c.id);
+    setDraft({ id: c.id, kind: 'new' });
+  };
+
+  /** A template in the editor's strip: every device has its own mockup, so its picture and video stay its own. */
+  const openTemplate = (t: TemplateMeta) => {
+    if (!job || !editingComp) return;
+    const next = pickTemplate({ job, comps, templates, current: editingComp, target: t, draft });
+    setComps(next.comps);
+    setEditing(next.editing);
+    setDraft(next.draft);
   };
 
   // ── downloads ───────────────────────────────────────────────
@@ -409,13 +421,14 @@ export function StudioApp() {
           templates={templates}
           onTemplates={setTemplates}
           comp={editingComp}
-          onChange={patchComp}
-          onClose={() => setEditing(null)}
+          onChange={(c) => { patchComp(c); setDraft(null); }}
+          onTemplate={openTemplate}
+          onClose={() => { setEditing(null); setDraft(null); }}
           onJob={setJob}
           onDownload={downloadOne}
           busy={busy}
           videos={videos[editingComp.id] ?? {}}
-          onVideos={(v) => setVideos((all) => ({ ...all, [editingComp.id]: v }))}
+          onVideos={(v) => { setVideos((all) => ({ ...all, [editingComp.id]: v })); setDraft(null); }}
         />
       )}
     </div>
