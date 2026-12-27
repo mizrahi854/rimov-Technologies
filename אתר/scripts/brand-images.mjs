@@ -53,7 +53,6 @@ const shots = [
   ['guides', 'מדריכים', 'לפני שבונים', CONTENT.find((c) => c.path === '/guides/website-cost')],
   ['work-yoska-klain', 'פרויקט', 'יוסק׳ה קליין', CONTENT.find((c) => c.path === '/services/brand-websites')],
   ['work-eshkar', 'פרויקט קונספט', 'אשכר נדל״ן', CONTENT.find((c) => c.path === '/services/ui-ux')],
-  ['work-velora', 'מערכת CRM', 'Velora Group', { art: { kind: 'work', wide: 'media/projects/velora-1.webp', phone: 'media/projects/velora-m1.webp' } }],
   ...CONTENT.filter((c) => c.kind !== 'about').map((c) => ([c.path.slice(1).replace(/\//g, '-'), c.h1.slice(0, -c.strong.length).trim(), c.strong, c])),
 ]
 await p.setViewportSize({ width: 1200, height: 630 })
