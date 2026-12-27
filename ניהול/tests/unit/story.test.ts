@@ -70,15 +70,33 @@ describe('colour label', () => {
 });
 
 describe('template for a new picture', () => {
-  it('keeps an ordinary photo whole and puts a screenshot in the phone', () => {
-    expect(suits('phone', 3 / 4, true)).toBe('wide');
-    expect(suits('full', 3 / 4, true)).toBe('full');
-    expect(suits('wide', 0.46, true)).toBe('phone');
+  it('opens every photo on the whole screen', () => {
+    for (const r of [3 / 4, 0.46, 16 / 9]) expect(suits('phone', r, true)).toBe('full');
   });
   it('treats clips as before', () => {
     expect(suits('phone', 16 / 9, false)).toBe('wide');
     expect(suits('full', 16 / 9, false)).toBe('wide');
     expect(suits('wide', 9 / 16, false)).toBe('phone');
     expect(suits('full', 9 / 16, false)).toBe('full');
+  });
+});
+
+describe('dragged lines', () => {
+  const moved = (move?: [number, number]) => layout({ ...FIRST, template: 'full', lines: FIRST.lines.map((l) => (l.id === 'c' ? { ...l, move } : l)) }, 1, measure);
+  it('moves one line anywhere and leaves the others', () => {
+    const a = moved(), b = moved([120, 500]);
+    const c = a.lines.find((l) => l.id === 'c')!.rect, d = b.lines.find((l) => l.id === 'c')!.rect;
+    expect([d.x - c.x, d.y - c.y]).toEqual([120, 500]);
+    expect(b.boxes.filter((x) => x.line !== 'c')).toEqual(a.boxes.filter((x) => x.line !== 'c'));
+  });
+  it('never leaves the frame', () => {
+    const r = moved([9999, -9999]).lines.find((l) => l.id === 'c')!.rect;
+    expect(r.x + r.w).toBeLessThanOrEqual(STORY.w);
+    expect(r.y).toBeGreaterThanOrEqual(0);
+  });
+  it('is kept with the draft', () => {
+    const s = { ...FIRST, lines: FIRST.lines.map((l) => ({ ...l, move: [5, 6] as [number, number] })) };
+    expect(restore(JSON.stringify(s)).lines[0]!.move).toEqual([5, 6]);
+    expect(restore(JSON.stringify({ ...s, lines: [{ ...s.lines[0], move: ['x', 1] }] }))).toEqual(FIRST);
   });
 });

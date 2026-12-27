@@ -68,3 +68,5 @@
 
 /* the longer label has to fit the narrow phone preview */
 @media (max-width: 760px) { .stm__pick { padding-inline: 14px; gap: 7px; font-size: 15px; } .stm__pick svg { width: 18px; } }
+
+.stm__mid { position: absolute; left: calc(50% - .5px); top: 0; bottom: 0; width: 1px; background: #ff4d00; pointer-events: none; }

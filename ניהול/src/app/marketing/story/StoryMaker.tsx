@@ -43,6 +43,7 @@ function Maker({ font, phone, screen }: { font: string; phone: string; screen: s
   const [error, setError] = useState('');
   const [busy, setBusy] = useState<number | null>(null);
   const [done, setDone] = useState<{ file: File; url: string } | null>(null);
+  const [centre, setCentre] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const pick = useRef<HTMLInputElement>(null);
   const inputs = useRef(new Map<string, HTMLInputElement>());
@@ -157,22 +158,29 @@ function Maker({ font, phone, screen }: { font: string; phone: string; screen: s
     } finally { void awake?.release().catch(() => {}); setBusy(null); }
   };
 
-  const drag = (place: Place) => (e: React.PointerEvent<HTMLButtonElement>) => {
-    const el = e.currentTarget, y0 = e.clientY, from = live.current.shift[place], k = STORY.h / canvas.current!.clientHeight;
+  const moveLine = (id: string, move: [number, number]) => set({ lines: live.current.lines.map((l) => (l.id === id ? { ...l, move } : l)) });
+  const drag = (id: string) => (e: React.PointerEvent<HTMLButtonElement>) => {
+    const el = e.currentTarget, x0 = e.clientX, y0 = e.clientY, k = STORY.h / canvas.current!.clientHeight;
+    const line = live.current.lines.find((l) => l.id === id), now = at?.lines.find((l) => l.id === id);
+    if (!line || !now) return;
+    // measured from where the line is really seen, so it follows the finger at once even after it was held at an edge
+    const home = painter!.layout({ ...live.current, lines: live.current.lines.map((l) => (l.id === id ? { ...l, move: undefined } : l)) }, ratio).lines.find((l) => l.id === id)!.rect;
+    const from = [now.rect.x - home.x, now.rect.y - home.y] as const;
     let moved = false;
     el.setPointerCapture(e.pointerId);
     const move = (m: PointerEvent) => {
-      if (!moved && Math.abs(m.clientY - y0) < 4) return;
+      if (!moved && Math.hypot(m.clientX - x0, m.clientY - y0) < 4) return;
       moved = true;
-      set({ shift: { ...live.current.shift, [place]: Math.round(from + (m.clientY - y0) * k) } });
+      const x = Math.round(from[0] + (m.clientX - x0) * k), y = Math.round(from[1] + (m.clientY - y0) * k);
+      // near the middle it settles exactly on it
+      const mid = Math.abs(x) < 16;
+      setCentre(mid);
+      moveLine(id, [mid ? 0 : x, y]);
     };
     const end = (u: PointerEvent) => {
       el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', end); el.removeEventListener('pointercancel', end);
-      if (!moved && u.type === 'pointerup') {
-        const y = ((u.clientY - canvas.current!.getBoundingClientRect().top) * k);
-        const hit = at?.boxes.find((b) => b.place === place && y >= b.y && y <= b.y + b.h);
-        if (hit) inputs.current.get(hit.line)?.focus();
-      }
+      setCentre(false);
+      if (!moved && u.type === 'pointerup') inputs.current.get(id)?.focus();
     };
     el.addEventListener('pointermove', move); el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   };
@@ -194,12 +202,19 @@ function Maker({ font, phone, screen }: { font: string; phone: string; screen: s
         <div className="stm__see" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (!saving) choose(e.dataTransfer.files); }}>
           <div className="stm__frame" data-saving={saving}>
             <canvas ref={canvas} width={720} height={1280} role="img" aria-label="תצוגה מקדימה של הסטורי" />
-            {!saving && PLACES.map(({ id }) => { const r = at?.blocks[id]; return r ? (
-              <button key={id} type="button" className="stm__drag" aria-label={`${id === 'top' ? 'הטקסט העליון' : 'הטקסט התחתון'}. גוררים למעלה או למטה, או עם מקשי החצים`}
+            {!saving && at?.lines.map(({ id, rect: r }) => (
+              <button key={id} type="button" className="stm__drag" aria-label={`${story.lines.find((l) => l.id === id)?.text}. גוררים לכל מקום, או עם מקשי החצים`}
                 style={{ left: `${(r.x / STORY.w) * 100}%`, width: `${(r.w / STORY.w) * 100}%`, top: `${(r.y / STORY.h) * 100}%`, height: `${(r.h / STORY.h) * 100}%` }}
                 onPointerDown={drag(id)}
-                onKeyDown={(e) => { const d = e.key === 'ArrowUp' ? -10 : e.key === 'ArrowDown' ? 10 : 0; if (d) { e.preventDefault(); set({ shift: { ...story.shift, [id]: story.shift[id] + d } }); } }} />
-            ) : null; })}
+                onKeyDown={(e) => {
+                  const step = { ArrowUp: [0, -10], ArrowDown: [0, 10], ArrowLeft: [-10, 0], ArrowRight: [10, 0] }[e.key];
+                  if (!step) return;
+                  e.preventDefault();
+                  const [x, y] = story.lines.find((l) => l.id === id)?.move ?? [0, 0];
+                  moveLine(id, [x + step[0]!, y + step[1]!]);
+                }} />
+            ))}
+            {centre && <i className="stm__mid" aria-hidden />}
             {!files && <button type="button" className="stm__pick" onClick={() => pick.current?.click()}><Upload size={22} aria-hidden />סרטון או תמונות</button>}
             {saving && <div className="stm__prog" role="progressbar" aria-label="שומר את הסטורי" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(busy * 100)}><b>{Math.round(busy * 100)}%</b><i><u style={{ transform: `scaleX(${busy})` }} /></i></div>}
           </div>
@@ -224,6 +239,8 @@ function Maker({ font, phone, screen }: { font: string; phone: string; screen: s
               {TEMPLATES.map(({ id, label, Icon }) => <button key={id} type="button" aria-pressed={story.template === id} onClick={() => set({ template: id })}><Icon size={22} strokeWidth={1.7} aria-hidden />{photos && id === 'wide' ? 'תמונה שלמה' : label}</button>)}
             </div>
             {files ? <Button block onClick={() => pick.current?.click()} disabled={saving}><Upload aria-hidden />החלפת סרטון או תמונות</Button> : null}
+            <p className="stm__note">גוררים כל שורה על הסטורי לאן שרוצים.</p>
+            {story.lines.some((l) => l.move) || story.shift.top || story.shift.bottom ? <button type="button" className="stm__add" onClick={() => set({ shift: { top: 0, bottom: 0 }, lines: story.lines.map((l) => ({ ...l, move: undefined })) })}><RotateCcw size={17} aria-hidden />החזרת הטקסט למקום</button> : null}
             {photos > 1 ? <p className="stm__note">{photos} תמונות יישמרו כסרטון אחד של {photos * SLIDE.seconds} שניות.</p> : null}
             {long ? <p className="stm__note">הסרטון ארוך מדקה. יישמרו 60 השניות הראשונות, כמו באינסטגרם.</p> : null}
           </section>

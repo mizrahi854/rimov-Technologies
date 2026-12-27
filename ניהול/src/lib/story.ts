@@ -15,7 +15,8 @@ export const TONES: Record<Tone, { bg: string; ink: string; label: string }> = {
 export type Template = 'phone' | 'wide' | 'full';
 export type Place = 'top' | 'bottom';
 /** `mark` = the characters written in orange, as [from, to) pairs. */
-export interface Line { id: string; place: Place; text: string; tone: Tone; mark: [number, number][] }
+/** `move` = how far the line was dragged from its usual place, sideways and down. */
+export interface Line { id: string; place: Place; text: string; tone: Tone; mark: [number, number][]; move?: [number, number] }
 export interface Story {
   template: Template;
   lines: Line[];
@@ -68,9 +69,10 @@ export function retype(l: Line, text: string): Line {
 export type Measure = (text: string, size: number) => number;
 export interface Box { line: string; place: Place; text: string; tone: Tone; mark: [number, number][]; size: number; pad: number; x: number; y: number; w: number; h: number; r: number }
 export interface Rect { x: number; y: number; w: number; h: number }
-export interface Layout { boxes: Box[]; media: Rect; blocks: Partial<Record<Place, Rect>> }
+export interface Layout { boxes: Box[]; media: Rect; blocks: Partial<Record<Place, Rect>>; /** every line where it finally stands */ lines: { id: string; rect: Rect }[] }
 
 const TEXT = 47, PAD = 28, ABOVE = 19, BELOW = 21, GAP = 8;
+const EDGE = 16;
 const TOP = 196, BOTTOM = 1690, NEAR = 40;
 
 /** A line that is a little too long shrinks; a line that is much too long goes over two boxes. */
@@ -131,7 +133,18 @@ export function layout(s: Story, ratio: number, measure: Measure): Layout {
     const w = Math.min(STORY.w - (s.template === 'phone' ? 240 : 40), room * shape), h = w / shape;
     media = { x: (STORY.w - w) / 2, y: from + (room - h) / 2, w, h };
   }
-  return { boxes: [...top.boxes, ...bottom.boxes], media, blocks: { ...(top.rect ? { top: top.rect } : {}), ...(bottom.rect ? { bottom: bottom.rect } : {}) } };
+  // lines that were dragged leave their block, but never the frame
+  const boxes = [...top.boxes, ...bottom.boxes], lines: Layout['lines'] = [];
+  for (const l of s.lines) {
+    const own = boxes.filter((b) => b.line === l.id);
+    if (!own.length) continue;
+    const x = Math.min(...own.map((b) => b.x)), y = own[0]!.y, w = STORY.w - x * 2, h = own.at(-1)!.y + own.at(-1)!.h - y;
+    const [mx, my] = l.move ?? [0, 0];
+    const dx = Math.min(STORY.w - EDGE - w, Math.max(EDGE, x + mx)) - x, dy = Math.min(STORY.h - EDGE - h, Math.max(EDGE, y + my)) - y;
+    if (l.move) own.forEach((b) => { b.x += dx; b.y += dy; });
+    lines.push({ id: l.id, rect: l.move ? { x: x + dx, y: y + dy, w, h } : { x, y, w, h } });
+  }
+  return { boxes, lines, media, blocks: { ...(top.rect ? { top: top.rect } : {}), ...(bottom.rect ? { bottom: bottom.rect } : {}) } };
 }
 
 /** The phone picture and the screen in it (assets/phone.webp). */
@@ -139,8 +152,9 @@ export const PHONE = { w: 512, h: 1030, screen: { x: 22, y: 20, w: 470, h: 991 }
 
 /** The template a new clip or photo opens in; a choice that already suits it is kept. */
 export function suits(now: Template, ratio: number, photo: boolean): Template {
-  // an ordinary photo is wider than a phone screen and would lose its sides there
-  if (photo ? ratio > 0.62 : ratio > 1) return now === 'full' && photo ? now : 'wide';
+  // a photo fills the whole screen; the owner can still choose another template
+  if (photo) return 'full';
+  if (ratio > 1) return 'wide';
   return now === 'wide' && ratio !== 1 ? 'phone' : now;
 }
 
@@ -155,7 +169,7 @@ export function restore(raw: string | null): Story {
   try {
     const s = JSON.parse(raw ?? '') as Story;
     const ok = ['phone', 'wide', 'full'].includes(s.template) && Array.isArray(s.lines) && s.lines.length <= 12
-      && s.lines.every((l) => typeof l.id === 'string' && typeof l.text === 'string' && l.tone in TONES && (l.place === 'top' || l.place === 'bottom') && Array.isArray(l.mark) && l.mark.every((m) => Array.isArray(m) && m.length === 2));
+      && s.lines.every((l) => typeof l.id === 'string' && typeof l.text === 'string' && l.tone in TONES && (l.place === 'top' || l.place === 'bottom') && Array.isArray(l.mark) && l.mark.every((m) => Array.isArray(m) && m.length === 2) && (l.move === undefined || (Array.isArray(l.move) && l.move.length === 2 && l.move.every((v) => Number.isFinite(v)))));
     if (!ok) return FIRST;
     const n = (v: unknown, lo: number, hi: number, d: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d);
     return { template: s.template, lines: s.lines, size: n(s.size, 0.7, 1.4, 1), shift: { top: n(s.shift?.top, -1920, 1920, 0), bottom: n(s.shift?.bottom, -1920, 1920, 0) }, backdrop: s.backdrop === 'black' ? 'black' : 'video', sound: s.sound !== false, enter: s.enter !== false };
