@@ -21,17 +21,12 @@ const FONT_DIR = path.join(ROOT, 'src/server/agreements/fonts');
 const CSS_FILE = path.join(ROOT, 'src/components/agreements/document.css');
 const MAC_CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
-const font = (subset: 'hebrew' | 'latin', weight: number) =>
-  `data:font/woff2;base64,${readFileSync(path.join(FONT_DIR, `heebo-${subset}-${weight}-normal.woff2`)).toString('base64')}`;
-const RANGE = {
-  hebrew: 'U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F',
-  latin: 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD',
-};
-/** @font-face for the PDF body and footer: the output never depends on system fonts. */
-export function fontFaces(weights: number[]) {
-  return (['hebrew', 'latin'] as const)
-    .flatMap((subset) => weights.map((w) =>
-      `@font-face{font-family:'Heebo';font-style:normal;font-weight:${w};font-display:block;src:url(${font(subset, w)}) format('woff2');unicode-range:${RANGE[subset]};}`))
+const font = (file: 'regular' | 'bold') =>
+  `data:font/woff2;base64,${readFileSync(path.join(FONT_DIR, `reisinger-michal-${file}.woff2`)).toString('base64')}`;
+/** @font-face for the PDF body and footer (the public site's typeface): the output never depends on system fonts. */
+export function fontFaces() {
+  return ([['regular', '100 599'], ['bold', '600 900']] as const)
+    .map(([file, weight]) => `@font-face{font-family:'Michal';font-style:normal;font-weight:${weight};font-display:block;src:url(${font(file)}) format('woff2');}`)
     .join('');
 }
 
@@ -53,16 +48,16 @@ export function renderAgreementHtml(agreement: AgreementRecord, rawSignatures: R
     }),
   );
   return `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>${esc(agreement.content.docTitle)} · ${esc(agreement.publicId)}</title>
-<style>${fontFaces([400, 500, 700, 800])}
-:root{--f-he:'Heebo';--f-mono:ui-monospace,'SF Mono',Menlo,monospace}
+<style>${fontFaces()}
+:root{--f-mono:ui-monospace,'SF Mono',Menlo,monospace}
 html,body{margin:0;padding:0;background:#fff;color:#0b0b0c}
 ${readFileSync(CSS_FILE, 'utf8')}</style></head><body>${body}</body></html>`;
 }
 
 function footerTemplate(agreement: AgreementRecord) {
   const f = agreement.content.footer;
-  return `<style>${fontFaces([400, 700])}</style>
-<div style="box-sizing:border-box;width:100%;padding:0 18mm;font-family:'Heebo',sans-serif;font-size:8.5px;color:#5d5e66;direction:rtl;display:flex;justify-content:space-between;align-items:center;">
+  return `<style>${fontFaces()}</style>
+<div style="box-sizing:border-box;width:100%;padding:0 18mm;font-family:'Michal',sans-serif;font-size:8.5px;color:#5d5e66;direction:rtl;display:flex;justify-content:space-between;align-items:center;">
 <span>${esc(f.left)}</span><span>עמוד <span class="pageNumber"></span> מתוך <span class="totalPages"></span></span><span dir="ltr" style="letter-spacing:.08em;font-weight:700">${esc(f.right)}</span></div>`;
 }
 

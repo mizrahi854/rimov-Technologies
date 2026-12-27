@@ -3,6 +3,10 @@
    file work in the PDF, where those tokens do not exist. */
 
 .agd {
+  /* The public site's typeface, for text, numbers and Latin alike (michal.css). */
+  --f-he: 'Michal', 'Arial Hebrew', Arial, sans-serif;
+  --f-latin: var(--f-he);
+  --f-display: var(--f-he);
   --agd-ink: var(--ink, #0b0b0c);
   --agd-soft: var(--graphite, #5d5e66);
   --agd-hair: var(--hair, rgba(60, 60, 67, 0.16));
@@ -21,7 +25,7 @@
   padding: 28px 20px 36px;
   background: var(--agd-paper);
   color: var(--agd-ink);
-  font-family: var(--f-he, 'Heebo'), 'SF Hebrew', system-ui, sans-serif;
+  font-family: var(--f-he);
   font-size: 16px;
   line-height: 1.8;
   text-align: start;

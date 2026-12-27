@@ -1,0 +1,3 @@
+/* Reisinger Michal, the typeface of the public site, for every document on screen. The PDFs embed the same files (server/agreements/pdf.ts). */
+@font-face { font-family: 'Michal'; font-style: normal; font-display: swap; font-weight: 100 599; src: url(../../server/agreements/fonts/reisinger-michal-regular.woff2) format('woff2'); }
+@font-face { font-family: 'Michal'; font-style: normal; font-display: swap; font-weight: 600 900; src: url(../../server/agreements/fonts/reisinger-michal-bold.woff2) format('woff2'); }

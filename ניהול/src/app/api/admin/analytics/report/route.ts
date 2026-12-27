@@ -41,8 +41,8 @@ export async function GET(req: NextRequest) {
       return `<tr><td>${esc(label)}</td><td class="n">${fv(c)}</td><td class="n">${fv(p)}</td><td class="n ${d.dir}">${d.pct == null ? 'חדש' : `${d.pct > 0 ? '+' : ''}${d.pct}%`}</td></tr>`;
     };
     const filtersText = [f.channel && `מקור: ${channelLabel(f.channel)}`, f.campaign && `קמפיין: ${f.campaign}`, f.landing && `נחיתה: ${pageName(f.landing)}`, f.device && `מכשיר: ${f.device}`].filter(Boolean).join(' · ');
-    const html = `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>דוח אנליטיקה RIMOV</title><style>${fontFaces([400, 500, 700, 800])}
-*{box-sizing:border-box}html,body{margin:0;background:#fff;color:#121411;font-family:'Heebo',sans-serif;font-size:11.5px;line-height:1.5}
+    const html = `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>דוח אנליטיקה RIMOV</title><style>${fontFaces()}
+*{box-sizing:border-box}html,body{margin:0;background:#fff;color:#121411;font-family:'Michal',sans-serif;font-size:11.5px;line-height:1.5}
 .top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #ff6800;padding-bottom:12px;margin-bottom:16px}
 .logo{width:150px;color:#121411}h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em}.sub{color:#5d5e66;margin-top:3px}
 h2{font-size:13px;margin:20px 0 8px;font-weight:800}

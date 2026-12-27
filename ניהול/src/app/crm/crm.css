@@ -413,8 +413,8 @@ button.li { width: 100%; text-align: start; background: none; border-inline: 0; 
 .waiting__head .bdg { background: var(--c-lime); color: var(--c-ink); }
 
 /* ── Document (A4) ── */
-.docsheet { background: #fff; border: 1px solid var(--c-line); border-radius: 6px; box-shadow: 0 1px 2px rgba(35, 33, 39, 0.05);
-  width: 100%; max-width: 794px; margin-inline: auto; padding: 56px 64px; color: #0b0b0c; font: 400 16px/1.8 var(--f-he), system-ui, sans-serif; }
+.docsheet { --f-he: 'Michal', 'Arial Hebrew', Arial, sans-serif; --f-latin: var(--f-he); --f-display: var(--f-he); background: #fff; border: 1px solid var(--c-line); border-radius: 6px; box-shadow: 0 1px 2px rgba(35, 33, 39, 0.05);
+  width: 100%; max-width: 794px; margin-inline: auto; padding: 56px 64px; color: #0b0b0c; font: 400 16px/1.8 var(--f-he); }
 @media (max-width: 640px) { .docsheet { padding: 28px 20px; font-size: 14px; } }
 .docsheet__top { display: flex; justify-content: space-between; align-items: center; gap: var(--s4); padding-bottom: var(--s4); margin-bottom: 30px; border-bottom: 2.5px solid #0b0b0c; }
 .docsheet__top svg { width: 168px; max-width: 42vw; height: auto; }
@@ -443,7 +443,7 @@ button.li { width: 100%; text-align: start; background: none; border-inline: 0; 
 .doc-sign__line { font-size: 12px; color: #888; margin-top: 6px; }
 .doc-small { font-size: 12px; color: #666; }
 .docsheet__foot { margin-top: var(--s6); padding-top: var(--s3); border-top: 1px solid #ddd; font-size: 11px; color: #777; display: flex; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; }
-.docsheet__foot code { font-family: var(--f-latin); font-size: 10px; word-break: break-all; }
+.docsheet__foot code { font-family: var(--f-mono, ui-monospace, monospace); font-size: 10px; word-break: break-all; }
 @media (max-width: 640px) { .doc-parties, .doc-signs { grid-template-columns: 1fr; } }
 @media print {
   @page { size: A4; margin: 16mm 14mm; }

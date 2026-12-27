@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { requireOwner } from '@/server/guard';
+import '@/components/agreements/michal.css';
 import '@/components/agreements/document.css';
 import '@/components/agreements/agreements.css';
 

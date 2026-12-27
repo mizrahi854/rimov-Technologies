@@ -1,3 +1,4 @@
+import '@/components/agreements/michal.css';
 import { Wordmark } from '@/components/Wordmark';
 import { renderDocumentBody } from '@/lib/crm/doc-render';
 import { DOC_KIND, date, dateTime } from '@/lib/crm/format';

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import '@/components/agreements/michal.css';
 import '@/components/agreements/document.css';
 import '@/components/agreements/agreements.css';
 

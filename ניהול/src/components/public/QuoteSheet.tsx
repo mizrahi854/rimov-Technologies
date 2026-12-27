@@ -2,6 +2,7 @@ import { Wordmark } from '@/components/Wordmark';
 import { fmtDate } from '@/lib/agreements/format';
 import { quoteNumber } from '@/lib/crm/quote-search';
 import { GIFT, isChoice, TRACKS, packId, packTitle, totals, type QuoteData } from '@/lib/crm/quote';
+import '@/components/agreements/michal.css';
 import '@/components/agreements/document.css';
 import './quote.css';
 
