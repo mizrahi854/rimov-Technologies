@@ -84,9 +84,13 @@ export async function phoneImage(image: Buffer, cropIn?: Partial<Crop>): Promise
   const k = 3;
   const content = await sharp(image).extract(cropWindow(meta.width, meta.height, l.aspect, crop)).removeAlpha()
     .resize(l.width * k, l.height * k, { fit: 'fill', kernel: 'lanczos3' }).png().toBuffer();
-  // the edges are carried outwards, so the bars take the site's own colour
-  const full = await sharp(content).extend({
-    top: l.top * k, bottom: (PHONE.h - l.top - l.height) * k, left: l.left * k, right: (PHONE.w - l.left - l.width) * k, extendWith: 'copy',
+  // below the page: one flat colour (copying a photo's last row would streak it)
+  const lastRows = await sharp(content).extract({ left: 0, top: (l.height - 2) * k, width: l.width * k, height: 2 * k }).png().toBuffer();
+  const below = (await sharp(lastRows).stats()).dominant;
+  const tall = await sharp(content).extend({ bottom: (PHONE.h - l.top - l.height) * k, background: below }).png().toBuffer();
+  // the other edges are carried outwards, so they take the site's own colour
+  const full = await sharp(tall).extend({
+    top: l.top * k, left: l.left * k, right: (PHONE.w - l.left - l.width) * k, extendWith: 'copy',
   }).png().toBuffer();
   const dark = async (top: number) => {
     const strip = await sharp(full).extract({ left: 0, top, width: PHONE.w * k, height: 20 * k }).png().toBuffer();

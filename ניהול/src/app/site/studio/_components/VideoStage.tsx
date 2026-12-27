@@ -39,6 +39,19 @@ const loadImage = async (src: string) => {
   return createImageBitmap(await res.blob());
 };
 
+/** The most common colour, in steps of 16 (as sharp's `dominant`). */
+function dominant(d: Uint8ClampedArray) {
+  const seen = new Map<number, number>();
+  let best = 0, top = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    const bin = ((d[i]! >> 4) << 8) | ((d[i + 1]! >> 4) << 4) | (d[i + 2]! >> 4);
+    const n = (seen.get(bin) ?? 0) + 1;
+    seen.set(bin, n);
+    if (n > top) { top = n; best = bin; }
+  }
+  return `rgb(${((best >> 8) << 4) + 8},${(((best >> 4) & 15) << 4) + 8},${((best & 15) << 4) + 8})`;
+}
+
 /** The server's phoneImage, drawn on a canvas. */
 async function framePhone(img: ImageBitmap, crop: Crop) {
   const k = 3, l = phoneLayout(img.width, img.height, crop.zoom);
@@ -51,7 +64,8 @@ async function framePhone(img: ImageBitmap, crop: Crop) {
   g.drawImage(img, sx * img.width, sy * img.height, sw * img.width, sh * img.height, x, y, w, h);
   // the edges carried outwards
   g.drawImage(out, x, y, w, 1, x, 0, w, y);
-  g.drawImage(out, x, y + h - 1, w, 1, x, y + h, w, out.height - y - h);
+  g.fillStyle = dominant(g.getImageData(x, y + h - 2 * k, w, 2 * k).data);
+  g.fillRect(x, y + h, w, out.height - y - h);
   if (x) g.drawImage(out, x, 0, 1, out.height, 0, 0, x, out.height);
   if (out.width - x - w) g.drawImage(out, x + w - 1, 0, 1, out.height, x + w, 0, out.width - x - w, out.height);
   const dark = (top: number) => {
