@@ -1,5 +1,5 @@
 import {
-  BarChart3, FileSignature, FileText, Folder, FolderKanban, FolderPlus, Globe, Images, Inbox, KeyRound, Layers, LayoutTemplate, Link2, ListChecks, Megaphone,
+  BarChart3, Clapperboard, FileSignature, FileText, Folder, FolderKanban, FolderPlus, Globe, Images, Inbox, KeyRound, Layers, LayoutTemplate, Link2, ListChecks, Megaphone,
   MessageCircleQuestion, MessageSquareQuote, MonitorPlay, MonitorSmartphone, PanelsTopLeft, PencilRuler, Phone, Settings, ShieldCheck, Sun, Users, Wallet, Zap,
 } from 'lucide-react';
 import { can, type SiteRole } from '@/lib/site/types';
@@ -20,7 +20,7 @@ export interface NavArea { id: string; label: string; Icon: typeof Sun; items: N
 const all = () => true;
 
 /**
- * Three systems in one frame. CRM: people, work and money. שיווק: who to write to, and what came of it. ניהול האתר: what the site shows and what it sends.
+ * Three systems in one frame. CRM: people, work and money. שיווק: who to write to, the stories to post, and what came of it. ניהול האתר: what the site shows and what it sends.
  * שיווק and CRM share the lead: whoever answers there is the same record here (see crm_prospect_sync).
  * They meet in one place: a form sent from the site is listed under טפסים and is the same record as the lead in the CRM.
  */
@@ -51,6 +51,7 @@ export const CRM: NavArea[] = [
 
 export const MARKETING: NavArea[] = [
   { id: 'list', label: 'עסקים', Icon: Megaphone, items: [{ href: '/marketing', label: 'עסקים', Icon: Megaphone, exact: true, allow: 'owner' }] },
+  { id: 'story', label: 'סטורי', Icon: Clapperboard, items: [{ href: '/marketing/story', label: 'סטורי', Icon: Clapperboard, allow: 'owner' }] },
   { id: 'results', label: 'תוצאות', Icon: BarChart3, items: [{ href: '/marketing/results', label: 'תוצאות', Icon: BarChart3, allow: 'owner' }] },
 ];
 

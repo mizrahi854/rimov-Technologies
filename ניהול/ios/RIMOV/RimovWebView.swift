@@ -15,7 +15,7 @@ struct RimovWebView: UIViewRepresentable {
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = [] // muted autoplay, like Instagram
-        config.applicationNameForUserAgent = "RIMOVApp/1.0"
+        config.applicationNameForUserAgent = "RIMOVApp/1.1"
         config.websiteDataStore = .default()
         let web = WKWebView(frame: .zero, configuration: config)
         web.navigationDelegate = context.coordinator

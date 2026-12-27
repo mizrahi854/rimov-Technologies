@@ -1,0 +1,67 @@
+/* סטורי: the story on one side, its words on the other. A line is edited in the same box and typeface it is saved in. */
+.stm__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 24px; align-items: start; }
+.stm__see { position: sticky; top: 16px; display: grid; justify-items: center; gap: 16px; padding: 24px; border-radius: 28px; background: #fff; }
+.stm__frame { position: relative; height: min(calc(100dvh - 322px), 860px); min-height: 420px; aspect-ratio: 9 / 16; border-radius: 24px; overflow: hidden; background: #000; }
+.stm__frame canvas { display: block; width: 100%; height: 100%; }
+.stm__frame[data-saving='true'] canvas { opacity: 0.45; }
+.stm__drag { position: absolute; padding: 0; border: 0; border-radius: 8px; background: none; cursor: grab; touch-action: none; }
+.stm__drag:active { cursor: grabbing; }
+.stm__drag:focus-visible { outline: 2px solid #ff4d00; outline-offset: 4px; }
+@media (hover: hover) { .stm__drag:hover { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.7); } }
+.stm__pick { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 22px; border: 0; border-radius: 999px; background: #fff; color: #232127; font: 500 17px var(--f-body); white-space: nowrap; cursor: pointer; }
+.stm__prog { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; color: #fff; }
+.stm__prog b { font: 500 44px/1 var(--f-latin); font-variant-numeric: tabular-nums; }
+.stm__prog i { width: 120px; height: 6px; border-radius: 6px; overflow: hidden; background: rgba(255, 255, 255, 0.25); }
+.stm__prog u { display: block; height: 100%; border-radius: 6px; background: #ff4d00; transform-origin: right; transition: transform 200ms linear; }
+
+.stm__set { display: grid; gap: 14px; min-width: 0; }
+.stm__card { display: grid; gap: 14px; padding: 20px; border-radius: 28px; background: #fff; min-width: 0; }
+.stm__card h2 { margin: 0; font: 400 20px/1.2 var(--f-display); letter-spacing: -0.01em; }
+.stm__tpl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.stm__tpl button { display: grid; justify-items: center; gap: 8px; padding: 16px 6px 14px; border: 0; border-radius: 20px; background: #f5f2f5; color: var(--c-ink); font: 500 15px/1.2 var(--f-body); cursor: pointer; transition: background 140ms, color 140ms; }
+.stm__tpl button[aria-pressed='true'] { background: #282528; color: #fff; }
+.stm__note { margin: 0; color: var(--c-muted); font-size: 15px; line-height: 1.45; }
+
+.stm__lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
+.stm__lines:empty { display: none; }
+.stm__lines li { display: grid; gap: 10px; min-width: 0; }
+.stm__lines input { width: 100%; min-width: 0; height: 52px; padding: 0 16px; border: 0; border-radius: 10px; font: 400 20px/1 var(--f-story), var(--f-body); text-align: right; direction: rtl; }
+.stm__lines input[data-tone='white'] { background: #fff; color: #000; box-shadow: inset 0 0 0 1.5px #d9d5dc; caret-color: #ff4d00; }
+.stm__lines input[data-tone='black'] { background: #000; color: #fff; }
+.stm__lines input[data-tone='orange'] { background: #ff4d00; color: #fff; }
+.stm__lines input::placeholder { color: currentColor; opacity: 0.55; }
+.stm__lines input:focus { outline: 2px solid #282528; outline-offset: 3px; }
+.stm__del { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--c-muted); cursor: pointer; }
+.stm__opts { display: flex; align-items: center; justify-content: space-between; }
+.stm__tones { display: flex; flex: none; margin-inline-start: -7px; }
+.stm__tones button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; cursor: pointer; }
+.stm__tones i { width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1.5px #cfcad3; }
+.stm__tones [data-tone='black'] i { background: #000; box-shadow: none; }
+.stm__tones [data-tone='orange'] i { background: #ff4d00; box-shadow: none; }
+.stm__tones [aria-pressed='true'] i { outline: 2px solid #282528; outline-offset: 3px; }
+.stm__words { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+.stm__words span { margin-inline-end: 4px; color: var(--c-muted); font-size: 15px; }
+.stm__words button { max-width: 100%; min-height: 38px; padding: 0 12px; border: 0; border-radius: 999px; background: #f5f2f5; color: var(--c-ink); font: 400 16px/1 var(--f-body); overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.stm__words [aria-pressed='true'] { background: #ffe6db; color: #b03400; font-weight: 500; }
+.stm__add { display: inline-flex; align-items: center; justify-self: start; gap: 8px; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--c-ink); font: 500 16px var(--f-body); cursor: pointer; }
+
+.stm__size { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 44px; font-size: 16px; }
+.stm__size input { width: 100%; height: 44px; margin: 0; accent-color: #282528; }
+.stm__two { display: grid; grid-template-columns: 110px minmax(0, 1fr); align-items: center; gap: 12px; font-size: 16px; }
+.stm__two div { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 4px; border-radius: 999px; background: #f5f2f5; }
+.stm__two button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 8px; border: 0; border-radius: 999px; background: none; color: var(--c-ink); font: 500 15px/1.1 var(--f-body); cursor: pointer; }
+.stm__two [aria-pressed='true'] { background: #282528; color: #fff; }
+.stm__set :is(button, input[type='range']):focus-visible { outline: 2px solid #ff4d00; outline-offset: 2px; }
+
+.stm__go { display: grid; gap: 8px; width: min(100%, 420px); }
+.stm__go p { margin: 0; color: var(--c-muted); font-size: 15px; line-height: 1.4; text-align: center; }
+
+@media (max-width: 1000px) {
+  .stm__grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  /* the story stays in sight while its words are written below it */
+  .stm__see { top: 0; z-index: 3; gap: 10px; padding: 12px; }
+  .stm__frame { height: 42dvh; min-height: 280px; border-radius: 18px; }
+  .stm__card { padding: 18px 16px; border-radius: 24px; }
+  .stm__lines input { padding: 0 12px; font-size: 17px; }
+}
+@media (prefers-reduced-motion: reduce) { .stm__prog u, .stm__tpl button { transition: none; } }

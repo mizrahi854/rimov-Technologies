@@ -19,6 +19,9 @@
 			</array>
 		</dict>
 	</dict>
+	<!-- "Save Video" in the share sheet (a story made in RIMOV) closes the app without this line. -->
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>כדי לשמור לתמונות סטורי שהוכן ב-RIMOV.</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>he</string>
 </dict>
