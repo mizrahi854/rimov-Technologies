@@ -2,6 +2,7 @@
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { homographyFromPoints } from '@/studio/engine/homography';
+import { laptopFit } from '@/studio/engine/laptop';
 import { PHONE, phoneChrome, phoneLayout } from '@/studio/engine/phone';
 import type { Layers } from '../_lib/api';
 import type { Backdrop, Crop } from '../_lib/types';
@@ -31,6 +32,12 @@ function windowOf(iw: number, ih: number, aspect: number, c: Crop): [number, num
   if (h > ih) { h = ih; w = ih * aspect; }
   w /= c.zoom; h /= c.zoom;
   return [((iw - w) * c.x) / iw, ((ih - h) * c.y) / ih, w / iw, h / ih];
+}
+
+/** On a laptop: a wide picture or video keeps its full width; the window then runs past its edges, whose colours carry on. */
+function screenWindow(kind: string, iw: number, ih: number, aspect: number, c: Crop): [number, number, number, number] {
+  const f = kind === 'laptop' && laptopFit(iw, ih, aspect, c);
+  return f ? [f.x, f.y - (f.before / f.height) * f.h, f.w, f.h / f.height] : windowOf(iw, ih, aspect, c);
 }
 
 const loadImage = async (src: string) => {
@@ -168,11 +175,11 @@ export const VideoStage = forwardRef<VideoHandle, { layers: Layers; screens: Rec
           const mask = texture(await loadImage(s.matte));
           if (source.video) {
             const v = await video(source.video);
-            parts.push({ tex: texture(), mask, h, win: windowOf(v.videoWidth, v.videoHeight, s.aspect, source.crop), video: v });
+            parts.push({ tex: texture(), mask, h, win: screenWindow(s.kind, v.videoWidth, v.videoHeight, s.aspect, source.crop), video: v });
           } else if (source.image) {
             let img = await loadImage(source.image);
             if (source.framed) img = await framePhone(img, source.crop);
-            const win = windowOf(img.width, img.height, s.aspect, source.framed ? { x: 0.5, y: 0.5, zoom: 1 } : source.crop);
+            const win = screenWindow(s.kind, img.width, img.height, s.aspect, source.framed ? { x: 0.5, y: 0.5, zoom: 1 } : source.crop);
             // shrunk to about its size on screen first, so fine text does not shimmer
             const [tl, tr] = s.quad as [[number, number], [number, number]];
             const edge = Math.hypot(tr[0] - tl[0], tr[1] - tl[1]) * 1.4;

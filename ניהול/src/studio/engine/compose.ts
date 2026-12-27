@@ -3,6 +3,7 @@
 import sharp from 'sharp';
 import { homographyFromPoints, applyHomography, type Pt } from './homography';
 import { plateColor, plateSvg } from './plate';
+import { laptopFit } from './laptop';
 import { PHONE, phoneChrome, phoneLayout } from './phone';
 import { SAMPLE_BACKDROP } from '../assets/white.generated';
 import { getTemplate, rawAssets, type StudioTemplate, type TemplateScreen } from './templates';
@@ -99,6 +100,28 @@ export async function phoneImage(image: Buffer, cropIn?: Partial<Crop>): Promise
   };
   const chrome = phoneChrome(await dark(17 * k), await dark((PHONE.h - 20) * k));
   return sharp(full).composite([{ input: Buffer.from(chrome) }]).png().toBuffer();
+}
+
+/** A picture wider than a laptop screen, whole, on a canvas of the screen's shape (see laptop.ts). null = nothing to do. */
+export async function laptopImage(image: Buffer, aspect: number, cropIn?: Partial<Crop>): Promise<Buffer | null> {
+  const meta = await sharp(image).metadata();
+  if (!meta.width || !meta.height) throw new Error('unreadable image');
+  const f = laptopFit(meta.width, meta.height, aspect, clampCrop(cropIn));
+  if (!f) return null;
+  const left = Math.round(f.x * meta.width), top = Math.round(f.y * meta.height);
+  const w = Math.min(meta.width - left, Math.round(f.w * meta.width)), h = Math.min(meta.height - top, Math.round(f.h * meta.height));
+  const H = Math.max(h, Math.round(w / aspect));
+  const before = Math.min(H - h, Math.round(f.before * H)), after = H - h - before;
+  const content = await sharp(image).extract({ left, top, width: w, height: h }).flatten({ background: '#fff' }).png().toBuffer();
+  // the strips carry on the colours of the picture's edge, softened so nothing streaks
+  const strip = async (y: number, height: number) => {
+    const row = await sharp(content).extract({ left: 0, top: y, width: w, height: Math.min(2, h) }).resize(16, 1, { fit: 'fill' }).png().toBuffer();
+    return sharp(row).resize(w, height, { fit: 'fill', kernel: 'cubic' }).png().toBuffer();
+  };
+  const parts = [{ input: content, left: 0, top: before }];
+  if (before) parts.push({ input: await strip(0, before), left: 0, top: 0 });
+  if (after) parts.push({ input: await strip(Math.max(0, h - 2), after), left: 0, top: before + h });
+  return sharp({ create: { width: w, height: H, channels: 3, background: '#fff' } }).composite(parts).removeAlpha().png().toBuffer();
 }
 
 /** The chosen picture, covering the whole canvas and blurred. Blurred on a small copy: same look, far quicker. */

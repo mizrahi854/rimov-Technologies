@@ -3,12 +3,15 @@
 
 import { Minus, Plus, RotateCcw } from 'lucide-react';
 import { useRef } from 'react';
+import { laptopFit } from '@/studio/engine/laptop';
 import { DEFAULT_CROP, type Capture, type Crop } from '../_lib/types';
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 /** Window (as fractions of the image) that the device screen shows for a crop. */
 function windowOf(img: { width: number; height: number }, aspect: number, crop: Crop) {
+  const fit = aspect > 1 && laptopFit(img.width, img.height, aspect, crop);
+  if (fit) return { w: fit.w, h: fit.h, left: fit.x, top: fit.y };
   let w = 1;
   let h = img.width / aspect / img.height;
   if (h > 1) {

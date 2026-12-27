@@ -1,6 +1,7 @@
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import { composeMockup, cropWindow, clampCrop } from '@/studio/engine/compose';
+import { composeMockup, cropWindow, clampCrop, laptopImage } from '@/studio/engine/compose';
+import { laptopFit } from '@/studio/engine/laptop';
 import { applyHomography, homographyFromPoints } from '@/studio/engine/homography';
 import { TEMPLATES } from '@/studio/engine/templates';
 
@@ -24,6 +25,25 @@ describe('crop window', () => {
     expect(w.top + w.height).toBeLessThanOrEqual(3000);
     const z = cropWindow(1440, 900, 1.6, { x: 0.5, y: 0.5, zoom: 2 });
     expect(z.width).toBe(720);
+  });
+});
+
+describe('a picture wider than a laptop screen', () => {
+  it('is shown whole, and fills the screen when zoomed in', () => {
+    expect(laptopFit(1440, 900, 1.6, clampCrop())).toBeNull();
+    const f = laptopFit(1920, 1080, 1.6, clampCrop())!;
+    expect([f.x, f.y, f.w, f.h]).toEqual([0, 0, 1, 1]);
+    expect(f.height).toBeCloseTo(0.9);
+    expect(f.before).toBeCloseTo(0.045);
+    expect(laptopFit(1920, 1080, 1.6, { x: 0.5, y: 0, zoom: 2 })!.height).toBe(1);
+  });
+  it('keeps both of its edges, in the shape of the screen', async () => {
+    const bar = (background: string) => ({ create: { width: 40, height: 1000, channels: 3 as const, background } });
+    const wide = await sharp({ create: { width: 2000, height: 1000, channels: 3, background: '#fff' } }).composite([{ input: bar('#ff0000'), left: 0, top: 0 }, { input: bar('#0000ff'), left: 1960, top: 0 }]).png().toBuffer();
+    const { data, info } = await sharp((await laptopImage(wide, 1.6))!).raw().toBuffer({ resolveWithObject: true });
+    expect([info.width, info.height]).toEqual([2000, 1250]);
+    const at = (x: number) => [...data.subarray((625 * 2000 + x) * 3, (625 * 2000 + x) * 3 + 3)];
+    expect([at(20), at(1980)]).toEqual([[255, 0, 0], [0, 0, 255]]);
   });
 });
 

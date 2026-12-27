@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { clampBackdrop, clampCrop, composeMockup, composeWith, isHex, phoneImage, type ComposeOptions, type SlotInput } from '@/studio/engine/compose';
+import { clampBackdrop, clampCrop, composeMockup, composeWith, isHex, laptopImage, phoneImage, type ComposeOptions, type SlotInput } from '@/studio/engine/compose';
 import { rawAssets } from '@/studio/engine/templates';
 import { findTemplate, loadCustomAssets } from '@/studio/server/custom-templates';
 import { framesCapture } from '@/studio/engine/phone';
@@ -53,6 +53,9 @@ export async function POST(req: NextRequest) {
       if (s.kind === 'phone' && framesCapture(meta.kind, meta.width, meta.height)) {
         image = await phoneImage(image, crop);
         crop = clampCrop();
+      } else if (s.kind === 'laptop') {
+        const whole = await laptopImage(image, s.aspect, crop);
+        if (whole) { image = whole; crop = clampCrop(); }
       }
       slots.push({ screenId: s.id, image, crop });
     } catch {
