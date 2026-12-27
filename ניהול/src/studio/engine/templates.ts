@@ -33,7 +33,7 @@ export interface StudioTemplate {
 /** MacBook screen 16:10 · iPhone screen 390×844. */
 export const SCREEN_ASPECT: Record<DeviceKind, number> = { laptop: 1.6, phone: 390 / 844 };
 
-const RETIRED = new Set(['dual-iphone', 'macbook-iphone', 'studio-hand', 'hand-tall', 'hand-wide']);
+const RETIRED = new Set(['dual-iphone', 'macbook-iphone', 'hand-tall', 'hand-wide']);
 
 const RAW: (RawTemplate & { plate?: PlateKind; backdrop?: boolean })[] = [...WHITE_TEMPLATES, ...HAND_TEMPLATES, ...STUDIO_TEMPLATES, ...RAW_TEMPLATES];
 

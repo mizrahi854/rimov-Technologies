@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { clampBackdrop, clampCrop, composeMockup, composeWith, isHex, type ComposeOptions, type SlotInput } from '@/studio/engine/compose';
+import { clampBackdrop, clampCrop, composeMockup, composeWith, isHex, phoneImage, type ComposeOptions, type SlotInput } from '@/studio/engine/compose';
 import { rawAssets } from '@/studio/engine/templates';
 import { findTemplate, loadCustomAssets } from '@/studio/server/custom-templates';
 import { bad, studioUser, unauthorized } from '@/studio/server/auth';
@@ -46,7 +46,13 @@ export async function POST(req: NextRequest) {
     const given = (body.slots ?? []).find((x) => x.screenId === s.id);
     if (!given || !isId(given.captureId) || !job.captures.some((c) => c.id === given.captureId)) return bad('missing_slot');
     try {
-      slots.push({ screenId: s.id, image: await getFile(capturePath(job.id, given.captureId)), crop: clampCrop(given.crop) });
+      let image = await getFile(capturePath(job.id, given.captureId));
+      let crop = clampCrop(given.crop);
+      if (s.kind === 'phone' && job.captures.find((c) => c.id === given.captureId)!.kind !== 'upload') {
+        image = await phoneImage(image, crop);
+        crop = clampCrop();
+      }
+      slots.push({ screenId: s.id, image, crop });
     } catch {
       return bad('missing_capture', 404);
     }

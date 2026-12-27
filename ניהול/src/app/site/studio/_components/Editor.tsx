@@ -61,7 +61,7 @@ export function Editor({
   const sources: Record<string, Source> = Object.fromEntries(tpl.screens.map((s) => {
     const slot = comp.slots[s.id];
     const video = videos[s.id]?.url;
-    return [s.id, video ? { video, crop: { x: 0.5, y: 0.5, zoom: 1 } } : { image: job.captures.find((c) => c.id === slot?.captureId)?.src, crop: slot?.crop ?? DEFAULT_CROP }];
+    return [s.id, video ? { video, crop: { x: 0.5, y: 0.5, zoom: 1 } } : { image: job.captures.find((c) => c.id === slot?.captureId)?.src, crop: slot?.crop ?? DEFAULT_CROP, framed: s.kind === 'phone' && job.captures.find((c) => c.id === slot?.captureId)?.kind !== 'upload' }];
   }));
   const back: Backdrop = comp.backdrop ?? DEFAULT_BACKDROP;
   const backImage = job.captures.find((c) => c.id === back.captureId)?.src;

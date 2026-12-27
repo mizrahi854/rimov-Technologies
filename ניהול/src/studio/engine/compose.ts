@@ -3,6 +3,7 @@
 import sharp from 'sharp';
 import { homographyFromPoints, applyHomography, type Pt } from './homography';
 import { plateColor, plateSvg } from './plate';
+import { PHONE, phoneChrome, phoneLayout } from './phone';
 import { SAMPLE_BACKDROP } from '../assets/white.generated';
 import { getTemplate, rawAssets, type StudioTemplate, type TemplateScreen } from './templates';
 
@@ -73,6 +74,28 @@ export function cropWindow(iw: number, ih: number, aspect: number, crop: Crop) {
 export const isHex = (v: unknown): v is string => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
 
 const dist = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
+/** A site screenshot laid out as a phone shows it (see phone.ts). The crop is applied here. */
+export async function phoneImage(image: Buffer, cropIn?: Partial<Crop>): Promise<Buffer> {
+  const meta = await sharp(image).metadata();
+  if (!meta.width || !meta.height) throw new Error('unreadable image');
+  const crop = clampCrop(cropIn);
+  const l = phoneLayout(meta.width, meta.height, crop.zoom);
+  const k = 3;
+  const content = await sharp(image).extract(cropWindow(meta.width, meta.height, l.aspect, crop)).removeAlpha()
+    .resize(l.width * k, l.height * k, { fit: 'fill', kernel: 'lanczos3' }).png().toBuffer();
+  // the edges are carried outwards, so the bars take the site's own colour
+  const full = await sharp(content).extend({
+    top: l.top * k, bottom: (PHONE.h - l.top - l.height) * k, left: l.left * k, right: (PHONE.w - l.left - l.width) * k, extendWith: 'copy',
+  }).png().toBuffer();
+  const dark = async (top: number) => {
+    const strip = await sharp(full).extract({ left: 0, top, width: PHONE.w * k, height: 20 * k }).png().toBuffer();
+    const [r, g, b] = (await sharp(strip).stats()).channels.map((c) => c.mean);
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b! < 128;
+  };
+  const chrome = phoneChrome(await dark(17 * k), await dark((PHONE.h - 20) * k));
+  return sharp(full).composite([{ input: Buffer.from(chrome) }]).png().toBuffer();
+}
 
 /** The chosen picture, covering the whole canvas and blurred. Blurred on a small copy: same look, far quicker. */
 async function backdropImage(W: number, H: number, input?: ComposeOptions['backdrop']) {

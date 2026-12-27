@@ -2,6 +2,7 @@
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { homographyFromPoints } from '@/studio/engine/homography';
+import { PHONE, phoneChrome, phoneLayout } from '@/studio/engine/phone';
 import type { Layers } from '../_lib/api';
 import type { Backdrop, Crop } from '../_lib/types';
 
@@ -9,7 +10,7 @@ import type { Backdrop, Crop } from '../_lib/types';
  * A mockup with moving parts, drawn in the browser: backdrop → frame → screens, each screen laid on its
  * corners and cut by its mask. Recording takes the canvas as it plays, so no server and no upload.
  */
-export interface Source { video?: string; image?: string; crop: Crop }
+export interface Source { video?: string; image?: string; crop: Crop; /** a site capture on a phone: gets a status bar */ framed?: boolean }
 export interface VideoHandle { record: (onProgress: (p: number) => void) => Promise<{ blob: Blob; ext: 'mp4' | 'webm' }> }
 
 const MAX_SECONDS = 60;
@@ -37,6 +38,34 @@ const loadImage = async (src: string) => {
   if (!res.ok) throw new Error('image');
   return createImageBitmap(await res.blob());
 };
+
+/** The server's phoneImage, drawn on a canvas. */
+async function framePhone(img: ImageBitmap, crop: Crop) {
+  const k = 3, l = phoneLayout(img.width, img.height, crop.zoom);
+  const [sx, sy, sw, sh] = windowOf(img.width, img.height, l.aspect, crop);
+  const out = document.createElement('canvas');
+  out.width = PHONE.w * k; out.height = PHONE.h * k;
+  const g = out.getContext('2d', { willReadFrequently: true })!;
+  g.imageSmoothingQuality = 'high';
+  const x = l.left * k, y = l.top * k, w = l.width * k, h = l.height * k;
+  g.drawImage(img, sx * img.width, sy * img.height, sw * img.width, sh * img.height, x, y, w, h);
+  // the edges carried outwards
+  g.drawImage(out, x, y, w, 1, x, 0, w, y);
+  g.drawImage(out, x, y + h - 1, w, 1, x, y + h, w, out.height - y - h);
+  if (x) g.drawImage(out, x, 0, 1, out.height, 0, 0, x, out.height);
+  if (out.width - x - w) g.drawImage(out, x + w - 1, 0, 1, out.height, x + w, 0, out.width - x - w, out.height);
+  const dark = (top: number) => {
+    const d = g.getImageData(0, top, out.width, 20 * k).data;
+    let sum = 0;
+    for (let i = 0; i < d.length; i += 4) sum += 0.2126 * d[i]! + 0.7152 * d[i + 1]! + 0.0722 * d[i + 2]!;
+    return sum / (d.length / 4) < 128;
+  };
+  const chrome = new Image();
+  chrome.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(phoneChrome(dark(17 * k), dark((PHONE.h - 20) * k)))}`;
+  await chrome.decode();
+  g.drawImage(chrome, 0, 0, out.width, out.height);
+  return createImageBitmap(out);
+}
 
 function loadVideo(src: string) {
   return new Promise<HTMLVideoElement>((resolve, reject) => {
@@ -127,8 +156,9 @@ export const VideoStage = forwardRef<VideoHandle, { layers: Layers; screens: Rec
             const v = await video(source.video);
             parts.push({ tex: texture(), mask, h, win: windowOf(v.videoWidth, v.videoHeight, s.aspect, source.crop), video: v });
           } else if (source.image) {
-            const img = await loadImage(source.image);
-            const win = windowOf(img.width, img.height, s.aspect, source.crop);
+            let img = await loadImage(source.image);
+            if (source.framed) img = await framePhone(img, source.crop);
+            const win = windowOf(img.width, img.height, s.aspect, source.framed ? { x: 0.5, y: 0.5, zoom: 1 } : source.crop);
             // shrunk to about its size on screen first, so fine text does not shimmer
             const [tl, tr] = s.quad as [[number, number], [number, number]];
             const edge = Math.hypot(tr[0] - tl[0], tr[1] - tl[1]) * 1.4;
