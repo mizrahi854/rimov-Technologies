@@ -6,7 +6,7 @@ const rid = () => crypto.randomUUID();
 export function rankedCaptures(job: JobDto, device: 'desktop' | 'mobile'): Capture[] {
   const sec = new Map<string, Section>(job.sections.map((s) => [s.captureId, s]));
   return job.captures
-    .filter((c) => c.device === device)
+    .filter((c) => c.device === device && c.kind !== 'backdrop')
     .sort((a, b) => {
       if (a.kind === 'hero' && b.kind !== 'hero') return -1;
       if (b.kind === 'hero' && a.kind !== 'hero') return 1;
@@ -39,6 +39,7 @@ export function autoCompositions(job: JobDto, templates: TemplateMeta[]): Comp[]
   const used = new Set<string>();
   const out: Comp[] = [];
   for (const tpl of templates) {
+    if (tpl.retired) continue;
     const slots = fillSlots(job, tpl, {}, used);
     if (Object.keys(slots).length !== tpl.screens.length) continue;
     Object.values(slots).forEach((s) => used.add(s.captureId));

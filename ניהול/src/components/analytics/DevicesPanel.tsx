@@ -12,7 +12,7 @@ const ICON: Record<string, typeof Monitor> = { mobile: Smartphone, tablet: Table
 const suspicious = (r: DeviceRow) => !r.excluded && r.entries >= 15;
 
 /** The headline: how many different devices. Each one counts once, however many times it comes back. */
-export function DevicesPanel({ d, admin }: { d: Devices; admin: boolean }) {
+export function DevicesPanel({ d, admin, views, visits }: { d: Devices; admin: boolean; views: number; visits: number }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [mine, setMine] = useState('');
@@ -44,7 +44,9 @@ export function DevicesPanel({ d, admin }: { d: Devices; admin: boolean }) {
   return (
     <>
       <section className="an-dev" aria-label="כמה מכשירים נכנסו">
-        <div className="an-dev__n"><b>{fmt(d.devices)}</b><span>{d.devices === 1 ? 'מכשיר נכנס לאתר' : 'מכשירים שונים נכנסו לאתר'}</span></div>
+        <div className="an-dev__n"><b>{fmt(d.devices)}</b><span>{d.devices === 1 ? 'מכשיר נכנס לאתר' : 'מכשירים שונים נכנסו לאתר'}</span>
+          <small className="an-dev__views">{views === 1 ? 'צפייה אחת' : `${fmt(views)} צפיות`} · {visits === 1 ? 'כניסה אחת' : `${fmt(visits)} כניסות`}</small>
+        </div>
         <dl>
           <div><dt>פעם ראשונה</dt><dd>{fmt(d.fresh)}</dd></div>
           <div><dt>חזרו שוב</dt><dd>{fmt(d.back)}</dd></div>

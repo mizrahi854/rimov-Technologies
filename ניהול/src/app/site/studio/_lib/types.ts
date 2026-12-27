@@ -14,7 +14,7 @@ export interface Capture {
   y: number;
   width: number;
   height: number;
-  kind: 'hero' | 'section' | 'footer' | 'custom' | 'upload';
+  kind: 'hero' | 'section' | 'footer' | 'custom' | 'upload' | 'backdrop';
   score: number;
   page: string;
   createdAt: number;
@@ -39,7 +39,15 @@ export interface Comp {
   selected: boolean;
   /** plate colour (#rrggbb) for templates with a free background; missing = taken from the site */
   background?: string;
+  backdrop?: Backdrop;
 }
+
+/** Behind a transparent phone: an uploaded picture (none = the example), where it sits and how blurred. */
+export interface Backdrop extends Crop {
+  blur: number;
+  captureId?: string;
+}
+export const DEFAULT_BACKDROP: Backdrop = { x: 0.5, y: 0.5, zoom: 1, blur: 35 };
 
 export interface JobDto {
   id: string;
@@ -69,6 +77,10 @@ export interface TemplateMeta {
   plate?: boolean;
   /** starts on the plain studio grey rather than the site's colour */
   grey?: boolean;
+  /** stands on a picture or video of the user's choice */
+  backdrop?: boolean;
+  /** no longer offered; only old sessions still hold it */
+  retired?: boolean;
 }
 
 export interface RecentJob {

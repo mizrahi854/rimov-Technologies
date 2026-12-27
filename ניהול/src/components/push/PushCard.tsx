@@ -7,9 +7,11 @@ import { BASE_PATH } from '@/config/base-path';
 import { knownPush, removePush, savePush, testPush } from './actions';
 import './push.css';
 
-type State = 'loading' | 'on' | 'off' | 'blocked' | 'install' | 'unsupported';
+type State = 'loading' | 'on' | 'off' | 'blocked' | 'install' | 'app' | 'unsupported';
 const HIDE = 'rs-push-later';
 const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+/** The Xcode app is a WKWebView: Apple gives it no web push, and native push needs a paid developer account. */
+const inApp = () => navigator.userAgent.includes('RIMOVApp');
 const device = () => (isIos() ? 'אייפון' : /Android/.test(navigator.userAgent) ? 'אנדרואיד' : 'מחשב');
 const register = () => navigator.serviceWorker.register(`${BASE_PATH}/sw.js`, { scope: `${BASE_PATH}/` });
 const bytes = (k: string) => Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
@@ -23,6 +25,7 @@ export function PushCard({ publicKey, compact = false }: { publicKey: string | n
 
   const look = useCallback(async (): Promise<State> => {
     if (!publicKey) return 'unsupported';
+    if (inApp()) return 'app';
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return isIos() ? 'install' : 'unsupported';
     if (Notification.permission === 'denied') return 'blocked';
     const sub = await (await navigator.serviceWorker.getRegistration(`${BASE_PATH}/`))?.pushManager.getSubscription();
@@ -72,7 +75,7 @@ export function PushCard({ publicKey, compact = false }: { publicKey: string | n
       <BellRing className="push__bell" size={28} strokeWidth={1.8} aria-hidden />
       <div className="push__text">
         <h2 id="push-t">{state === 'on' ? 'ההתראות פועלות כאן' : 'להפעיל התראות במכשיר הזה'}</h2>
-        {state === 'install' ? (
+        {state === 'app' ? <p>האפליקציה מ־Xcode לא יכולה לקבל התראות. פותחים את rimov-technologies.com/app ב־Safari, שיתוף, ״הוספה למסך הבית״, ומפעילים התראות מהאייקון החדש.</p> : state === 'install' ? (
           <ol>
             <li>פותחים את הדף הזה ב־Safari או ב־Chrome</li>
             <li><Share size={17} aria-hidden />שיתוף</li>

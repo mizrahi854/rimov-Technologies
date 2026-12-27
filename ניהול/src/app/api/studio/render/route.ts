@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { clampCrop, composeMockup, composeWith, isHex, type SlotInput } from '@/studio/engine/compose';
+import { clampBackdrop, clampCrop, composeMockup, composeWith, isHex, type ComposeOptions, type SlotInput } from '@/studio/engine/compose';
 import { rawAssets } from '@/studio/engine/templates';
 import { findTemplate, loadCustomAssets } from '@/studio/server/custom-templates';
 import { bad, studioUser, unauthorized } from '@/studio/server/auth';
@@ -20,6 +20,7 @@ interface Body {
   format?: 'png' | 'webp';
   persist?: boolean;
   background?: string;
+  backdrop?: { captureId?: string; x?: number; y?: number; zoom?: number; blur?: number };
 }
 
 /**
@@ -52,11 +53,20 @@ export async function POST(req: NextRequest) {
   }
 
   const background = isHex(body.background) ? body.background : undefined;
+  let backdrop: ComposeOptions['backdrop'];
+  if (tpl.backdrop) {
+    const id = body.backdrop?.captureId;
+    let image: Buffer | undefined;
+    if (isId(id) && job.captures.some((c) => c.id === id)) {
+      try { image = await getFile(capturePath(job.id, id)); } catch { return bad('missing_capture', 404); }
+    }
+    backdrop = { ...clampBackdrop(body.backdrop), image };
+  }
   // Built-in templates ship their assets; the ones users made are loaded from storage.
   const build = async (scale: number, format: 'png' | 'webp', quality: number) =>
     'custom' in tpl || !isBuiltIn(tpl.id)
       ? composeWith(tpl, await loadCustomAssets(tpl.id), slots, { scale, format, quality })
-      : composeMockup(tpl.id, slots, { scale, format, quality, background });
+      : composeMockup(tpl.id, slots, { scale, format, quality, background, backdrop });
 
   try {
     if (body.persist) {

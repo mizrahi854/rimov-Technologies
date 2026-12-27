@@ -106,12 +106,13 @@ async function fitForUpload(file: File): Promise<File> {
   throw new StudioError('too_large');
 }
 
-export async function uploadCapture(jobId: string, device: 'desktop' | 'mobile', rawFile: File) {
+export async function uploadCapture(jobId: string, device: 'desktop' | 'mobile', rawFile: File, backdrop = false) {
   const file = await fitForUpload(rawFile);
   const fd = new FormData();
   fd.set('jobId', jobId);
   fd.set('device', device);
   fd.set('file', file);
+  if (backdrop) fd.set('kind', 'backdrop');
   return fetch(`${API}/upload`, { method: 'POST', body: fd }).then((r) => json<{ job: JobDto; captureId: string }>(r));
 }
 
@@ -120,6 +121,7 @@ const payload = (jobId: string, c: Comp) => ({
   templateId: c.templateId,
   slots: Object.entries(c.slots).map(([screenId, s]) => ({ screenId, captureId: s.captureId, crop: s.crop })),
   background: c.background,
+  backdrop: c.backdrop,
 });
 
 export async function renderPreview(jobId: string, c: Comp, signal?: AbortSignal): Promise<Blob> {
@@ -162,4 +164,15 @@ export async function createCustomTemplate(photo: File, name: string, kind: 'pho
 export const deleteCustomTemplate = (id: string) => fetch(`${API}/custom-template?id=${encodeURIComponent(id)}`, { method: 'DELETE' }).then((r) => json<{ ok: true }>(r));
 
 /** v goes up when a built-in template gets a new picture: browsers keep the old one for a day */
-export const templatePreviewUrl = (id: string) => `${API}/template-preview?v=3&id=${encodeURIComponent(id)}`;
+export const templatePreviewUrl = (id: string) => `${API}/template-preview?v=4&id=${encodeURIComponent(id)}`;
+
+/** What the browser needs to put a video into a mockup: the frame without its screens, and each screen's mask and corners. */
+export interface Layers {
+  width: number;
+  height: number;
+  base: string;
+  sample?: string;
+  screens: { id: string; kind: 'laptop' | 'phone'; quad: [number, number][]; aspect: number; matte: string }[];
+}
+export const getLayers = (templateId: string, background?: string) =>
+  fetch(`${API}/layers?template=${encodeURIComponent(templateId)}${background ? `&background=${encodeURIComponent(background)}` : ''}`).then((r) => json<Layers>(r));

@@ -2,6 +2,7 @@ import { HAND_TEMPLATES } from '../assets/hand.generated';
 import { STUDIO_TEMPLATES } from '../assets/studio.generated';
 import { RAW_TEMPLATES, type RawTemplate } from '../assets/templates.generated';
 import type { PlateKind } from './plate';
+import { WHITE_TEMPLATES } from '../assets/white.generated';
 import type { Pt } from './homography';
 
 export type DeviceKind = 'laptop' | 'phone';
@@ -23,12 +24,18 @@ export interface StudioTemplate {
   screens: TemplateScreen[];
   /** the frame is cut out on a transparent background, so the colour behind it is chosen per mockup */
   plate?: PlateKind;
+  /** a transparent phone that stands on a picture (or video) the user chooses, blurred */
+  backdrop?: boolean;
+  /** taken out of the picker (the owner asked); sessions that already used it still open */
+  retired?: boolean;
 }
 
 /** MacBook screen 16:10 · iPhone screen 390×844. */
 export const SCREEN_ASPECT: Record<DeviceKind, number> = { laptop: 1.6, phone: 390 / 844 };
 
-const RAW: (RawTemplate & { plate?: PlateKind })[] = [...HAND_TEMPLATES, ...STUDIO_TEMPLATES, ...RAW_TEMPLATES];
+const RETIRED = new Set(['dual-iphone', 'macbook-iphone', 'studio-hand', 'hand-tall', 'hand-wide']);
+
+const RAW: (RawTemplate & { plate?: PlateKind; backdrop?: boolean })[] = [...WHITE_TEMPLATES, ...HAND_TEMPLATES, ...STUDIO_TEMPLATES, ...RAW_TEMPLATES];
 
 export const TEMPLATES: StudioTemplate[] = RAW.map((t) => ({
   id: t.id,
@@ -36,6 +43,8 @@ export const TEMPLATES: StudioTemplate[] = RAW.map((t) => ({
   width: t.width,
   height: t.height,
   ...(t.plate ? { plate: t.plate } : {}),
+  ...(t.backdrop ? { backdrop: true } : {}),
+  ...(RETIRED.has(t.id) ? { retired: true } : {}),
   screens: t.screens.map((s) => ({
     id: s.id,
     kind: s.kind,

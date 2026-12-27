@@ -75,7 +75,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
     }
     default: {
       const [r, dv] = await Promise.all([analyticsOverview(filters), analyticsDevices(filters)]);
-      body = r.ok && dv.ok ? <OverviewView data={r.data} live={live} newDevices={dv.data.series} devices={<DevicesPanel d={dv.data} admin={me.data.role === 'admin'} />} /> : <Err text={(!r.ok && r.error) || (!dv.ok && dv.error) || ''} />;
+      body = r.ok && dv.ok ? <OverviewView data={r.data} live={live} newDevices={dv.data.series} devices={<DevicesPanel d={dv.data} admin={me.data.role === 'admin'} views={(r.data as Overview).cur.pageviews} visits={(r.data as Overview).cur.sessions} />} /> : <Err text={(!r.ok && r.error) || (!dv.ok && dv.error) || ''} />;
     }
   }
 

@@ -1,7 +1,7 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
 import type { DeviceName } from '../scanner/browser';
-import type { Crop } from '../engine/compose';
+import type { Backdrop, Crop } from '../engine/compose';
 import { getJson, putFile, putJson, urlsFor } from './store';
 
 export interface CaptureMeta {
@@ -11,7 +11,7 @@ export interface CaptureMeta {
   y: number;
   width: number;
   height: number;
-  kind: 'hero' | 'section' | 'footer' | 'custom' | 'upload';
+  kind: 'hero' | 'section' | 'footer' | 'custom' | 'upload' | 'backdrop';
   score: number;
   /** Page the screenshot came from. */
   page: string;
@@ -25,6 +25,8 @@ export interface SavedComposition {
   selected: boolean;
   /** plate colour for cut-out templates; missing = taken from the site */
   background?: string;
+  /** backdrop templates: the uploaded picture (a capture of kind 'backdrop') and how it sits */
+  backdrop?: Partial<Backdrop> & { captureId?: string };
 }
 
 export interface JobFile {

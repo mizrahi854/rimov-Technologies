@@ -3,6 +3,7 @@
 import sharp from 'sharp';
 import { homographyFromPoints, applyHomography, type Pt } from './homography';
 import { plateColor, plateSvg } from './plate';
+import { SAMPLE_BACKDROP } from '../assets/white.generated';
 import { getTemplate, rawAssets, type StudioTemplate, type TemplateScreen } from './templates';
 
 /**
@@ -30,6 +31,19 @@ export interface ComposeOptions {
   quality?: number;
   /** Colour behind a cut-out frame (#rrggbb). Without it the colour is taken from the first screenshot. */
   background?: string;
+  /** The picture behind a backdrop template; without one the example photo is used. */
+  backdrop?: Partial<Backdrop> & { image?: Buffer };
+}
+
+export interface Backdrop extends Crop {
+  /** 0 = sharp, 100 = only light and colour */
+  blur: number;
+}
+export const DEFAULT_BACKDROP: Backdrop = { x: 0.5, y: 0.5, zoom: 1, blur: 35 };
+
+export function clampBackdrop(b?: Partial<Backdrop>): Backdrop {
+  const pos = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
+  return { ...clampCrop({ x: pos(b?.x, 0.5), y: pos(b?.y, 0.5), zoom: b?.zoom }), blur: Math.min(100, Math.max(0, pos(b?.blur, DEFAULT_BACKDROP.blur))) };
 }
 
 export function clampCrop(c?: Partial<Crop>): Crop {
@@ -59,6 +73,19 @@ export function cropWindow(iw: number, ih: number, aspect: number, crop: Crop) {
 export const isHex = (v: unknown): v is string => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
 
 const dist = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
+/** The chosen picture, covering the whole canvas and blurred. Blurred on a small copy: same look, far quicker. */
+async function backdropImage(W: number, H: number, input?: ComposeOptions['backdrop']) {
+  const b = clampBackdrop(input);
+  const image = input?.image ?? Buffer.from(SAMPLE_BACKDROP, 'base64');
+  const upright = await sharp(image, { limitInputPixels: 80_000_000 }).rotate().removeAlpha().toBuffer({ resolveWithObject: true });
+  const cut = await sharp(upright.data).extract(cropWindow(upright.info.width, upright.info.height, W / H, b)).toBuffer();
+  if (b.blur < 1) return sharp(cut).resize(W, H, { fit: 'fill', kernel: 'lanczos3' }).png().toBuffer();
+  const sw = Math.max(64, Math.round(W / 4));
+  const sh = Math.max(64, Math.round((sw * H) / W));
+  const small = await sharp(cut).resize(sw, sh, { fit: 'fill' }).blur(Math.max(0.3, b.blur * sw * 0.0005)).png().toBuffer();
+  return sharp(small).resize(W, H, { fit: 'fill', kernel: 'cubic' }).png().toBuffer();
+}
 
 async function raw3(input: Buffer, w: number, h: number, sharpen: boolean) {
   let p = sharp(input).removeAlpha().resize(w, h, { fit: 'fill', kernel: 'lanczos3' });
@@ -162,7 +189,11 @@ export async function composeWith(tpl: StudioTemplate, assets: TemplateAssets, s
     const frame = await sharp(assets.base).resize(W, H, { fit: 'fill', kernel: 'lanczos3' }).png().toBuffer();
     base = await sharp(Buffer.from(plateSvg(W, H, color, tpl.plate))).composite([{ input: frame }]).png().toBuffer();
   }
-  const { data } = await raw3(base, W, H, scale > 1.2);
+  if (tpl.backdrop) {
+    const frame = await sharp(assets.base).resize(W, H, { fit: 'fill', kernel: 'lanczos3' }).png().toBuffer();
+    base = await sharp(await backdropImage(W, H, opts.backdrop)).composite([{ input: frame }]).png().toBuffer();
+  }
+  const { data } = await raw3(base, W, H, scale > 1.2 && !tpl.backdrop);
   const out = new Uint8ClampedArray(data);
 
   for (let i = 0; i < tpl.screens.length; i++) {

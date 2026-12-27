@@ -7,7 +7,7 @@ import { StudioError, deleteJob, getJob, getJobs, getTemplates, renderFinal, sav
 import { autoCompositions, fillSlots, newComp } from '../_lib/compose-plan';
 import { DEFAULT_CROP, deviceOf, errText, type Capture, type Comp, type JobDto, type RecentJob, type TemplateMeta } from '../_lib/types';
 import { makeZip, saveBlob } from '../_lib/zip';
-import { Editor } from './Editor';
+import { Editor, type Videos } from './Editor';
 import { Library } from './Library';
 import { TemplateMaker } from './TemplateMaker';
 import { useMockupPreview } from './preview';
@@ -44,6 +44,7 @@ export function StudioApp() {
   const [withOriginals, setWithOriginals] = useState(true);
   const [elapsed, setElapsed] = useState(0);
   const [making, setMaking] = useState(false);
+  const [videos, setVideos] = useState<Record<string, Videos>>({});
   const abort = useRef<AbortController | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -108,7 +109,10 @@ export function StudioApp() {
   }
 
   const tplOf = (id: string) => templates.find((t) => t.id === id);
-  const selected = comps.filter((c) => c.selected);
+  // mockups on templates that are no longer offered stay in the session, out of sight
+  const shown = comps.filter((c) => !tplOf(c.templateId)?.retired);
+  const offered = templates.filter((t) => !t.retired);
+  const selected = shown.filter((c) => c.selected);
   const editingComp = comps.find((c) => c.id === editing) ?? null;
 
   const patchComp = (c: Comp) => setComps((cs) => cs.map((x) => (x.id === c.id ? c : x)));
@@ -123,7 +127,7 @@ export function StudioApp() {
   };
 
   const addComp = (templateId?: string, withCapture?: Capture) => {
-    if (!job || !templates.length) return;
+    if (!job || !offered.length) return;
     const tpl = tplOf(templateId ?? (withCapture ? (withCapture.device === 'desktop' ? 'macbook-front' : 'iphone-angled') : 'macbook-front'))!;
     const used = new Set(comps.flatMap((c) => Object.values(c.slots).map((s) => s.captureId)));
     const slots = fillSlots(job, tpl, {}, used);
@@ -249,7 +253,7 @@ export function StudioApp() {
               <Scanning log={log} elapsed={elapsed} onCancel={reset} />
             ) : (
               <div className="mk-rail">
-                {templates.map((t, i) => (
+                {offered.map((t, i) => (
                   <figure key={t.id} className="mk-rail__item" style={{ ['--i' as string]: i }}>
                     <img src={templatePreviewUrl(t.id)} alt={t.name} loading={i < 3 ? 'eager' : 'lazy'} data-tall={t.height > t.width || undefined} />
                     <figcaption>{t.name}</figcaption>
@@ -302,7 +306,7 @@ export function StudioApp() {
 
   // ───────────────────────── work ─────────────────────────
   if (!job) return null;
-  const exportList = selected.length ? selected : comps;
+  const exportList = selected.length ? selected : shown;
   return (
     <div className="mk-shell">
       <main className="mk-work">
@@ -310,7 +314,7 @@ export function StudioApp() {
           <div>
             <span className="mk-eyebrow">{job.mode === 'auto' ? 'מצב אוטומטי' : 'מצב ידני'}</span>
             <h1 dir="ltr" className="mk-work__title">{host(job.url)}</h1>
-            <p className="mk-lead mk-lead--sm">{job.captures.length} צילומי מסך אמיתיים נשמרו · {comps.length} הדמיות</p>
+            <p className="mk-lead mk-lead--sm">{job.captures.length} צילומי מסך אמיתיים נשמרו · {shown.length} הדמיות</p>
           </div>
           <div className="mk-work__tools">
             <div className="mk-seg" role="tablist" aria-label="תצוגה">
@@ -347,7 +351,7 @@ export function StudioApp() {
                 <label className="mk-check"><input type="checkbox" checked={withOriginals} onChange={(e) => setWithOriginals(e.target.checked)} /> כולל צילומי מקור</label>
               </div>
               <div className="mk-pickbar__go">
-                <button className="mk-btn mk-btn--ghost" disabled={!!busy || !comps.length} onClick={() => downloadZip(comps)}><FolderArchive size={16} /> הכל ב־ZIP</button>
+                <button className="mk-btn mk-btn--ghost" disabled={!!busy || !shown.length} onClick={() => downloadZip(shown)}><FolderArchive size={16} /> הכל ב־ZIP</button>
                 <button className="mk-btn mk-btn--primary" disabled={!!busy || !exportList.length} onClick={() => downloadZip(exportList)}>
                   {busy ? <Loader2 size={16} className="mk-spin" /> : <ArrowDownToLine size={16} />}
                   {busy ?? (selected.length ? `הורד ${selected.length} נבחרות (ZIP)` : 'הורד הכל (ZIP)')}
@@ -356,7 +360,7 @@ export function StudioApp() {
             </div>
 
             <ul className="mk-gallery">
-              {comps.map((c, i) => (
+              {shown.map((c, i) => (
                 <li key={c.id} className="mk-card-li" style={{ ['--i' as string]: i }}>
                   <CompCard
                     job={job}
@@ -405,6 +409,8 @@ export function StudioApp() {
           onJob={setJob}
           onDownload={downloadOne}
           busy={busy}
+          videos={videos[editingComp.id] ?? {}}
+          onVideos={(v) => setVideos((all) => ({ ...all, [editingComp.id]: v }))}
         />
       )}
     </div>

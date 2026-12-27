@@ -1,14 +1,19 @@
 'use client';
 /* eslint-disable @next/next/no-img-element -- stored screenshots are signed/blob URLs; next/image does not apply */
 
-import { ArrowDownToLine, Crop as CropIcon, ImagePlus, Loader2, Plus, Repeat2, Trash2, Upload, X } from 'lucide-react';
+import { ArrowDownToLine, Crop as CropIcon, Film, ImagePlus, Loader2, Plus, Repeat2, Trash2, Upload, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { StudioError, deleteCustomTemplate, templatePreviewUrl, uploadCapture } from '../_lib/api';
+import { StudioError, deleteCustomTemplate, getLayers, templatePreviewUrl, uploadCapture, type Layers } from '../_lib/api';
 import { withTemplate } from '../_lib/compose-plan';
-import { DEFAULT_CROP, GREY, SCREEN_ASPECT, deviceOf, errText, type Capture, type Comp, type JobDto, type TemplateMeta } from '../_lib/types';
+import { DEFAULT_BACKDROP, DEFAULT_CROP, GREY, SCREEN_ASPECT, deviceOf, errText, type Backdrop, type Capture, type Comp, type JobDto, type TemplateMeta } from '../_lib/types';
 import { CropTool } from './CropTool';
 import { TemplateMaker } from './TemplateMaker';
 import { useMockupPreview } from './preview';
+import { VideoStage, type Source, type VideoHandle } from './VideoStage';
+import { saveBlob } from '../_lib/zip';
+
+/** Videos picked for one mockup, by screen id or 'backdrop'. They live in this tab only. */
+export type Videos = Record<string, { url: string; name: string }>;
 
 /** Plates that suit most sites; the first choice is always the site's own colour. */
 const PLATES = ['#f5b83d', '#ff5a1f', '#d8c3a5', '#2f5cf0', '#cdc1ff', '#1f6b4f', '#24345f', '#1b1b1f'];
@@ -16,8 +21,10 @@ const PLATES = ['#f5b83d', '#ff5a1f', '#d8c3a5', '#2f5cf0', '#cdc1ff', '#1f6b4f'
 const KIND_LABEL = { laptop: 'מקבוק', phone: 'אייפון' } as const;
 
 export function Editor({
-  job, templates, onTemplates, comp, onChange, onClose, onJob, onDownload, busy,
+  job, templates, onTemplates, comp, onChange, onClose, onJob, onDownload, busy, videos, onVideos,
 }: {
+  videos: Videos;
+  onVideos: (v: Videos) => void;
   job: JobDto;
   templates: TemplateMeta[];
   onTemplates: (update: (ts: TemplateMeta[]) => TemplateMeta[]) => void;
@@ -35,6 +42,64 @@ export function Editor({
   const [cropFor, setCropFor] = useState<string | null>(null);
   const [making, setMaking] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const stage = useRef<VideoHandle>(null);
+  const [layers, setLayers] = useState<{ key: string; data: Layers } | null>(null);
+  const [progress, setProgress] = useState<number | null>(null);
+  const [videoError, setVideoError] = useState('');
+
+  const moving = tpl.screens.some((s) => videos[s.id]) || (tpl.backdrop && !!videos.backdrop);
+  const layersKey = `${tpl.id}|${tpl.plate ? comp.background ?? '' : ''}`;
+  useEffect(() => {
+    if (!moving || layers?.key === layersKey) return;
+    let live = true;
+    getLayers(tpl.id, tpl.plate ? comp.background : undefined)
+      .then((data) => { if (live) setLayers({ key: layersKey, data }); })
+      .catch(() => { if (live) setVideoError('לא הצלחתי להכין את הווידאו. נסו שוב.'); });
+    return () => { live = false; };
+  }, [moving, layersKey, layers?.key, tpl.id, tpl.plate, comp.background]);
+
+  const sources: Record<string, Source> = Object.fromEntries(tpl.screens.map((s) => {
+    const slot = comp.slots[s.id];
+    const video = videos[s.id]?.url;
+    return [s.id, video ? { video, crop: { x: 0.5, y: 0.5, zoom: 1 } } : { image: job.captures.find((c) => c.id === slot?.captureId)?.src, crop: slot?.crop ?? DEFAULT_CROP }];
+  }));
+  const back: Backdrop = comp.backdrop ?? DEFAULT_BACKDROP;
+  const backImage = job.captures.find((c) => c.id === back.captureId)?.src;
+  const setBack = (patch: Partial<Backdrop>) => onChange({ ...comp, backdrop: { ...back, ...patch } });
+
+  const pickVideo = (slot: string, f: File | undefined) => {
+    if (!f) return;
+    setVideoError('');
+    if (videos[slot]) URL.revokeObjectURL(videos[slot].url);
+    onVideos({ ...videos, [slot]: { url: URL.createObjectURL(f), name: f.name } });
+  };
+  const dropVideo = (slot: string) => {
+    if (videos[slot]) URL.revokeObjectURL(videos[slot].url);
+    onVideos(Object.fromEntries(Object.entries(videos).filter(([k]) => k !== slot)));
+  };
+
+  const recordVideo = async () => {
+    setVideoError('');
+    setProgress(0);
+    try {
+      const r = await stage.current!.record(setProgress);
+      saveBlob(r.blob, `rimov-mockup-${tpl.id}.${r.ext}`);
+    } catch {
+      setVideoError('ההקלטה נכשלה. נסו שוב בכרום או בספארי עדכני.');
+    } finally {
+      setProgress(null);
+    }
+  };
+
+  const videoButtons = (slot: string) => (
+    <>
+      <label className="mk-btn mk-btn--sm mk-btn--ghost mk-file">
+        <Film size={14} aria-hidden /> {videos[slot] ? 'החלפת סרטון' : 'הוספת סרטון'}
+        <input type="file" accept="video/*" className="sr-only" onChange={(e) => { pickVideo(slot, e.target.files?.[0]); e.target.value = ''; }} />
+      </label>
+      {videos[slot] && <button className="mk-btn mk-btn--sm mk-btn--ghost" onClick={() => dropVideo(slot)}><Trash2 size={14} /> הסרת הסרטון</button>}
+    </>
+  );
 
   useEffect(() => {
     closeRef.current?.focus();
@@ -65,6 +130,11 @@ export function Editor({
             <h2>{tpl.name}</h2>
           </div>
           <div className="mk-editor__actions">
+            {moving && (
+              <button className="mk-btn mk-btn--primary" onClick={recordVideo} disabled={progress !== null || layers?.key !== layersKey}>
+                {progress === null ? <><Film size={16} /> הורדת וידאו</> : <><Loader2 size={16} className="mk-spin" /> מקליט {Math.round(progress * 100)}%</>}
+              </button>
+            )}
             <button className="mk-btn mk-btn--ghost" onClick={() => onDownload(comp, 'webp')} disabled={!!busy}><ArrowDownToLine size={16} /> WebP</button>
             <button className="mk-btn" onClick={() => onDownload(comp, 'png')} disabled={!!busy}>
               {busy ? <Loader2 size={16} className="mk-spin" /> : <ArrowDownToLine size={16} />} הורדה PNG
@@ -75,16 +145,22 @@ export function Editor({
 
         <div className="mk-editor__body">
           <div className="mk-stage" aria-busy={loading}>
-            {url && <img src={url} alt={`הדמיה: ${tpl.name}`} className="mk-stage__img" />}
-            {(loading || !url) && <div className="mk-stage__load"><Loader2 className="mk-spin" size={22} /> מרכיב…</div>}
-            {error && <div className="mk-stage__err">ההרכבה נכשלה. נסה לשנות משהו או לסגור ולפתוח שוב.</div>}
+            {moving && layers?.key === layersKey ? (
+              <VideoStage ref={stage} layers={layers.data} screens={sources} backdrop={tpl.backdrop ? { video: videos.backdrop?.url, image: backImage, set: back } : undefined} />
+            ) : (
+              <>
+                {url && <img src={url} alt={`הדמיה: ${tpl.name}`} className="mk-stage__img" />}
+                {(loading || !url) && <div className="mk-stage__load"><Loader2 className="mk-spin" size={22} /> מרכיב…</div>}
+                {error && <div className="mk-stage__err">ההרכבה נכשלה. נסה לשנות משהו או לסגור ולפתוח שוב.</div>}
+              </>
+            )}
           </div>
 
           <aside className="mk-side">
             <section>
               <h3>תבנית</h3>
               <div className="mk-tplstrip">
-                {templates.map((t) => {
+                {templates.filter((t) => !t.retired || t.id === comp.templateId).map((t) => {
                   const btn = (
                     <button
                       key={t.id}
@@ -108,7 +184,7 @@ export function Editor({
                           if (!window.confirm(`למחוק את התבנית "${t.name}"? לא ניתן לבטל.`)) return;
                           try { await deleteCustomTemplate(t.id); } catch { return; }
                           if (t.id === comp.templateId) {
-                            const first = templates.find((x) => x.id !== t.id)!;
+                            const first = templates.find((x) => x.id !== t.id && !x.retired)!;
                             onChange(withTemplate(job, comp, tpl, first));
                           }
                           onTemplates((ts) => ts.filter((x) => x.id !== t.id));
@@ -123,6 +199,39 @@ export function Editor({
                 </button>
               </div>
             </section>
+
+            {tpl.backdrop && (
+              <section>
+                <h3>רקע</h3>
+                <div className="mk-slot__btns">
+                  <label className="mk-btn mk-btn--sm mk-btn--ghost mk-file">
+                    <ImagePlus size={14} aria-hidden /> העלאת תמונה
+                    <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={async (e) => {
+                      const f = e.target.files?.[0];
+                      e.target.value = '';
+                      if (!f) return;
+                      setVideoError('');
+                      try {
+                        const r = await uploadCapture(job.id, 'mobile', f, true);
+                        onJob(r.job);
+                        dropVideo('backdrop');
+                        setBack({ captureId: r.captureId });
+                      } catch (x) {
+                        setVideoError(errText(x instanceof StudioError ? x.code : ''));
+                      }
+                    }} />
+                  </label>
+                  {videoButtons('backdrop')}
+                  {back.captureId && <button className="mk-btn mk-btn--sm mk-btn--ghost" onClick={() => setBack({ captureId: undefined })}>תמונת הדוגמה</button>}
+                </div>
+                {([['blur', 'טשטוש', 0, 100, 1], ['zoom', 'הגדלה', 1, 4, 0.05], ['x', 'ימינה / שמאלה', 0, 1, 0.01], ['y', 'למעלה / למטה', 0, 1, 0.01]] as const).map(([k, label, min, max, step]) => (
+                  <label key={k} className="mk-range">
+                    <span>{label}</span>
+                    <input type="range" dir="ltr" min={min} max={max} step={step} value={back[k]} onChange={(e) => setBack({ [k]: Number(e.target.value) })} />
+                  </label>
+                ))}
+              </section>
+            )}
 
             {tpl.plate && (
               <section>
@@ -170,7 +279,9 @@ export function Editor({
                       <div className="mk-slot__btns">
                         <button className="mk-btn mk-btn--sm mk-btn--ghost" onClick={() => setPickFor(s.id)}><Repeat2 size={14} /> החלף צילום</button>
                         <button className="mk-btn mk-btn--sm mk-btn--ghost" aria-pressed={cropFor === s.id} onClick={() => setCropFor(cropFor === s.id ? null : s.id)}><CropIcon size={14} /> חיתוך והזזה</button>
+                        {videoButtons(s.id)}
                       </div>
+                      {videos[s.id] && <p className="mk-note"><Film size={14} aria-hidden /> <span dir="auto">{videos[s.id]!.name}</span></p>}
                       {cropFor === s.id && cap && slot && (
                         <CropTool capture={cap} aspect={SCREEN_ASPECT[s.kind]} crop={slot.crop ?? DEFAULT_CROP} onChange={(crop) => setSlot(s.id, { crop })} />
                       )}
@@ -179,7 +290,8 @@ export function Editor({
                 })}
               </ul>
             </section>
-            <p className="mk-note">התוכן בתוך המכשירים הוא צילום מסך אמיתי של האתר. המערכת לא משנה אותו.</p>
+            {videoError && <p className="mk-error" role="alert">{videoError}</p>}
+            <p className="mk-note">צילום המסך של האתר נשאר כמו שהוא. סרטון שמוסיפים לא נשמר בסשן: מורידים את הווידאו לפני שסוגרים את הדף. ההקלטה אורכת כאורך הסרטון (עד דקה), בלי קול.</p>
           </aside>
         </div>
       </div>
@@ -218,7 +330,7 @@ function Picker({
   const [err, setErr] = useState('');
   const [up, setUp] = useState(false);
   const file = useRef<HTMLInputElement>(null);
-  const list: Capture[] = job.captures.filter((c) => c.device === device);
+  const list: Capture[] = job.captures.filter((c) => c.device === device && c.kind !== 'backdrop');
 
   return (
     <div className="mk-modal mk-modal--top" role="dialog" aria-modal="true" aria-label="בחירת צילום" onClick={(e) => e.target === e.currentTarget && onClose()}>

@@ -30,7 +30,7 @@ export function Library({
   const ov = job.overview[device];
   const ovUrl = job.overviewUrls[device];
   const sections = job.sections.filter((s) => s.device === device);
-  const caps = job.captures.filter((c) => c.device === device);
+  const caps = job.captures.filter((c) => c.device === device && c.kind !== 'backdrop');
 
   const toCss = (clientY: number) => {
     const r = img.current!.getBoundingClientRect();
@@ -58,7 +58,7 @@ export function Library({
           {(['desktop', 'mobile'] as Device[]).map((d) => (
             <button key={d} role="tab" aria-selected={device === d} onClick={() => { setDevice(d); setRegion(null); setDrag(null); }}>
               {d === 'desktop' ? 'דסקטופ' : 'מובייל'}
-              <small dir="ltr">{job.captures.filter((c) => c.device === d).length}</small>
+              <small dir="ltr">{job.captures.filter((c) => c.device === d && c.kind !== 'backdrop').length}</small>
             </button>
           ))}
         </div>

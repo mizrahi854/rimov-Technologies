@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
       .toBuffer({ resolveWithObject: true });
     const meta: CaptureMeta = {
       id: newId(), device, label: file.name.replace(/\.[a-z0-9]+$/i, '').slice(0, 50) || 'צילום שהועלה', y: 0,
-      width: out.info.width, height: out.info.height, kind: 'upload', score: 0, page: 'upload', createdAt: Date.now(),
+      width: out.info.width, height: out.info.height, kind: form.get('kind') === 'backdrop' ? 'backdrop' : 'upload', score: 0, page: 'upload', createdAt: Date.now(),
     };
     await storeCapture(job.id, meta, out.data);
     job.captures.push(meta);

@@ -289,6 +289,7 @@
 .an-dev__n { display: grid; gap: 6px; }
 .an-dev__n b { font: 600 clamp(76px, 11vw, 148px)/0.86 var(--f-display, inherit); letter-spacing: -0.05em; color: #f5685a; font-variant-numeric: tabular-nums; }
 .an-dev__n span { font-size: 20px; }
+.an-dev__n small.an-dev__views { font-size: 14px; opacity: .65; font-variant-numeric: tabular-nums; }
 .an-dev dl { display: flex; flex-wrap: wrap; gap: 18px 36px; margin: 0; }
 .an-dev dt { color: #cdc9d4; font-size: 16px; }
 .an-dev dd { margin: 0; font: 600 34px/1.1 var(--f-display, inherit); font-variant-numeric: tabular-nums; }

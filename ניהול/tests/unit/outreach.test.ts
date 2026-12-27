@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { chatLink, fullPhone, isToday, localPhone, NO_FILTERS, pick, results, type Prospect } from '@/lib/crm/outreach';
+import { chatLink, fullPhone, isToday, localPhone, NO_FILTERS, pick, results, type Prospect, letter, offerFor } from '@/lib/crm/outreach';
 
 const p = (x: Partial<Prospect>): Prospect => ({ id: x.name!, name: 'א', phone: '0501234567', kind: 'business', category: null, city: null, website: null, issue: null, note: null,
   message: '', status: 'ready', reply: null, sentAt: null, repliedAt: null, leadId: null, leadStatus: null, clientId: null, createdAt: '2026-12-26T10:00:00Z', ...x });
@@ -38,4 +38,11 @@ it('knows a whole number in any format', () => {
   expect(['0501234567', '+972 50-123 4567', '00972501234567', '04-6930000'].every(fullPhone)).toBe(true);
   expect(['050123456', '05012345678', ''].some(fullPhone)).toBe(false);
   expect(localPhone('+972 50-123 4567')).toBe('0501234567');
+});
+it('writes the message for the kind of business', () => {
+  expect(['אירוח', 'אירוח חלבי', 'קייטרינג', 'אופניים', 'אינסטלציה', 'מורה נהיגה', 'עורך דין', 'פילאטיס', 'תקליטן'].map(offerFor)).toEqual(['stay', 'food', 'food', 'shop', 'work', 'teach', 'pro', 'care', 'fun']);
+  const m = letter('shop');
+  expect(m).toContain('חוויית הקנייה');
+  expect(m.endsWith('https://rimov-technologies.com')).toBe(true);
+  expect(m.length).toBeLessThan(900);
 });

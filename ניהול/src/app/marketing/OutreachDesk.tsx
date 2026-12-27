@@ -216,7 +216,7 @@ function ProspectForm({ p, phone, onClose, onSaved }: { p: Prospect | null; phon
   };
   const submit = async () => {
     const data: ProspectInput = { ...f };
-    if (!p) data.message = DRAFTS.find((d) => d.id === (f.kind === 'partner' ? 'partner' : !f.website.trim() ? 'none' : broken ? 'site' : 'has'))!.make({ name: f.name.trim(), kind: f.kind, issue: f.issue });
+    if (!p) data.message = DRAFTS.find((d) => d.id === (f.kind === 'partner' ? 'partner' : !f.website.trim() ? 'none' : broken ? 'site' : 'has'))!.make({ name: f.name.trim(), kind: f.kind, issue: f.issue, category: f.category });
     const r = await run(() => saveProspect(p?.id ?? null, data), { ok: p ? 'נשמר' : 'נוסף לרשימה' });
     if (r.ok) onSaved(r.data);
   };
