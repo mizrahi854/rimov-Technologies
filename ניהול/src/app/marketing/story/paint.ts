@@ -1,4 +1,4 @@
-import { cover, layout, ORANGE, PHONE, STORY, TONES, type Box, type Layout, type Measure, type Rect, type Story } from '@/lib/story';
+import { cover, filled, layout, ORANGE, PHONE, placed, STORY, TONES, type Box, type Layout, type Measure, type Rect, type Story } from '@/lib/story';
 
 /** Draws one moment of the story. The preview and the saved film use the same painter, so what is seen is what is saved. */
 export interface Picture { image: CanvasImageSource; w: number; h: number }
@@ -98,14 +98,34 @@ export function createPainter(assets: Assets) {
     return from.canvas;
   };
 
+  // the space a moved picture leaves: its own edge colours carry on, softly
+  const wide = canvasOf(135, 240).getContext('2d')!;
+  const beyond = (p: Picture, r: Rect) => {
+    const { width: w, height: h } = wide.canvas, k = w / STORY.w;
+    const x0 = Math.ceil(Math.max(0, r.x * k)), x1 = Math.floor(Math.min(w, (r.x + r.w) * k)), y0 = Math.ceil(Math.max(0, r.y * k)), y1 = Math.floor(Math.min(h, (r.y + r.h) * k));
+    wide.imageSmoothingEnabled = true; wide.imageSmoothingQuality = 'high';
+    wide.fillStyle = '#000'; wide.fillRect(0, 0, w, h);
+    const px = p.w / r.w / k, py = p.h / r.h / k;
+    wide.drawImage(p.image, (x0 - r.x * k) * px, (y0 - r.y * k) * py, (x1 - x0) * px, (y1 - y0) * py, x0, y0, x1 - x0, y1 - y0);
+    const c = wide.canvas;
+    // no smoothing here: it would mix in the black that lies beyond the picture
+    wide.imageSmoothingEnabled = false;
+    if (y0 > 0) wide.drawImage(c, x0, y0, x1 - x0, 1, x0, 0, x1 - x0, y0);
+    if (y1 < h) wide.drawImage(c, x0, y1 - 1, x1 - x0, 1, x0, y1, x1 - x0, h - y1);
+    if (x0 > 0) wide.drawImage(c, x0, 0, 1, h, 0, 0, x0, h);
+    if (x1 < w) wide.drawImage(c, x1 - 1, 0, 1, h, x1, 0, w - x1, h);
+    return blurred({ image: c, w, h });
+  };
+
   const glass = canvasOf(PHONE.w * 2, PHONE.h * 2).getContext('2d')!;
 
   const media = (g: Ctx, s: Story, at: Layout, p: Picture | null) => {
     g.fillStyle = '#000'; g.fillRect(0, 0, STORY.w, STORY.h);
     if (s.template === 'full') {
       if (!p) { g.fillStyle = '#141216'; g.fillRect(0, 0, STORY.w, STORY.h); return; }
-      const c = cover(p.w, p.h, STORY.w, STORY.h);
-      g.drawImage(p.image, c.x, c.y, c.w, c.h, 0, 0, STORY.w, STORY.h);
+      const r = placed(filled(p.w / p.h), s.view);
+      if (s.backdrop === 'video' && (r.x > 0.5 || r.y > 0.5 || r.x + r.w < STORY.w - 0.5 || r.y + r.h < STORY.h - 0.5)) g.drawImage(beyond(p, r), 0, 0, STORY.w, STORY.h);
+      g.drawImage(p.image, r.x, r.y, r.w, r.h);
       return;
     }
     if (p && s.backdrop === 'video') {

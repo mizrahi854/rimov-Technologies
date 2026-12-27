@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cover, FIRST, layout, restore, retype, STORY, toggleWord, words, type Line, suits } from '@/lib/story';
+import { cover, FIRST, layout, restore, retype, STORY, toggleWord, words, type Line, suits, filled, placed } from '@/lib/story';
 import { labelColour } from '@/lib/mp4-colour';
 
 const measure = (t: string, s: number) => t.length * s * 0.5;
@@ -34,7 +34,7 @@ describe('story', () => {
       expect(l.media.y).toBeGreaterThan(l.blocks.top!.y + l.blocks.top!.h);
       expect(l.media.y + l.media.h).toBeLessThan(l.blocks.bottom!.y);
     }
-    expect(layout({ ...FIRST, template: 'full' }, 1, measure).media).toEqual({ x: 0, y: 0, w: 1080, h: 1920 });
+    expect(layout({ ...FIRST, template: 'full' }, 9 / 16, measure).media).toEqual({ x: 0, y: 0, w: 1080, h: 1920 });
   });
   it('leaves empty lines out and survives no text at all', () => {
     const l = layout({ ...FIRST, lines: [line('  ')] }, 1, measure);
@@ -99,4 +99,18 @@ describe('dragged lines', () => {
     expect(restore(JSON.stringify(s)).lines[0]!.move).toEqual([5, 6]);
     expect(restore(JSON.stringify({ ...s, lines: [{ ...s.lines[0], move: ['x', 1] }] }))).toEqual(FIRST);
   });
+});
+
+describe('moved picture', () => {
+  it('fills the story until it is moved', () => {
+    for (const r of [0.4, 9 / 16, 1, 16 / 9]) { const p = filled(r); expect(p.w).toBeGreaterThanOrEqual(1080 - 0.01); expect(p.h).toBeGreaterThanOrEqual(1920 - 0.01); expect(p.w / p.h).toBeCloseTo(r); expect(placed(p)).toEqual(p); }
+  });
+  it('goes down by what it was dragged and shrinks around its middle', () => {
+    expect(placed(filled(9 / 16), { x: 0, y: 300, zoom: 1 })).toMatchObject({ x: 0, y: 300 });
+    expect(placed(filled(9 / 16), { x: 0, y: 0, zoom: 0.5 })).toEqual({ x: 270, y: 480, w: 540, h: 960 });
+  });
+  it('always stays partly in sight', () => {
+    for (const d of [-9999, 9999]) { const p = placed(filled(1), { x: d, y: d, zoom: 1 }); expect(p.x + p.w).toBeGreaterThanOrEqual(240); expect(p.x).toBeLessThanOrEqual(840); expect(p.y).toBeLessThanOrEqual(1680); }
+  });
+  it('is not kept with the draft', () => { expect(restore(JSON.stringify({ ...FIRST, view: { x: 1, y: 2, zoom: 2 } }))).toEqual(FIRST); });
 });

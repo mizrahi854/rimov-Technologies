@@ -17,6 +17,11 @@ export type Place = 'top' | 'bottom';
 /** `mark` = the characters written in orange, as [from, to) pairs. */
 /** `move` = how far the line was dragged from its usual place, sideways and down. */
 export interface Line { id: string; place: Place; text: string; tone: Tone; mark: [number, number][]; move?: [number, number] }
+/** Where the owner put the picture: moved from its usual place, and its size against the usual one. */
+export interface View { x: number; y: number; zoom: number }
+export const VIEW: View = { x: 0, y: 0, zoom: 1 };
+export const ZOOM = { min: 0.4, max: 2.5 } as const;
+
 export interface Story {
   template: Template;
   lines: Line[];
@@ -27,6 +32,8 @@ export interface Story {
   backdrop: 'video' | 'black';
   sound: boolean;
   enter: boolean;
+  /** belongs to the chosen picture, so it is not kept with the draft */
+  view?: View;
 }
 
 export const FIRST: Story = {
@@ -127,12 +134,13 @@ export function layout(s: Story, ratio: number, measure: Measure): Layout {
   }
   const from = top.rect ? top.rect.y + top.rect.h + 18 : TOP, to = bottom.rect ? bottom.rect.y - 18 : BOTTOM;
   const room = Math.max(200, to - from);
-  let media: Rect = { x: 0, y: 0, w: STORY.w, h: STORY.h };
+  let media = filled(ratio);
   if (s.template !== 'full') {
     const shape = s.template === 'phone' ? PHONE.w / PHONE.h : ratio;
     const w = Math.min(STORY.w - (s.template === 'phone' ? 240 : 40), room * shape), h = w / shape;
     media = { x: (STORY.w - w) / 2, y: from + (room - h) / 2, w, h };
   }
+  media = placed(media, s.view);
   // lines that were dragged leave their block, but never the frame
   const boxes = [...top.boxes, ...bottom.boxes], lines: Layout['lines'] = [];
   for (const l of s.lines) {
@@ -145,6 +153,18 @@ export function layout(s: Story, ratio: number, measure: Measure): Layout {
     lines.push({ id: l.id, rect: l.move ? { x: x + dx, y: y + dy, w, h } : { x, y, w, h } });
   }
   return { boxes, lines, media, blocks: { ...(top.rect ? { top: top.rect } : {}), ...(bottom.rect ? { bottom: bottom.rect } : {}) } };
+}
+
+/** The smallest shape that fills the whole story, centred. */
+export function filled(ratio: number): Rect {
+  const h = Math.max(STORY.h, STORY.w / ratio), w = h * ratio;
+  return { x: (STORY.w - w) / 2, y: (STORY.h - h) / 2, w, h };
+}
+/** The picture after it was moved and resized. A good part of it always stays in sight, so it cannot be lost. */
+export function placed(r: Rect, v: View = VIEW): Rect {
+  const w = r.w * v.zoom, h = r.h * v.zoom, seen = 240;
+  const keep = (at: number, size: number, all: number) => Math.min(all - Math.min(seen, size), Math.max(Math.min(seen, size) - size, at));
+  return { x: keep(r.x + (r.w - w) / 2 + v.x, w, STORY.w), y: keep(r.y + (r.h - h) / 2 + v.y, h, STORY.h), w, h };
 }
 
 /** The phone picture and the screen in it (assets/phone.webp). */

@@ -3,7 +3,7 @@
 import { Download, Film, Monitor, Plus, RotateCcw, Share, Smartphone, Trash2, Upload, Volume2, VolumeX, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Button, useIsClient, useToast } from '@/app/crm/_components/ui';
-import { FIRST, restore, retype, SLIDE, STORY, suits, toggleWord, TONES, words, type Line, type Place, type Story, type Template, type Tone } from '@/lib/story';
+import { FIRST, restore, retype, SLIDE, STORY, suits, toggleWord, TONES, VIEW, words, ZOOM, type Line, type Place, type Story, type Template, type Tone, type View } from '@/lib/story';
 import { createPainter, loadAssets, type Painter, type Picture } from './paint';
 import { createShow, openPhotos } from './photos';
 import { SaveError, savePhoto, saveSlides, saveStory } from './save';
@@ -69,7 +69,7 @@ function Maker({ font, phone, screen }: { font: string; phone: string; screen: s
       if (off) return;
       const { w, h } = photos[0]!;
       setClip({ photos, w, h });
-      setStory((s) => ({ ...s, template: suits(s.template, w / h, true) }));
+      setStory((s) => ({ ...s, template: suits(s.template, w / h, true), view: undefined }));
     }, () => { if (!off) { setError(PROBLEM.photo); setFiles(null); } });
     return () => { off = true; setClip(null); };
   }, [files]);
@@ -88,7 +88,7 @@ function Maker({ font, phone, screen }: { font: string; phone: string; screen: s
       if (!w || !h) { setError(PROBLEM.open); return; }
       setClip({ el, w, h, seconds: el.duration });
       // a wide clip opens in the wide template, a standing one never does
-      setStory((s) => ({ ...s, template: suits(s.template, w / h, false) }));
+      setStory((s) => ({ ...s, template: suits(s.template, w / h, false), view: undefined }));
       void el.play().catch(() => {});
     };
     el.onerror = () => { if (!off) { setError(PROBLEM.open); setFiles(null); } };
@@ -185,6 +185,32 @@ function Maker({ font, phone, screen }: { font: string; phone: string; screen: s
     el.addEventListener('pointermove', move); el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   };
 
+  // the picture itself: one finger moves it, two fingers resize it
+  const fingers = useRef(new Map<number, { x: number; y: number }>());
+  const setView = (v: View) => {
+    const next = { x: v.x, y: v.y, zoom: Math.min(ZOOM.max, Math.max(ZOOM.min, v.zoom)) };
+    set({ view: next.x || next.y || next.zoom !== 1 ? next : undefined });
+  };
+  /** What is really seen: a picture held at the edge answers at once when it is pulled back. */
+  const seen = (): View => {
+    const v = live.current.view ?? VIEW, a = painter!.layout({ ...live.current, view: undefined }, ratio).media, b = painter!.layout(live.current, ratio).media;
+    return { x: b.x + b.w / 2 - a.x - a.w / 2, y: b.y + b.h / 2 - a.y - a.h / 2, zoom: v.zoom };
+  };
+  const hold = (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType === 'mouse' && e.button) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  };
+  const slide = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const all = fingers.current, was = all.get(e.pointerId);
+    if (!was || all.size > 2) return;
+    const k = STORY.h / canvas.current!.clientHeight, v = seen(), now = { x: e.clientX, y: e.clientY }, other = [...all].find(([id]) => id !== e.pointerId)?.[1];
+    const far = (p: { x: number; y: number }) => (other ? Math.max(20, Math.hypot(p.x - other.x, p.y - other.y)) : 1), part = other ? 0.5 : 1;
+    all.set(e.pointerId, now);
+    setView({ x: v.x + (now.x - was.x) * k * part, y: v.y + (now.y - was.y) * k * part, zoom: (v.zoom * far(now)) / far(was) });
+  };
+  const leave = (e: React.PointerEvent<HTMLButtonElement>) => { fingers.current.delete(e.pointerId); };
+
   const add = (place: Place) => {
     const id = newId();
     set({ lines: [...story.lines, { id, place, text: '', tone: 'white', mark: [] }] });
@@ -202,6 +228,17 @@ function Maker({ font, phone, screen }: { font: string; phone: string; screen: s
         <div className="stm__see" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); if (!saving) choose(e.dataTransfer.files); }}>
           <div className="stm__frame" data-saving={saving}>
             <canvas ref={canvas} width={720} height={1280} role="img" aria-label="תצוגה מקדימה של הסטורי" />
+            {!saving && clip && painter ? (
+              <button type="button" className="stm__photo" aria-label="התמונה. גוררים כדי להזיז, או עם מקשי החצים"
+                onPointerDown={hold} onPointerMove={slide} onPointerUp={leave} onPointerCancel={leave}
+                onKeyDown={(e) => {
+                  const step = { ArrowUp: [0, -20], ArrowDown: [0, 20], ArrowLeft: [-20, 0], ArrowRight: [20, 0] }[e.key];
+                  if (!step) return;
+                  e.preventDefault();
+                  const v = seen();
+                  setView({ ...v, x: v.x + step[0]!, y: v.y + step[1]! });
+                }} />
+            ) : null}
             {!saving && at?.lines.map(({ id, rect: r }) => (
               <button key={id} type="button" className="stm__drag" aria-label={`${story.lines.find((l) => l.id === id)?.text}. גוררים לכל מקום, או עם מקשי החצים`}
                 style={{ left: `${(r.x / STORY.w) * 100}%`, width: `${(r.w / STORY.w) * 100}%`, top: `${(r.y / STORY.h) * 100}%`, height: `${(r.h / STORY.h) * 100}%` }}
@@ -236,10 +273,12 @@ function Maker({ font, phone, screen }: { font: string; phone: string; screen: s
           {error && <Alert kind="err">{error}</Alert>}
           <section className="stm__card">
             <div className="stm__tpl" role="group" aria-label="תבנית">
-              {TEMPLATES.map(({ id, label, Icon }) => <button key={id} type="button" aria-pressed={story.template === id} onClick={() => set({ template: id })}><Icon size={22} strokeWidth={1.7} aria-hidden />{photos && id === 'wide' ? 'תמונה שלמה' : label}</button>)}
+              {TEMPLATES.map(({ id, label, Icon }) => <button key={id} type="button" aria-pressed={story.template === id} onClick={() => set({ template: id, view: undefined })}><Icon size={22} strokeWidth={1.7} aria-hidden />{photos && id === 'wide' ? 'תמונה שלמה' : label}</button>)}
             </div>
             {files ? <Button block onClick={() => pick.current?.click()} disabled={saving}><Upload aria-hidden />החלפת סרטון או תמונות</Button> : null}
-            <p className="stm__note">גוררים כל שורה על הסטורי לאן שרוצים.</p>
+            <p className="stm__note">{clip ? `גוררים את ${photos ? 'התמונה' : 'הסרטון'} או כל שורת טקסט לאן שרוצים.` : 'גוררים כל שורה על הסטורי לאן שרוצים.'}</p>
+            {clip ? <label className="stm__size"><span>{photos ? 'גודל התמונה' : 'גודל הסרטון'}</span><input type="range" min={ZOOM.min} max={ZOOM.max} step={0.02} value={story.view?.zoom ?? 1} disabled={saving} onChange={(e) => setView({ ...(story.view ?? VIEW), zoom: Number(e.target.value) })} /></label> : null}
+            {clip && story.view ? <button type="button" className="stm__add" disabled={saving} onClick={() => set({ view: undefined })}><RotateCcw size={17} aria-hidden />{photos ? 'החזרת התמונה למקום' : 'החזרת הסרטון למקום'}</button> : null}
             {story.lines.some((l) => l.move) || story.shift.top || story.shift.bottom ? <button type="button" className="stm__add" onClick={() => set({ shift: { top: 0, bottom: 0 }, lines: story.lines.map((l) => ({ ...l, move: undefined })) })}><RotateCcw size={17} aria-hidden />החזרת הטקסט למקום</button> : null}
             {photos > 1 ? <p className="stm__note">{photos} תמונות יישמרו כסרטון אחד של {photos * SLIDE.seconds} שניות.</p> : null}
             {long ? <p className="stm__note">הסרטון ארוך מדקה. יישמרו 60 השניות הראשונות, כמו באינסטגרם.</p> : null}
@@ -273,7 +312,7 @@ function Maker({ font, phone, screen }: { font: string; phone: string; screen: s
 
           <section className="stm__card stm__more">
             <label className="stm__size"><span>גודל הטקסט</span><input type="range" min={0.7} max={1.4} step={0.02} value={story.size} onChange={(e) => set({ size: Number(e.target.value) })} /></label>
-            {story.template !== 'full' ? (
+            {story.template !== 'full' || story.view ? (
               <div className="stm__two" role="group" aria-label="רקע"><span>רקע</span>
                 <div><button type="button" aria-pressed={story.backdrop === 'video'} onClick={() => set({ backdrop: 'video' })}>מטושטש</button><button type="button" aria-pressed={story.backdrop === 'black'} onClick={() => set({ backdrop: 'black' })}>שחור</button></div>
               </div>
@@ -284,7 +323,7 @@ function Maker({ font, phone, screen }: { font: string; phone: string; screen: s
             {!photos ? <div className="stm__two" role="group" aria-label="קול"><span>קול</span>
               <div><button type="button" aria-pressed={story.sound} onClick={() => set({ sound: true })}><Volume2 size={17} aria-hidden />פועל</button><button type="button" aria-pressed={!story.sound} onClick={() => set({ sound: false })}><VolumeX size={17} aria-hidden />כבוי</button></div>
             </div> : null}
-            <button type="button" className="stm__add" onClick={() => { if (window.confirm('להחזיר את הטקסטים והעיצוב של הסטורי הראשון?')) set({ ...FIRST, template: story.template }); }}><RotateCcw size={17} aria-hidden />חזרה לתבנית המקורית</button>
+            <button type="button" className="stm__add" onClick={() => { if (window.confirm('להחזיר את הטקסטים והעיצוב של הסטורי הראשון?')) set({ ...FIRST, template: story.template, view: undefined }); }}><RotateCcw size={17} aria-hidden />חזרה לתבנית המקורית</button>
           </section>
         </div>
       </div>

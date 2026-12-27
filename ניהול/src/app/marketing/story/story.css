@@ -70,3 +70,5 @@
 @media (max-width: 760px) { .stm__pick { padding-inline: 14px; gap: 7px; font-size: 15px; } .stm__pick svg { width: 18px; } }
 
 .stm__mid { position: absolute; left: calc(50% - .5px); top: 0; bottom: 0; width: 1px; background: #ff4d00; pointer-events: none; }
+.stm__photo { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: move; touch-action: none; }
+.stm__photo:focus-visible { outline: 2px solid #ff4d00; outline-offset: -2px; border-radius: 24px; }
