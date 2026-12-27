@@ -2,12 +2,14 @@
 /* eslint-disable @next/next/no-img-element -- library files and blob URLs; next/image does not apply */
 
 import { Check, ExternalLink, ImagePlus, Loader2, Plus, X } from 'lucide-react';
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Sheet } from '@/app/references/_components/ui';
+import { BASE_PATH } from '@/config/base-path';
 import { siteFileUrl } from '@/lib/site/media-url';
 import type { SiteItem } from '@/lib/site/types';
-import { getItem, listItems, publishItem, saveItem } from '../../actions';
+import { siteWrites } from '@/lib/site/writes';
+import { listItems } from '../../actions';
 import { useSiteUpload } from '../../_components/media';
 import { renderFinal } from '../_lib/api';
 import { PLACES, picsAt, placeAll, roomFor, sameSite, type Place } from '../_lib/to-project';
@@ -32,6 +34,7 @@ export function ToProject({ job, comps, templates, onClose }: { job: JobDto; com
   const [error, setError] = useState('');
   const [done, setDone] = useState<Done | null>(null);
   const { upload } = useSiteUpload();
+  const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   /** what already reached the library, so trying again does not upload it twice */
   const sent = useRef(new Map<string, string>());
@@ -100,7 +103,7 @@ export function ToProject({ job, comps, templates, onClose }: { job: JobDto; com
       let id = target === NEW ? made.current : target;
       let draft: SiteItem['draft'] = { title: name.trim(), url: job.url, year: String(new Date().getFullYear()) };
       if (id) {
-        const cur = await getItem(id);
+        const cur = await siteWrites.getItem(id);
         if (!cur.ok) throw new Error(cur.error);
         draft = cur.data.draft;
       }
@@ -108,12 +111,12 @@ export function ToProject({ job, comps, templates, onClose }: { job: JobDto; com
       const next = placeAll(draft, places, paths);
       const count = paths.filter((p) => places.some((pl) => picsAt(next, pl).some((x) => x.src === p))).length;
       if (!count) throw new Error('הגלריה של הפרויקט כבר מלאה (20 תמונות).');
-      const saved = await saveItem(id, 'project', next);
+      const saved = await siteWrites.saveItem(id, 'project', next);
       if (!saved.ok) throw new Error(saved.error);
       id = saved.data.id;
       if (target === NEW) made.current = id;
       if (live) {
-        const p = await publishItem(id, true);
+        const p = await siteWrites.publishItem(id, true);
         if (!p.ok) throw new Error(`התמונות נשמרו בטיוטה, אבל הפרסום נכשל: ${p.error}`);
       }
       setDone({ id, title: titleOf(saved.data), count, live });
@@ -124,7 +127,8 @@ export function ToProject({ job, comps, templates, onClose }: { job: JobDto; com
     }
   };
 
-  const close = () => { if (!busy) onClose(); };
+  // pages already visited are kept for a while: after a send they are read again
+  const close = () => { if (busy) return; onClose(); if (done) router.refresh(); };
 
   return (
     <Sheet open onClose={close} title={done ? 'התמונות בפרויקט' : 'שליחה לפרויקט'} labelId="mk-send-h">
@@ -134,8 +138,8 @@ export function ToProject({ job, comps, templates, onClose }: { job: JobDto; com
           <b>{done.count === 1 ? 'תמונה אחת נוספה' : `${done.count} תמונות נוספו`} ל{done.title}</b>
           <p>{done.live ? 'הפרויקט עודכן באתר.' : 'נשמר כטיוטה. באתר עוד לא השתנה כלום.'}</p>
           <div className="mk-send__go">
-            <Link className="mk-btn mk-btn--primary" href={`/site/projects/${done.id}`}><ExternalLink size={16} aria-hidden /> פתיחת הפרויקט</Link>
-            <button type="button" className="mk-btn" onClick={onClose}>חזרה להדמיות</button>
+            <a className="mk-btn mk-btn--primary" href={`${BASE_PATH}/site/projects/${done.id}`}><ExternalLink size={16} aria-hidden /> פתיחת הפרויקט</a>
+            <button type="button" className="mk-btn" onClick={close}>חזרה להדמיות</button>
           </div>
         </div>
       ) : (

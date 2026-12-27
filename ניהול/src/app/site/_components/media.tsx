@@ -5,7 +5,8 @@ import { useCallback, useRef, useState } from 'react';
 import { Sheet } from '@/app/references/_components/ui';
 import { siteFileUrl } from '@/lib/site/media-url';
 import type { MediaFile } from '@/lib/site/types';
-import { discardSiteUpload, listMedia, registerMedia, requestSiteUpload } from '../actions';
+import { siteWrites } from '@/lib/site/writes';
+import { listMedia } from '../actions';
 import { size } from './format';
 
 export const SITE_ACCEPT = 'image/jpeg,image/png,image/webp,image/gif,image/svg+xml,video/mp4,video/webm,video/quicktime';
@@ -26,7 +27,7 @@ export function useSiteUpload() {
       setError(`הקובץ גדול מ־${MAX_MB}MB.`);
       return null;
     }
-    const target = await requestSiteUpload(type, file.size);
+    const target = await siteWrites.requestSiteUpload(type, file.size);
     if (!target.ok) {
       setError(target.error);
       return null;
@@ -47,10 +48,10 @@ export function useSiteUpload() {
       setError('ההעלאה נכשלה. אפשר לנסות שוב.');
       return null;
     }
-    const r = await registerMedia(target.data.path, file.name.replace(/\.[^.]+$/, ''), type, file.size);
+    const r = await siteWrites.registerMedia(target.data.path, file.name.replace(/\.[^.]+$/, ''), type, file.size);
     setProgress(null);
     if (!r.ok) {
-      await discardSiteUpload(target.data.path);
+      await siteWrites.discardSiteUpload(target.data.path);
       setError(r.error);
       return null;
     }
