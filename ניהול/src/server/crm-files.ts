@@ -25,6 +25,7 @@ export const CRM_TYPES: Record<string, string> = {
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
   'application/vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx',
   'video/mp4': 'mp4', 'video/quicktime': 'mov',
+  'font/ttf': 'ttf', 'font/otf': 'otf', 'font/woff': 'woff', 'font/woff2': 'woff2',
 };
 const LOCAL_DIR = path.join(process.cwd(), '.local-db', 'crm-files');
 const KEY = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.[a-z0-9]{2,5}$/;

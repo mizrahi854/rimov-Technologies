@@ -3,9 +3,9 @@
 import { Check, Copy, FileText, Mail, Pencil, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { BASE_PATH } from '@/config/base-path';
-import { dateShort, parseIls } from '@/lib/crm/format';
+import { METHOD, dateShort, parseIls } from '@/lib/crm/format';
 import { gmailScript, SCRIPT_SINCE } from '@/lib/crm/gmail-script';
-import type { Expense, ExpenseKind, Expenses } from '@/lib/crm/types';
+import type { Expense, ExpenseKind, Expenses, Ledger } from '@/lib/crm/types';
 import { addExpense, connectExpenses, saveExpense } from '../../actions';
 import { Alert, Button, Dialog, Empty, Field, Input, Select, Tabs, useAction } from '../../_components/ui';
 
@@ -13,7 +13,7 @@ const money = (agorot: number, currency: string) => new Intl.NumberFormat('he-IL
 
 const KINDS: { value: ExpenseKind; label: string; one: string }[] = [{ value: 'subscription', label: 'מנויים', one: 'מנוי' }, { value: 'domain', label: 'דומיינים ואחסון', one: 'דומיין' }, { value: 'other', label: 'שאר הקבלות', one: 'אחר' }];
 
-export function ExpensesView({ data }: { data: Expenses }) {
+export function ExpensesView({ data, ledger }: { data: Expenses; ledger: Ledger | null }) {
   const { run, pending } = useAction();
   const [edit, setEdit] = useState<Expense | 'new' | null>(null);
   const [connect, setConnect] = useState(false);
@@ -61,21 +61,25 @@ export function ExpensesView({ data }: { data: Expenses }) {
       <section className="card" aria-label="הוצאות">
         {approved.length ? table(approved) : <Empty center title="אין עדיין הוצאות">קבלה מספק של העסק שיש בה מחיר נספרת כאן לבד.</Empty>}
       </section>
-      {edit ? <EditDialog expense={edit === 'new' ? null : edit} onClose={() => setEdit(null)} /> : null}
+      {edit ? <EditDialog ledger={ledger} expense={edit === 'new' ? null : edit} onClose={() => setEdit(null)} /> : null}
       {connect ? <ConnectDialog connected={!!data.connectedAt} onClose={() => setConnect(false)} /> : null}
     </div>
   );
 }
 
-function EditDialog({ expense: x, onClose }: { expense: Expense | null; onClose: () => void }) {
+export function EditDialog({ expense: x, ledger, onClose }: { expense: Expense | null; ledger: Ledger | null; onClose: () => void }) {
   const { run, pending, error } = useAction();
   const [vendor, setVendor] = useState(x?.vendor ?? '');
   const [date, setDate] = useState(x?.issuedOn ?? new Date().toISOString().slice(0, 10));
   const [amount, setAmount] = useState(x?.amountAgorot ? String(x.amountAgorot / 100) : '');
   const [currency, setCurrency] = useState<string>(x?.currency ?? 'ILS');
   const [category, setCategory] = useState<ExpenseKind>(x?.category ?? 'other');
+  const [method, setMethod] = useState(x?.method ?? '');
+  const [note, setNote] = useState(x?.note ?? '');
+  const [client, setClient] = useState(x?.clientId ?? '');
+  const [project, setProject] = useState(x?.projectId ?? '');
   const agorot = parseIls(amount);
-  const data = { vendor, issuedOn: date, amountAgorot: agorot, currency, category };
+  const data = { vendor, issuedOn: date, amountAgorot: agorot, currency, category, method, note, clientId: client, projectId: project };
   const save = () => run(() => (x ? saveExpense(x.id, { ...data, status: 'approved' }) : addExpense(data)), { ok: 'נשמר בהוצאות', onOk: onClose });
   return (
     <Dialog open onClose={onClose} title={x ? 'פרטי ההוצאה' : 'הוצאה ידנית'} footer={<Button variant="primary" busy={pending} disabled={!vendor.trim() || !date || !agorot} onClick={save}>שמירה ואישור</Button>}>
@@ -85,6 +89,12 @@ function EditDialog({ expense: x, onClose }: { expense: Expense | null; onClose:
         <Field label="סכום" hint={x?.hasFile ? 'כדאי לבדוק מול הקובץ' : undefined}>{(a) => <Input {...a} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />}</Field>
         <Field label="מטבע">{(a) => <Select {...a} value={currency} onChange={(e) => setCurrency(e.target.value)}><option value="ILS">שקל</option><option value="USD">דולר</option><option value="EUR">אירו</option></Select>}</Field>
         <Field label="סוג">{(a) => <Select {...a} value={category} onChange={(e) => setCategory(e.target.value as ExpenseKind)}>{KINDS.map((k) => <option key={k.value} value={k.value}>{k.one}</option>)}</Select>}</Field>
+        <Field label="אמצעי תשלום" optional>{(a) => <Select {...a} value={method} onChange={(e) => setMethod(e.target.value)}><option value="">לא צוין</option>{Object.entries(METHOD).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select>}</Field>
+        {ledger ? <>
+          <Field label="לקוח" optional>{(a) => <Select {...a} value={client} onChange={(e) => { setClient(e.target.value); setProject(''); }}><option value="">ללא</option>{ledger.clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select>}</Field>
+          <Field label="פרויקט" optional>{(a) => <Select {...a} value={project} onChange={(e) => setProject(e.target.value)}><option value="">ללא</option>{ledger.projects.filter((p) => !client || p.clientId === client).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select>}</Field>
+        </> : null}
+        <Field label="הערות" optional>{(a) => <Input {...a} value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} />}</Field>
         {error ? <p className="small" role="alert">{error}</p> : null}
       </div>
     </Dialog>

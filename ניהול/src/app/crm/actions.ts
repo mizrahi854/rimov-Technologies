@@ -131,6 +131,19 @@ export async function setFile(id: string, action: 'share' | 'hide' | 'archive') 
 
 // ─── Assets and docs of the business ───
 
+export async function saveIncome(id: string | null, data: J) {
+  return mutate(() => rpc<{ id: string }>('crm_income_save', { p_id: uuidOrNull(id), p_data: obj(data) }));
+}
+export async function tagCharge(chargeId: string, category: string, projectId: string | null) {
+  return mutate(() => rpc('crm_charge_tag', { p_id: uuid(chargeId), p_category: text(category, 20), p_project: uuidOrNull(projectId) }));
+}
+export async function setGoal(agorot: number | null) {
+  return mutate(() => rpc('crm_finance_goal', { p_agorot: agorot === null ? null : int(agorot) }));
+}
+export async function saveFont(id: string | null, data: J) {
+  return mutate(() => rpc<{ id: string }>('crm_font_save', { p_id: uuidOrNull(id), p_data: obj(data) }));
+}
+
 export async function saveShelf(id: string | null, data: J) {
   return mutate(() => rpc<ShelfItem>('crm_shelf_save', { p_id: uuidOrNull(id), p_data: obj(data) }));
 }

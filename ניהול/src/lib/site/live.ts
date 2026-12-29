@@ -20,15 +20,23 @@ const step: Field[] = [
   { key: 'title', label: 'שם השלב', kind: 'text', max: 40 },
   { key: 'text', label: 'הסבר', kind: 'textarea', max: 160 },
 ];
-const plan: Field[] = [
-  { key: 'name', label: 'שם המסלול', kind: 'text', max: 14, help: 'מופיע אחרי הלוגו RIMOV, באנגלית.' },
-  { key: 'model', label: 'איך משלמים', kind: 'text', max: 40 },
-  { key: 'text', label: 'הסבר', kind: 'textarea', max: 280 },
-  { key: 'site', label: 'מה כלול באתר', kind: 'tags', max: 20 },
-  { key: 'system', label: 'מה כלול במערכת', kind: 'tags', max: 20 },
-  { key: 'note', label: 'הערה קטנה', kind: 'text', max: 160, help: 'אפשר להשאיר ריק.' },
-  { key: 'cta', label: 'טקסט הכפתור', kind: 'text', max: 28 },
+const tier: Field[] = [
+  { key: 'name', label: 'שם החבילה', kind: 'text', max: 14, help: 'מופיע אחרי הלוגו RIMOV, באנגלית.' },
+  ...(['site', 'system'] as const).flatMap((k): Field[] => {
+    const of = k === 'site' ? 'אתר' : 'מערכת';
+    return [
+      { key: `${k}Title`, label: `${of}: כותרת`, kind: 'text', max: 40 },
+      { key: `${k}Text`, label: `${of}: משפט הסבר`, kind: 'textarea', max: 200 },
+      { key: k, label: `${of}: מה כלול`, kind: 'tags', max: 20 },
+      { key: `${k}Note`, label: `${of}: הערה קטנה`, kind: 'text', max: 160, help: 'אפשר להשאיר ריק.' },
+      { key: `${k}Cta`, label: `${of}: טקסט הכפתור`, kind: 'text', max: 34 },
+    ];
+  }),
 ];
+const headFields: Field[] = [
+  { key: 'title', label: 'כותרת', kind: 'text', max: 40 }, { key: 'strong', label: 'המשך הכותרת, מודגש', kind: 'text', max: 40 }, { key: 'text', label: 'פתיח', kind: 'textarea', max: 260 },
+];
+const model: Field[] = [{ key: 'title', label: 'שם המסלול', kind: 'text', max: 40 }, { key: 'text', label: 'הסבר', kind: 'textarea', max: 180 }];
 const names = (doc: 'live:home', at: 'services' | 'steps') => Object.entries(defaults[doc][at]) as [string, { title: string }][];
 
 export const LIVE: Record<LiveKey, LiveDef> = {
@@ -46,11 +54,16 @@ export const LIVE: Record<LiveKey, LiveDef> = {
     ],
   },
   plans: {
-    title: 'מסלולים', sub: 'ארבעת המסלולים שלקוח בוחר מהם באתר.', view: 'https://rimov-technologies.com/#plans',
+    title: 'חבילות', sub: 'שלוש החבילות, מסלולי התשלום ושירות הניהול השוטף. אין כאן מחירים.', view: 'https://rimov-technologies.com/#plans',
     parts: [
-      ...(['flex', 'project', 'partner', 'growth'] as const).map((k) => ({ id: k, group: 'מסלולים', label: defaults['live:plans'][k].name, path: [k], fields: plan })),
-      { id: 'head', group: 'מעל המסלולים', label: 'כותרת ופתיח', path: ['head'], fields: [
-        { key: 'title', label: 'כותרת', kind: 'text', max: 40 }, { key: 'strong', label: 'המשך הכותרת, מודגש', kind: 'text', max: 40 }, { key: 'text', label: 'פתיח', kind: 'textarea', max: 260 },
+      ...(['essential', 'advanced', 'full'] as const).map((k) => ({ id: k, group: 'חבילות', label: defaults['live:plans'][k].name, path: [k], fields: tier })),
+      { id: 'tiersHead', group: 'חבילות', label: 'כותרת ופתיח', path: ['tiersHead'], fields: headFields },
+      { id: 'fine', group: 'חבילות', label: 'המשפט שמתחת', path: [], fields: [{ key: 'fine', label: 'משפט', kind: 'textarea', max: 220 }] },
+      { id: 'modelsHead', group: 'מסלולי התקשרות', label: 'כותרת ופתיח', path: ['modelsHead'], fields: headFields },
+      ...([1, 2, 3] as const).map((n) => ({ id: `model${n}`, group: 'מסלולי התקשרות', label: defaults['live:plans'][`model${n}`].title, path: [`model${n}`], fields: model })),
+      { id: 'care', label: 'ניהול ותחזוקה', path: ['care'], fields: [
+        ...headFields, { key: 'keep', label: 'שומרים', kind: 'tags', max: 12 }, { key: 'grow', label: 'מקדמים', kind: 'tags', max: 12 },
+        { key: 'note', label: 'הערה קטנה', kind: 'text', max: 160 }, { key: 'cta', label: 'טקסט הכפתור', kind: 'text', max: 34 },
       ] },
     ],
   },

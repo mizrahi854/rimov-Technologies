@@ -5,34 +5,26 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { METHOD, dateShort, ils, parseIls, toLocalInput, fromLocalInput } from '@/lib/crm/format';
-import type { Charge, Expenses, Finance } from '@/lib/crm/types';
+import type { Charge, Expenses, Finance, Ledger } from '@/lib/crm/types';
 import { cancelCharge, createDocument, newOperationKey, recordPayment, reversePayment, saveCharge, saveRetainer } from '../../actions';
 import { ExpensesView } from './ExpensesView';
-import { ReportView } from './ReportView';
+import { DashboardView } from './DashboardView';
+import { TransactionsView } from './TransactionsView';
 import { Button, Dialog, Empty, Field, Input, Select, Tabs, Textarea, useAction } from '../../_components/ui';
 
 type Opt = { id: string; name: string };
 
-export function FinanceView({ fin, expenses, clients, sites, clientFilter, focus, startTab }: { fin: Finance; expenses: Expenses | null; clients: Opt[]; sites: { id: string; name: string; clientId: string }[]; clientFilter: string | null; focus: string | null; startTab: 'open' | 'report' }) {
-  const router = useRouter();
-  const [tab, setTab] = useState<'open' | 'all' | 'retainers' | 'report' | 'expenses'>(startTab);
+export function FinanceView({ fin, ledger, expenses, clients, sites, clientFilter, focus, startTab }: { fin: Finance; ledger: Ledger | null; expenses: Expenses | null; clients: Opt[]; sites: { id: string; name: string; clientId: string }[]; clientFilter: string | null; focus: string | null; startTab: 'open' | 'board' }) {
+  const [tab, setTab] = useState<'board' | 'money' | 'open' | 'all' | 'retainers' | 'expenses'>(ledger ? startTab : 'open');
   const [pay, setPay] = useState<Charge | null>(focus ? fin.charges.find((c) => c.id === focus) ?? null : null);
   const [newCharge, setNewCharge] = useState(false);
   const [retainer, setRetainer] = useState(false);
   const list = useMemo(() => fin.charges.filter((c) => (!clientFilter || c.clientId === clientFilter) && (tab === 'all' || (c.status !== 'paid' && c.status !== 'cancelled'))), [fin, clientFilter, tab]);
-  const yearTotal = fin.months.reduce((s, m) => s + m.receivedAgorot, 0);
-
   return (
     <>
-      <div className="kpis" style={{ marginBottom: 16 }}>
-        <div className="kpi"><b className="num">{ils(fin.openAgorot)}</b><span>פתוח לגבייה</span></div>
-        <div className={`kpi${fin.lateAgorot ? ' kpi--alert' : ''}`}><b className="num">{ils(fin.lateAgorot)}</b><span>באיחור</span></div>
-        <div className="kpi"><b className="num">{ils(yearTotal)}</b><span>התקבל ב־{fin.year}</span></div>
-        <div className="kpi"><b>{fin.retainers.filter((r) => r.state === 'active').length}</b><span>ריטיינרים פעילים</span></div>
-      </div>
       <div className="between" style={{ marginBottom: 16 }}>
-        <Tabs label="תצוגת כספים" value={tab} onChange={setTab} items={[{ value: 'open', label: 'פתוחים' }, { value: 'report', label: 'דוחות' }, ...(expenses ? [{ value: 'expenses' as const, label: 'הוצאות', count: expenses.items.filter((x) => x.status === 'pending').length || undefined }] : []), { value: 'all', label: 'כל החיובים' }, { value: 'retainers', label: 'ריטיינרים' }]} />
-        {tab === 'expenses' || tab === 'report' ? null : <div className="row">
+        <Tabs label="תצוגת כספים" value={tab} onChange={setTab} items={[...(ledger ? [{ value: 'board' as const, label: 'לוח בקרה' }, { value: 'money' as const, label: 'עסקאות' }] : []), { value: 'open', label: 'חיובים פתוחים' }, ...(expenses ? [{ value: 'expenses' as const, label: 'הוצאות', count: expenses.items.filter((x) => x.status === 'pending').length || undefined }] : []), { value: 'all', label: 'כל החיובים' }, { value: 'retainers', label: 'ריטיינרים' }]} />
+        {tab === 'expenses' || tab === 'board' || tab === 'money' ? null : <div className="row">
           {clientFilter ? <Link className="cb cb--ghost cb--sm" href="/crm/finance">כל הלקוחות</Link> : null}
           <Button variant="line" onClick={() => setRetainer(true)} disabled={!clients.length}><Plus aria-hidden />ריטיינר</Button>
           <Button variant="primary" onClick={() => setNewCharge(true)} disabled={!clients.length}><Plus aria-hidden />חיוב</Button>
@@ -68,9 +60,10 @@ export function FinanceView({ fin, expenses, clients, sites, clientFilter, focus
         </section>
       ) : null}
 
-      {tab === 'report' ? <ReportView fin={fin} expenses={expenses?.items ?? []} onYear={(y) => router.push(`/crm/finance?year=${y}&tab=report`)} /> : null}
+      {tab === 'board' && ledger ? <DashboardView ledger={ledger} expenses={expenses?.items ?? []} onAdd={() => setTab('money')} /> : null}
+      {tab === 'money' && ledger ? <TransactionsView ledger={ledger} expenses={expenses?.items ?? []} onCharge={(id) => setPay(fin.charges.find((c) => c.id === id) ?? null)} onExpenses={() => setTab('expenses')} /> : null}
 
-      {tab === 'expenses' && expenses ? <ExpensesView data={expenses} /> : null}
+      {tab === 'expenses' && expenses ? <ExpensesView data={expenses} ledger={ledger} /> : null}
 
       {pay ? <PaymentDialog charge={fin.charges.find((c) => c.id === pay.id) ?? pay} onClose={() => setPay(null)} /> : null}
       {newCharge ? <ChargeDialog clients={clients} clientId={clientFilter} onClose={() => setNewCharge(false)} /> : null}

@@ -1,0 +1,11 @@
+.fn-back { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; }
+.fn-bar { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 16px; align-items: end; }
+.fn-bar input[type='range'] { width: 100%; min-height: 44px; accent-color: #ff6800; }
+.fn-filters > :first-child { flex: 1 1 240px; } .fn-filters select { width: auto; }
+.fn-sample { margin: 14px 0 0; line-height: 1.25; overflow-wrap: anywhere; font-synthesis: none; }
+.fn-sample--en { color: var(--c-ink-2); text-align: left; }
+.fn-faces { margin: 18px 0 0; padding: 0; list-style: none; border-top: 1px solid #e8e7ec; }
+.fn-faces li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f0eff3; }
+.fn-faces li > span:first-child { min-width: 0; overflow-wrap: anywhere; } .fn-meta { display: block; }
+.fn-projects { display: grid; gap: 8px; max-height: 180px; overflow: auto; border: 0; padding: 0; margin: 0; } .fn-projects legend { font-weight: 600; margin-bottom: 8px; }
+@media (max-width: 700px) { .fn-bar { grid-template-columns: 1fr; } }

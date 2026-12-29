@@ -196,7 +196,7 @@ export interface PortalHome {
   updates: { id: string; siteName: string; title: string; summary: string; at: string }[];
 }
 
-export type Expense = { id: string; vendor: string; subject: string | null; issuedOn: string; amountAgorot: number | null; currency: 'ILS' | 'USD' | 'EUR'; status: 'pending' | 'approved'; category: ExpenseKind; fileName: string | null; hasFile: boolean; files: { id: string; name: string | null }[] };
+export type Expense = { id: string; vendor: string; subject: string | null; issuedOn: string; amountAgorot: number | null; currency: 'ILS' | 'USD' | 'EUR'; status: 'pending' | 'approved'; category: ExpenseKind; fileName: string | null; hasFile: boolean; files: { id: string; name: string | null }[]; method: string | null; note: string | null; clientId: string | null; projectId: string | null };
 export type ExpenseKind = 'subscription' | 'domain' | 'other';
 export interface ShelfItem {
   id: string; area: 'asset' | 'doc'; category: string; title: string; note: string | null; url: string | null; renewsOn: string | null;
@@ -204,3 +204,21 @@ export interface ShelfItem {
   file: { id: string; name: string; mime: string; bytes: number } | null;
 }
 export type Expenses = { items: Expense[]; connectedAt: string | null; lastSyncAt: string | null };
+
+export type IncomeStatus = 'expected' | 'agreed' | 'received';
+export type IncomeCategory = 'site' | 'system' | 'care' | 'promo' | 'other';
+/** One line of income. `source`: a recorded payment, the open part of a charge, or one the owner typed in. */
+export interface LedgerEntry {
+  id: string; source: 'payment' | 'charge' | 'manual'; status: IncomeStatus; amountAgorot: number; date: string | null;
+  title: string; category: IncomeCategory; method: string | null; note: string | null;
+  clientId: string | null; clientName: string | null; projectId: string | null; projectTitle: string | null; chargeId: string | null;
+}
+export interface Ledger {
+  today: string; goalAgorot: number | null; recurringAgorot: number; entries: LedgerEntry[];
+  clients: { id: string; name: string }[]; projects: { id: string; name: string; clientId: string }[];
+}
+export interface Font {
+  id: string; family: string; weight: number; italic: boolean; variable: boolean; style: 'sans' | 'serif' | 'display' | 'script' | 'mono';
+  license: string | null; source: string | null; projectIds: string[]; createdAt: string; file: { id: string; name: string; bytes: number };
+}
+export interface Fonts { fonts: Font[]; projects: { id: string; name: string }[] }

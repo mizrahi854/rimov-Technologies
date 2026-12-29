@@ -11,7 +11,7 @@ const EDIT = [
   { href: '/site/content/home', key: 'live:home', label: 'דף הבית', Icon: LayoutTemplate },
   { href: '/site/projects', key: 'projects', label: 'פרויקטים בדף הבית', Icon: FolderPlus },
   { href: '/site/content/work', key: 'live:work', label: 'תמונות בעמוד העבודות', Icon: Images },
-  { href: '/site/content/plans', key: 'live:plans', label: 'מסלולים', Icon: Layers },
+  { href: '/site/content/plans', key: 'live:plans', label: 'חבילות', Icon: Layers },
   { href: '/site/content/faq', key: 'live:faq', label: 'שאלות ותשובות', Icon: FileQuestion },
   { href: '/site/content/form', key: 'live:form', label: 'הטופס באתר', Icon: PencilRuler },
   { href: '/site/reviews', key: 'live:reviews', label: 'המלצות', Icon: MessageSquareQuote },

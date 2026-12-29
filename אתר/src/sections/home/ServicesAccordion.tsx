@@ -6,7 +6,8 @@ import { prefersReducedMotion, ScrollTrigger } from '../../lib/gsap'
 import { useGsap } from '../../lib/useGsap'
 import { queueRefresh } from '../../lib/reveal'
 import { liveWhileVisible } from '../../lib/tilt'
-import { SERVICE_LEAD, type ProjectType, type ServiceKey } from '../../data/home'
+import { SERVICE_LEAD, type ServiceKey } from '../../data/home'
+import type { ProjectType } from '../../data/packages'
 import { useCopy } from '../../data/live-copy'
 
 /** which side of the plans switch each service belongs to (care fits both: the switch stays where it is) */

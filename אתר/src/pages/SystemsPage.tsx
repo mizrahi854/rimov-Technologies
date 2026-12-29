@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { scrollScenes } from '../sections/home/scrollScenes'
 import { usePageMeta } from '../lib/meta'
 import { LiquidFilter } from '../components/LiquidCta'
-import { Plans } from '../sections/home/Plans'
+import { Packages } from '../sections/packages/Packages'
 import { FaqGlass } from '../sections/home/FaqGlass'
 import { Connected } from '../sections/sys/Connected'
 import { Open } from '../sections/sys3/Open'
@@ -33,7 +33,7 @@ const SYS_FAQ = [
 
 /*
   /systems: the promise and NEVO, what we build, a screen for every role, the interfaces, everything connected, one payment,
-  the automations, the client portal, reviews, plans and questions. The cards rise once and
+  the automations, the client portal, reviews, packages and questions. The cards rise once and
   their insides play once, like short films; only the held stages (builds, connected, payment, automations) follow the scroll. Every screen shown is a demonstration with example data.
 */
 export default function SystemsPage() {
@@ -55,7 +55,7 @@ export default function SystemsPage() {
       <Lap><Flow /></Lap>
       <Lap><Portal /></Lap>
       <Lap><Reviews /></Lap>
-      <Lap><Plans initial="system" /></Lap>
+      <Lap><Packages fixed="system" /></Lap>
       <Lap><FaqGlass items={SYS_FAQ} title={<>שאלות <strong>על מערכות.</strong></>} /></Lap>
     </div>
   )

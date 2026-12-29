@@ -15,6 +15,7 @@ import { A11yFab } from './components/A11yFab'
 import { Dock } from './components/Dock'
 
 const SoonPage = page(() => import('./pages/Soon'))
+const Websites = page(() => import('./pages/Websites'))
 const SystemsPage = page(() => import('./pages/SystemsPage'))
 const Work = page(() => import('./pages/Work'))
 const ProjectPage = page(() => import('./pages/ProjectPage'))
@@ -28,7 +29,7 @@ const DemoApp = lazy(() => import('./demo/DemoApp'))
 /** The page behind an address: used by the router below, by the first load (main.tsx) and by the build (entry-server.tsx). */
 const ROUTES: { path: string; Page: PageComponent }[] = [
   { path: '/systems', Page: SystemsPage },
-  { path: '/websites', Page: SoonPage },
+  { path: '/websites', Page: Websites },
   { path: '/ecommerce', Page: SoonPage },
   { path: '/work', Page: Work },
   { path: '/work/:slug', Page: ProjectPage },

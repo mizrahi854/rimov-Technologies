@@ -3,7 +3,7 @@ import type Matter from 'matter-js'
 import { TLink } from '../../components/Transition'
 import { site } from '../../config/site'
 import { SERVICE_PAGES } from '../../data/content-links'
-import { PROJECT_TYPES, type PlanKey, type ProjectType } from '../../data/home'
+import { PROJECT_TYPES, type ProjectType, type TierKey } from '../../data/packages'
 import { useCopy } from '../../data/live-copy'
 
 /*
@@ -243,9 +243,10 @@ function setupFoot(footer: HTMLElement, Matter: typeof import('matter-js')) {
     const onCtaLeave = () => { go2.style.transform = '' }
     cta.addEventListener('pointermove', onCtaMove, { passive: true })
     cta.addEventListener('pointerleave', onCtaLeave)
-    // concept.js: the send square matches the note column's height on desktop
+    // concept.js: the send square matches the note column's height on desktop. Capped by the card's width:
+    // a taller note would otherwise widen the square, which narrows the note and makes it taller still
     const note = $<HTMLElement>('.f-cta-note')
-    const fit = () => { if (innerWidth > 900) go2.style.setProperty('--go-size', note.offsetHeight + 'px'); else go2.style.removeProperty('--go-size') }
+    const fit = () => { if (innerWidth > 900) go2.style.setProperty('--go-size', Math.min(note.offsetHeight, cta.clientWidth * .34) + 'px'); else go2.style.removeProperty('--go-size') }
     const ro = new ResizeObserver(fit); ro.observe(note); fit()
     ios.push(replay(cta, 0.05, () => cta.style.setProperty('--rv', '1'), () => cta.style.setProperty('--rv', '0')))
     ios.push(replay(panel, 0.22, () => panel.style.setProperty('--rv', '1'), () => panel.style.setProperty('--rv', '0')))
@@ -304,10 +305,10 @@ export function SaraFooter() {
   const sending = useRef(false)
   const form = useRef<HTMLFormElement>(null)
   const wa = site.whatsapp
-  const { form: t, plans } = useCopy()
+  const { form: t, tiers } = useCopy()
   // chosen on a plan card: shown above the fields, sent with the lead, and can be changed or removed here
-  const [plan, setPlan] = useState<{ type: ProjectType; plan: PlanKey } | null>(null)
-  const planName = plan ? `RIMOV ${plans.find((p) => p.key === plan.plan)!.name}` : ''
+  const [plan, setPlan] = useState<{ type: ProjectType; plan: TierKey } | null>(null)
+  const planName = plan ? `RIMOV ${tiers.find((p) => p.key === plan.plan)!.name}` : ''
   const typeName = plan ? PROJECT_TYPES.find((t) => t.key === plan.type)!.label : ''
 
   // a service card's button pre-fills which service the visitor asked about

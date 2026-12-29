@@ -1,6 +1,7 @@
 'use client';
 
-import { Check, Copy, Download, FileText, Globe, Image as ImageIcon, Link2, Pencil, Pin, Plus, Search, StickyNote, Upload } from 'lucide-react';
+import { Check, Copy, Download, FileText, Globe, Image as ImageIcon, Link2, Pencil, Pin, Plus, Search, StickyNote, Type, Upload } from 'lucide-react';
+import Link from 'next/link';
 import { useMemo, useRef, useState } from 'react';
 import { bytes, date, isoDay, parseIls, relDay } from '@/lib/crm/format';
 import { categoriesOf, daysTo, searchShelf, webAddress, type ShelfArea } from '@/lib/crm/shelf';
@@ -61,6 +62,7 @@ export function ShelfView({ area, items }: { area: ShelfArea; items: ShelfItem[]
         <div className="page-head__text"><h1>{area === 'asset' ? 'נכסים' : 'המסמכים שלי'}</h1><p className="muted">{area === 'asset' ? 'כל מה ששייך ל־RIMOV: דומיינים, מנויים, חשבונות, מותג וסקילים.' : 'קבצים, טקסטים וקישורים, במקום אחד.'}</p></div>
         <div className="page-head__end">
           <input ref={picker} type="file" accept={`${ACCEPT},.md`} multiple hidden onChange={(e) => { const f = [...(e.target.files ?? [])]; e.target.value = ''; if (f.length) void upload(f); }} />
+          {area === 'asset' ? <Link className="cb cb--line" href="/crm/assets/fonts"><Type aria-hidden />פונטים</Link> : null}
           <Button busy={!!up} onClick={() => picker.current?.click()}><Upload aria-hidden />{up ?? 'העלאת קבצים'}</Button>
           <Button variant="primary" onClick={() => setForm('new')}><Plus aria-hidden />{area === 'asset' ? 'נכס חדש' : 'טקסט או קישור'}</Button>
         </div>

@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react'
-import { FAQ, PLANS, SERVICES, STEPS } from './home'
+import { FAQ, SERVICES, STEPS } from './home'
+import { CARE, MODELS, MODELS_HEAD, PACKAGES_FINE, PACKAGES_HEAD, PROJECT_TYPES, TIERS, type ProjectType, type Tier, type TierText } from './packages'
 import { applyContact } from '../config/site'
 import { loadAdmin } from './live-work'
 import snapshot from './work-snapshot.json'
@@ -21,7 +22,7 @@ const list = (v: unknown, d: string[]) => {
 
 function build(raw: AdminCopy) {
   const home = rec(raw.home), hero = rec(home.hero), sv = rec(home.services), st = rec(home.steps)
-  const plans = rec(raw.plans), ph = rec(plans.head)
+  const plans = rec(raw.plans), ph = rec(plans.tiersHead), mh = rec(plans.modelsHead), care = rec(plans.care)
   const faq = rec(raw.faq), fh = rec(faq.head)
   const form = rec(raw.form), h = rec(form.head), f = rec(form.fields)
   const qa = (Array.isArray(faq.items) ? faq.items : []).map(rec).map((x) => ({ q: str(x.q, ''), a: str(x.a, '') })).filter((x) => x.q && x.a)
@@ -45,19 +46,26 @@ function build(raw: AdminCopy) {
     },
     services: SERVICES.map((s) => { const x = rec(sv[s.key]); return { ...s, title: str(x.title, s.title), text: str(x.text, s.text), areas: list(x.areas, s.areas) } }),
     steps: STEPS.map((s) => { const x = rec(st[s.key]); return { ...s, title: str(x.title, s.title), text: str(x.text, s.text) } }),
-    plansHead: {
-      title: str(ph.title, 'הפרויקט שלכם.'), strong: str(ph.strong, 'הדרך שלכם.'),
-      text: str(ph.text, 'לכל עסק יש צרכים, יעדים ודרך עבודה משלו. בנינו מספר מסלולים שמאפשרים לכם לבחור איך לפתח, לנהל ולהרחיב את הפתרון הדיגיטלי שלכם.'),
-    },
-    plans: PLANS.map((p) => {
-      const x = rec(plans[p.key])
-      return {
-        ...p, name: str(x.name, p.name), model: str(x.model, p.model), text: str(x.text, p.text), cta: str(x.cta, p.cta),
-        // the one text that may be emptied on purpose: a plan does not have to carry a note
-        note: typeof x.note === 'string' ? x.note.trim() || undefined : p.note,
-        includes: { site: list(x.site, p.includes.site), system: list(x.system, p.includes.system) },
+    packagesHead: { title: str(ph.title, PACKAGES_HEAD.title), strong: str(ph.strong, PACKAGES_HEAD.strong), text: str(ph.text, PACKAGES_HEAD.text) },
+    packagesFine: str(plans.fine, PACKAGES_FINE),
+    tiers: TIERS.map((tier): Tier => {
+      const x = rec(plans[tier.key]), name = str(x.name, tier.name)
+      const of = (type: ProjectType): TierText => {
+        const d = tier[type], at = (f: string) => x[`${type}${f}`]
+        return {
+          title: str(at('Title'), d.title), text: str(at('Text'), d.text), cta: str(at('Cta'), d.cta), items: list(x[type], d.items),
+          // a note may be emptied on purpose
+          note: typeof at('Note') === 'string' ? (at('Note') as string).trim() : d.note,
+        }
       }
+      return { key: tier.key, name, ...(Object.fromEntries(PROJECT_TYPES.map((t) => [t.key, of(t.key)])) as Record<ProjectType, TierText>) }
     }),
+    modelsHead: { title: str(mh.title, MODELS_HEAD.title), strong: str(mh.strong, MODELS_HEAD.strong), text: str(mh.text, MODELS_HEAD.text) },
+    models: MODELS.map((m, i) => { const x = rec(plans[`model${i + 1}`]); return { title: str(x.title, m.title), text: str(x.text, m.text) } }),
+    care: {
+      title: str(care.title, CARE.title), strong: str(care.strong, CARE.strong), text: str(care.text, CARE.text),
+      note: str(care.note, CARE.note), cta: str(care.cta, CARE.cta), keep: list(care.keep, CARE.keep), grow: list(care.grow, CARE.grow),
+    },
     faqLead: str(fh.lead, 'לא מצאתם כאן תשובה? כתבו לנו בטופס שבתחתית העמוד ונחזור אליכם.'),
     faq: qa.length ? qa : FAQ,
     form: {

@@ -9,7 +9,7 @@ import { ProcessTimeline } from './ProcessTimeline'
 import { AboutBadge } from './AboutBadge'
 import { Reviews } from './Reviews'
 import { Everyone } from '../sys3/Top'
-import { Plans } from './Plans'
+import { Packages } from '../packages/Packages'
 import { LiquidFilter } from '../../components/LiquidCta'
 import { FaqGlass } from './FaqGlass'
 import '../../styles/home.css'
@@ -35,7 +35,7 @@ export default function HomeRest() {
       <Lap><div className="y"><Everyone /></div></Lap>
       {/* the orange line runs from the process into About, so these two stay one piece */}
       <Lap><ProcessTimeline /><AboutBadge /></Lap>
-      <Lap><Plans /></Lap>
+      <Lap><Packages /></Lap>
       {/* the reviews close the page; while there are none the questions do */}
       <Lap><FaqGlass /><Reviews /></Lap>
     </>

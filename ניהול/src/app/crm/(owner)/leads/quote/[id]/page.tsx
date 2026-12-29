@@ -15,7 +15,8 @@ async function plans(): Promise<PlanSource[]> {
   const live = c?.docs?.['live:plans'];
   return PACK_KEYS.map((key) => {
     const d = defaults['live:plans'][key], x = live?.[key] ?? {};
-    return { key, name: x.name || d.name, model: x.model || d.model, site: x.site?.length ? x.site : d.site, system: x.system?.length ? x.system : d.system };
+    // a plan's model is no longer part of the package: how one pays is chosen apart
+    return { key, name: x.name || d.name, model: '', site: x.site?.length ? x.site : d.site, system: x.system?.length ? x.system : d.system };
   });
 }
 

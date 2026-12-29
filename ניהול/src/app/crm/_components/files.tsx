@@ -9,12 +9,14 @@ import { BASE_PATH } from '@/config/base-path';
 import { beginUpload, finishUpload, setFile } from '../actions';
 import { Button, useAction } from './ui';
 
-export const ACCEPT = '.pdf,.jpg,.jpeg,.png,.webp,.heic,.txt,.csv,.zip,.docx,.xlsx,.pptx,.mp4,.mov';
+export const ACCEPT = '.pdf,.jpg,.jpeg,.png,.webp,.heic,.txt,.csv,.zip,.docx,.xlsx,.pptx,.mp4,.mov,.ttf,.otf,.woff,.woff2';
 export const fileUrl = (id: string, view = false) => `${BASE_PATH}/api/crm/files/${id}${view ? '?view=1' : ''}`;
 
 /** One file into private storage. The caller shows progress and errors. */
 export async function sendFile(file: File, to: { clientId?: string | null; projectId?: string | null; taskId?: string | null }, onProgress: (p: number) => void): Promise<ActionResult<{ id: string }>> {
-  const mime = file.type || (file.name.toLowerCase().endsWith('.heic') ? 'image/heic' : '');
+  // browsers report font files in several ways, or not at all: the extension decides
+  const font = /\.(ttf|otf|woff2?)$/i.exec(file.name)?.[1];
+  const mime = font ? `font/${font.toLowerCase()}` : file.type || (file.name.toLowerCase().endsWith('.heic') ? 'image/heic' : '');
   const t = await beginUpload({ name: file.name, mime, bytes: file.size, ...to });
   if (!t.ok) return t;
   onProgress(0);

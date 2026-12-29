@@ -7,14 +7,14 @@ export type QuoteKind = 'site' | 'shop' | 'system' | 'landing';
 /** One of the site's plans (ניהול האתר → מסלולים), copied into the quote so a later edit of the site does not change it. */
 export type PackType = 'site' | 'system';
 export const PACK_TYPES: { id: PackType; label: string }[] = [{ id: 'site', label: 'אתר' }, { id: 'system', label: 'מערכת' }];
-export const PACK_KEYS = ['flex', 'project', 'partner', 'growth'] as const;
+export const PACK_KEYS = ['essential', 'advanced', 'full'] as const;
 export interface PlanSource { key: string; name: string; model: string; site: string[]; system: string[] }
 export interface QuotePack { key: string; type: PackType; name: string; model: string; items: string[]; price: number | null; monthly: boolean }
 export const GIFT = 'סרטון תדמית לעסק';
 export const packId = (p: Pick<QuotePack, 'key' | 'type'>) => `${p.type}:${p.key}`;
 export const packTitle = (p: Pick<QuotePack, 'name' | 'type'>) => `RIMOV ${p.name} · ${p.type === 'site' ? 'אתר' : 'מערכת'}`;
 export const newPack = (p: PlanSource, type: PackType): QuotePack =>
-  ({ key: p.key, type, name: p.name, model: p.model, items: [...p[type]], price: null, monthly: p.key === 'flex' || p.key === 'partner' });
+  ({ key: p.key, type, name: p.name, model: p.model, items: [...p[type]], price: null, monthly: false });
 
 /** Two plans offered as alternatives: the customer takes one of them, so nothing is added up. */
 export const isChoice = (d: Pick<QuoteData, 'choice' | 'packs'>) => !!d.choice && d.packs?.length === 2;
@@ -72,7 +72,7 @@ export function togglePack(d: QuoteData, p: PlanSource, type: PackType): QuoteDa
     return left.length ? { ...d, packs: left } : { ...d, packs: undefined, items: d.items.length ? d.items : [...k.items] };
   }
   const first = !packs.length;
-  return { ...d, packs: [...packs, newPack(p, type)], items: first && d.items.join('\n') === k.items.join('\n') ? [] : d.items, gift: first ? true : d.gift };
+  return { ...d, packs: [...packs, newPack(p, type)], items: first && d.items.join('\n') === k.items.join('\n') ? [] : d.items, gift: first ? p.key !== 'essential' : d.gift };
 }
 
 export function switchKind(d: QuoteData, id: QuoteKind): QuoteData {

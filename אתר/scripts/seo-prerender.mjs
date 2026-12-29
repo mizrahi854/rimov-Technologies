@@ -66,7 +66,7 @@ const og = (path) => {
 }
 const P = (path, module, updated, schema = () => ({})) => ({ path, module, updated, image: og(path), schema })
 const pages = [
-  P('/', 'src/sections/home/HomeRest.tsx', '2026-12-25', () => ({
+  P('/', 'src/sections/home/HomeRest.tsx', '2026-12-29', () => ({
     full: true, about: ORG,
     extra: [faqPage('/', FAQ), {
       '@type': 'OfferCatalog', '@id': `${ORIGIN}/#services`, name: `שירותי ${site.nameHe}`,
@@ -74,8 +74,9 @@ const pages = [
     }],
   })),
   // while they are being built, these pages are holding pages with noindex and stay out of the sitemap.
-  ...['/websites', '/ecommerce'].map((p) => P(p, 'src/pages/Soon.tsx', '2026-12-24')),
-  P('/systems', 'src/pages/SystemsPage.tsx', '2026-12-24', () => ({ trail: [['מערכות', '/systems']] })),
+  P('/websites', 'src/pages/Websites.tsx', '2026-12-29', () => ({ trail: [['אתרים', '/websites']] })),
+  P('/ecommerce', 'src/pages/Soon.tsx', '2026-12-24'),
+  P('/systems', 'src/pages/SystemsPage.tsx', '2026-12-29', () => ({ trail: [['מערכות', '/systems']] })),
   P('/work', 'src/pages/Work.tsx', '2026-12-24', () => ({ type: 'CollectionPage', trail: [['עבודות', '/work']] })),
   // the projects published when the site was built; one published later is served by the shell below until the next build
   ...PROJECTS.map((w) => P(`/work/${w.slug}`, 'src/pages/ProjectPage.tsx', '2026-12-24', () => ({ trail: [['עבודות', '/work'], [w.name, `/work/${w.slug}`]] }))),
