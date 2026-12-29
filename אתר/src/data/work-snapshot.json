@@ -1,53 +1,82 @@
 {
  "projects": [
   {
-   "id": "c4a385d3-edfa-4dd7-94f6-cd688bcd15b7",
+   "id": "6a663c36-a56c-4ea2-8c5f-eb0abaffb2d4",
    "featured": false,
-   "name": "יוסק׳ה קליין",
-   "blurb": "סיורים בחיפה וימי גיבוש לארגונים, לצוותים, למשפחות ולקבוצות. עם תוכן מעניין, תכנון מסודר ויוסק׳ה אחד שיודע להחזיק את היום. באתר: טופס יצירת קשר, כפתור וואטסאפ, גלריית תמונות.",
-   "kind": "אתר תדמית",
+   "name": "Velora Workspace",
+   "blurb": "מערכת לניהול לקוחות ומכירות, שמרכזת את כל העבודה של העסק במקום אחד. במערכת: כרטיסי לקוחות, מעקב עסקאות, הצעות מחיר, יומן, הודעות, אוטומציות, דוחות ותחזיות.",
+   "kind": "מערכת CRM",
    "year": "2026",
-   "url": "https://yoska-klain.vercel.app/",
+   "url": "",
    "built": [
     "עיצוב ממשק",
     "פיתוח אתר",
-    "התאמה מלאה למובייל",
-    "טופס יצירת קשר",
-    "כפתור וואטסאפ",
-    "גלריית תמונות",
-    "הצהרת נגישות",
-    "מדיניות פרטיות"
+    "התאמה מלאה למובייל"
    ],
    "shots": [
-    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/a7aa1041-fb9a-424f-843f-25b7f2afb7cc.png",
-    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/b0998269-a022-4200-bb13-6c679b4cc79b.png",
-    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/38102c2b-4ba0-4adf-93c1-cb6ba646913c.webp"
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/31f9b941-8fa8-489d-9a04-049042b25d7c.webp",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/cef9f39f-66dd-41ac-b8bf-08f5bef11b19.webp",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/150980c9-f6fe-41cb-aff6-244553a66868.webp"
    ],
    "images": [
-    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/a7aa1041-fb9a-424f-843f-25b7f2afb7cc.png",
-    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/a7aa1041-fb9a-424f-843f-25b7f2afb7cc.png",
-    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/38102c2b-4ba0-4adf-93c1-cb6ba646913c.webp",
-    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/b0998269-a022-4200-bb13-6c679b4cc79b.png",
-    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/31cd1cdb-2316-4285-bc95-1cb305990374.webp"
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/cef9f39f-66dd-41ac-b8bf-08f5bef11b19.webp",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/9f02eaef-f460-49ad-8177-310385933ab1.webp",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/79680e47-4f0a-4ea9-85ed-da7831d9b31c.webp",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/b7a5879c-e116-4a71-8b1d-0d9623253471.webp",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/8f569301-fc3f-4d7d-9b54-33ae97c839fa.webp",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/cef9f39f-66dd-41ac-b8bf-08f5bef11b19.webp",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/078b8ed2-7f57-4439-a9b8-9e2c927766a9.webp",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/150980c9-f6fe-41cb-aff6-244553a66868.webp",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/a2f071a4-df77-4e3a-b6c5-e05f1ac98be8.webp",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/22b7b3fe-0da4-4367-940f-41cf968e8395.webp",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/31f9b941-8fa8-489d-9a04-049042b25d7c.webp"
    ],
    "lead": "",
    "about": "",
-   "cards": [],
+   "cards": [
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/cef9f39f-66dd-41ac-b8bf-08f5bef11b19.webp",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/078b8ed2-7f57-4439-a9b8-9e2c927766a9.webp",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/150980c9-f6fe-41cb-aff6-244553a66868.webp"
+   ],
    "gallery": [
     {
-     "src": "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/a7aa1041-fb9a-424f-843f-25b7f2afb7cc.png",
+     "src": "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/9f02eaef-f460-49ad-8177-310385933ab1.webp",
      "caption": ""
     },
     {
-     "src": "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/38102c2b-4ba0-4adf-93c1-cb6ba646913c.webp",
+     "src": "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/79680e47-4f0a-4ea9-85ed-da7831d9b31c.webp",
      "caption": ""
     },
     {
-     "src": "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/b0998269-a022-4200-bb13-6c679b4cc79b.png",
+     "src": "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/b7a5879c-e116-4a71-8b1d-0d9623253471.webp",
      "caption": ""
     },
     {
-     "src": "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/31cd1cdb-2316-4285-bc95-1cb305990374.webp",
+     "src": "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/8f569301-fc3f-4d7d-9b54-33ae97c839fa.webp",
+     "caption": ""
+    },
+    {
+     "src": "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/cef9f39f-66dd-41ac-b8bf-08f5bef11b19.webp",
+     "caption": ""
+    },
+    {
+     "src": "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/078b8ed2-7f57-4439-a9b8-9e2c927766a9.webp",
+     "caption": ""
+    },
+    {
+     "src": "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/150980c9-f6fe-41cb-aff6-244553a66868.webp",
+     "caption": ""
+    },
+    {
+     "src": "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/a2f071a4-df77-4e3a-b6c5-e05f1ac98be8.webp",
+     "caption": ""
+    },
+    {
+     "src": "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/22b7b3fe-0da4-4367-940f-41cf968e8395.webp",
+     "caption": ""
+    },
+    {
+     "src": "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/31f9b941-8fa8-489d-9a04-049042b25d7c.webp",
      "caption": ""
     }
    ]
@@ -91,6 +120,63 @@
    "gallery": [
     {
      "src": "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/f05b40f0-7be7-4633-87fb-e45430fc0e99.png",
+     "caption": ""
+    }
+   ]
+  },
+  {
+   "id": "c4a385d3-edfa-4dd7-94f6-cd688bcd15b7",
+   "featured": false,
+   "name": "יוסק׳ה קליין",
+   "blurb": "סיורים בחיפה וימי גיבוש לארגונים, לצוותים, למשפחות ולקבוצות. עם תוכן מעניין, תכנון מסודר ויוסק׳ה אחד שיודע להחזיק את היום. באתר: טופס יצירת קשר, כפתור וואטסאפ, גלריית תמונות.",
+   "kind": "אתר תדמית",
+   "year": "2026",
+   "url": "https://yoska-klain.vercel.app/",
+   "built": [
+    "עיצוב ממשק",
+    "פיתוח אתר",
+    "התאמה מלאה למובייל",
+    "טופס יצירת קשר",
+    "כפתור וואטסאפ",
+    "גלריית תמונות",
+    "הצהרת נגישות",
+    "מדיניות פרטיות"
+   ],
+   "shots": [
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/a7aa1041-fb9a-424f-843f-25b7f2afb7cc.png",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/b0998269-a022-4200-bb13-6c679b4cc79b.png",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/38102c2b-4ba0-4adf-93c1-cb6ba646913c.webp"
+   ],
+   "images": [
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/a7aa1041-fb9a-424f-843f-25b7f2afb7cc.png",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/6e0ccd1a-3f12-4055-97df-d47a2a35dd8c.webp",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/a7aa1041-fb9a-424f-843f-25b7f2afb7cc.png",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/38102c2b-4ba0-4adf-93c1-cb6ba646913c.webp",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/b0998269-a022-4200-bb13-6c679b4cc79b.png",
+    "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/31cd1cdb-2316-4285-bc95-1cb305990374.webp"
+   ],
+   "lead": "",
+   "about": "",
+   "cards": [],
+   "gallery": [
+    {
+     "src": "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/6e0ccd1a-3f12-4055-97df-d47a2a35dd8c.webp",
+     "caption": ""
+    },
+    {
+     "src": "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/a7aa1041-fb9a-424f-843f-25b7f2afb7cc.png",
+     "caption": ""
+    },
+    {
+     "src": "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/38102c2b-4ba0-4adf-93c1-cb6ba646913c.webp",
+     "caption": ""
+    },
+    {
+     "src": "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/b0998269-a022-4200-bb13-6c679b4cc79b.png",
+     "caption": ""
+    },
+    {
+     "src": "https://txbzonrjsdmcpenzxddk.supabase.co/storage/v1/object/public/site-media/31cd1cdb-2316-4285-bc95-1cb305990374.webp",
      "caption": ""
     }
    ]
@@ -235,140 +321,149 @@
    }
   },
   "plans": {
-   "flex": {
-    "cta": "לדבר על המסלול",
-    "name": "FLEX",
-    "note": "",
-    "site": [
-     "מערכת לניהול האתר בהתאמה אישית",
-     "מחקר עסקי",
-     "מחקר מתחרים וקהל יעד",
-     "כתיבת קופי",
-     "אפיון ועיצוב UI/UX",
-     "פיתוח אתר בהתאמה אישית",
-     "אנימציות והתאמה למובייל",
-     "השקה ואחסון בהתאם להסכם",
-     "סבב תיקונים אחד במתנה לאחר ההשקה"
+   "care": {
+    "cta": "בואו נדבר על הפרויקט שלכם",
+    "grow": [
+     "רעיונות עיצוביים חדשים",
+     "המלצות לשיפור תכנים",
+     "הצעות לפיצ׳רים חדשים",
+     "שיפור חוויית משתמש והמרות",
+     "שינויים ועדכונים באתר",
+     "שדרוגים ופיתוח מתמשך לפי המסלול"
     ],
-    "text": "פיתוח במסגרת ריטיינר חודשי, ללא תשלום הקמה נפרד, בכפוף להיקף הפרויקט ולתנאי ההתקשרות.",
-    "model": "ללא עלות הקמה",
-    "system": [
-     "מערכת לניהול האתר בהתאמה אישית",
-     "מחקר העסק והתהליכים",
-     "אפיון המערכת",
-     "עיצוב ממשקים",
-     "פיתוח מודולים מוסכמים",
-     "תכנון מסד נתונים",
-     "אינטגרציות בהתאם לאפיון",
-     "סבב תיקונים אחד במתנה לאחר ההשקה"
-    ]
+    "keep": [
+     "תחזוקה טכנית",
+     "אחסון וגיבויים",
+     "ניטור אבטחה וזמינות",
+     "עדכוני תוכנה",
+     "שיפורי ביצועים",
+     "תמיכה טכנית"
+    ],
+    "note": "היקף השירות נקבע לפי המסלול שנבחר.",
+    "text": "ניהול שוטף אצלנו הוא שותפות טכנולוגית, לא רק אחסון. האתר או המערכת ממשיכים להתפתח יחד עם העסק.",
+    "title": "אחרי ההשקה",
+    "strong": "ממשיכים ביחד."
    },
-   "head": {
-    "text": "לכל עסק יש צרכים, יעדים ודרך עבודה משלו. בנינו מספר מסלולים שמאפשרים לכם לבחור איך לפתח, לנהל ולהרחיב את הפתרון הדיגיטלי שלכם.",
-    "title": "הפרויקט שלכם.",
-    "strong": "הדרך שלכם."
-   },
-   "title": "מסלולים",
-   "growth": {
-    "cta": "בואו נבנה פתרון מלא",
-    "name": "GROWTH",
-    "note": "הרכיבים הסופיים נקבעים בהתאם לצרכים ולהיקף ההתקשרות.",
+   "fine": "יכולות מורכבות כפופות לאפיון הפרויקט ולהיקף העבודה המוסכם. כל פרויקט כולל סבב תיקונים אחד לאחר ההשקה.",
+   "full": {
+    "name": "360",
     "site": [
-     "מערכת לניהול האתר בהתאמה אישית",
-     "מחקר מעמיק של העסק והמותג",
-     "מחקר קהל יעד",
-     "מחקר מתחרים בארץ ובחו\"ל",
-     "אסטרטגיית תוכן וקופי",
-     "אפיון מסע הלקוח",
-     "עיצוב UI/UX בהתאמה אישית",
-     "פיתוח Creative Development",
-     "אנימציות גלילה וחוויות תלת־ממד",
-     "חיבור למערכות ניהול ולידים",
+     "עיצוב Premium ואנימציות קולנועיות בהתאם לפרויקט",
+     "מערכת ניהול מותאמת אישית",
+     "Google Business Profile לעסקים זכאים",
+     "Google Analytics 4",
+     "Google Search Console",
+     "מחקר מילות מפתח ומתחרים",
+     "אופטימיזציית SEO טכנית ותוכנית תוכן",
+     "נתונים מובנים (Schema)",
+     "התאמה לנראות במנועי חיפוש AI, לרבות ChatGPT Search, Gemini, Google AI Overviews ו־Perplexity",
+     "מעקב המרות וניתוח נתונים",
+     "דשבורד ביצועים",
+     "אסטרטגיית נוכחות דיגיטלית",
+     "שני סרטוני תדמית במתנה בסך הכול"
+    ],
+    "system": [
+     "חיבור בין מחלקות ותהליכים עסקיים",
+     "יכולות בינה מלאכותית וסוכני AI בהתאמה לפרויקט",
+     "אוטומציות מורכבות",
+     "חיבור בין האתר, מערכת הניהול והלקוחות",
+     "אנליטיקה עסקית מתקדמת",
+     "פורטלים ודשבורדים מותאמים",
+     "מעקב המרות ויכולות Google לנכסים ציבוריים רלוונטיים, כולל SEO ונראות במנועי AI",
+     "שני סרטוני הצגת מערכת במתנה"
+    ],
+    "siteCta": "בואו נדבר על הפרויקט שלכם",
+    "siteNote": "דירוג בגוגל והופעה במנועי AI תלויים בגורמים חיצוניים ואינם מובטחים.",
+    "siteText": "עיצוב, טכנולוגיה, נראות בחיפוש ומדידה, כמהלך אחד.",
+    "siteTitle": "מעטפת דיגיטלית מלאה",
+    "systemCta": "בואו נדבר על הפרויקט שלכם",
+    "systemNote": "דירוג בגוגל והופעה במנועי AI תלויים בגורמים חיצוניים ואינם מובטחים.",
+    "systemText": "האתר, המערכת, הצוות והלקוחות מחוברים לסביבה אחת.",
+    "systemTitle": "סביבת עבודה דיגיטלית מלאה"
+   },
+   "title": "חבילות",
+   "model1": {
+    "text": "פרויקט בהיקף מוסכם: מאפיינים, בונים ומוסרים.",
+    "title": "תשלום חד־פעמי"
+   },
+   "model2": {
+    "text": "תשלום חודשי בלבד, בכפוף לתנאי ההתקשרות.",
+    "title": "מסלול חודשי ללא עלות הקמה"
+   },
+   "model3": {
+    "text": "תשלום הקמה, ולאחריו ניהול ופיתוח שוטף מדי חודש.",
+    "title": "הקמה וניהול חודשי"
+   },
+   "advanced": {
+    "name": "ADVANCED",
+    "site": [
+     "אתר תדמית מרובה עמודים",
+     "מחקר מתחרים ואפיון",
+     "עיצוב UI/UX מותאם אישית",
+     "אנימציות ואינטראקציות מתקדמות",
+     "מערכת ניהול תוכן עצמאית",
+     "ניהול תמונות, תכנים ופרויקטים",
+     "אינטגרציות וטפסים מתקדמים בהתאם לפרויקט",
+     "שיפור חוויית המשתמש והנעה לפעולה",
+     "סרטון תדמית אחד במתנה"
+    ],
+    "system": [
+     "אפיון תהליכים עסקיים",
+     "עיצוב UI/UX מתקדם",
+     "מודולים מותאמים אישית",
      "אוטומציות עסקיות",
-     "ניתוח ביצועים",
-     "שדרוגים עיצוביים",
-     "פיתוח והרחבה שוטפים",
-     "תחזוקה וניהול טכנולוגי מתמשך"
+     "דוחות ואנליטיקה",
+     "פורטל לקוחות לפי הצורך",
+     "אינטגרציות עם מערכות חיצוניות",
+     "סרטון הצגת מערכת אחד במתנה"
     ],
-    "text": "המסלול המקיף ביותר של RIMOV. מיועד לעסק שמעוניין בשילוב של מחקר, אסטרטגיה, עיצוב, פיתוח וליווי טכנולוגי מתמשך. מודל ההתקשרות יכול לשלב תשלום הקמה מופחת עם ריטיינר חודשי, בהתאם לאפיון.",
-    "model": "מעטפת דיגיטלית מלאה",
-    "system": [
-     "מערכת לניהול האתר בהתאמה אישית",
-     "מחקר מעמיק של פעילות העסק",
-     "ניתוח מערכות קיימות",
-     "מחקר פתרונות ומתחרים",
-     "מיפוי שיטות עבודה ותהליכים",
-     "אפיון עסקי ופונקציונלי",
-     "אפיון טכנולוגי וארכיטקטורה",
-     "תכנון מסד נתונים והרשאות",
-     "מחקר ועיצוב חוויית משתמש",
-     "פיתוח CRM או SaaS בהתאמה אישית",
-     "ניהול לקוחות, לידים וצוותים",
-     "דוחות וממשקי נתונים",
-     "אינטגרציות עם שירותים חיצוניים",
-     "בניית תהליכים אוטומטיים",
-     "שילוב יכולות AI במידת הצורך",
-     "בדיקות, הטמעה והדרכה",
-     "תחזוקה, הרחבה ופיתוח מתמשך"
-    ]
+    "siteCta": "בואו נבנה את האתר שלכם",
+    "siteNote": "",
+    "siteText": "אתר תדמית מלא שאתם מנהלים בעצמכם, שנבנה כדי להוביל לפנייה.",
+    "siteTitle": "אתר עסקי מתקדם",
+    "systemCta": "בואו נתאים לכם מערכת",
+    "systemNote": "",
+    "systemText": "מערכת שנבנית סביב תהליכי העבודה שלכם ומורידה עבודה ידנית.",
+    "systemTitle": "מערכת עסקית מתקדמת"
    },
-   "partner": {
-    "cta": "לדבר על המסלול",
-    "name": "PARTNER",
-    "note": "כל הפעולות בהתאם למכסת העבודה שתוגדר בהתקשרות.",
+   "essential": {
+    "name": "ESSENTIAL",
     "site": [
-     "מערכת לניהול האתר בהתאמה אישית",
-     "ניהול האתר",
-     "עדכוני תוכן",
-     "שיפור עיצוב וחוויית משתמש",
-     "שיפור ביצועים",
-     "תיקוני תקלות",
-     "פיתוח יכולות ועמודים חדשים",
-     "ניטור ותחזוקה"
+     "עיצוב אישי",
+     "התאמה למחשב ולמובייל",
+     "אנימציות בסיסיות",
+     "טפסי יצירת קשר",
+     "חיבור לוואטסאפ",
+     "תשתית אבטחה וביצועים",
+     "העלאה לאוויר"
     ],
-    "text": "מסלול לעסקים שזקוקים לשותף טכנולוגי קבוע, ולא לפרויקט חד־פעמי בלבד.",
-    "model": "ריטיינר חודשי",
     "system": [
-     "מערכת לניהול האתר בהתאמה אישית",
-     "ניהול ותחזוקת המערכת",
-     "שיפור תהליכי עבודה",
-     "תיקוני תקלות",
-     "פיתוח מודולים חדשים",
-     "שדרוג חיבורים ואוטומציות",
-     "שיפור ביצועים",
-     "ליווי טכנולוגי מתמשך"
-    ]
+     "מערכת סביב צורך עסקי מרכזי אחד",
+     "ממשק ניהול",
+     "ניהול משתמשים והרשאות",
+     "ניהול נתונים",
+     "דשבורד בסיסי",
+     "התאמה למובייל",
+     "תשתית אבטחה והדרכת שימוש"
+    ],
+    "siteCta": "בואו נבנה את האתר שלכם",
+    "siteNote": "החבילה אינה כוללת מערכת ניהול תוכן.",
+    "siteText": "דף נחיתה מקצועי ומותאם אישית לעסק.",
+    "siteTitle": "אתר בסיסי",
+    "systemCta": "בואו נתאים לכם מערכת",
+    "systemNote": "",
+    "systemText": "מערכת מותאמת לצורך עסקי מרכזי.",
+    "systemTitle": "מערכת עסקית"
    },
-   "project": {
-    "cta": "לקבלת הצעה",
-    "name": "PROJECT",
-    "note": "",
-    "site": [
-     "מערכת לניהול האתר בהתאמה אישית",
-     "מחקר שוק ומתחרים",
-     "אסטרטגיה דיגיטלית",
-     "אפיון מלא",
-     "כתיבת תוכן וקופי",
-     "עיצוב בהתאמה אישית",
-     "פיתוח ואנימציות",
-     "בדיקות, אופטימיזציה והשקה",
-     "מסירת הפרויקט בהתאם להסכם",
-     "סבב תיקונים אחד במתנה לאחר ההשקה"
-    ],
-    "text": "פרויקט מלא בהיקף מוסכם, משלב המחקר ועד למסירה.",
-    "model": "תשלום חד־פעמי",
-    "system": [
-     "מערכת לניהול האתר בהתאמה אישית",
-     "מחקר צרכים ותהליכים",
-     "אפיון פונקציונלי וטכנולוגי",
-     "ארכיטקטורת תוכנה",
-     "תכנון מסד נתונים",
-     "עיצוב ממשקים",
-     "פיתוח המודולים שהוגדרו",
-     "בדיקות והטמעה",
-     "מסירת המערכת בהתאם להסכם",
-     "סבב תיקונים אחד במתנה לאחר ההשקה"
-    ]
+   "tiersHead": {
+    "text": "מתחילים ממה שהעסק צריך היום, ומשאירים מקום לגדול. את ההיקף המדויק קובעים יחד באפיון.",
+    "title": "שלוש חבילות.",
+    "strong": "בסטנדרט אחד."
+   },
+   "modelsHead": {
+    "text": "כל חבילה אפשרית בכל אחד משלושת המסלולים, בהתאם להיקף הפרויקט.",
+    "title": "איך מתקשרים",
+    "strong": "בוחרים בנפרד."
    }
   },
   "faq": {
@@ -409,11 +504,11 @@
      "q": "האם אפשר לחבר את האתר למערכת CRM?"
     },
     {
-     "a": "יש ארבעה מסלולים: RIMOV FLEX, פיתוח במסגרת ריטיינר חודשי ללא תשלום הקמה נפרד; RIMOV PROJECT, פרויקט מלא בתשלום חד־פעמי; RIMOV PARTNER, ריטיינר חודשי לניהול ולפיתוח שוטף; ו־RIMOV GROWTH, מעטפת מלאה ממחקר ועד ליווי מתמשך. כל מסלול מתאים גם לאתר וגם למערכת, והתנאים נקבעים לפי היקף הפרויקט.",
+     "a": "קודם בוחרים חבילה: RIMOV ESSENTIAL, ADVANCED או 360, לאתר או למערכת. בנפרד ממנה בוחרים איך משלמים: תשלום חד־פעמי, מסלול חודשי ללא עלות הקמה בכפוף לתנאי התקשרות, או הקמה וניהול חודשי. ההיקף והתנאים נקבעים באפיון.",
      "q": "באילו דרכים אפשר לעבוד איתכם?"
     },
     {
-     "a": "כן. המסלול RIMOV PARTNER מיועד בדיוק לזה: ניהול, עדכונים, תיקוני תקלות, שיפורים ופיתוח של יכולות חדשות, בהתאם למכסת העבודה שתוגדר בהתקשרות. ליווי שוטף הוא גם חלק מ־RIMOV GROWTH.",
+     "a": "כן. שירות הניהול השוטף כולל תחזוקה טכנית, אחסון וגיבויים, ניטור אבטחה וזמינות, עדכוני תוכנה ושיפורי ביצועים, וגם רעיונות, שינויים ופיתוח שמקדמים את האתר או המערכת. ההיקף נקבע לפי המסלול.",
      "q": "האם אתם מציעים תחזוקה וניהול שוטף?"
     },
     {
@@ -464,10 +559,17 @@
      "text": "הגעתי לרימוב עם אתר ישן שכבר לא התאים לעסק שלי. רציתי משהו יותר מודרני ומקצועי אבל לא ממש ידעתי להסביר איך אני רוצה שהוא ייראה. כבר בשיחה הראשונה הבינו את הכיוון שלי והציעו רעיונות שלא חשבתי עליהם בעצמי. אהבתי במיוחד את הסבלנות ואת תשומת הלב לפרטים הקטנים.",
      "when": "דצמבר 2026",
      "from": "google"
+    },
+    {
+     "name": "אורין מזרחי",
+     "stars": 4,
+     "text": "חיפשתי פתרון שיעשה לי סדר בעסק במקום לעבוד עם אקסלים והודעות בוואטסאפ. היה לי חשוב שהמערכת תהיה פשוטה לשימוש ותתאים לצורת העבודה שלנו. כל התהליך היה מסודר וגם כשהיו לי בקשות לשינויים קיבלתי מענה.",
+     "when": "דצמבר 2026",
+     "from": "google"
     }
    ],
-   "rating": 5,
-   "total": 1
+   "rating": 4.5,
+   "total": 2
   }
  }
 }
