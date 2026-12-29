@@ -1,7 +1,7 @@
 'use client';
 
-import { Check, Copy, Download, FileText, Globe, Image as ImageIcon, Link2, Pencil, Pin, Plus, Search, StickyNote, Type, Upload } from 'lucide-react';
-import Link from 'next/link';
+import { Check, Copy, Download, FileText, Globe, Image as ImageIcon, Link2, Pencil, Pin, Plus, Search, StickyNote, Upload } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useMemo, useRef, useState } from 'react';
 import { bytes, date, isoDay, parseIls, relDay } from '@/lib/crm/format';
 import { categoriesOf, daysTo, searchShelf, webAddress, type ShelfArea } from '@/lib/crm/shelf';
@@ -14,6 +14,8 @@ const VIEWABLE = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
 const PERIOD = { month: 'לחודש', year: 'לשנה', once: 'חד פעמי' } as const;
 const NEW = '__new__';
 const ALL = 'הכול';
+/** the font library has its own screen; it sits in the category row next to the others */
+const FONTS = '__fonts__';
 const money = (x: ShelfItem) => new Intl.NumberFormat('he-IL', { style: 'currency', currency: x.currency, maximumFractionDigits: 2 }).format(x.amountAgorot! / 100);
 const host = (u: string) => u.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
 
@@ -27,6 +29,7 @@ export function ShelfView({ area, items }: { area: ShelfArea; items: ShelfItem[]
   const picker = useRef<HTMLInputElement>(null);
   const { run } = useAction();
   const toast = useToast();
+  const router = useRouter();
   const cats = useMemo(() => categoriesOf(area, items), [area, items]);
   const found = useMemo(() => searchShelf(items, q), [items, q]);
   const shown = cat === ALL ? cats : [cat];
@@ -62,14 +65,13 @@ export function ShelfView({ area, items }: { area: ShelfArea; items: ShelfItem[]
         <div className="page-head__text"><h1>{area === 'asset' ? 'נכסים' : 'המסמכים שלי'}</h1><p className="muted">{area === 'asset' ? 'כל מה ששייך ל־RIMOV: דומיינים, מנויים, חשבונות, מותג וסקילים.' : 'קבצים, טקסטים וקישורים, במקום אחד.'}</p></div>
         <div className="page-head__end">
           <input ref={picker} type="file" accept={`${ACCEPT},.md`} multiple hidden onChange={(e) => { const f = [...(e.target.files ?? [])]; e.target.value = ''; if (f.length) void upload(f); }} />
-          {area === 'asset' ? <Link className="cb cb--line" href="/crm/assets/fonts"><Type aria-hidden />פונטים</Link> : null}
           <Button busy={!!up} onClick={() => picker.current?.click()}><Upload aria-hidden />{up ?? 'העלאת קבצים'}</Button>
           <Button variant="primary" onClick={() => setForm('new')}><Plus aria-hidden />{area === 'asset' ? 'נכס חדש' : 'טקסט או קישור'}</Button>
         </div>
       </div>
       {soon.length ? <section className="card" aria-label="מתחדשים בקרוב"><div className="card__head"><h2 className="h3">מתחדשים בקרוב</h2></div><div className="list">{soon.map((x) => <Row key={x.id} x={x} today={today} onOpen={setOpen} onEdit={setForm} />)}</div></section> : null}
       <label className="fl-search" style={{ marginBottom: 0 }}><Search size={20} aria-hidden /><span className="sr">חיפוש</span><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="חיפוש בשם, בטקסט או בקישור" /></label>
-      <Tabs label="קטגוריה" value={cat} onChange={setCat} items={[ALL, ...cats].map((c) => ({ value: c, label: c, count: (c === ALL ? items.length : items.filter((x) => x.category === c).length) || undefined }))} />
+      <Tabs label="קטגוריה" value={cat} onChange={(c) => (c === FONTS ? router.push('/crm/assets/fonts') : setCat(c))} items={[ALL, ...(area === 'asset' ? [FONTS] : []), ...cats].map((c) => (c === FONTS ? { value: c, label: 'פונטים' } : { value: c, label: c, count: (c === ALL ? items.length : items.filter((x) => x.category === c).length) || undefined }))} />
       {shown.map((c) => { const list = found.filter((x) => x.category === c); return list.length ? (
         <section key={c} className="card" aria-label={c}>
           <div className="card__head"><h2 className="h3">{c}</h2><span className="small muted">{list.length}</span></div>
