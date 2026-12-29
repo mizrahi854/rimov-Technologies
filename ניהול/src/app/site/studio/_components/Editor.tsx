@@ -277,7 +277,7 @@ export function Editor({
                           {cap && <img src={cap.src} alt="" />}
                         </div>
                         <div className="mk-slot__meta">
-                          <b>{KIND_LABEL[s.kind]}{tpl.screens.filter((x) => x.kind === s.kind).length > 1 ? ` ${tpl.screens.filter((x) => x.kind === s.kind).indexOf(s) + 1}` : ''}</b>
+                          <b>{tpl.id.startsWith('desk-') ? 'מסך מחשב' : KIND_LABEL[s.kind]}{tpl.screens.filter((x) => x.kind === s.kind).length > 1 ? ` ${tpl.screens.filter((x) => x.kind === s.kind).indexOf(s) + 1}` : ''}</b>
                           <span>{cap ? cap.label : 'לא נבחר צילום'}</span>
                           <small>{i + 1} · {s.kind === 'laptop' ? 'דסקטופ' : 'מובייל'}</small>
                         </div>
@@ -289,7 +289,7 @@ export function Editor({
                       </div>
                       {videos[s.id] && <p className="mk-note"><Film size={14} aria-hidden /> <span dir="auto">{videos[s.id]!.name}</span></p>}
                       {cropFor === s.id && cap && slot && (
-                        <CropTool capture={cap} aspect={SCREEN_ASPECT[s.kind]} crop={slot.crop ?? DEFAULT_CROP} onChange={(crop) => setSlot(s.id, { crop })} />
+                        <CropTool capture={cap} aspect={s.aspect ?? SCREEN_ASPECT[s.kind]} crop={slot.crop ?? DEFAULT_CROP} onChange={(crop) => setSlot(s.id, { crop })} />
                       )}
                     </li>
                   );

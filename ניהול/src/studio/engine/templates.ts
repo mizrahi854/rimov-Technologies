@@ -1,5 +1,7 @@
+import { DESK_TEMPLATES } from '../assets/desk.generated';
 import { HAND_TEMPLATES } from '../assets/hand.generated';
 import { STUDIO_TEMPLATES } from '../assets/studio.generated';
+import { TILT_TEMPLATES } from '../assets/tilt.generated';
 import { RAW_TEMPLATES, type RawTemplate } from '../assets/templates.generated';
 import type { PlateKind } from './plate';
 import { WHITE_TEMPLATES } from '../assets/white.generated';
@@ -33,9 +35,9 @@ export interface StudioTemplate {
 /** MacBook screen 16:10 · iPhone screen 390×844. */
 export const SCREEN_ASPECT: Record<DeviceKind, number> = { laptop: 1.6, phone: 390 / 844 };
 
-const RETIRED = new Set(['dual-iphone', 'macbook-iphone', 'hand-tall', 'hand-wide']);
+const RETIRED = new Set(['dual-iphone', 'macbook-iphone', 'hand-tall', 'hand-wide', 'macbook-front', 'macbook-perspective', 'iphone-angled', 'iphone-before-macbook']);
 
-const RAW: (RawTemplate & { plate?: PlateKind; backdrop?: boolean })[] = [...WHITE_TEMPLATES, ...HAND_TEMPLATES, ...STUDIO_TEMPLATES, ...RAW_TEMPLATES];
+const RAW: (RawTemplate & { plate?: PlateKind; backdrop?: boolean })[] = [...DESK_TEMPLATES, ...TILT_TEMPLATES, ...WHITE_TEMPLATES, ...HAND_TEMPLATES, ...STUDIO_TEMPLATES, ...RAW_TEMPLATES];
 
 export const TEMPLATES: StudioTemplate[] = RAW.map((t) => ({
   id: t.id,
@@ -49,7 +51,7 @@ export const TEMPLATES: StudioTemplate[] = RAW.map((t) => ({
     id: s.id,
     kind: s.kind,
     quad: s.quad.map((p) => [p[0] ?? 0, p[1] ?? 0]) as unknown as TemplateScreen['quad'],
-    aspect: SCREEN_ASPECT[s.kind],
+    aspect: s.aspect ?? SCREEN_ASPECT[s.kind],
   })),
 }));
 

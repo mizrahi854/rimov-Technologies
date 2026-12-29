@@ -72,7 +72,7 @@ export interface TemplateMeta {
   name: string;
   width: number;
   height: number;
-  screens: { id: string; kind: DeviceKind }[];
+  screens: { id: string; kind: DeviceKind; /** width ÷ height */ aspect?: number }[];
   /** made by a user from their own photo (can be deleted) */
   custom?: boolean;
   /** the background colour can be chosen */

@@ -1,5 +1,5 @@
 import {
-  Archive, BarChart3, BriefcaseBusiness, Clapperboard, FileSignature, FileText, Folder, FolderKanban, FolderPlus, Gem, Globe, Images, Inbox, KeyRound, Layers, LayoutTemplate, Link2, ListChecks, Megaphone,
+  Archive, BarChart3, BriefcaseBusiness, Clapperboard, Coffee, FileSignature, FileText, Folder, FolderKanban, FolderPlus, Gem, Globe, Images, Inbox, KeyRound, Layers, LayoutTemplate, Link2, ListChecks, Megaphone,
   MessageCircleQuestion, MessageSquareQuote, MonitorPlay, MonitorSmartphone, PanelsTopLeft, PencilRuler, Phone, Settings, ShieldCheck, Sun, Users, Wallet, Zap,
 } from 'lucide-react';
 import { can, type SiteRole } from '@/lib/site/types';
@@ -25,7 +25,10 @@ const all = () => true;
  * They meet in one place: a form sent from the site is listed under טפסים and is the same record as the lead in the CRM.
  */
 export const CRM: NavArea[] = [
-  { id: 'today', label: 'היום', Icon: Sun, items: [{ href: '/crm', label: 'היום', Icon: Sun, exact: true, allow: 'owner' }] },
+  { id: 'today', label: 'היום', Icon: Sun, items: [
+    { href: '/crm', label: 'היום', Icon: Sun, exact: true, allow: 'owner' },
+    { href: '/crm/morning', label: 'סיכום בוקר', Icon: Coffee, allow: 'owner' },
+  ] },
   { id: 'leads', label: 'לידים', Icon: Inbox, items: [
     { href: '/crm/leads', label: 'לידים', Icon: Inbox, allow: 'owner', count: 'newLeads' },
     { href: '/crm/quotes', label: 'הצעות מחיר', Icon: FileText, allow: 'owner' },

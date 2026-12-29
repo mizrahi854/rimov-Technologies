@@ -2,6 +2,7 @@
 
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { renderDocumentBody } from '@/lib/crm/doc-render';
+import type { Morning } from '@/lib/crm/morning';
 import type {
   Business, Charge, ClientDetail, Contact, DocBlock, DocumentDetail, FileRow, Finance, PortalAccount, ProjectDetail, Reminder,
   SearchHit, ShelfItem, SiteDetail, Task, Template, TimelineEntry,
@@ -132,6 +133,12 @@ export async function setFile(id: string, action: 'share' | 'hide' | 'archive') 
 
 export async function saveShelf(id: string | null, data: J) {
   return mutate(() => rpc<ShelfItem>('crm_shelf_save', { p_id: uuidOrNull(id), p_data: obj(data) }));
+}
+
+// ─── Morning summary ───
+
+export async function setMorning(data: { at?: string; enabled?: boolean; story?: boolean; reel?: boolean; next?: boolean }) {
+  return mutate(() => rpc<Morning>('crm_morning_set', { p_data: obj(data) }));
 }
 
 // ─── Approvals ───

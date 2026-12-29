@@ -128,7 +128,7 @@ export function StudioApp() {
 
   const addComp = (templateId?: string, withCapture?: Capture) => {
     if (!job || !offered.length) return;
-    const tpl = tplOf(templateId ?? (withCapture ? (withCapture.device === 'desktop' ? 'macbook-front' : 'iphone-angled') : 'macbook-front'))!;
+    const tpl = (templateId && tplOf(templateId)) || offered.find((t) => t.screens.some((s) => deviceOf(s.kind) === (withCapture?.device ?? 'desktop')))!;
     const used = new Set(comps.flatMap((c) => Object.values(c.slots).map((s) => s.captureId)));
     const slots = fillSlots(job, tpl, {}, used);
     if (withCapture) {
@@ -217,7 +217,7 @@ export function StudioApp() {
           <div className="mk-start__copy">
             <span className="mk-eyebrow"><Sparkles size={13} /> Mockup Studio</span>
             <h1>האתר שבנית, <em>על המכשיר הנכון.</em></h1>
-            <p className="mk-lead">מזינים כתובת. המערכת מצלמת את האתר האמיתי בדסקטופ ובמובייל, ומרכיבה אותו על מקבוק ואייפון, בלי לגעת בעיצוב.</p>
+            <p className="mk-lead">מזינים כתובת. המערכת מצלמת את האתר האמיתי בדסקטופ ובמובייל, ומרכיבה אותו על מסך מחשב, מקבוק ואייפון, בלי לגעת בעיצוב.</p>
 
             <form className="mk-form" onSubmit={start}>
               <label className="mk-field">

@@ -153,19 +153,18 @@ describe('a reminder rings the phone at its time', () => {
   });
 });
 
-describe('two notifications a day', () => {
-  const sent = async () => (await db.query<{ title: string; body: string; path: string }>("select title, body, path from public.push_outbox where kind = 'portal' and title in ('בוקר טוב, זה מה שפתוח היום', 'סטורי ופוסט להיום') order by created_at, title")).rows;
-  it('what is open at 9, story and post at 10, nothing at other hours', async () => {
+describe('the morning notification', () => {
+  const sent = async () => (await db.query<{ body: string; path: string }>("select body, path from public.push_outbox where title = 'סיכום הבוקר שלך'")).rows;
+  it('is one, at ten, with the story, the reel and what is open', async () => {
     await rpc(OWNER, 'push_save', { p_endpoint: 'https://web.push.apple.com/daily-device', p_p256dh: 'B'.repeat(87), p_auth: 'a'.repeat(22), p_label: 'אייפון' });
     await rpc(OWNER, 'crm_task_save', { p_id: null, p_revision: null, p_data: { title: 'לעצב', dueAt: new Date(Date.now() - 3 * 864e5).toISOString() } });
-    await db.exec('select public.push_daily(8); select public.push_daily(11)');
+    await db.exec("select public.push_daily('2027-01-10T06:00:00Z'); select public.push_daily('2027-01-10T09:30:00Z')");
     expect(await sent()).toHaveLength(0);
-    await db.exec('select public.push_daily(9)');
-    const [morning] = await sent();
-    expect(morning!.path).toBe('/crm');
-    expect(morning!.body).toContain('(1 באיחור)');
-    await db.exec('select public.push_daily(10)');
-    expect((await sent()).map((x) => x.path)).toContain('/marketing/story');
+    await db.exec("select public.push_daily('2027-01-10T08:00:00Z'); select public.push_daily('2027-01-10T08:01:00Z')");
+    const all = await sent();
+    expect(all).toHaveLength(1);
+    expect(all[0]!.path).toBe('/crm/morning');
+    expect(all[0]!.body).toMatch(/להעלות סטורי · רעיון לרילס · .*משימ/);
     expect(await code(rpc(anon, 'push_daily'))).not.toBe('ok');
   });
 });
