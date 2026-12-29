@@ -17,14 +17,14 @@ beforeAll(async () => {
   await rpc(OWNER, 'site_me'); await rpc(OWNER, 'crm_me');
 }, 120_000);
 
-it('takes an invoice once, only with the current token, and waits for approval', async () => {
+it('takes an invoice once, only with the current token, and counts it', async () => {
   const send = (token: string, key = 'm1:0') => rpc({ role: 'anon' }, 'crm_expense_ingest', { p_token: token, p_data: { ...mail, key } });
   expect((await send(TOKEN)).status).toBe('unauthorized');
   await rpc(OWNER, 'crm_expense_token_set', { p_token: TOKEN });
   expect((await send(TOKEN)).status).toBe('created');
   expect((await send(TOKEN)).status).toBe('exists');
   const [x] = (await rpc(OWNER, 'crm_expenses')).items;
-  expect(x).toMatchObject({ vendor: 'Hostinger', status: 'pending', amountAgorot: 11700, hasFile: true });
+  expect(x).toMatchObject({ vendor: 'Hostinger', status: 'approved', amountAgorot: 11700, hasFile: true });
   expect((await rpc(OWNER, 'crm_expense_file', { p_id: x.id })).base64).toBe('JVBERi0=');
   expect((await rpc(OWNER, 'crm_expense_save', { p_id: x.id, p_data: { status: 'approved', amountAgorot: 12000 } })).amountAgorot).toBe(12000);
   await rpc(OWNER, 'crm_expense_save', { p_id: x.id, p_data: { status: 'ignored' } });
@@ -46,7 +46,7 @@ it('adds an expense by hand, already approved, for the owner only', async () => 
   expect(await code(rpc(OTHER, 'crm_expense_add', { p_data: data }))).toBe('42501');
 });
 
-it('lets only a priced business receipt wait for approval', async () => {
+it('lets only a priced business receipt count', async () => {
   await rpc(OWNER, 'crm_expense_token_set', { p_token: TOKEN });
   const send = (d: Record<string, unknown>) => rpc({ role: 'anon' }, 'crm_expense_ingest', { p_token: TOKEN, p_data: { ...mail, ...d } });
   await send({ key: 'b1:0', vendor: 'AliExpress', subject: 'Your order is closed' });
@@ -54,6 +54,6 @@ it('lets only a priced business receipt wait for approval', async () => {
   await send({ key: 'b3:0', vendor: 'Vercel', subject: 'refund' });
   await send({ key: 'b4:0', vendor: 'Supabase', amountAgorot: null });
   await send({ key: 'b4:1', vendor: 'Supabase', amountAgorot: 900 });
-  const items = (await rpc(OWNER, 'crm_expenses')).items.filter((x: { status: string }) => x.status === 'pending');
+  const items = (await rpc(OWNER, 'crm_expenses')).items.filter((x: { vendor: string }) => x.vendor !== 'Hostinger' && x.vendor !== 'ידני');
   expect(items.map((x: { vendor: string; amountAgorot: number }) => [x.vendor, x.amountAgorot])).toEqual([['Supabase', 900]]);
 });

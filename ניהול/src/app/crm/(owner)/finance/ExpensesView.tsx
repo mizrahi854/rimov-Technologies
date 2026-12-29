@@ -51,15 +51,15 @@ export function ExpensesView({ data }: { data: Expenses }) {
   return (
     <div className="stack">
       <div className="between">
-        <p className="small muted">{data.lastSyncAt ? `Gmail מחובר · נמשך לאחרונה ב־${dateShort(data.lastSyncAt)}` : data.connectedAt ? 'החיבור נוצר, עוד לא הגיעה משיכה' : 'Gmail עוד לא מחובר'}{shekels ? ` · אושרו השנה ${money(shekels, 'ILS')}` : ''}</p>
+        <p className="small muted">{data.lastSyncAt ? `Gmail מחובר · נמשך לאחרונה ב־${dateShort(data.lastSyncAt)}` : data.connectedAt ? 'החיבור נוצר, עוד לא הגיעה משיכה' : 'Gmail עוד לא מחובר'}{shekels ? ` · הוצאות השנה ${money(shekels, 'ILS')}` : ''}</p>
         <div className="row"><Button variant="line" onClick={() => setEdit('new')}><Plus aria-hidden />הוצאה ידנית</Button>
         <Button variant={data.lastSyncAt ? 'line' : 'primary'} onClick={() => setConnect(true)}><Mail aria-hidden />{data.connectedAt ? 'חיבור מחדש' : 'חיבור Gmail'}</Button></div>
       </div>
       {old ? <Alert kind="warn">החיבור הישן מביא רק מיילים עם קובץ מצורף. לוחצים ״חיבור מחדש״ פעם אחת, ומגיעות גם קבלות שכתובות בתוך המייל: דומיינים, מנויים וחנויות אפליקציות.</Alert> : null}
       <Tabs label="סוג ההוצאה" value={kind} onChange={setKind} items={[{ value: 'all', label: 'הכול', count: data.items.length || undefined }, ...KINDS.map((k) => ({ value: k.value, label: k.label, count: data.items.filter((x) => x.category === k.value).length || undefined }))]} />
       {waiting.length ? <section className="card" aria-label="ממתינות לאישור"><h2 className="h3" style={{ padding: '14px 16px 0' }}>ממתינות לאישור · {waiting.length}</h2>{table(waiting)}</section> : null}
-      <section className="card" aria-label="הוצאות שאושרו">
-        {approved.length ? table(approved) : <Empty center title="אין עדיין הוצאות">חשבוניות שמגיעות למייל יופיעו כאן לאישור.</Empty>}
+      <section className="card" aria-label="הוצאות">
+        {approved.length ? table(approved) : <Empty center title="אין עדיין הוצאות">קבלה מספק של העסק שיש בה מחיר נספרת כאן לבד.</Empty>}
       </section>
       {edit ? <EditDialog expense={edit === 'new' ? null : edit} onClose={() => setEdit(null)} /> : null}
       {connect ? <ConnectDialog connected={!!data.connectedAt} onClose={() => setConnect(false)} /> : null}
