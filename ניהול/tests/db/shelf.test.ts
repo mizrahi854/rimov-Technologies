@@ -48,3 +48,12 @@ it('shows one row for a mail with two files, and fills in a file that was missin
   expect(items.find((x: { vendor: string }) => x.vendor === 'Hostinger')).toMatchObject({ category: 'domain', files: [{ name: 'a.pdf' }, { name: 'b.pdf' }] });
   expect(items.find((x: { vendor: string }) => x.vendor === 'ידני')).toMatchObject({ status: 'approved', amountAgorot: 8583, hasFile: true });
 });
+
+it('lets only the owner read an upload that is still being checked', async () => {
+  const f = await rpc(OWNER, 'crm_file_begin', { p_data: { name: 'logo.png', mime: 'image/png', bytes: 10 } });
+  expect(await rpc(OWNER, 'crm_storage_can_read', { p_name: f.objectKey })).toBe(true);
+  expect(await rpc(OTHER, 'crm_storage_can_read', { p_name: f.objectKey })).toBe(false);
+  await rpc(OWNER, 'crm_file_ready', { p_id: f.id, p_bytes: 10, p_sha256: null });
+  expect(await rpc(OWNER, 'crm_storage_can_read', { p_name: f.objectKey })).toBe(true);
+  expect(await rpc(OTHER, 'crm_storage_can_read', { p_name: f.objectKey })).toBe(false);
+});
