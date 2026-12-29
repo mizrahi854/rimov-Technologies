@@ -3,7 +3,7 @@ import { monthly, topVendors } from '@/lib/crm/report';
 import type { Expense } from '@/lib/crm/types';
 
 const x = (vendor: string, issuedOn: string, amountAgorot: number, over: Partial<Expense> = {}): Expense =>
-  ({ id: issuedOn + vendor, vendor, issuedOn, amountAgorot, subject: null, currency: 'ILS', status: 'approved', fileName: null, hasFile: false, ...over });
+  ({ id: issuedOn + vendor, vendor, issuedOn, amountAgorot, subject: null, currency: 'ILS', status: 'approved', category: 'other', fileName: null, hasFile: false, files: [], ...over });
 
 it('counts approved shekel expenses of the year beside the money received', () => {
   const list = [x('A', '2026-03-05', 5900), x('A', '2026-03-20', 100), x('B', '2026-12-01', 900), x('B', '2025-12-01', 7),

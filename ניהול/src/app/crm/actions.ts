@@ -4,7 +4,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { renderDocumentBody } from '@/lib/crm/doc-render';
 import type {
   Business, Charge, ClientDetail, Contact, DocBlock, DocumentDetail, FileRow, Finance, PortalAccount, ProjectDetail, Reminder,
-  SearchHit, SiteDetail, Task, Template, TimelineEntry,
+  SearchHit, ShelfItem, SiteDetail, Task, Template, TimelineEntry,
 } from '@/lib/crm/types';
 import { CRM_MAX_BYTES, CRM_TYPES, inspectUploaded, uploadTarget } from '@/server/crm-files';
 import { probe } from '@/server/crm-monitor';
@@ -126,6 +126,12 @@ async function pendingKey(id: string) {
 }
 export async function setFile(id: string, action: 'share' | 'hide' | 'archive') {
   return mutate(() => rpc<FileRow>('crm_file_set', { p_id: uuid(id), p_action: action }));
+}
+
+// ─── Assets and docs of the business ───
+
+export async function saveShelf(id: string | null, data: J) {
+  return mutate(() => rpc<ShelfItem>('crm_shelf_save', { p_id: uuidOrNull(id), p_data: obj(data) }));
 }
 
 // ─── Approvals ───

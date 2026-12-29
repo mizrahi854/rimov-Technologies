@@ -181,6 +181,7 @@ export function Dialog({ open, onClose, title, children, footer, wide, drawer }:
 export function Tabs<T extends string>({ value, onChange, items, label }: { value: T; onChange: (v: T) => void; items: { value: T; label: string; count?: number }[]; label: string }) {
   const wrap = useRef<HTMLDivElement>(null);
   const [pill, setPill] = useState<{ x: number; w: number } | null>(null);
+  const widths = items.map((t) => `${t.label}${t.count ?? ''}`).join('|');
   useLayoutEffect(() => {
     const el = wrap.current?.querySelector<HTMLElement>('[aria-selected="true"]');
     if (el && wrap.current) {
@@ -188,7 +189,7 @@ export function Tabs<T extends string>({ value, onChange, items, label }: { valu
       const p = wrap.current.getBoundingClientRect();
       setPill({ x: r.left - p.left - 4 + wrap.current.scrollLeft, w: r.width });
     }
-  }, [value, items.length]);
+  }, [value, widths]);
   return (
     <div className="tabs" role="tablist" aria-label={label} ref={wrap}
       onKeyDown={(e) => {

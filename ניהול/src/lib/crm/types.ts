@@ -196,5 +196,11 @@ export interface PortalHome {
   updates: { id: string; siteName: string; title: string; summary: string; at: string }[];
 }
 
-export type Expense = { id: string; vendor: string; subject: string | null; issuedOn: string; amountAgorot: number | null; currency: 'ILS' | 'USD' | 'EUR'; status: 'pending' | 'approved'; fileName: string | null; hasFile: boolean };
+export type Expense = { id: string; vendor: string; subject: string | null; issuedOn: string; amountAgorot: number | null; currency: 'ILS' | 'USD' | 'EUR'; status: 'pending' | 'approved'; category: ExpenseKind; fileName: string | null; hasFile: boolean; files: { id: string; name: string | null }[] };
+export type ExpenseKind = 'subscription' | 'domain' | 'other';
+export interface ShelfItem {
+  id: string; area: 'asset' | 'doc'; category: string; title: string; note: string | null; url: string | null; renewsOn: string | null;
+  amountAgorot: number | null; currency: 'ILS' | 'USD' | 'EUR'; period: 'month' | 'year' | 'once' | null; pinned: boolean; createdAt: string;
+  file: { id: string; name: string; mime: string; bytes: number } | null;
+}
 export type Expenses = { items: Expense[]; connectedAt: string | null; lastSyncAt: string | null };

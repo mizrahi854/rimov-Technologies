@@ -19,6 +19,9 @@ export function findAmount(text: string): { amountAgorot: number; currency: Expe
 
 /** `"Acme Ltd" <billing@acme.com>` → `Acme Ltd`; a bare address → its domain. */
 export function vendorName(from: string): string {
+  // Apple's hidden address: no-reply_at_ksp_co_il_<id>_<id>@privaterelay.appleid.com → ksp.co.il
+  const relay = /_at_(.+?)_[a-z0-9]{6,12}_[a-z0-9]{6,12}@privaterelay\.appleid\.com/i.exec(from)?.[1];
+  if (relay) return relay.replace(/_/g, '.').slice(0, 160);
   const name = from.replace(/<[^>]*>/, '').replace(/["']/g, '').trim();
   return (name && !name.includes('@') ? name : /@([\w.-]+)/.exec(from)?.[1] ?? name).slice(0, 160);
 }

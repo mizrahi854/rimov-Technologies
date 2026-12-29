@@ -1,5 +1,5 @@
 import {
-  BarChart3, Clapperboard, FileSignature, FileText, Folder, FolderKanban, FolderPlus, Globe, Images, Inbox, KeyRound, Layers, LayoutTemplate, Link2, ListChecks, Megaphone,
+  Archive, BarChart3, BriefcaseBusiness, Clapperboard, FileSignature, FileText, Folder, FolderKanban, FolderPlus, Gem, Globe, Images, Inbox, KeyRound, Layers, LayoutTemplate, Link2, ListChecks, Megaphone,
   MessageCircleQuestion, MessageSquareQuote, MonitorPlay, MonitorSmartphone, PanelsTopLeft, PencilRuler, Phone, Settings, ShieldCheck, Sun, Users, Wallet, Zap,
 } from 'lucide-react';
 import { can, type SiteRole } from '@/lib/site/types';
@@ -45,6 +45,10 @@ export const CRM: NavArea[] = [
     { href: '/crm/finance', label: 'כספים', Icon: Wallet, allow: 'owner' },
     { href: '/crm/agreements', label: 'הסכמים', Icon: FileSignature, allow: 'owner' },
     { href: '/crm/documents', label: 'מסמכים', Icon: FileText, allow: 'owner' },
+  ] },
+  { id: 'business', label: 'העסק שלי', Icon: BriefcaseBusiness, items: [
+    { href: '/crm/assets', label: 'נכסים', Icon: Gem, allow: 'owner' },
+    { href: '/crm/library', label: 'המסמכים שלי', Icon: Archive, allow: 'owner' },
   ] },
   { id: 'settings', label: 'הגדרות', Icon: Settings, tool: true, items: [{ href: '/crm/settings', label: 'הגדרות', Icon: Settings, allow: 'owner', count: 'portalPending' }] },
 ];

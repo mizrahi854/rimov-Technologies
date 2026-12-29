@@ -1,11 +1,11 @@
 'use client';
 
-import { Download, Play, Plus, Share, Trash2 } from 'lucide-react';
+import { Download, Play, Plus, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Button, Dialog, Empty, useToast } from '@/app/crm/_components/ui';
 import { byDay, dayOf, daysAgo, dayTitle, within, type MadeStory, type Range } from '@/lib/story-library';
 import { deleteStory, madeStories } from './actions';
-import { canShare, download, KEEP_MAX, keepStory, thumbOfFile } from './keep';
+import { canShare, download, KEEP_MAX, keepStory, saveHint, savesToPhotos, thumbOfFile } from './keep';
 
 const ALL: Range = { from: '', to: '' };
 const time = (at: number) => new Date(at).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
@@ -49,7 +49,7 @@ export function StoryLibrary({ fresh }: { fresh: number }) {
 
   const save = () => {
     if (!ready) return;
-    if (canShare(ready)) { void navigator.share({ files: [ready] }).catch(() => {}); return; }
+    if (!savesToPhotos() && canShare(ready)) { void navigator.share({ files: [ready] }).catch(() => {}); return; }
     const url = URL.createObjectURL(ready);
     download(url, ready.name);
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
@@ -112,12 +112,13 @@ export function StoryLibrary({ fresh }: { fresh: number }) {
       ))}
       <Dialog open={!!open} onClose={() => setOpen(null)} title={open ? `${dayTitle(dayOf(open.at))}, ${time(open.at)}` : ''}
         footer={<>
-          <Button variant="primary" disabled={!ready} onClick={save}>{ready && canShare(ready) ? <Share aria-hidden /> : <Download aria-hidden />}{ready ? 'שמירה למכשיר' : 'טוען'}</Button>
+          <Button variant="primary" disabled={!ready} onClick={save}><Download aria-hidden />{!ready ? 'טוען' : savesToPhotos() || canShare(ready) ? 'שמירה לתמונות' : 'הורדה'}</Button>
           <Button busy={busy === 'del'} onClick={() => void remove()}><Trash2 aria-hidden />{sure ? 'למחוק לתמיד?' : 'מחיקה'}</Button>
         </>}>
         {open ? <div className="stl__view">{open.type === 'video' ? <video src={open.url} poster={open.thumb ?? undefined} controls playsInline autoPlay loop />
           // eslint-disable-next-line @next/next/no-img-element -- a private picture with a short-lived address
           : <img src={open.url} alt="הסטורי" />}</div> : null}
+        {ready && !savesToPhotos() && canShare(ready) ? <p className="small muted" style={{ marginTop: 12 }}>{saveHint(ready.type)}</p> : null}
       </Dialog>
     </div>
   );

@@ -4,7 +4,7 @@ import { Download, Film, Monitor, Plus, RotateCcw, Share, Smartphone, Trash2, Up
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Button, Tabs, useIsClient, useToast } from '@/app/crm/_components/ui';
 import { FIRST, restore, retype, SLIDE, STORY, suits, toggleWord, TONES, VIEW, words, ZOOM, type Line, type Place, type Story, type Template, type Tone, type View } from '@/lib/story';
-import { canShare, download, KEEP_MAX, keepStory, thumbOf } from './keep';
+import { canShare, download, KEEP_MAX, keepStory, thumbOf, saveHint, savesToPhotos } from './keep';
 import { createPainter, loadAssets, type Painter, type Picture } from './paint';
 import { createShow, openPhotos } from './photos';
 import { SaveError, savePhoto, saveSlides, saveStory } from './save';
@@ -282,10 +282,15 @@ function Maker({ font, phone, screen }: { font: string; phone: string; screen: s
           {files ? (
             <div className="stm__go" aria-live="polite">
               {saving ? <Button size="big" block onClick={() => abort.current?.abort()}><X aria-hidden />עצירה</Button>
-                : done ? (canShare(done.file) ? (
+                : done ? (savesToPhotos() ? (
                   <>
-                    <Button variant="primary" size="big" onClick={() => { void navigator.share({ files: [done.file] }).catch(() => {}); }}><Share aria-hidden />שמירה לטלפון</Button>
-                    <p>{oldApp ? 'באפליקציה הזו עדיין אי אפשר לשמור לתמונות. בחרו אינסטגרם או ״שמור בקבצים״, או פתחו את המערכת ב־Safari.' : `הסטורי מוכן. בחלון שנפתח בוחרים ״${done.file.type === 'image/png' ? 'שמירת התמונה' : 'שמירת הסרטון'}״ או אינסטגרם.`}</p>
+                    <Button variant="primary" size="big" onClick={() => download(done.url, done.file.name)}><Download aria-hidden />שמירה לתמונות</Button>
+                    {canShare(done.file) ? <Button size="big" onClick={() => { void navigator.share({ files: [done.file] }).catch(() => {}); }}><Share aria-hidden />שיתוף</Button> : null}
+                  </>
+                ) : canShare(done.file) ? (
+                  <>
+                    <Button variant="primary" size="big" onClick={() => { void navigator.share({ files: [done.file] }).catch(() => {}); }}><Download aria-hidden />שמירה לתמונות</Button>
+                    <p>{oldApp ? 'באפליקציה הזו עדיין אי אפשר לשמור לתמונות. בחרו אינסטגרם או ״שמור בקבצים״, או פתחו את המערכת ב־Safari.' : saveHint(done.file.type)}</p>
                   </>
                 ) : <><Button variant="primary" size="big" onClick={() => download(done.url, done.file.name)}><Download aria-hidden />להורדה שוב</Button><p>הסטורי ירד לתיקיית ההורדות.</p></>)
                   : <Button variant="primary" size="big" block disabled={!clip || !painter} onClick={save}><Download aria-hidden />שמירת הסטורי</Button>}

@@ -1,3 +1,4 @@
+import Photos
 import SwiftUI
 import UIKit
 import WebKit
@@ -15,7 +16,7 @@ struct RimovWebView: UIViewRepresentable {
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = [] // muted autoplay, like Instagram
-        config.applicationNameForUserAgent = "RIMOVApp/1.1"
+        config.applicationNameForUserAgent = "RIMOVApp/1.2"
         config.websiteDataStore = .default()
         let web = WKWebView(frame: .zero, configuration: config)
         web.navigationDelegate = context.coordinator
@@ -41,7 +42,7 @@ struct RimovWebView: UIViewRepresentable {
         }
     }
 
-    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
         var home: URL
         let onOpenSetup: () -> Void
         let onWatch: (URL) -> Void
@@ -60,6 +61,7 @@ struct RimovWebView: UIViewRepresentable {
 
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                      decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+            if action.shouldPerformDownload { return decisionHandler(.download) }
             guard let target = action.request.url else { return decisionHandler(.allow) }
             if target.scheme == "rimov-app" {
                 // rimov-app://watch?u=<instagram url>  → in-app Reel viewer
@@ -85,6 +87,75 @@ struct RimovWebView: UIViewRepresentable {
                 return decisionHandler(.cancel)
             }
             decisionHandler(.allow)
+        }
+
+        // MARK: Downloads: a picture or a film goes to Photos, any other file to the share sheet
+
+        private var files: [ObjectIdentifier: URL] = [:]
+
+        func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
+            download.delegate = self
+        }
+
+        func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String,
+                      completionHandler: @escaping (URL?) -> Void) {
+            let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            let file = dir.appendingPathComponent(suggestedFilename)
+            files[ObjectIdentifier(download)] = file
+            completionHandler(file)
+        }
+
+        func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+            files[ObjectIdentifier(download)] = nil
+            say("הקובץ לא נשמר", "אפשר לנסות שוב.")
+        }
+
+        func downloadDidFinish(_ download: WKDownload) {
+            guard let file = files.removeValue(forKey: ObjectIdentifier(download)) else { return }
+            let kind = file.pathExtension.lowercased()
+            let video = ["mp4", "mov", "m4v"].contains(kind)
+            guard video || ["png", "jpg", "jpeg", "heic", "webp"].contains(kind) else { return share(file) }
+            PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
+                guard status == .authorized || status == .limited else {
+                    return DispatchQueue.main.async { self.askForPhotos() }
+                }
+                PHPhotoLibrary.shared().performChanges({
+                    if video { PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: file) }
+                    else { PHAssetChangeRequest.creationRequestForAssetFromImage(atFileURL: file) }
+                }, completionHandler: { ok, _ in
+                    DispatchQueue.main.async {
+                        if ok { self.say("נשמר בתמונות", nil); try? FileManager.default.removeItem(at: file) } else { self.share(file) }
+                    }
+                })
+            }
+        }
+
+        private var top: UIViewController? {
+            var vc = web?.window?.rootViewController
+            while let next = vc?.presentedViewController { vc = next }
+            return vc
+        }
+
+        private func say(_ title: String, _ text: String?) {
+            let alert = UIAlertController(title: title, message: text, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "סגירה", style: .default))
+            top?.present(alert, animated: true)
+        }
+
+        private func askForPhotos() {
+            let alert = UIAlertController(title: "אין גישה לתמונות", message: "מאשרים ל-RIMOV להוסיף תמונות בהגדרות, ומנסים שוב.", preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "פתיחת ההגדרות", style: .default) { _ in
+                if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+            })
+            alert.addAction(UIAlertAction(title: "סגירה", style: .cancel))
+            top?.present(alert, animated: true)
+        }
+
+        private func share(_ file: URL) {
+            let sheet = UIActivityViewController(activityItems: [file], applicationActivities: nil)
+            sheet.popoverPresentationController?.sourceView = web
+            top?.present(sheet, animated: true)
         }
 
         // target="_blank" links

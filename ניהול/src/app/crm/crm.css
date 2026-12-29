@@ -492,3 +492,13 @@ button.li { width: 100%; text-align: start; background: none; border-inline: 0; 
 .rq { white-space: pre-line; overflow-wrap: anywhere; line-height: 1.5; }
 .prt { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 .ptips { display: flex; flex-direction: column; gap: 8px; margin: 0; padding-inline-start: 18px; line-height: 1.5; }
+
+/* Assets and docs of the business */
+.shelf__open { padding: 0; border: 0; background: none; font: inherit; font-weight: 500; color: inherit; text-align: start; cursor: pointer; }
+.shelf__text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+.shelf__two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+@media (max-width: 767px) {
+  .crm .shelf .li__sub { white-space: normal; }
+  .crm .shelf .li__end { gap: 0; }
+  .crm .shelf .li__end .bdg { display: none; }
+}

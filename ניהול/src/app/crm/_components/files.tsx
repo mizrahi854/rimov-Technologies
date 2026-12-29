@@ -4,12 +4,32 @@ import { Download, Eye, EyeOff, FileText, Image as ImageIcon, Paperclip, Trash2,
 import { useRef, useState } from 'react';
 import { bytes, relDay } from '@/lib/crm/format';
 import type { FileRow } from '@/lib/crm/types';
+import type { ActionResult } from '@/lib/types';
 import { BASE_PATH } from '@/config/base-path';
 import { beginUpload, finishUpload, setFile } from '../actions';
 import { Button, useAction } from './ui';
 
-const ACCEPT = '.pdf,.jpg,.jpeg,.png,.webp,.heic,.txt,.csv,.zip,.docx,.xlsx,.pptx,.mp4,.mov';
+export const ACCEPT = '.pdf,.jpg,.jpeg,.png,.webp,.heic,.txt,.csv,.zip,.docx,.xlsx,.pptx,.mp4,.mov';
 export const fileUrl = (id: string, view = false) => `${BASE_PATH}/api/crm/files/${id}${view ? '?view=1' : ''}`;
+
+/** One file into private storage. The caller shows progress and errors. */
+export async function sendFile(file: File, to: { clientId?: string | null; projectId?: string | null; taskId?: string | null }, onProgress: (p: number) => void): Promise<ActionResult<{ id: string }>> {
+  const mime = file.type || (file.name.toLowerCase().endsWith('.heic') ? 'image/heic' : '');
+  const t = await beginUpload({ name: file.name, mime, bytes: file.size, ...to });
+  if (!t.ok) return t;
+  onProgress(0);
+  const ok = await new Promise<boolean>((resolve) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', t.data.url);
+    xhr.setRequestHeader('content-type', mime);
+    if (t.data.kind === 'supabase') xhr.setRequestHeader('x-upsert', 'false');
+    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
+    xhr.onload = () => resolve(xhr.status >= 200 && xhr.status < 300);
+    xhr.onerror = () => resolve(false);
+    xhr.send(file);
+  });
+  return ok ? { ok: true, data: { id: t.data.id } } : { ok: false, error: 'ההעלאה נכשלה. אפשר לנסות שוב.' };
+}
 
 /** Upload straight to private storage. A failure keeps nothing half-uploaded visible; retry is safe. */
 export function Uploader({ clientId, projectId, taskId, onDone, label = 'העלאת קובץ' }: { clientId?: string | null; projectId?: string | null; taskId?: string | null; onDone?: (f: FileRow) => void; label?: string }) {
@@ -19,22 +39,9 @@ export function Uploader({ clientId, projectId, taskId, onDone, label = 'העל�
   const [error, setError] = useState<string | null>(null);
   const pick = async (file: File) => {
     setError(null);
-    const mime = file.type || (file.name.toLowerCase().endsWith('.heic') ? 'image/heic' : '');
-    const t = await beginUpload({ name: file.name, mime, bytes: file.size, clientId, projectId, taskId });
-    if (!t.ok) { setError(t.error); return; }
-    setProgress(0);
-    const ok = await new Promise<boolean>((resolve) => {
-      const xhr = new XMLHttpRequest();
-      xhr.open('PUT', t.data.url);
-      xhr.setRequestHeader('content-type', mime);
-      if (t.data.kind === 'supabase') xhr.setRequestHeader('x-upsert', 'false');
-      xhr.upload.onprogress = (e) => e.lengthComputable && setProgress(e.loaded / e.total);
-      xhr.onload = () => resolve(xhr.status >= 200 && xhr.status < 300);
-      xhr.onerror = () => resolve(false);
-      xhr.send(file);
-    });
+    const t = await sendFile(file, { clientId, projectId, taskId }, setProgress);
     setProgress(null);
-    if (!ok) { setError('ההעלאה נכשלה. אפשר לנסות שוב.'); return; }
+    if (!t.ok) { setError(t.error); return; }
     const r = await run(() => finishUpload(t.data.id), { ok: 'הקובץ נשמר' });
     if (r.ok) onDone?.(r.data);
   };

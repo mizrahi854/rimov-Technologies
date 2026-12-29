@@ -46,6 +46,10 @@ export async function keepStory(file: File, thumb: Blob | null, at: number) {
 export function canShare(f: File) {
   return matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({ files: [f] });
 }
+/** The iPhone app from 1.2 on puts a downloaded picture or film straight into Photos and says so itself. A web page cannot do that. */
+export const savesToPhotos = () => /RIMOVApp\/(1\.[2-9]|[2-9])/.test(navigator.userAgent);
+/** What to press in the phone's own window. */
+export const saveHint = (type: string) => `בחלון שנפתח גוללים מעט למטה ובוחרים ״${type.startsWith('image/') ? 'שמירת התמונה' : 'שמירת הסרטון'}״. הסטורי נכנס לתמונות.`;
 export function download(url: string, name: string) {
   const a = document.createElement('a');
   a.href = url; a.download = name;
