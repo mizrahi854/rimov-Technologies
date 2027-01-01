@@ -85,7 +85,6 @@ export type AnonFn =
   | 'crm_calendar_feed'
   | 'crm_reviews_public'
   | 'crm_review_visit'
-  | 'crm_review_submit'
   | 'crm_monitor_claim'
   | 'crm_monitor_report'
   | 'crm_monitor_targets_with_token'

@@ -80,24 +80,21 @@ it('feeds another calendar only with the right address, and never with sums', as
   expect(await rpc(anon, 'crm_calendar_feed', { p_token: feed })).toBeNull();
 });
 
-const good = { name: 'דנה כהן', stars: 2, text: 'היה בסדר, אבל לקח זמן', consent: true };
-it('takes a review from a client link whatever the stars, and holds a stranger for approval', async () => {
+it('sends clients on to the places that take reviews and takes none itself', async () => {
   const q = await rpc(OWNER, 'crm_review_request', { p_client: client, p_project: project });
   expect((await rpc(OWNER, 'crm_review_request', { p_client: client, p_project: project })).id).toBe(q.id);
   await rpc(OWNER, 'crm_review_request', { p_client: client, p_project: project, p_id: q.id });
   expect(await rpc(anon, 'crm_review_visit', { p_token: q.token, p_event: 'open' })).toMatchObject({ done: false });
-  expect(await rpc(anon, 'crm_review_submit', { p_data: good, p_token: q.token, p_bucket: 'a' })).toMatchObject({ ok: true, live: true });
-  expect(await rpc(anon, 'crm_review_submit', { p_data: good, p_token: q.token, p_bucket: 'a' })).toMatchObject({ already: true });
-  expect(await rpc(anon, 'crm_review_submit', { p_data: { ...good, name: 'זר', stars: 5 }, p_bucket: 'b' })).toMatchObject({ live: false });
-  const pub = await rpc(anon, 'crm_reviews_public');
-  expect(pub).toMatchObject({ total: 1, rating: 2 }); expect(pub.reviews[0]).toMatchObject({ source: 'direct', stars: 2 });
-  for (const bad of [{ ...good, stars: 0 }, { ...good, consent: false }, { ...good, photo: 'data:text/html;base64,AAAA' }, { ...good, name: 'x' }]) expect(await code(rpc(anon, 'crm_review_submit', { p_data: bad, p_bucket: 'c' }))).toBe('22023');
-  const all = await rpc(OWNER, 'crm_reviews_all');
-  expect(all.requests[0]).toMatchObject({ clientName: 'לקוח' }); expect(all.requests[0].receivedAt).toBeTruthy();
-  const stranger = all.reviews.find((r: { name: string }) => r.name === 'זר');
-  expect(await code(rpc(OWNER, 'crm_review_set', { p_id: stranger.id, p_data: { state: 'hidden' } }))).toBe('22023');
-  await rpc(OWNER, 'crm_review_set', { p_id: stranger.id, p_data: { state: 'published' } });
-  expect(await rpc(anon, 'crm_reviews_public')).toMatchObject({ total: 2, rating: 3.5 });
+  for (const e of ['google', 'other', 'other']) await rpc(anon, 'crm_review_visit', { p_token: q.token, p_event: e });
+  expect(await rpc(anon, 'crm_review_visit', { p_token: q.token, p_event: 'x' })).toBeNull();
+  expect((await rpc(OWNER, 'crm_reviews_all')).requests[0]).toMatchObject({ clientName: 'לקוח', wentTo: ['google', 'other'] });
+  const words = { name: 'דנה כהן', stars: 5, text: 'היה מצוין', consent: true };
+  for (const who of [anon, OWNER]) expect(await code(rpc(who, 'crm_review_submit', { p_data: words, p_token: q.token, p_bucket: 'a' }))).toBe('42501');
+  const rules = { auto: 'verified', show: 6, b144Url: '', links: [{ label: ' פייסבוק ', url: 'https://www.facebook.com/x' }] };
+  await rpc(OWNER, 'crm_review_rules', { p_rules: rules });
+  expect((await rpc(anon, 'crm_reviews_public')).links).toEqual([{ label: 'פייסבוק', url: 'https://www.facebook.com/x' }]);
+  for (const url of ['javascript:alert(1)', 'http://a.co']) expect(await code(rpc(OWNER, 'crm_review_rules', { p_rules: { ...rules, links: [{ label: 'א', url }] } }))).toBe('22023');
+  expect(await code(rpc(anon, 'crm_review_rules', { p_rules: rules }))).toBe('42501');
 });
 
 it('imports without doubles, inside a source and between sources', async () => {

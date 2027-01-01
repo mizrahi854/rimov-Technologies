@@ -22,18 +22,18 @@ export function ReviewsView({ data: d, ask }: { data: ReviewsAll; ask: string | 
   return (
     <>
       <div className="page-head"><div className="page-head__text"><h1>ביקורות</h1></div>
-        <div className="page-head__end"><a className="cb cb--line" href={PAGE} target="_blank" rel="noopener noreferrer"><ExternalLink aria-hidden />העמוד הציבורי</a><Button icon aria-label="הגדרות פרסום" onClick={() => setDlg('rules')}><Settings2 aria-hidden /></Button><Button onClick={() => setDlg('add')}><Plus aria-hidden />הוספה</Button><Button variant="primary" onClick={() => setDlg('ask')}><Send aria-hidden />לבקש ביקורת</Button></div></div>
+        <div className="page-head__end"><a className="cb cb--line" href={PAGE} target="_blank" rel="noopener noreferrer"><ExternalLink aria-hidden />העמוד הציבורי</a><Button icon aria-label="הגדרות ביקורות" onClick={() => setDlg('rules')}><Settings2 aria-hidden /></Button><Button onClick={() => setDlg('add')}><Plus aria-hidden />הוספה</Button><Button variant="primary" onClick={() => setDlg('ask')}><Send aria-hidden />לבקש ביקורת</Button></div></div>
       <dl className="os-tiles">
         <div><dt>ממוצע באתר</dt><dd className="num">{d.rating ?? '—'}</dd><p>{n('published')} ביקורות מוצגות</p></div>
         <div><dt>Google</dt><dd className="num">{d.google ? d.google.rating : '—'}</dd><p>{d.google ? `${d.google.total} ביקורות, נכון ל־${date(d.google.at)}` : 'עוד לא נטען קובץ'}</p></div>
         <div><dt>מחכות לך</dt><dd className="num">{n('new')}</dd></div>
-        <div><dt>בקשות ששלחת</dt><dd className="num">{d.requests.filter((q) => q.sentAt).length}</dd><p>{d.requests.filter((q) => q.receivedAt).length} ענו</p></div>
+        <div><dt>בקשות ששלחת</dt><dd className="num">{d.requests.filter((q) => q.sentAt).length}</dd><p>{d.requests.filter((q) => q.wentTo.length || q.receivedAt).length} עברו לכתוב</p></div>
       </dl>
       <div className="os-bar"><Tabs label="אילו ביקורות" value={tab} onChange={setTab} items={[{ value: 'all', label: 'כולן' }, { value: 'new', label: 'מחכות', count: n('new') }, { value: 'published', label: 'באתר' }, { value: 'hidden', label: 'מוסתרות' }, { value: 'asked', label: 'בקשות' }]} />
         {tab !== 'asked' ? <span className="end"><Select aria-label="מקור" value={src ?? ''} onChange={(e) => setSrc((e.target.value || null) as ReviewSource | null)} style={{ width: 170 }}><option value="">כל המקורות</option>{Object.entries(SOURCE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></span> : null}</div>
-      {tab === 'asked' ? <div className="card">{d.requests.length ? <div className="list">{d.requests.map((q) => <div key={q.id} className="li"><span className="li__main"><span className="li__title">{q.clientName}</span><span className="li__sub">{q.projectTitle ? `${q.projectTitle} · ` : ''}{q.sentAt ? `נשלחה ${relDay(q.sentAt)}` : 'הקישור מוכן, עוד לא נשלח'}{q.wentTo.length ? ` · עבר גם ל${q.wentTo.map((x) => (x === 'google' ? 'גוגל' : 'בזק')).join(' ול')}` : ''}</span></span>
-        <span className={`bdg ${q.receivedAt ? 'bdg--ok' : q.openedAt ? 'bdg--warn' : 'bdg--line'}`}>{q.receivedAt ? 'כתבו' : q.openedAt ? 'פתחו' : 'לא פתחו'}</span></div>)}</div> : <Empty center title="עוד לא ביקשת ביקורת" action={<Button variant="primary" onClick={() => setDlg('ask')}>לבקש מלקוח</Button>} />}</div>
-        : list.length ? <div className="stack">{list.map((r) => <Row key={r.id} r={r} projects={d.projects} />)}</div> : <div className="card"><Empty center title="אין כאן ביקורות">ביקורות שלקוחות כותבים בעמוד הציבורי נכנסות לכאן לבד.</Empty></div>}
+      {tab === 'asked' ? <div className="card">{d.requests.length ? <div className="list">{d.requests.map((q) => <div key={q.id} className="li"><span className="li__main"><span className="li__title">{q.clientName}</span><span className="li__sub">{q.projectTitle ? `${q.projectTitle} · ` : ''}{q.sentAt ? `נשלחה ${relDay(q.sentAt)}` : 'הקישור מוכן, עוד לא נשלח'}{q.wentTo.length ? ` · ${q.wentTo.map((x) => ({ google: 'גוגל', b144: 'בזק' })[x] ?? 'אתר נוסף').join(', ')}` : ''}</span></span>
+        <span className={`bdg ${q.receivedAt || q.wentTo.length ? 'bdg--ok' : q.openedAt ? 'bdg--warn' : 'bdg--line'}`}>{q.receivedAt ? 'כתבו' : q.wentTo.length ? 'עברו לכתוב' : q.openedAt ? 'פתחו' : 'לא פתחו'}</span></div>)}</div> : <Empty center title="עוד לא ביקשת ביקורת" action={<Button variant="primary" onClick={() => setDlg('ask')}>לבקש מלקוח</Button>} />}</div>
+        : list.length ? <div className="stack">{list.map((r) => <Row key={r.id} r={r} projects={d.projects} />)}</div> : <div className="card"><Empty center title="אין כאן ביקורות">הלקוחות כותבים ב־Google, בבזק ובפייסבוק. מכאן מוסיפים את הביקורות שיוצגו באתר.</Empty></div>}
       {dlg === 'add' ? <AddDialog onGoogle={() => setDlg('google')} onClose={() => setDlg(null)} /> : null}
       {dlg === 'google' ? <GoogleDialog onClose={() => setDlg(null)} /> : null}
       {dlg === 'rules' ? <RulesDialog rules={d.rules} onClose={() => setDlg(null)} /> : null}
@@ -127,15 +127,21 @@ function GoogleDialog({ onClose }: { onClose: () => void }) {
 
 function RulesDialog({ rules, onClose }: { rules: ReviewsAll['rules']; onClose: () => void }) {
   const { run, pending, error } = useAction();
-  const [r, setR] = useState(rules);
+  const [r, setR] = useState({ ...rules, links: rules.links ?? [] });
+  const link = (i: number, v: Partial<{ label: string; url: string }>) => setR({ ...r, links: r.links.map((l, j) => (j === i ? { ...l, ...v } : l)) });
+  const linksOk = r.links.every((l) => l.label.trim() && /^https:\/\/[^\s"<>]+$/.test(l.url));
   const ok = !r.b144Url || /^https:\/\/([a-z0-9-]+\.)*b144\.co\.il(\/.*)?$/.test(r.b144Url);
   return (
-    <Dialog open onClose={onClose} title="פרסום ביקורות" footer={<Button variant="primary" busy={pending} disabled={!ok} onClick={async () => { const x = await run(() => saveReviewRules(r), { ok: 'נשמר' }); if (x.ok) onClose(); }}>שמירה</Button>}>
+    <Dialog open onClose={onClose} title="הגדרות ביקורות" footer={<Button variant="primary" busy={pending} disabled={!ok || !linksOk} onClick={async () => { const x = await run(() => saveReviewRules(r), { ok: 'נשמר' }); if (x.ok) onClose(); }}>שמירה</Button>}>
       <div className="cform">
-        <fieldset className="opts"><legend>מה עולה לאתר לבד?</legend><div>{([['verified', 'לקוחות שקיבלו ממני קישור'], ['all', 'כל מי שכותב'], ['none', 'שום דבר, אני מאשר']] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={r.auto === k} onClick={() => setR({ ...r, auto: k })}>{l}</button>)}</div></fieldset>
-        <p className="small muted">מספר הכוכבים לא משפיע על הפרסום. ביקורת עם קישור בפנים תמיד מחכה לך.</p>
         <Field label="כמה להציג בעמוד הבית">{(a) => <Select {...a} value={r.show} onChange={(e) => setR({ ...r, show: Number(e.target.value) })}>{[...new Set([3, 6, 9, 12, 20, 30, r.show])].sort((x, y) => x - y).map((n) => <option key={n}>{n}</option>)}</Select>}</Field>
         <Field label="הכתובת שלנו בבזק B144" hint="בלי כתובת, הכפתור של בזק לא מופיע בעמוד הביקורות" error={ok ? null : 'צריך כתובת מלאה של b144.co.il'}>{(a) => <Input {...a} dir="ltr" value={r.b144Url} onChange={(e) => setR({ ...r, b144Url: e.target.value.trim() })} placeholder="https://www.b144.co.il/…" />}</Field>
+        {r.links.map((l, i) => <div key={i} className="cgrid">
+          <Field label="מקום נוסף">{(a) => <Input {...a} value={l.label} maxLength={40} onChange={(e) => link(i, { label: e.target.value })} placeholder="פייסבוק" />}</Field>
+          <Field label="קישור לכתיבת ביקורת">{(a) => <Input {...a} dir="ltr" value={l.url} maxLength={400} onChange={(e) => link(i, { url: e.target.value.trim() })} placeholder="https://" />}</Field>
+          <Button size="sm" onClick={() => setR({ ...r, links: r.links.filter((_, j) => j !== i) })}>להסיר את {l.label || 'המקום'}</Button>
+        </div>)}
+        {r.links.length < 6 ? <div><Button size="sm" onClick={() => setR({ ...r, links: [...r.links, { label: '', url: '' }] })}><Plus aria-hidden />מקום נוסף לביקורות</Button></div> : null}
         {error ? <p className="cf__err" role="alert">{error}</p> : null}
       </div>
     </Dialog>

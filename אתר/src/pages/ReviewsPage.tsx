@@ -1,120 +1,81 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { TLink } from '../components/Transition'
+import { useEffect, useRef, useState } from 'react'
 import { site } from '../config/site'
 import { usePageMeta } from '../lib/meta'
 import '../styles/reviews-page.css'
 
 /*
-  /reviews: every published review with its true source, and one short form.
-  Three ways to write: Google, Bezeq B144 (only once the owner has saved the address of the profile) and here.
-  Everyone gets the same three ways, whatever the rating. Nothing is ever posted elsewhere for the client:
-  the words are copied, and they post them themselves. Data: /app/api/site/reviews (admin → ביקורות).
+  /reviews: the way to every place that takes reviews about the business, and what is already published, each with its true source.
+  Nothing is written or kept here. A client may type the words once: each button copies them and opens the place, and the
+  client pastes and posts from their own account (no place lets anyone post for somebody else).
+  Everyone gets the same places, whatever they think of us. Places and reviews: /app/api/site/reviews (admin → ביקורות).
 */
-type Source = 'google' | 'b144' | 'direct' | 'other'
-type Item = { id: string; source: Source; sourceLabel: string | null; name: string; business: string | null; stars: number | null; text: string; day: string; photo: string | null }
-type Data = { b144Url: string; rating: number | null; total: number; reviews: Item[] }
+type Item = { id: string; source: 'google' | 'b144' | 'direct' | 'other'; sourceLabel: string | null; name: string; business: string | null; stars: number | null; text: string; day: string; photo: string | null }
+type Data = { b144Url: string; links?: { label: string; url: string }[]; rating: number | null; total: number; reviews: Item[] }
+type Place = { id: string; event: 'google' | 'b144' | 'other'; label: string; url: string }
 const API = '/app/api/site/reviews'
-const FROM: Record<Source, string> = { google: 'Google', b144: 'בזק B144', direct: 'נכתב כאן', other: '' }
-const STAR = ['לא טוב', 'פחות טוב', 'בסדר', 'טוב', 'מעולה']
+const FROM: Record<Item['source'], string> = { google: 'Google', b144: 'בזק B144', direct: 'נכתב לנו ישירות', other: '' }
 const day = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('he-IL', { month: 'long', year: 'numeric', timeZone: 'UTC' })
-const post = (body: object) => fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: !('photo' in body) })
 
-/** A small square copy of the picture, made on the phone. The original never leaves it, nor does its location. */
-async function shrink(file: File): Promise<string> {
-  const url = URL.createObjectURL(file)
-  try {
-    const img = new Image(); img.src = url; await img.decode()
-    const s = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement('canvas'); c.width = c.height = 320
-    const x = c.getContext('2d')!; x.fillStyle = '#fff'; x.fillRect(0, 0, 320, 320)
-    x.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, 320, 320)
-    return c.toDataURL('image/jpeg', .82)
-  } finally { URL.revokeObjectURL(url) }
+function Mark({ place }: { place: Place }) {
+  if (place.event === 'google') return <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285f4" d="M21.6 12.2c0-.7-.1-1.400-.2-2H12v3.900h5.400a4.600 4.600 0 0 1-2 3v2.500h3.200c1.900-1.700 3-4.300 3-7.400z" /><path fill="#34a853" d="M12 22c2.700 0 5-.9 6.600-2.400l-3.200-2.500c-.9.600-2 1-3.400 1a5.900 5.900 0 0 1-5.500-4.100H3.200v2.600A10 10 0 0 0 12 22z" /><path fill="#fbbc05" d="M6.500 14a6 6 0 0 1 0-3.900V7.500H3.200a10 10 0 0 0 0 9z" /><path fill="#ea4335" d="M12 5.900c1.500 0 2.800.5 3.900 1.500l2.800-2.800A10 10 0 0 0 3.200 7.500l3.300 2.600A5.900 5.900 0 0 1 12 5.900z" /></svg>
+  return <b aria-hidden="true">{place.event === 'b144' ? '144' : /facebook\.com/.test(place.url) ? 'f' : place.label[0]}</b>
 }
 
 export default function ReviewsPage() {
-  usePageMeta('ביקורות על רימוב טכנולוגיה | RIMOV Technologies', 'מה לקוחות כותבים על העבודה עם רימוב טכנולוגיה, עם המקור של כל ביקורת. עבדתם איתנו? אפשר לכתוב כאן או ב-Google.')
+  usePageMeta('ביקורות על רימוב טכנולוגיה | RIMOV Technologies', 'מה לקוחות כותבים על העבודה עם רימוב טכנולוגיה, עם המקור של כל ביקורת, וקישור לכל מקום שבו אפשר לכתוב עלינו.')
   const [data, setData] = useState<Data | null>(null)
-  const [token, setToken] = useState('')
-  const [who, setWho] = useState<{ name: string; done: boolean } | null>(null)
-  const [f, setF] = useState({ name: '', business: '', text: '', stars: 0, photo: '', consent: false, site: '' })
-  const [state, setState] = useState<'idle' | 'busy' | 'live' | 'waiting'>('idle')
-  const [error, setError] = useState('')
-  const [copied, setCopied] = useState(false)
-  const form = useRef<HTMLFormElement>(null), done = useRef<HTMLHeadingElement>(null)
-  const sent = state === 'live' || state === 'waiting'
+  const [name, setName] = useState('')
+  const [text, setText] = useState('')
+  const [went, setWent] = useState<string[]>([])
+  const [note, setNote] = useState('')
+  const token = useRef('')
 
-  const load = () => fetch(API).then((r) => (r.ok ? r.json() : null)).then((d: (Data & { ok: boolean }) | null) => { if (d?.ok) setData(d) }).catch(() => {})
   useEffect(() => {
-    void load()
+    fetch(API).then((r) => (r.ok ? r.json() : null)).then((d: (Data & { ok: boolean }) | null) => { if (d?.ok) setData(d) }).catch(() => {})
     const t = new URLSearchParams(location.search).get('t') ?? ''
     if (!/^[0-9a-f]{32}$/.test(t)) return
-    // the private link is used once and leaves the address bar
+    // the private link leaves the address bar
     history.replaceState(history.state, '', location.pathname)
-    fetch(`${API}?t=${t}`).then((r) => (r.ok ? r.json() : null)).then((d: { who?: { name: string; done: boolean } | null } | null) => {
+    fetch(`${API}?t=${t}`).then((r) => (r.ok ? r.json() : null)).then((d: { who?: { name: string } | null } | null) => {
       if (!d?.who) return
-      setToken(t); setWho(d.who)
+      token.current = t; setName(d.who.name)
     }).catch(() => {})
   }, [])
-  useEffect(() => { if (sent) done.current?.focus() }, [sent])
 
-  const copy = async () => { try { await navigator.clipboard.writeText(f.text.trim()); setCopied(true) } catch { setCopied(false) } }
-  const leave = (to: 'google' | 'b144') => { if (f.text.trim()) void copy(); if (token) void post({ event: to, token }) }
-  const toForm = () => { form.current?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); form.current?.querySelector<HTMLInputElement>('input[type=radio]')?.focus({ preventScroll: true }) }
-
-  const submit = async (e: FormEvent) => {
-    e.preventDefault()
-    if (!f.stars) { setError('כמה כוכבים?'); return }
-    if (f.name.trim().length < 2 || f.text.trim().length < 5) { setError('צריך שם וכמה מילים על העבודה'); return }
-    if (!f.consent) { setError('צריך לאשר שהביקורת יכולה להופיע באתר'); return }
-    setError(''); setState('busy')
-    try {
-      const r = await post({ ...f, token }), d = (await r.json().catch(() => null)) as { ok?: boolean; live?: boolean } | null
-      if (r.ok && d?.ok) { setState(d.live ? 'live' : 'waiting'); if (d.live) void load(); return }
-      setError(r.status === 429 ? 'נשלחו הרבה ביקורות ברצף. אפשר לנסות שוב בעוד דקה.' : 'השליחה לא הצליחה. המילים שלכם עדיין כאן, אפשר לנסות שוב.')
-    } catch { setError('אין חיבור לאינטרנט. המילים שלכם עדיין כאן.') }
-    setState('idle')
+  const places: Place[] = [
+    { id: 'google', event: 'google', label: 'Google', url: site.googleReview },
+    ...(data?.b144Url ? [{ id: 'b144', event: 'b144' as const, label: 'בזק B144', url: `${data.b144Url.split('#')[0]}#opinionsDiv` }] : []),
+    ...(data?.links ?? []).map((l) => ({ id: l.url, event: 'other' as const, label: l.label, url: l.url })),
+  ]
+  const leave = (p: Place) => {
+    setWent((w) => (w.includes(p.id) ? w : [...w, p.id]))
+    if (token.current) void fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: p.event, token: token.current }), keepalive: true }).catch(() => {})
+    const words = text.trim()
+    if (!words) { setNote(''); return }
+    const failed = () => setNote('ההעתקה לא הצליחה. אפשר לסמן את הטקסט ולהעתיק ביד.')
+    if (!navigator.clipboard) { failed(); return }
+    navigator.clipboard.writeText(words).then(() => setNote(`הטקסט הועתק. ב־${p.label} נשאר להדביק, לדרג ולפרסם.`), failed)
   }
-  const ways = (here: boolean) => (
-    <div className="rvp-ways">
-      <a className="rvp-way" href={site.googleReview} target="_blank" rel="noopener noreferrer" onClick={() => leave('google')}>ביקורת ב־Google</a>
-      {data?.b144Url ? <a className="rvp-way" href={data.b144Url} target="_blank" rel="noopener noreferrer" onClick={() => leave('b144')}>ביקורת בבזק B144</a> : null}
-      {here ? <button type="button" className="rvp-way rvp-way--main" onClick={toForm}>לכתוב כאן</button> : null}
-    </div>
-  )
 
   return (
     <div className="rvp">
       <header className="rvp-head">
         <img src="/brand/rimov-logo-ink.webp" width={664} height={161} alt="RIMOV Technologies" />
-        <h1>{who?.name ? `${who.name}, איך היה לעבוד איתנו?` : 'איך היה לעבוד איתנו?'}</h1>
+        <h1>{name ? `${name}, איך היה לעבוד איתנו?` : 'איך היה לעבוד איתנו?'}</h1>
         {data?.rating ? <p className="rvp-score"><b>{data.rating.toFixed(1)}</b><i aria-hidden="true">★</i><span>{data.total === 1 ? 'מביקורת אחת' : `ממוצע של ${data.total} ביקורות`}</span></p> : null}
-        {ways(true)}
       </header>
 
-      <section className="rvp-box" aria-label="כתיבת ביקורת">
-        {sent || who?.done ? (
-          <div className="rvp-done">
-            <h2 ref={done} tabIndex={-1}>{sent ? 'תודה, זה חשוב לנו.' : 'כבר קיבלנו את הביקורת שלכם. תודה!'}</h2>
-            {sent ? <p>{state === 'live' ? 'הביקורת כבר מופיעה כאן למטה.' : 'הביקורת התקבלה ותופיע כאן אחרי שנעבור עליה.'}</p> : null}
-            <p>רוצים לפרסם אותה גם במקום אחר? {sent ? 'המילים שלכם יועתקו, ונשאר רק להדביק.' : ''}</p>
-            {ways(false)}
-            {sent ? <button type="button" className="rvp-link" onClick={copy}>{copied ? 'הטקסט הועתק' : 'להעתיק את הטקסט'}</button> : null}
-          </div>
-        ) : (
-          <form ref={form} onSubmit={submit} noValidate>
-            <fieldset className="rvp-stars"><legend>הדירוג שלכם</legend>
-              <div>{[1, 2, 3, 4, 5].map((n) => <label key={n} data-on={n <= f.stars}><input type="radio" name="stars" value={n} checked={f.stars === n} onChange={() => setF({ ...f, stars: n })} /><span aria-hidden="true">★</span><span className="sr-only">{n} כוכבים, {STAR[n - 1]}</span></label>)}</div>
-              <p aria-hidden="true">{f.stars ? STAR[f.stars - 1] : ''}</p>
-            </fieldset>
-            <label className="rvp-f"><span>מה תרצו לספר?</span><textarea rows={5} maxLength={2000} value={f.text} onChange={(e) => setF({ ...f, text: e.target.value })} /></label>
-            <div className="rvp-two"><label className="rvp-f"><span>שם</span><input autoComplete="name" maxLength={80} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label><label className="rvp-f"><span>שם העסק <small>לא חובה</small></span><input autoComplete="organization" maxLength={100} value={f.business} onChange={(e) => setF({ ...f, business: e.target.value })} /></label></div>
-            <div className="rvp-photo">{f.photo ? <img src={f.photo} alt="התמונה שבחרתם" width={64} height={64} /> : null}<label><input type="file" accept="image/*" onChange={async (e) => { const x = e.target.files?.[0]; e.target.value = ''; if (!x) return; try { const photo = await shrink(x); setF((v) => ({ ...v, photo })); setError('') } catch { setError('התמונה לא נפתחה. אפשר לנסות תמונה אחרת.') } }} /><span>{f.photo ? 'להחליף תמונה' : 'להוסיף תמונה (לא חובה)'}</span></label>{f.photo ? <button type="button" className="rvp-link" onClick={() => setF({ ...f, photo: '' })}>להסיר</button> : null}</div>
-            <label className="rvp-hp" aria-hidden="true">אתר<input tabIndex={-1} autoComplete="off" value={f.site} onChange={(e) => setF({ ...f, site: e.target.value })} /></label>
-            <label className="rvp-ok"><input type="checkbox" checked={f.consent} onChange={(e) => setF({ ...f, consent: e.target.checked })} /><span>אפשר להציג באתר את השם, המילים והתמונה שלי. <TLink to="/privacy">מדיניות פרטיות</TLink></span></label>
-            <p className="rvp-err" role="alert">{error}</p>
-            <button className="rvp-send" type="submit" disabled={state === 'busy'}>{state === 'busy' ? 'שולח…' : 'שליחת הביקורת'}</button>
-          </form>
-        )}
+      <section className="rvp-box" aria-labelledby="rvp-w">
+        <h2 id="rvp-w">איפה תרצו לכתוב?</h2>
+        <label className="rvp-f"><span>כותבים פעם אחת <small>לא חובה</small></span><textarea rows={4} maxLength={2000} value={text} onChange={(e) => { setText(e.target.value); setNote('') }} /></label>
+        <p className="rvp-hint">כל כפתור מעתיק את הטקסט ופותח את המקום. שם מדביקים ומפרסמים.</p>
+        <ul className="rvp-places">{places.map((p) => (
+          <li key={p.id}><a href={p.url} target="_blank" rel="noopener noreferrer" onClick={() => leave(p)}>
+            <i className="rvp-mark" data-at={p.event === 'other' && /facebook\.com/.test(p.url) ? 'facebook' : p.event}><Mark place={p} /></i>
+            <span>{p.label}</span>
+            <small>{went.includes(p.id) ? 'נפתח' : text.trim() ? 'להעתיק ולפתוח' : 'לכתיבת ביקורת'}</small>
+          </a></li>))}</ul>
+        <p className="rvp-note" role="status">{note}</p>
       </section>
 
       {data?.reviews.length ? (

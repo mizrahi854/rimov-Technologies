@@ -58,7 +58,7 @@ export const monthOf = (at: string) => (/^\d{4}-\d{2}-\d{2}$/.test(at) ? new Dat
 
 export type ReviewSource = 'google' | 'b144' | 'direct' | 'other';
 export interface PublicReview { id: string; source: ReviewSource; sourceLabel: string | null; name: string; business: string | null; stars: number | null; text: string; day: string; photo: string | null }
-export interface PublicReviews { show: number; b144Url: string; google: { rating: number; total: number } | null; rating: number | null; total: number; rated: number; reviews: PublicReview[] }
+export interface PublicReviews { show: number; b144Url: string; links?: { label: string; url: string }[]; google: { rating: number; total: number } | null; rating: number | null; total: number; rated: number; reviews: PublicReview[] }
 
 /** What the reviews section of the public site receives: published reviews only, as they were written, each with its true source. */
 export function reviewsForSite(d: PublicReviews | null) {
