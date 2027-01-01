@@ -11,7 +11,7 @@ import '../styles/legal.css'
   [נדרש להשלים: …] mark, on purpose, so nothing is guessed. These are drafts for the owner and should be reviewed
   by a lawyer / an accessibility professional before the site goes live.
 */
-const UPDATED = '16 בדצמבר 2026'
+const UPDATED = '1 בינואר 2027'
 
 function Todo({ children }: { children: ReactNode }) {
   return <mark className="lg-todo">[נדרש להשלים: {children}]</mark>
@@ -79,6 +79,11 @@ export function Privacy() {
           הפרטים נשלחים מהאתר למערכת ניהול הפניות (CRM) של RIMOV, שבה אנחנו רואים אותם ומטפלים בפנייה. ההודעה "הפנייה התקבלה" מוצגת רק אחרי שהמערכת אישרה שהפנייה נשמרה.
         </p>
         <p>אם תתקשרו אלינו או תכתבו לנו בוואטסאפ, נקבל את המידע שתבחרו לשתף בשיחה, ואת מספר הטלפון שממנו פניתם.</p>
+        <h3>ביקורות</h3>
+        <p>
+          בעמוד הביקורות אפשר למסור <strong>שם</strong>, <strong>דירוג</strong>, <strong>טקסט</strong>, ו(לא חובה) <strong>שם עסק</strong> ו<strong>תמונה</strong>. הם נשמרים במערכת שלנו ועשויים להופיע באתר, כי זו מטרת העמוד.
+          אם קיבלתם מאיתנו קישור אישי, הביקורת תקושר לעבודה שעשינו יחד. אפשר לבקש מאיתנו להסיר או לתקן ביקורת בכל זמן.
+        </p>
         <h3>מידע טכני</h3>
         <p>
           כמו כל אתר, השרתים שמגישים את האתר מקבלים מידע טכני בסיסי בכל ביקור: כתובת IP, סוג הדפדפן והמכשיר, העמוד שביקשתם ושעת הבקשה.

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { autoPick, mergeGoogle, ownWords, parseGoogleReviews, REVIEWS_DEFAULT, reviewsForSite } from '@/lib/site/reviews';
+import { ownWords, parseGoogleReviews, reviewsForSite, type PublicReview } from '@/lib/site/reviews';
 
 const one = (n: number, star = 'FIVE', comment: string | undefined = `ביקורת ${n}`) => ({ name: `accounts/1/locations/2/reviews/${n}`, reviewer: { displayName: `לקוח ${n}` }, starRating: star, comment, createTime: `2026-0${n}-10T08:00:00Z` });
+const row = (id: string, over: Partial<PublicReview> = {}): PublicReview => ({ id, source: 'google', sourceLabel: null, name: `לקוח ${id}`, business: null, stars: 5, text: 'מעולה', day: '2026-01-10', photo: null, ...over });
 
 describe('reviews on the site', () => {
   it('reads the Google file, wherever the list is inside it', () => {
@@ -13,28 +14,13 @@ describe('reviews on the site', () => {
     expect(ownWords('(Translated by Google) Great\n\n(Original)\nמעולה')).toBe('מעולה');
     expect(ownWords('מעולה\n\n(Translated by Google)\nGreat')).toBe('מעולה');
   });
-  it('sends the picked ones, in order and up to the number, with the rating of the whole profile', () => {
-    const found = parseGoogleReviews([one(1), one(2), one(3, 'ONE', undefined), one(4)]);
-    found[2]!.text = '';
-    const doc = mergeGoogle({ ...REVIEWS_DEFAULT, show: 2 }, found, '2026-12-25');
-    expect(doc.google).toHaveLength(3);
-    const item = { id: 'x', type: 'testimonial', data: { name: 'דנה', role: 'מספרה', quote: 'תודה' } };
-    const out = reviewsForSite({ ...doc, picked: ['t:x', found[1]!.id, found[0]!.id, 'g:gone'] }, [item]);
-    expect(out.list.map((x) => x.name)).toEqual(['דנה', 'לקוח 2']);
-    expect(out).toMatchObject({ rating: 4, total: 4 });
-    expect(reviewsForSite(doc, [item]).list).toEqual([]);
+  it('sends published reviews up to the chosen number, each with its true source', () => {
+    const d = { show: 2, b144Url: '', google: { rating: 4.5, total: 2 }, rating: 4.7, total: 3, rated: 3, reviews: [row('1'), row('2', { source: 'b144' }), row('3')] };
+    const out = reviewsForSite(d);
+    expect(out.list.map((x) => [x.from, x.source])).toEqual([['google', 'google'], ['client', 'b144']]);
+    expect(out).toMatchObject({ rating: 4.5, total: 2 });
   });
-  it('never grows past what a document can hold, and keeps the picked ones', () => {
-    const many = Array.from({ length: 300 }, (_, i) => ({ id: `g:${i}`, name: 'א', stars: 5, text: 'א'.repeat(3000), at: `2026-01-${String((i % 28) + 1).padStart(2, '0')}` }));
-    const doc = mergeGoogle({ ...REVIEWS_DEFAULT, picked: ['g:0'] }, many, '2026-12-25');
-    expect(new TextEncoder().encode(JSON.stringify(doc)).length).toBeLessThan(330_000);
-    expect(doc.picked).toEqual(['g:0']);
-    expect(doc.stats?.total).toBe(300);
-  });
-  it('keeps the choice when the file is loaded again', () => {
-    const found = parseGoogleReviews([one(1), one(2)]);
-    const doc = mergeGoogle({ ...REVIEWS_DEFAULT, picked: [found[0]!.id, 't:x'] }, found, '2026-12-25');
-    expect(mergeGoogle(doc, parseGoogleReviews([one(1), one(2), one(3)]), '2026-12-26').picked).toEqual([found[0]!.id, 't:x']);
-    expect(autoPick(found, 1)).toEqual([found[1]!.id]);
+  it('shows nothing, and no rating, when nothing is published', () => {
+    expect(reviewsForSite(null)).toEqual({ list: [] });
   });
 });

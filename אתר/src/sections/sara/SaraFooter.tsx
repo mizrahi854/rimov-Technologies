@@ -434,7 +434,7 @@ export function SaraFooter() {
             <TLink to="/about">מי אנחנו</TLink>
             {SERVICE_PAGES.map((s) => <TLink key={s.path} to={s.path}>{s.name}</TLink>)}
             <TLink to="/guides">מדריכים</TLink>
-            {site.googleReview && <a href={site.googleReview} target="_blank" rel="noopener noreferrer">ביקורת ב־Google</a>}
+            <TLink to="/reviews">ביקורות</TLink>
             {site.social.instagram && <a href={site.social.instagram} target="_blank" rel="me noopener noreferrer">אינסטגרם</a>}
             {site.social.tiktok && <a href={site.social.tiktok} target="_blank" rel="me noopener noreferrer">טיקטוק</a>}
             {site.social.facebook && <a href={site.social.facebook} target="_blank" rel="me noopener noreferrer">פייסבוק</a>}

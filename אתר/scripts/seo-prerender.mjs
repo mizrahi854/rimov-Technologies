@@ -91,6 +91,7 @@ const pages = [
     }
   })),
   P('/guides', 'src/pages/Guides.tsx', '2026-12-25', () => ({ type: 'CollectionPage', trail: [['מדריכים', '/guides']] })),
+  P('/reviews', 'src/pages/ReviewsPage.tsx', '2027-01-01', () => ({ trail: [['ביקורות', '/reviews']] })),
   P('/privacy', 'src/pages/Legal.tsx', '2026-12-16', () => ({ trail: [['מדיניות פרטיות', '/privacy']] })),
   P('/accessibility', 'src/pages/Legal.tsx', '2026-12-16', () => ({ trail: [['הצהרת נגישות', '/accessibility']] })),
 ]

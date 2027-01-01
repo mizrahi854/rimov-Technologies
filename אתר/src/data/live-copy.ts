@@ -20,6 +20,9 @@ const list = (v: unknown, d: string[]) => {
   return l.length ? l : d
 }
 
+/** where a review was written, as shown on its card */
+const SOURCE: Record<string, string> = { google: 'Google', b144: 'בזק B144', direct: 'נכתב באתר שלנו' }
+
 function build(raw: AdminCopy) {
   const home = rec(raw.home), hero = rec(home.hero), sv = rec(home.services), st = rec(home.steps)
   const plans = rec(raw.plans), ph = rec(plans.tiersHead), mh = rec(plans.modelsHead), care = rec(plans.care)
@@ -29,7 +32,7 @@ function build(raw: AdminCopy) {
   const rv = rec(raw.reviews)
   const listOf = (v: unknown) => (Array.isArray(v) ? v : []).map(rec).flatMap((r) => {
     const name = str(r.name, ''), text = str(r.text, '')
-    return name && text ? [{ name, text, url: '', stars: Number(r.stars) || 0, when: str(r.when, ''), google: r.from === 'google' }] : []
+    return name && text ? [{ name, text, url: '', stars: Number(r.stars) || 0, when: str(r.when, ''), google: r.from === 'google', source: SOURCE[str(r.source, r.from === 'google' ? 'google' : '')] ?? str(r.sourceLabel, '') }] : []
   })
   const work = rec(raw.work)
   return {

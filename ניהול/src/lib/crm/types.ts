@@ -1,7 +1,7 @@
 /* Shapes returned by the crm_* SQL functions (camelCase JSON). */
 
 export type ClientStatus = 'active' | 'retainer' | 'finished' | 'inactive';
-export type ProjectKind = 'brand' | 'shop' | 'crm' | 'landing' | 'maintenance' | 'other';
+export type ProjectKind = 'brand' | 'shop' | 'crm' | 'landing' | 'automation' | 'maintenance' | 'other';
 export type ProjectStatus = 'draft' | 'active' | 'waiting_client' | 'done' | 'cancelled';
 export type StageStatus = 'pending' | 'in_progress' | 'waiting_client' | 'done' | 'skipped';
 export type StageKey = 'spec' | 'design' | 'design_approval' | 'dev' | 'content' | 'qa' | 'launch' | 'care';
@@ -34,6 +34,8 @@ export interface Project {
   priceAgorot: number | null; dueOn: string | null; publishedAt: string | null; lastProgressAt: string; waitReason: string | null;
   revision: number; createdAt: string; archivedAt: string | null; currentStage: Stage | null; stageCount: number; stagesDone: number;
   flags: Flag[];
+  startsOn: string | null; doneOn: string | null; plannedMinutes: number | null; demoUrl: string | null; liveUrl: string | null;
+  handover: { label: string; doneAt: string | null }[]; tasksTotal: number; tasksDone: number;
 }
 
 export interface ChecklistItem { id: string; label: string; required: boolean; checked: boolean }
@@ -99,6 +101,9 @@ export interface Site {
   publishedAt: string | null; revision: number; monitorStale: boolean; daysSinceUpdate: number | null;
   nextRenewal: { kind: string; label: string; renewOn: string; payer: string } | null; missingDates: number;
   openIncident: { openedAt: string; cause: string } | null;
+  sslExpiresOn: string | null; backupOn: string | null; backupNote: string | null; hosting: string | null;
+  domain: { label: string; provider: string | null; renewOn: string | null } | null; avgMs: number | null; uptime: number | null; checks: number;
+  ideas: number; openTasks: number; care: { monthlyAgorot: number; state: 'paid' | 'late' | 'open' | null } | null;
 }
 
 export interface MaintenanceEntry {
@@ -108,7 +113,7 @@ export interface MaintenanceEntry {
 
 export interface Suggestion { id: string; title: string; state: string; evidence: Record<string, unknown>; observedAt: string; snoozedUntil: string | null; taskId: string | null }
 
-export interface SiteDetail extends Site {
+export interface SiteDetail extends Omit<Site, 'checks'> {
   assets: SiteAsset[]; maintenance: MaintenanceEntry[]; suggestions: Suggestion[];
   checks: { at: string; category: 'ok' | 'fail' | 'limited'; status: number | null; ms: number | null; detail: string | null; worker: string }[];
   checkCounts: { total: number; fail: number }; incidents: { openedAt: string; closedAt: string | null; cause: string }[]; tasks: Task[];

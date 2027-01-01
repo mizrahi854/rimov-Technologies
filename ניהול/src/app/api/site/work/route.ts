@@ -1,6 +1,6 @@
 import { anonRpc } from '@/server/session';
 import { LIVE_KEYS } from '@/lib/site/live';
-import { REVIEWS_KEY, reviewsForSite } from '@/lib/site/reviews';
+import { reviewsForSite, type PublicReviews } from '@/lib/site/reviews';
 import { json } from '@/server/site-public';
 import { siteMediaUrl } from '@/server/site-media';
 
@@ -17,7 +17,7 @@ const srcs = (v: unknown) => (Array.isArray(v) ? (v as { src?: string }[]).map((
  */
 export async function GET() {
   try {
-    const c = await anonRpc<{ items: Item[]; docs?: Record<string, unknown> }>('site_public_content');
+    const [c, published] = await Promise.all([anonRpc<{ items: Item[]; docs?: Record<string, unknown> }>('site_public_content'), anonRpc<PublicReviews>('crm_reviews_public').catch(() => null)]);
     const projects = (c.items ?? [])
       .filter((i) => i.type === 'project' && i.data && str(i.data.title))
       .sort((a, b) => a.sort - b.sort)
@@ -51,7 +51,7 @@ export async function GET() {
     // the pictures picked for the header of /work are stored as library paths
     const picked = copy.work as Record<string, unknown> | undefined;
     if (picked) copy.work = Object.fromEntries(Object.entries(picked).map(([k, v]) => [k, str(v) && siteMediaUrl(str(v))]));
-    const reviews = reviewsForSite(c.docs?.[REVIEWS_KEY], c.items ?? []);
+    const reviews = reviewsForSite(published);
     return json({ ok: true, projects, work, copy: { ...copy, reviews } }, 200, 'public, s-maxage=30, stale-while-revalidate=300');
   } catch {
     return json({ ok: false, projects: [], work: [] }, 503);

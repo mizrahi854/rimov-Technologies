@@ -22,6 +22,7 @@ const ProjectPage = page(() => import('./pages/ProjectPage'))
 const NotFound = page(() => import('./pages/NotFound'))
 const ContentPage = page(() => import('./pages/ContentPage'))
 const Guides = page(() => import('./pages/Guides'))
+const ReviewsPage = page(() => import('./pages/ReviewsPage'))
 const Privacy = page(() => import('./pages/Legal').then((m) => ({ default: m.Privacy })))
 const Accessibility = page(() => import('./pages/Legal').then((m) => ({ default: m.Accessibility })))
 const DemoApp = lazy(() => import('./demo/DemoApp'))
@@ -37,6 +38,7 @@ const ROUTES: { path: string; Page: PageComponent }[] = [
   { path: '/services/:slug', Page: ContentPage },
   { path: '/guides', Page: Guides },
   { path: '/guides/:slug', Page: ContentPage },
+  { path: '/reviews', Page: ReviewsPage },
   { path: '/privacy', Page: Privacy },
   { path: '/accessibility', Page: Accessibility },
 ]

@@ -4,7 +4,10 @@ import { ArrowLeft, CalendarClock, ChevronDown, FolderPlus, CheckCheck, External
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
-import { relDay, time, waLink } from '@/lib/crm/format';
+import { ils, parseIls, relDay, time, waLink } from '@/lib/crm/format';
+import { LOST } from '@/lib/crm/os';
+import '../../_components/os';
+import { leadHistory, saveDeal } from '../../os-actions';
 import { LEAD_GROUPS, leadName, TEMP, type CrmLead, type RemovedLead } from '@/lib/crm/flow';
 import { SOURCE_LABEL, type LeadStatus } from '@/lib/site/types';
 import { Button, Dialog, Empty, Field, Input, Ltr, Select, Textarea, useAction, useToast } from '../../_components/ui';
@@ -165,7 +168,7 @@ function Row({ l, now, next, marked, onMark, onOpen }: { l: CrmLead; next: boole
     <li className="lrow2" data-marked={marked === true}>
       {marked !== null ? <label className="lpick"><input type="checkbox" checked={marked} disabled={!!l.clientId} onChange={(e) => onMark(e.target.checked)} aria-label={`בחירת ${leadName(l)}`} /></label> : null}
       <button type="button" className="lrow2__main" onClick={onOpen}>
-        <span className="lrow2__name">{leadName(l)}<TempChip temp={l.temp} /></span>
+        <span className="lrow2__name">{leadName(l)}<TempChip temp={l.temp} />{l.dealAgorot ? <small className="num muted">{ils(l.dealAgorot)}{l.chance != null ? ` · ${l.chance}%` : ''}</small> : null}</span>
         <span className="lrow2__sub">{l.contactName && l.businessName ? `${l.businessName} · ` : ''}{line || `${SOURCE_LABEL[l.source]} · ${relDay(l.createdAt)}`}</span>
         {seen(l) && l.status === 'proposal' ? <span className="lrow2__seen">{seen(l)}</span> : null}
         {l.nextActionAt && !CLOSED.includes(l.status) ? <span className="lrow2__due" data-late={late}><CalendarClock size={14} aria-hidden />{l.nextAction || 'לחזור'} · {relDay(l.nextActionAt)} {time(l.nextActionAt)}</span> : null}
@@ -241,10 +244,13 @@ function LeadDialog({ l, onClose }: { l: CrmLead; onClose: () => void }) {
             </fieldset>
           </> : null}
 
+          <Deal key={l.status} l={l} />
+
           <form className="ld__note" onSubmit={async (e) => { e.preventDefault(); if (!note.trim()) return; const r = await run(() => logLeadCall(l.id, note), { ok: 'השיחה נשמרה' }); if (r.ok) setNote(''); }}>
             <Field label="מה סיכמתם בשיחה?">{(a) => <Textarea {...a} rows={2} value={note} onChange={(e) => setNote(e.target.value)} maxLength={4000} />}</Field>
             <Button type="submit" busy={pending} disabled={!note.trim()}>שמירת סיכום</Button>
           </form>
+          <History id={l.id} />
           {l.lastNote?.text ? <p className="small muted">סיכום אחרון, {relDay(l.lastNote.at)}: {l.lastNote.text}</p> : null}
           {error ? <p className="cf__err" role="alert">{error}</p> : null}
           <Link className="link small" href={`/site/leads/${l.id}`}>כל הפרטים וההיסטוריה</Link>
@@ -259,6 +265,29 @@ function LeadDialog({ l, onClose }: { l: CrmLead; onClose: () => void }) {
       )}
     </Dialog>
   );
+}
+
+/** How much the deal may be worth, the chance to close, and why it was lost. */
+function Deal({ l }: { l: CrmLead }) {
+  const { run, pending, error } = useAction();
+  const [sum, setSum] = useState(l.dealAgorot ? String(l.dealAgorot / 100) : '');
+  const [why, setWhy] = useState(l.lostReason ?? '');
+  const v = sum ? parseIls(sum) : null;
+  if (l.status === 'irrelevant') return (
+    <fieldset className="opts"><legend>למה לא יצא לפועל?</legend><div>{LOST.map((x) => <button key={x} type="button" aria-pressed={l.lostReason === x} disabled={pending} onClick={() => { setWhy(x); void run(() => saveDeal(l.id, { lostReason: l.lostReason === x ? '' : x }), { ok: 'נשמר' }); }}>{x}</button>)}</div>
+      <form className="row" style={{ marginTop: 8 }} onSubmit={(e) => { e.preventDefault(); void run(() => saveDeal(l.id, { lostReason: why }), { ok: 'נשמר' }); }}><Input aria-label="סיבה אחרת" value={why} onChange={(e) => setWhy(e.target.value)} maxLength={200} placeholder="סיבה אחרת" style={{ flex: 1 }} /><Button type="submit" disabled={pending || why === (l.lostReason ?? '')}>שמירה</Button></form></fieldset>);
+  return (
+    <fieldset className="opts"><legend>כמה העסקה שווה?{l.lastContactAt ? <em style={{ color: 'inherit' }}>דיברתם {relDay(l.lastContactAt)}</em> : null}</legend>
+      <form className="row" onSubmit={(e) => { e.preventDefault(); if (!sum || v) void run(() => saveDeal(l.id, { dealAgorot: v ?? '' }), { ok: 'נשמר' }); }}><Input aria-label="סכום בשקלים" inputMode="decimal" dir="ltr" value={sum} onChange={(e) => setSum(e.target.value)} placeholder="₪" style={{ width: 150 }} /><Button type="submit" disabled={pending || (!!sum && !v) || (v ?? null) === (l.dealAgorot ?? null)}>שמירה</Button></form>
+      <div style={{ marginTop: 8 }} role="group" aria-label="סיכוי לסגירה">{[10, 25, 50, 75, 90].map((c) => <button key={c} type="button" aria-pressed={l.chance === c} disabled={pending} onClick={() => run(() => saveDeal(l.id, { chance: l.chance === c ? '' : c }), { ok: l.chance === c ? 'הסיכוי הוסר' : `סיכוי ${c}%` })}>{c}%</button>)}</div>
+      {error ? <p className="cf__err" role="alert">{error}</p> : null}</fieldset>);
+}
+
+function History({ id }: { id: string }) {
+  const { run, pending } = useAction();
+  const [rows, setRows] = useState<{ at: string; kind: string; text: string | null }[] | null>(null);
+  if (!rows) return <div><Button size="sm" busy={pending} onClick={() => run(() => leadHistory(id), { refresh: false, onOk: (d) => setRows(d.filter((x) => x.text || x.kind === 'quote')) })}>מה היה עד עכשיו</Button></div>;
+  return rows.length ? <ol className="hist">{rows.slice(0, 20).map((h, i) => <li key={i}><p>{h.kind === 'quote' ? 'נשלחה הצעת מחיר' : h.text}</p><small>{relDay(h.at)} {time(h.at)}</small></li>)}</ol> : <p className="small muted">עוד לא נרשמה שיחה או הודעה.</p>;
 }
 
 /** Everything שיווק knows about the business, and the message that was sent. */

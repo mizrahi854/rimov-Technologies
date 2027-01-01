@@ -14,7 +14,7 @@ const EDIT = [
   { href: '/site/content/plans', key: 'live:plans', label: 'חבילות', Icon: Layers },
   { href: '/site/content/faq', key: 'live:faq', label: 'שאלות ותשובות', Icon: FileQuestion },
   { href: '/site/content/form', key: 'live:form', label: 'הטופס באתר', Icon: PencilRuler },
-  { href: '/site/reviews', key: 'live:reviews', label: 'המלצות', Icon: MessageSquareQuote },
+  { href: '/crm/reviews', key: 'live:reviews', label: 'המלצות', Icon: MessageSquareQuote },
   { href: '/site/content/contact', key: 'live:contact', label: 'פרטי קשר', Icon: Phone },
 ];
 const DAY = 86_400_000;

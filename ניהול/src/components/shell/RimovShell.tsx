@@ -100,7 +100,6 @@ export function RimovShell({ me, counts: first, children }: { me: NavMe; counts:
   const n = (it: NavItem) => (it.count && counts ? counts[it.count] ?? 0 : 0);
   const areaN = (a: NavArea) => a.items.reduce((s, i) => s + n(i), 0);
   const tabs = main.slice(0, 4);
-  const leadsHref = system === 'site' ? '/site/leads' : '/crm/leads';
 
   return (
     <ToastProvider>
@@ -144,7 +143,7 @@ export function RimovShell({ me, counts: first, children }: { me: NavMe; counts:
           ) : null}
           <div className="rs__tools">
             {me.owner && system === 'crm' ? <button type="button" className="rs__search" onClick={() => setPalette(true)} aria-label="חיפוש"><Search size={18} aria-hidden /><span>חיפוש לקוח, ליד או פרויקט</span><kbd>⌘K</kbd></button> : null}
-            {me.owner ? <Link className="rs__tool" href={leadsHref} aria-label={counts?.newLeads ? `${counts.newLeads} לידים חדשים` : 'לידים'}><Bell size={20} strokeWidth={1.8} aria-hidden />{counts?.newLeads ? <i aria-hidden /> : null}</Link> : null}
+            {me.owner ? <Link className="rs__tool" href="/crm/notifications" aria-label={counts?.notices ? `${counts.notices} התראות` : 'התראות'}><Bell size={20} strokeWidth={1.8} aria-hidden />{counts?.notices ? <i aria-hidden /> : null}</Link> : null}
             {tools.map((a) => (
               <Link key={a.id} className="rs__tool" href={a.items[0]!.href} data-on={a === area} aria-label={a.label} title={a.label}><a.Icon size={20} strokeWidth={1.8} aria-hidden />{areaN(a) > 0 ? <i aria-hidden /> : null}</Link>
             ))}

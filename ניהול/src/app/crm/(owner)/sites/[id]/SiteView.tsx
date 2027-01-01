@@ -8,9 +8,11 @@ import type { SiteAsset, SiteDetail } from '@/lib/crm/types';
 import { addMaintenance, checkSiteNow, deleteAsset, publishMaintenance, saveSite, suggestionAct } from '../../../actions';
 import { Collapsible } from '../../../_components/bits';
 import { Button, Dialog, Empty, Field, Input, Select, Textarea, useAction } from '../../../_components/ui';
+import type { SiteIdea } from '@/lib/crm/os';
+import { SiteHealth, SiteIdeas } from './SiteIdeas';
 import { AssetDialog, SiteDialog } from '../SiteForms';
 
-export function SiteView({ site: s, projects }: { site: SiteDetail; projects: { id: string; title: string; clientId: string }[] }) {
+export function SiteView({ site: s, projects, ideas, today }: { ideas: SiteIdea[]; today: string; site: SiteDetail; projects: { id: string; title: string; clientId: string }[] }) {
   const { run, pending } = useAction();
   const [edit, setEdit] = useState(false);
   const [asset, setAsset] = useState<SiteAsset | 'new' | null>(null);
@@ -75,12 +77,14 @@ export function SiteView({ site: s, projects }: { site: SiteDetail; projects: { 
               </li>))}</ol> : <Empty title="אין רשומות עבודה">״תיעוד עבודה״ שומר פירוט פנימי, ואתה בוחר מה יופיע ללקוח.</Empty>}
           </section>
 
+          <SiteIdeas siteId={s.id} ideas={ideas} />
           {s.tasks.length ? <section className="card"><div className="card__head"><h2 className="h3">משימות לאתר</h2></div>
             <div className="list">{s.tasks.map((t) => <Link key={t.id} href={`/crm/tasks?open=${t.id}`} className="li"><span className="li__main"><span className="li__title">{t.title}</span>
               <span className="li__sub">{t.dueAt ? relDay(t.dueAt) : 'בלי מועד'}</span></span></Link>)}</div></section> : null}
         </div>
 
         <aside className="stack">
+          <SiteHealth s={s} today={today} />
           <section className="card">
             <div className="card__head"><h2 className="h3">דומיין, אחסון ו־SSL</h2><span className="end"><Button size="sm" variant="ghost" onClick={() => setAsset('new')}><Plus aria-hidden />הוספה</Button></span></div>
             {s.assets.length ? <div className="list">{s.assets.map((a) => (
@@ -93,7 +97,7 @@ export function SiteView({ site: s, projects }: { site: SiteDetail; projects: { 
                   <Button size="sm" variant="ghost" icon disabled={pending} onClick={() => { if (confirm('למחוק את הנכס?')) void run(() => deleteAsset(a.id), { ok: 'נמחק' }); }} aria-label={`מחיקת ${a.label}`}><Trash2 aria-hidden /></Button>
                 </span>
               </div>))}</div> : <Empty title="אין נכסים">הוסף דומיין, אחסון ו־SSL עם תאריכי חידוש. התראה תופיע 30, 7 ויום לפני.</Empty>}
-            <p className="small faint" style={{ padding: '0 24px 16px' }}>תאריכים מוזנים ידנית ונבדקים מול הספק. אין עדיין קריאה אוטומטית של תעודת SSL.</p>
+            <p className="small faint" style={{ padding: '0 24px 16px' }}>תאריכים מוזנים ידנית ונבדקים מול הספק. תוקף ה־SSL נבדק לבד בכל בדיקת זמינות.</p>
           </section>
 
           <section className="card">
@@ -102,7 +106,7 @@ export function SiteView({ site: s, projects }: { site: SiteDetail; projects: { 
                 onClick={() => run(() => checkSiteNow(s.id, s.url, s.monitorPath), { ok: 'הבדיקה נרשמה' })}><RefreshCw aria-hidden />בדוק עכשיו</Button></span></div>
             <div className="card__body stack" style={{ gap: 8 }}>
               <p className="small">{s.monitorEnabled ? 'ניטור פעיל' : 'ניטור כבוי'} · נתיב <bdi dir="ltr">{s.monitorPath}</bdi> · בדיקה אחרונה {s.lastProbeAt ? `${relDay(s.lastProbeAt)} ${time(s.lastProbeAt)}` : 'לא בוצעה'}</p>
-              {s.monitorStale ? <p className="small" style={{ color: 'var(--c-warn)' }}>אין בדיקה תקפה ב־45 הדקות האחרונות. בדיקות אוטומטיות דורשות מתזמן חיצוני (הגדרות ← ניטור).</p> : null}
+              {s.monitorStale ? <p className="small" style={{ color: 'var(--c-warn)' }}>אין בדיקה תקפה ב־45 הדקות האחרונות.</p> : null}
               <p className="small muted">{s.checkCounts.total} בדיקות ב־14 יום · {s.checkCounts.fail} כשלים · ללא התחייבות SLA</p>
             </div>
             {s.checks.length ? <Collapsible title={<span className="small">בדיקות אחרונות</span>}>

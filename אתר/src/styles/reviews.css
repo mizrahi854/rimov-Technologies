@@ -34,7 +34,7 @@
 .rw-card figcaption, .rw-card__cta { display: flex; align-items: center; gap: 12px; padding: 14px 16px 12px; }
 .rw-card figcaption strong, .rw-card__cta strong { display: block; font-size: 16px; font-weight: 500; } .rw-card small { display: block; font-size: 14px; color: #66666c; }
 .rw-face { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; font-size: 18px; font-weight: 600; color: #fff; background: #ff5500; }
-.rw-card--next .rw-face { background: #fff; }
+.rw-card--next .rw-face { background: #fff; color: #ff6800; }
 .rw-card--next .rw-card__ask { color: #66666c; } .rw-card--next { transition: background-color .2s; } .rw-card--next:hover { background: #e8e8ea; }
 
 @media (max-width: 900px) { .rw__grid { grid-template-columns: minmax(0, 1fr); } .rw__foot { margin-top: 0; padding-top: 28px; } }

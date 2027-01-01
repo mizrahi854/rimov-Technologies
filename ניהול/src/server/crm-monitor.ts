@@ -2,6 +2,7 @@ import 'server-only';
 import { lookup } from 'node:dns/promises';
 import { request } from 'node:https';
 import { isIP } from 'node:net';
+import type { TLSSocket } from 'node:tls';
 
 /**
  * One uptime probe: HTTPS GET, 6s timeout, at most 16KB of body read, at most 2 redirects to the
@@ -10,7 +11,7 @@ import { isIP } from 'node:net';
  * (no second DNS lookup → no rebinding). No JavaScript, no forms, no cookies.
  */
 export type ProbeCategory = 'ok' | 'fail' | 'limited';
-export interface ProbeResult { category: ProbeCategory; status: number | null; ms: number; detail: string | null }
+export interface ProbeResult { category: ProbeCategory; status: number | null; ms: number; detail: string | null; /** the day the certificate ends */ ssl?: string | null }
 
 const TIMEOUT_MS = 6000;
 const MAX_BODY = 16 * 1024;
@@ -44,7 +45,7 @@ function baseHost(h: string) {
   return h.toLowerCase().replace(/^www\./, '');
 }
 
-async function once(url: URL): Promise<{ status: number; location: string | null; body: string }> {
+async function once(url: URL): Promise<{ status: number; location: string | null; body: string; ssl: string | null }> {
   if (url.protocol !== 'https:') throw new Error('https only');
   if (isIP(url.hostname)) throw new Error('ip literal');
   const addrs = await lookup(url.hostname, { all: true, verbatim: true });
@@ -57,6 +58,8 @@ async function once(url: URL): Promise<{ status: number; location: string | null
       headers: { host: url.host, 'user-agent': 'RIMOV-uptime/1.0', accept: 'text/html,*/*;q=0.5' },
       timeout: TIMEOUT_MS,
     }, (res) => {
+      const until = (res.socket as TLSSocket).getPeerCertificate?.()?.valid_to;
+      const ssl = until && !Number.isNaN(Date.parse(until)) ? new Date(until).toISOString().slice(0, 10) : null;
       let size = 0;
       const chunks: Buffer[] = [];
       res.on('data', (c: Buffer) => {
@@ -64,7 +67,7 @@ async function once(url: URL): Promise<{ status: number; location: string | null
         if (size <= MAX_BODY) chunks.push(c);
         else res.destroy();
       });
-      const done = () => resolve({ status: res.statusCode ?? 0, location: (res.headers.location as string) ?? null, body: Buffer.concat(chunks).toString('utf8') });
+      const done = () => resolve({ status: res.statusCode ?? 0, location: (res.headers.location as string) ?? null, body: Buffer.concat(chunks).toString('utf8'), ssl });
       res.on('end', done);
       res.on('close', done);
     });
@@ -97,7 +100,7 @@ export async function probe(siteUrl: string, monitorPath = '/'): Promise<ProbeRe
       }
       if (r.status >= 200 && r.status < 300) {
         if (/captcha|cf-challenge|challenge-platform/i.test(r.body)) return { category: 'limited', status: r.status, ms, detail: 'דף אימות (CAPTCHA)' };
-        return { category: 'ok', status: r.status, ms, detail: null };
+        return { category: 'ok', status: r.status, ms, detail: null, ssl: r.ssl };
       }
       if (r.status === 403 || r.status === 429) return { category: 'limited', status: r.status, ms, detail: `HTTP ${r.status} · נחסם לבדיקה` };
       return { category: 'fail', status: r.status, ms, detail: `HTTP ${r.status}` };

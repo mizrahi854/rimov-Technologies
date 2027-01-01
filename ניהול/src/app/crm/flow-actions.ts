@@ -10,7 +10,7 @@ import { DbError, getUser, rpc } from '@/server/session';
 import { peekSite } from '@/server/site-peek';
 import { int, mutate, run, text, uuid, uuidOrNull } from './_lib/run';
 
-export interface NavCounts { newLeads: number; latestLeadAt: string | null; today: number; portalPending: number }
+export interface NavCounts { newLeads: number; latestLeadAt: string | null; today: number; portalPending: number; notices: number }
 
 export async function navCounts() {
   return run(() => rpc<NavCounts>('crm_nav_counts'));

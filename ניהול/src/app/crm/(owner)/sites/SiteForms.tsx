@@ -10,7 +10,7 @@ import { Button, Dialog, Field, Input, Select, useAction } from '../../_componen
 type Opt = { id: string; name: string };
 type ProjOpt = { id: string; title: string; clientId: string };
 
-export function SiteDialog({ onClose, clients, projects, site }: { onClose: () => void; clients: Opt[]; projects: ProjOpt[]; site?: Site }) {
+export function SiteDialog({ onClose, clients, projects, site }: { onClose: () => void; clients: Opt[]; projects: ProjOpt[]; site?: Omit<Site, 'checks'> }) {
   const router = useRouter();
   const { run, pending, error } = useAction();
   const [clientId, setClientId] = useState(site?.clientId ?? clients[0]?.id ?? '');

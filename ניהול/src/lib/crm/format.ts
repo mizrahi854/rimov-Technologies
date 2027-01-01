@@ -76,7 +76,7 @@ export function bytes(n: number) {
 }
 
 export const CLIENT_STATUS: Record<ClientStatus, string> = { active: 'פעיל', retainer: 'ריטיינר', finished: 'הסתיים', inactive: 'לא פעיל' };
-export const PROJECT_KIND: Record<ProjectKind, string> = { brand: 'אתר תדמית', shop: 'חנות', crm: 'מערכת CRM', landing: 'דף נחיתה', maintenance: 'תחזוקה', other: 'אחר' };
+export const PROJECT_KIND: Record<ProjectKind, string> = { brand: 'אתר תדמית', shop: 'חנות', crm: 'מערכת CRM', landing: 'דף נחיתה', automation: 'אוטומציה', maintenance: 'תחזוקה', other: 'אחר' };
 export const PROJECT_STATUS: Record<ProjectStatus, string> = { draft: 'טיוטה', active: 'פעיל', waiting_client: 'מחכה ללקוח', done: 'הושלם', cancelled: 'בוטל' };
 export const STAGE_STATUS: Record<StageStatus, string> = { pending: 'ממתין', in_progress: 'בביצוע', waiting_client: 'מחכה ללקוח', done: 'הושלם', skipped: 'דולג' };
 export const TASK_STATUS: Record<TaskStatus, string> = { open: 'פתוחה', in_progress: 'בביצוע', waiting_client: 'מחכה ללקוח', done: 'בוצעה', cancelled: 'בוטלה' };

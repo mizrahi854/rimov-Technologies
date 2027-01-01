@@ -7,9 +7,11 @@ import { useState } from 'react';
 import { PROJECT_KIND, PROJECT_STATUS, STAGE_COLUMNS, dateShort, ils } from '@/lib/crm/format';
 import type { Project } from '@/lib/crm/types';
 import { moveProject } from '../../actions';
+import { DueCalendar, progress, Timeline } from './ProjectsPlan';
 import { Button, Dialog, Empty, Tabs, useAction } from '../../_components/ui';
 
-export function ProjectsBoard({ projects, initialView, closed, hasClients }: { projects: Project[]; initialView: 'board' | 'list'; closed: boolean; hasClients: boolean }) {
+export type ProjectsView = 'board' | 'list' | 'time' | 'calendar';
+export function ProjectsBoard({ projects, initialView, closed, hasClients }: { projects: Project[]; initialView: ProjectsView; closed: boolean; hasClients: boolean }) {
   const router = useRouter();
   const [view, setView] = useState(initialView);
   const [list, setList] = useState(projects);
@@ -33,7 +35,7 @@ export function ProjectsBoard({ projects, initialView, closed, hasClients }: { p
   const toolbar = (
     <div className="between" style={{ marginBottom: 16 }}>
       <Tabs label="תצוגה" value={view} onChange={(v) => { setView(v); router.replace(`/crm/projects?view=${v}${closed ? '&status=done' : ''}`, { scroll: false }); }}
-        items={[{ value: 'board', label: 'קנבן' }, { value: 'list', label: 'רשימה' }]} />
+        items={[{ value: 'board', label: 'קנבן' }, { value: 'list', label: 'רשימה' }, { value: 'time', label: 'ציר זמן' }, { value: 'calendar', label: 'לוח מסירות' }]} />
       <Link className="link small" href={closed ? '/crm/projects' : '/crm/projects?status=done&view=list'}>{closed ? 'לפרויקטים פתוחים' : 'פרויקטים שהסתיימו'}</Link>
     </div>
   );
@@ -46,7 +48,7 @@ export function ProjectsBoard({ projects, initialView, closed, hasClients }: { p
   return (
     <>
       {toolbar}
-      {view === 'board' && !closed ? (
+      {view === 'time' ? <Timeline list={list} /> : view === 'calendar' ? <DueCalendar list={list} /> : view === 'board' && !closed ? (
         <div className="kb" aria-label="לוח קנבן לפי שלב">
           {columns.map((col) => {
             const items = list.filter((p) => (p.currentStage?.key ?? 'spec') === col.key);
@@ -68,6 +70,7 @@ export function ProjectsBoard({ projects, initialView, closed, hasClients }: { p
                     <div className="progress" aria-label={`${p.stagesDone} מתוך ${p.stageCount} שלבים`}><i style={{ width: `${(p.stagesDone / Math.max(1, p.stageCount)) * 100}%` }} /></div>
                     <div className="row small">
                       {p.flags.map((f) => <span key={f.code} className={`bdg ${f.code === 'waiting' ? 'bdg--warn' : 'bdg--err'}`}>{f.label}</span>)}
+                      <span className="num muted">{progress(p)}%</span>{p.tasksTotal ? <span className="muted">{p.tasksDone}/{p.tasksTotal} משימות</span> : null}
                       {p.dueOn ? <span className="muted">עד {dateShort(p.dueOn)}</span> : null}
                       {p.priceAgorot ? <span className="num muted">{ils(p.priceAgorot)}</span> : null}
                     </div>

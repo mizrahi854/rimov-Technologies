@@ -12,10 +12,11 @@ import { ProjectDoors, ReviewAsk, type DoorAgreement } from '../../../_component
 import { CopyPortalLink } from '../../../_components/CopyPortalLink';
 import { TaskCheck } from '../../../_components/bits';
 import { FileItem, Uploader, fileUrl } from '../../../_components/files';
+import { ProjectExtras } from './ProjectExtras';
 import { NewTaskButton, TaskDialog } from '../../../_components/forms';
 import { Alert, Button, Dialog, Empty, Field, Input, Select, Textarea, useAction } from '../../../_components/ui';
 
-export function ProjectView({ project: p, kit, agreement, approvals, files, charges, requests, viewers }: { requests: ChangeRequest[]; viewers: string[]; project: ProjectDetail; kit: ProjectKit; agreement: DoorAgreement | null; approvals: Approval[]; files: FileRow[]; charges: Charge[] }) {
+export function ProjectView({ project: p, kit, agreement, approvals, files, charges, requests, viewers, minutes }: { requests: ChangeRequest[]; viewers: string[]; minutes: number; project: ProjectDetail; kit: ProjectKit; agreement: DoorAgreement | null; approvals: Approval[]; files: FileRow[]; charges: Charge[] }) {
   const { run, pending } = useAction();
   const [edit, setEdit] = useState(false);
   const [wait, setWait] = useState(false);
@@ -139,6 +140,7 @@ export function ProjectView({ project: p, kit, agreement, approvals, files, char
         </div>
 
         <aside className="stack">
+          <ProjectExtras p={p} minutes={minutes} />
           <section className="card">
             <div className="card__head"><h2 className="h3">שלבים</h2><span className="end small faint">{p.stagesDone}/{p.stageCount}</span></div>
             <div className="card__body">

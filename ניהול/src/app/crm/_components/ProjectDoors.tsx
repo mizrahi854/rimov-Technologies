@@ -2,12 +2,11 @@
 
 import { Check, ClipboardList, Copy, FileSignature, Images, MessageCircle, Wallet } from 'lucide-react';
 import Link from 'next/link';
-import { BASE_PATH } from '@/config/base-path';
 import { ils, waLink } from '@/lib/crm/format';
-import { reviewMessage, type ProjectKit } from '@/lib/crm/flow';
+import { reviewMessage, reviewUrl, type ProjectKit } from '@/lib/crm/flow';
 import type { Charge, ProjectDetail } from '@/lib/crm/types';
 import { siteFileUrl } from '@/lib/site/media-url';
-import { askReview } from '../flow-actions';
+import { reviewLink, reviewSent } from '../os-actions';
 import { Button, useAction, useToast } from './ui';
 
 export interface DoorAgreement { id: string; state: 'waiting' | 'completed' }
@@ -64,27 +63,29 @@ export function ReviewAsk({ project: p, kit }: { project: ProjectDetail; kit: Pr
     return (
       <section className="review" data-done="true">
         <div><h2>״{r.quote}״</h2><p className="muted">{r.name}{r.role ? `, ${r.role}` : ''}{r.consent ? '' : ' · ביקש לא לפרסם'}</p></div>
-        {r.itemId ? <Link className="cb cb--primary" href={`/site/testimonials/${r.itemId}`}>לפרסם באתר</Link> : null}
+        <Link className="cb cb--primary" href="/crm/reviews">לכל הביקורות</Link>
       </section>
     );
   }
-  const token = async () => {
-    const x = await run(() => askReview(p.id, true));
-    return x.ok ? `${window.location.origin}${BASE_PATH}/review/${x.data.review!.token}` : null;
+  const token = async (channel: 'whatsapp' | 'link') => {
+    const x = await run(() => reviewLink(p.clientId, p.id), { refresh: false });
+    if (!x.ok) return null;
+    void run(() => reviewSent(x.data.id, channel));
+    return reviewUrl(x.data.token);
   };
   const send = async () => {
     const w = window.open('', '_blank');
-    const url = await token();
+    const url = await token('whatsapp');
     if (!url) { w?.close(); return; }
     const to = `${waLink(c?.phone ?? null) ?? 'https://wa.me/'}?text=${encodeURIComponent(reviewMessage(c?.name.split(' ')[0] ?? '', p.title, url))}`;
     if (w) w.location.href = to; else window.location.href = to;
   };
   return (
     <section className="review">
-      <div><h2>{r?.askedAt ? 'ביקשת המלצה, עוד לא הגיעה' : 'סיימתם! זה הזמן לבקש המלצה'}</h2><p>ההודעה כתובה. הלקוח כותב כמה מילים בקישור, וההמלצה מחכה לאישור שלך.</p></div>
+      <div><h2>{r?.askedAt ? 'ביקשת המלצה, עוד לא הגיעה' : 'סיימתם! זה הזמן לבקש המלצה'}</h2><p>ההודעה כתובה. הלקוח כותב כמה מילים בקישור, והביקורת נכנסת למסך הביקורות.</p></div>
       <div className="review__go">
         <Button variant="dark" size="big" busy={pending} onClick={send}><MessageCircle aria-hidden />{r?.askedAt ? 'לשלוח שוב' : 'שליחה בוואטסאפ'}</Button>
-        <Button size="big" disabled={pending} onClick={async () => { const u = await token(); if (!u) return; try { await navigator.clipboard.writeText(u); toast('הקישור הועתק'); } catch { toast('ההעתקה נכשלה', 'err'); } }}><Copy aria-hidden />קישור</Button>
+        <Button size="big" disabled={pending} onClick={async () => { const u = await token('link'); if (!u) return; try { await navigator.clipboard.writeText(u); toast('הקישור הועתק'); } catch { toast('ההעתקה נכשלה', 'err'); } }}><Copy aria-hidden />קישור</Button>
       </div>
     </section>
   );

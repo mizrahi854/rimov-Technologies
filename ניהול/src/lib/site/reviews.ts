@@ -1,7 +1,6 @@
 /**
- * Reviews on the public site. The owner loads the business's own Google reviews from the file Google gives to the owner
- * of the profile (Takeout), adds reviews clients left here, and picks which ones the site shows and how many.
- * Words, names and stars are never edited here. The site gets only the picked ones (api/site/work → אתר/data/live-copy.ts).
+ * Reviews on the public site. They are kept in crm_site_reviews and managed in /crm/reviews; this file reads the business's own
+ * Google file (Takeout) and shapes what the site receives (api/site/work, api/site/reviews). Words, names and stars are never edited.
  */
 export interface Review { id: string; name: string; stars: number; text: string; at: string }
 export interface ReviewsDoc {
@@ -17,8 +16,6 @@ export interface ReviewsDoc {
 export const REVIEWS_KEY = 'live:reviews';
 export const REVIEWS_DEFAULT: ReviewsDoc = { title: 'המלצות', show: 6, picked: [], google: [], stats: null };
 export const MAX_SHOW = 30;
-/** a saved document holds up to 400,000 bytes (site_doc_save); picked reviews are kept first, then the newest */
-const MAX_BYTES = 300_000;
 
 const rec = (v: unknown): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
@@ -57,41 +54,17 @@ export function parseGoogleReviews(json: unknown): Review[] {
   return [...out.values()];
 }
 
-/** Loads a file on top of what is there: new reviews are added, known ones are refreshed, the choice stays. */
-export function mergeGoogle(doc: ReviewsDoc, found: Review[], today: string): ReviewsDoc {
-  const rating = found.reduce((a, r) => a + r.stars, 0) / Math.max(1, found.length);
-  const size = new TextEncoder();
-  let left = MAX_BYTES;
-  const google = found.filter((r) => r.text)
-    .sort((a, b) => Number(doc.picked.includes(b.id)) - Number(doc.picked.includes(a.id)) || b.at.localeCompare(a.at))
-    .filter((r) => (left -= size.encode(JSON.stringify(r)).length + 2) > 0)
-    .sort((a, b) => b.at.localeCompare(a.at));
-  const known = new Set(google.map((r) => r.id));
-  return { ...doc, google, picked: doc.picked.filter((id) => !id.startsWith('g:') || known.has(id)), stats: { rating: Math.round(rating * 10) / 10, total: found.length, at: today } };
-}
-
-/** "Choose for me": the newest reviews that say something, not too short to mean anything and not too long to read. */
-export function autoPick(all: Review[], n: number): string[] {
-  const best = (r: Review) => r.stars * 10 + (r.text.length >= 50 && r.text.length <= 320 ? 5 : 0);
-  return [...all].filter((r) => r.text).sort((a, b) => best(b) - best(a) || b.at.localeCompare(a.at)).slice(0, n).map((r) => r.id);
-}
-
 export const monthOf = (at: string) => (/^\d{4}-\d{2}-\d{2}$/.test(at) ? new Date(`${at}T12:00:00Z`).toLocaleDateString('he-IL', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : '');
 
-type SiteReview = { name: string; stars: number; text: string; when: string; from: 'google' | 'client' };
-type Item = { id: string; type: string; data: Record<string, unknown> | null };
-/** What the public site receives: the picked reviews only, as they were written. */
-export function reviewsForSite(raw: unknown, items: Item[]) {
-  const d = rec(raw);
-  const picked = Array.isArray(d.picked) ? d.picked.filter((x): x is string => typeof x === 'string') : [];
-  const google = new Map((Array.isArray(d.google) ? (d.google as Review[]) : []).map((r) => [r.id, r]));
-  const max = Math.min(MAX_SHOW, Math.max(1, Number(d.show) || 6));
-  const list = picked.flatMap((id): SiteReview[] => {
-    const g = google.get(id);
-    if (g) return [{ name: g.name, stars: g.stars, text: g.text, when: monthOf(g.at), from: 'google' }];
-    const t = items.find((i) => i.type === 'testimonial' && `t:${i.id}` === id)?.data;
-    return t && str(t.quote) && str(t.name) ? [{ name: str(t.name), stars: 0, text: str(t.quote), when: str(t.role), from: 'client' }] : [];
-  }).slice(0, max);
-  const s = rec(d.stats);
-  return { list, ...(list.length && Number(s.total) > 0 ? { rating: Number(s.rating), total: Number(s.total) } : {}) };
+export type ReviewSource = 'google' | 'b144' | 'direct' | 'other';
+export interface PublicReview { id: string; source: ReviewSource; sourceLabel: string | null; name: string; business: string | null; stars: number | null; text: string; day: string; photo: string | null }
+export interface PublicReviews { show: number; b144Url: string; google: { rating: number; total: number } | null; rating: number | null; total: number; rated: number; reviews: PublicReview[] }
+
+/** What the reviews section of the public site receives: published reviews only, as they were written, each with its true source. */
+export function reviewsForSite(d: PublicReviews | null) {
+  const list = (d?.reviews ?? []).slice(0, Math.min(MAX_SHOW, Math.max(1, d?.show ?? 6))).map((r) => ({
+    name: r.name, stars: r.stars ?? 0, text: r.text, when: r.source === 'direct' && r.business ? r.business : monthOf(r.day), from: r.source === 'google' ? 'google' as const : 'client' as const, source: r.source, sourceLabel: r.sourceLabel ?? '',
+  }));
+  const g = d?.google;
+  return { list, ...(list.length && g && Number(g.total) > 0 ? { rating: Number(g.rating), total: Number(g.total) } : {}) };
 }

@@ -53,7 +53,7 @@ describe('clients, projects, tasks', () => {
     expect(t.primary).toBe(true);
     const t2 = await rpc(OWNER, 'crm_contact_save', { p_client: c.id, p_id: null, p_data: { name: 'יוסי', email: 'yossi@bakery.test' } });
     expect(await code(rpc(OWNER, 'crm_contact_save', { p_client: c.id, p_id: null, p_data: { name: 'x', phone: '12' } }))).toBe('22023');
-    const p = await rpc(OWNER, 'crm_project_create', { p_client: c.id, p_kind: 'brand', p_title: 'אתר תדמית', p_price_agorot: 800000, p_due_on: '2026-12-31' });
+    const p = await rpc(OWNER, 'crm_project_create', { p_client: c.id, p_kind: 'brand', p_title: 'אתר תדמית', p_price_agorot: 800000, p_due_on: '2099-12-31' });
     expect(p.stages).toHaveLength(8);
     expect(p.currentStage.key).toBe('spec');
     A = { client: c.id, contact: t.id, contact2: t2.id, project: p.id };

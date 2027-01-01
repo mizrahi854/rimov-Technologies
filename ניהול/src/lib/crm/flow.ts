@@ -5,6 +5,7 @@ import type { Lead, LeadStatus, LeadTemp } from '@/lib/site/types';
 /** Lead → client → project kit → recommendation. Shared shapes and texts. */
 
 export interface CrmLead extends Lead {
+  dealAgorot: number | null; chance: number | null; lostReason: string | null; lastContactAt: string | null;
   clientId: string | null;
   /** The business in שיווק this lead came from. */
   prospectId?: string | null;
@@ -101,4 +102,6 @@ export function briefTemplate(kind: string): BriefQuestion[] {
 }
 
 export const briefMessage = (name: string, url: string) => `היי${name ? ` ${name}` : ''}, כדי שנתחיל נכון הכנתי לך כמה שאלות קצרות על הפרויקט. אפשר לענות מהטלפון:\n${url}`;
-export const reviewMessage = (name: string, project: string, url: string) => `היי${name ? ` ${name}` : ''}, היה כיף לעבוד איתך על ${project}. אשמח מאוד לכמה מילים על העבודה, זה לוקח דקה:\n${url}\nתודה!`;
+export const reviewMessage = (name: string, project: string, url: string) => `היי${name ? ` ${name}` : ''}, היה כיף לעבוד איתך${project ? ` על ${project}` : ''}. אשמח מאוד לכמה מילים על העבודה, זה לוקח דקה:\n${url}\nתודה!`;
+/** The public page. The token only says who was asked, so the answer is linked to the client. */
+export const reviewUrl = (token: string) => `https://rimov-technologies.com/reviews?t=${token}`;

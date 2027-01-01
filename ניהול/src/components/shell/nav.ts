@@ -1,5 +1,5 @@
 import {
-  Archive, BarChart3, BriefcaseBusiness, Clapperboard, Coffee, FileSignature, FileText, Folder, FolderKanban, FolderPlus, Gem, Globe, Images, Inbox, KeyRound, Layers, LayoutTemplate, Link2, ListChecks, Megaphone,
+  Archive, BarChart3, Bell, CalendarDays, CalendarRange, ClipboardList, Newspaper, PhoneCall, Star, Target, Timer, TrendingUp, BriefcaseBusiness, Clapperboard, Coffee, FileSignature, FileText, Folder, FolderKanban, FolderPlus, Gem, Globe, Images, Inbox, KeyRound, Layers, LayoutTemplate, Link2, ListChecks, Megaphone,
   MessageCircleQuestion, MessageSquareQuote, MonitorPlay, MonitorSmartphone, PanelsTopLeft, PencilRuler, Phone, Settings, ShieldCheck, Sun, Users, Wallet, Zap,
 } from 'lucide-react';
 import { can, type SiteRole } from '@/lib/site/types';
@@ -13,7 +13,7 @@ export interface NavItem {
   allow: 'owner' | ((r: SiteRole) => boolean);
   /** Another address that belongs to this item. */
   also?: string;
-  count?: 'newLeads' | 'portalPending';
+  count?: 'newLeads' | 'portalPending' | 'notices';
 }
 export interface NavArea { id: string; label: string; Icon: typeof Sun; items: NavItem[]; /** sits next to the search, as an icon */ tool?: boolean }
 
@@ -27,6 +27,9 @@ const all = () => true;
 export const CRM: NavArea[] = [
   { id: 'today', label: 'היום', Icon: Sun, items: [
     { href: '/crm', label: 'היום', Icon: Sun, exact: true, allow: 'owner' },
+    { href: '/crm/calendar', label: 'יומן', Icon: CalendarDays, allow: 'owner' },
+    { href: '/crm/followup', label: 'למי לחזור', Icon: PhoneCall, allow: 'owner' },
+    { href: '/crm/notifications', label: 'התראות', Icon: Bell, allow: 'owner', count: 'notices' },
     { href: '/crm/morning', label: 'סיכום בוקר', Icon: Coffee, allow: 'owner' },
   ] },
   { id: 'leads', label: 'לידים', Icon: Inbox, items: [
@@ -36,12 +39,15 @@ export const CRM: NavArea[] = [
   { id: 'clients', label: 'לקוחות', Icon: Users, items: [
     { href: '/crm/clients', label: 'לקוחות', Icon: Users, allow: 'owner' },
     { href: '/crm/sites', label: 'האתרים שלהם', Icon: Globe, allow: 'owner' },
+    { href: '/crm/reviews', label: 'ביקורות', Icon: Star, allow: 'owner' },
     { href: '/crm/files', label: 'קבצים', Icon: Folder, allow: 'owner' },
     { href: '/crm/vault', label: 'סיסמאות', Icon: KeyRound, allow: 'owner' },
   ] },
   { id: 'projects', label: 'פרויקטים', Icon: FolderKanban, items: [
     { href: '/crm/projects', label: 'פרויקטים', Icon: FolderKanban, allow: 'owner' },
     { href: '/crm/tasks', label: 'משימות', Icon: ListChecks, allow: 'owner' },
+    { href: '/crm/time', label: 'זמן ורווחיות', Icon: Timer, allow: 'owner' },
+    { href: '/crm/templates', label: 'תבניות עבודה', Icon: ClipboardList, allow: 'owner' },
     { href: '/crm/automations', label: 'אוטומציות', Icon: Zap, allow: 'owner' },
   ] },
   { id: 'money', label: 'כספים', Icon: Wallet, items: [
@@ -50,6 +56,8 @@ export const CRM: NavArea[] = [
     { href: '/crm/documents', label: 'מסמכים', Icon: FileText, allow: 'owner' },
   ] },
   { id: 'business', label: 'העסק שלי', Icon: BriefcaseBusiness, items: [
+    { href: '/crm/goals', label: 'יעדים', Icon: Target, allow: 'owner' },
+    { href: '/crm/reports', label: 'דוחות', Icon: Newspaper, allow: 'owner' },
     { href: '/crm/assets', label: 'נכסים', Icon: Gem, allow: 'owner' },
     { href: '/crm/library', label: 'המסמכים שלי', Icon: Archive, allow: 'owner' },
   ] },
@@ -58,8 +66,12 @@ export const CRM: NavArea[] = [
 
 export const MARKETING: NavArea[] = [
   { id: 'list', label: 'עסקים', Icon: Megaphone, items: [{ href: '/marketing', label: 'עסקים', Icon: Megaphone, exact: true, allow: 'owner' }] },
+  { id: 'content', label: 'לוח תוכן', Icon: CalendarRange, items: [{ href: '/marketing/content', label: 'לוח תוכן', Icon: CalendarRange, allow: 'owner' }] },
   { id: 'story', label: 'סטורי', Icon: Clapperboard, items: [{ href: '/marketing/story', label: 'סטורי', Icon: Clapperboard, allow: 'owner' }] },
-  { id: 'results', label: 'תוצאות', Icon: BarChart3, items: [{ href: '/marketing/results', label: 'תוצאות', Icon: BarChart3, allow: 'owner' }] },
+  { id: 'results', label: 'תוצאות', Icon: BarChart3, items: [
+    { href: '/marketing/growth', label: 'צמיחה', Icon: TrendingUp, allow: 'owner' },
+    { href: '/marketing/results', label: 'תוצאות פנייה', Icon: BarChart3, allow: 'owner' },
+  ] },
 ];
 
 export const SITE: NavArea[] = [
@@ -81,7 +93,7 @@ export const SITE: NavArea[] = [
     { href: '/site/projects', label: 'פרויקטים באתר', Icon: Images, allow: can.content },
     { href: '/site/showcase', label: 'הוספה מקישור', Icon: Link2, allow: can.content },
     { href: '/site/studio', label: 'הדמיות', Icon: MonitorSmartphone, allow: can.content },
-    { href: '/site/reviews', label: 'המלצות', Icon: MessageSquareQuote, allow: can.content, also: '/site/testimonials' },
+    { href: '/crm/reviews', label: 'ביקורות', Icon: MessageSquareQuote, allow: 'owner' },
   ] },
   { id: 'data', label: 'מי נכנס לאתר', Icon: BarChart3, items: [{ href: '/site/analytics', label: 'מי נכנס לאתר', Icon: BarChart3, allow: can.analytics }] },
   { id: 'settings', label: 'צוות והרשאות', Icon: ShieldCheck, tool: true, items: [{ href: '/site/team', label: 'צוות והרשאות', Icon: ShieldCheck, allow: can.team }] },

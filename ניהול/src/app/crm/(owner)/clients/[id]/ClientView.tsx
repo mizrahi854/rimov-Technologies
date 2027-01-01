@@ -2,7 +2,7 @@
 
 import {
   AlarmClock, Archive, ArrowLeft, CalendarClock, CheckCircle2, FileText, Globe, Inbox, Mail, MessageCircle, MoreHorizontal, NotebookPen,
-  Pencil, Phone, Plus, Sparkles, UserRound, Users,
+  Pencil, Phone, Plus, Sparkles, Star, UserRound, Users,
 } from 'lucide-react';
 import { CopyPortalLink } from '../../../_components/CopyPortalLink';
 import Link from 'next/link';
@@ -195,7 +195,7 @@ export function ClientView({ client: c, files, portal, docs, charges, sites, ini
       {tab === 'tasks' ? (
         <section className="card">
           <div className="card__head"><h2 className="h3">משימות פתוחות</h2>
-            <span className="end"><Button size="sm" variant="ghost" onClick={() => setReminder(true)}><AlarmClock aria-hidden />תזכורת</Button>
+            <span className="end"><Link className="cb cb--ghost cb--sm" href={`/crm/reviews?ask=${c.id}`}><Star aria-hidden />לבקש ביקורת</Link><Button size="sm" variant="ghost" onClick={() => setReminder(true)}><AlarmClock aria-hidden />תזכורת</Button>
               <NewTaskButton ctx={{ clientId: c.id, contacts: c.contacts }} /></span></div>
           {c.tasks.length ? <div className="list">{c.tasks.map((t) => (
             <div key={t.id} className="li">
@@ -258,6 +258,7 @@ export function ClientView({ client: c, files, portal, docs, charges, sites, ini
         <div className="list card">
           <button className="li" onClick={() => { setMore(false); setEdit(true); }}><Pencil size={18} aria-hidden /><span className="li__main li__title">עריכת פרטי הלקוח</span></button>
           <button className="li" onClick={() => { setMore(false); setContact('new'); }}><Plus size={18} aria-hidden /><span className="li__main li__title">איש קשר חדש</span></button>
+          <Link className="li" href={`/crm/reviews?ask=${c.id}`}><Star size={18} aria-hidden /><span className="li__main li__title">לבקש ביקורת</span></Link>
           <button className="li" onClick={() => { setMore(false); setReminder(true); }}><CalendarClock size={18} aria-hidden /><span className="li__main li__title">תזכורת לחזור</span></button>
           <Link className="li" href={`/crm/documents?new=quote&client=${c.id}`}><FileText size={18} aria-hidden /><span className="li__main li__title">הצעת מחיר</span></Link>
           <button className="li" disabled={pending} onClick={() => { setMore(false); void run(() => archiveClient(c.id, !c.archivedAt), { ok: c.archivedAt ? 'הוחזר מהארכיון' : 'הועבר לארכיון' }); }}>

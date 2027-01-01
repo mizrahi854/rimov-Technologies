@@ -21,12 +21,6 @@ export async function submitBrief(token: string, answers: Record<string, string>
     await anonRpc('crm_brief_public_submit', { p_token: token, p_answers: clean });
   });
 }
-export async function submitReview(token: string, d: { name: string; role: string; quote: string; consent: boolean }): Promise<R> {
-  return send(async () => {
-    if (!TOKEN.test(token)) throw new DbError('invalid');
-    await anonRpc('crm_review_public_submit', { p_token: token, p_name: String(d.name).slice(0, 60), p_role: String(d.role).slice(0, 80), p_quote: String(d.quote).slice(0, 600), p_consent: d.consent === true });
-  });
-}
 export async function quoteSeen(token: string): Promise<void> {
   if (typeof token === 'string' && TOKEN.test(token)) await anonRpc('crm_quote_public_seen', { p_token: token }).catch(() => null);
 }

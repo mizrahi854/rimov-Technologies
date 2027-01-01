@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import type { Client, Project } from '@/lib/crm/types';
 import { NewProjectButton } from '../../_components/forms';
 import { load } from '../../_lib/load';
-import { ProjectsBoard } from './ProjectsBoard';
+import { ProjectsBoard, type ProjectsView } from './ProjectsBoard';
 
 export const metadata: Metadata = { title: 'פרויקטים' };
 export const dynamic = 'force-dynamic';
@@ -21,7 +21,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
           <p className="muted">{p.ok ? `${p.data.length} ${sp.status === 'done' ? 'שהסתיימו' : 'פתוחים'} · כרטיס אחד לכל פרויקט, בעמודת השלב הנוכחי` : ''}</p></div>
         <div className="page-head__end"><NewProjectButton clients={clients} /></div>
       </div>
-      {p.ok ? <ProjectsBoard projects={p.data} initialView={sp.view === 'list' ? 'list' : 'board'} closed={sp.status === 'done'} hasClients={clients.length > 0} />
+      {p.ok ? <ProjectsBoard projects={p.data} initialView={(['list', 'time', 'calendar'].includes(sp.view ?? '') ? sp.view : 'board') as ProjectsView} closed={sp.status === 'done'} hasClients={clients.length > 0} />
         : <div className="alert alert--err" role="alert">{p.error}</div>}
     </>
   );
